@@ -1,0 +1,114 @@
+;; 
+;; AllBinary Open License Version 1
+;; Copyright (c) 2025 AllBinary
+;; 
+;; By agreeing to this license you and any business entity you represent are
+;; legally bound to the AllBinary Open License Version 1 legal agreement.
+;; 
+;; You may obtain the AllBinary Open License Version 1 legal agreement from
+;; AllBinary or the root directory of AllBinary's AllBinary Platform repository.
+;; 
+;; Created By: Travis Berthelot
+;; 
+;; Generated Code Do Not Modify
+;; package org.allbinary.game.ag.layer.hud.basic
+(var NumberStringHudFactory {})
+(tset package.loaded "org.allbinary.game.ag.layer.hud.basic.NumberStringHudFactory" NumberStringHudFactory)
+(require "java.lang.String")
+(fn java_lazy [name]
+  (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
+      (. (require name) key)) "__newindex" (fn [_ key value]
+      (tset (require name) key value))}))
+(fn java_real [class]
+  (var metatable (and (= (type class) "table") (getmetatable class)))
+  (if (and metatable (rawget metatable "__jmodule"))
+    (do
+      (require metatable.__jmodule))
+    (do
+      class)))
+(var BasicHudFactory (java_lazy "org.allbinary.game.graphics.hud.BasicHudFactory"))
+(var BasicColorFactory (java_lazy "org.allbinary.graphics.color.BasicColorFactory"))
+(var NullUtil (java_lazy "org.allbinary.logic.NullUtil"))
+(var LogUtil (java_lazy "org.allbinary.logic.communication.log.LogUtil"))
+(var StringUtil (java_lazy "org.allbinary.logic.string.StringUtil"))
+(var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
+(var NumberStringHud (java_lazy "org.allbinary.game.ag.layer.hud.basic.NumberStringHud"))
+(fn java_exception [className message cause]
+  (var message message)
+  (var cause cause)
+  (if (and (= cause nil) (= (type message) "table"))
+    (do
+      (set cause message)
+      (set message (tostring message))))
+  (var exception {"className" className "message" message "cause" cause})
+  (fn exception.getMessage [self]
+    self.message)
+  (fn exception.getCause [self]
+    self.cause)
+  (fn exception.printStackTrace [self]
+    (print (debug.traceback (tostring self)))
+    (values))
+  (setmetatable exception {"__tostring" (fn [self]
+      (if (not= self.message nil)
+        (do
+          (tostring self.message))
+        (do
+          self.className)))}))
+(fn java_idiv [a b]
+  (var q (/ a b))
+  (if (< q 0)
+    (do
+      (math.ceil q))
+    (do
+      (math.floor q))))
+(fn java_int [value]
+  (if (= (type value) "string")
+    (do
+      (var (ok code) (pcall utf8.codepoint value))
+      (if (and ok (not= code nil))
+        (do
+          code)
+        (do
+          (or (string.byte value) 0))))
+    (do
+      (if (< value 0)
+        (do
+          (math.tointeger (math.ceil value)))
+        (do
+          (math.tointeger (math.floor value)))))))
+(set NumberStringHudFactory.__index NumberStringHudFactory)
+(set NumberStringHudFactory.className "NumberStringHudFactory")
+(set NumberStringHudFactory.javaClassName "org.allbinary.game.ag.layer.hud.basic.NumberStringHudFactory")
+(fn NumberStringHudFactory._init_fields [self]
+  (set self.NULL_NUMBER_STRING_HUD (self:createHud)))
+(fn NumberStringHudFactory._jinit [self]
+  (NumberStringHudFactory._init_fields self)
+  self)
+(fn NumberStringHudFactory.new []
+  (NumberStringHudFactory._jinit (setmetatable {} NumberStringHudFactory)))
+(fn NumberStringHudFactory.getInstance []
+  (if (rawequal NumberStringHudFactory.instance_f (NullUtil.getInstance))
+    (do
+      (set NumberStringHudFactory.instance_f (NumberStringHudFactory.new))))
+  NumberStringHudFactory.instance_f)
+(fn NumberStringHudFactory.createHud [self]
+  (var (try_ok try_error try_value) (pcall (fn []
+      (do
+        (values "__jreturn" (NumberStringHud.new (. (StringUtil.getInstance) "EMPTY_STRING") 9 (. (BasicHudFactory.getInstance) "ABSOLUTE") 1 0 (. (BasicColorFactory.getInstance) "NULL_COLOR")))))))
+  (if (not try_ok)
+    (do
+      (var e try_error)
+      (if (not= (type e) "table")
+        (do
+          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
+      (var logUtil (LogUtil.getInstance))
+      (var commonStrings (CommonStrings.getInstance))
+      (logUtil:put commonStrings.EXCEPTION self commonStrings.CONSTRUCTOR e)
+      (error ((. (require "java.lang.RuntimeException") "new")) 0)))
+  (if (and try_ok (= try_error "__jreturn"))
+    (do
+      try_value)
+    (values)))
+(set NumberStringHudFactory.instance_f (NullUtil.getInstance))
+NumberStringHudFactory
+

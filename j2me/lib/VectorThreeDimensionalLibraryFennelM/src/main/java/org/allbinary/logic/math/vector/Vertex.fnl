@@ -1,0 +1,84 @@
+;; 
+;; AllBinary Open License Version 1
+;; Copyright (c) 2011 AllBinary
+;; 
+;; By agreeing to this license you and any business entity you represent are
+;; legally bound to the AllBinary Open License Version 1 legal agreement.
+;; 
+;; You may obtain the AllBinary Open License Version 1 legal agreement from
+;; AllBinary or the root directory of AllBinary's AllBinary Platform repository.
+;; 
+;; Created By: Travis Berthelot
+;; 
+;; Generated Code Do Not Modify
+;; package org.allbinary.logic.math.vector
+(var Vertex {})
+(tset package.loaded "org.allbinary.logic.math.vector.Vertex" Vertex)
+(require "java.lang.String")
+(fn java_lazy [name]
+  (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
+      (. (require name) key)) "__newindex" (fn [_ key value]
+      (tset (require name) key value))}))
+(fn java_real [class]
+  (var metatable (and (= (type class) "table") (getmetatable class)))
+  (if (and metatable (rawget metatable "__jmodule"))
+    (do
+      (require metatable.__jmodule))
+    (do
+      class)))
+(var BasicDecimal (java_lazy "org.allbinary.logic.math.BasicDecimal"))
+(var StringMaker (java_lazy "org.allbinary.logic.string.StringMaker"))
+(var PositionStrings (java_lazy "org.allbinary.math.PositionStrings"))
+(var CommonSeps (java_lazy "org.allbinary.string.CommonSeps"))
+(fn java_idiv [a b]
+  (var q (/ a b))
+  (if (< q 0)
+    (do
+      (math.ceil q))
+    (do
+      (math.floor q))))
+(fn java_int [value]
+  (if (= (type value) "string")
+    (do
+      (var (ok code) (pcall utf8.codepoint value))
+      (if (and ok (not= code nil))
+        (do
+          code)
+        (do
+          (or (string.byte value) 0))))
+    (do
+      (if (< value 0)
+        (do
+          (math.tointeger (math.ceil value)))
+        (do
+          (math.tointeger (math.floor value)))))))
+(set Vertex.__index Vertex)
+(set Vertex.className "Vertex")
+(set Vertex.javaClassName "org.allbinary.logic.math.vector.Vertex")
+(fn Vertex._init_fields [self]
+  (set self.x (BasicDecimal.new 0))
+  (set self.y (BasicDecimal.new 0))
+  (set self.z (BasicDecimal.new 0)))
+(fn Vertex._jinit [self]
+  (Vertex._init_fields self)
+  self)
+(fn Vertex.new [...]
+  (var self (setmetatable {} Vertex))
+  (Vertex._jinit self ...)
+  self)
+(fn Vertex.toString [self]
+  (var stringBuffer (StringMaker.new))
+  (var positionStrings (PositionStrings.getInstance))
+  (stringBuffer:append positionStrings.X_LABEL)
+  (stringBuffer:append (tostring self.x))
+  (stringBuffer:append (. (CommonSeps.getInstance) "SPACE"))
+  (stringBuffer:append positionStrings.Y_LABEL)
+  (stringBuffer:append (tostring self.y))
+  (stringBuffer:append (. (CommonSeps.getInstance) "SPACE"))
+  (stringBuffer:append positionStrings.Z_LABEL)
+  (stringBuffer:append (tostring self.z))
+  (tostring stringBuffer))
+(set Vertex.__tostring (fn [self]
+      (self:toString)))
+Vertex
+

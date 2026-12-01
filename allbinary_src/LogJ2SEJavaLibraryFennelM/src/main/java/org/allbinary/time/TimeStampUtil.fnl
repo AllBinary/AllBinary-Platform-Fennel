@@ -1,0 +1,74 @@
+;; 
+;; AllBinary Open License Version 1
+;; Copyright (c) 2011 AllBinary
+;; 
+;; By agreeing to this license you and any business entity you represent are
+;; legally bound to the AllBinary Open License Version 1 legal agreement.
+;; 
+;; You may obtain the AllBinary Open License Version 1 legal agreement from
+;; AllBinary or the root directory of AllBinary's AllBinary Platform repository.
+;; 
+;; Created By: Travis Berthelot
+;; 
+;; Generated Code Do Not Modify
+;; package org.allbinary.time
+(var TimeStampUtil {})
+(tset package.loaded "org.allbinary.time.TimeStampUtil" TimeStampUtil)
+(require "java.lang.String")
+(fn java_lazy [name]
+  (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
+      (. (require name) key)) "__newindex" (fn [_ key value]
+      (tset (require name) key value))}))
+(fn java_real [class]
+  (var metatable (and (= (type class) "table") (getmetatable class)))
+  (if (and metatable (rawget metatable "__jmodule"))
+    (do
+      (require metatable.__jmodule))
+    (do
+      class)))
+(var SimpleDateFormat (java_lazy "java.text.SimpleDateFormat"))
+(var Calendar (java_lazy "java.util.Calendar"))
+(var Date (java_lazy "java.util.Date"))
+(fn java_idiv [a b]
+  (var q (/ a b))
+  (if (< q 0)
+    (do
+      (math.ceil q))
+    (do
+      (math.floor q))))
+(fn java_int [value]
+  (if (= (type value) "string")
+    (do
+      (var (ok code) (pcall utf8.codepoint value))
+      (if (and ok (not= code nil))
+        (do
+          code)
+        (do
+          (or (string.byte value) 0))))
+    (do
+      (if (< value 0)
+        (do
+          (math.tointeger (math.ceil value)))
+        (do
+          (math.tointeger (math.floor value)))))))
+(set TimeStampUtil.__index TimeStampUtil)
+(set TimeStampUtil.className "TimeStampUtil")
+(set TimeStampUtil.javaClassName "org.allbinary.time.TimeStampUtil")
+(fn TimeStampUtil._init_fields [self]
+  (set self.simpleDataFormat (SimpleDateFormat.new "yyyy-MM-dd HH:mm:ss.SSS")))
+(fn TimeStampUtil.getInstance []
+  TimeStampUtil.instance_f)
+(fn TimeStampUtil._jinit [self]
+  (TimeStampUtil._init_fields self)
+  self)
+(fn TimeStampUtil.new [...]
+  (var self (setmetatable {} TimeStampUtil))
+  (TimeStampUtil._jinit self ...)
+  self)
+(fn TimeStampUtil.getAsString [self]
+  (var calendar (Calendar.getInstance))
+  (var date (calendar:getTime))
+  (self.simpleDataFormat:format date))
+(set TimeStampUtil.instance_f (TimeStampUtil.new))
+TimeStampUtil
+

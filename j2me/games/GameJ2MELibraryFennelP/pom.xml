@@ -1,0 +1,192 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.allbinary</groupId>
+  <artifactId>GameJ2MELibraryPOMFennel</artifactId>
+  <packaging>pom</packaging>
+  <!-- AllBinary Platform Version Start -->
+  <version>1.0.0-SNAPSHOT</version>
+  <!-- AllBinary Platform Version End -->
+
+  <name>GameJ2MELibraryPOMFennel</name>
+  <url>http://www.allbinary.com/</url>
+    <distributionManagement>
+        <snapshotRepository>
+            <id>nexus-snapshots</id>
+            <name>AllBinary Snapshots Nexus</name>
+            <url>https://nexus-allbinary.rhcloud.com/nexus/content/repositories/snapshots/</url>
+        </snapshotRepository>
+        <repository>
+            <id>nexus-releases</id>
+            <name>AllBinary Releases Nexus</name>
+            <url>https://nexus-allbinary.rhcloud.com/nexus/content/repositories/releases/</url>
+        </repository>
+    </distributionManagement>
+
+
+
+    <modules>
+
+        <!--
+        NoGyroSensorLibrary
+
+        -->
+        <!--<module>../../android/AndroidUtilJavaLibraryFennelM</module>-->
+
+        <module>../../../allbinary_src/security/SimpleCryptLibraryFennelM</module>
+        <!--
+        <module>../../../../working_thirdpartyfennel/security/BouncyCastleDESJavaLibraryFennelM</module>
+        <module>../../../../working_thirdpartyfennel/communication/XmlRpc/XmlRpcJavaLibraryFennelM</module>
+        -->
+        <module>../../../allbinary_src/TokenizerJavaLibraryFennelM</module>
+        <module>../../../allbinary_src/security/BasicSecurityJavaLibraryFennelM</module>
+        <!--<module>../../../replace_these_stub_projects/security/YourCryptFileJavaLibraryFennelM</module>-->
+        <module>../../../replace_these_stub_projects/security/YourSecurityJavaLibraryFennelM</module>
+        <module>../../../replace_these_stub_projects/communication/YourXmlRpcJavaLibraryFennelM</module>
+        <module>../../../replace_these_stub_projects/allbinary_src/J2MEOnlyJavaLibraryFennelM</module>
+        <module>../../../replace_these_stub_projects/allbinary_src/J2MECompatibilityJavaLibraryFennelM</module>
+        <module>../../../replace_these_stub_projects/allbinary_src/J2MEJsInteropCompatibilityJavaLibraryFennelM</module>
+
+        <module>../../DebugJavaLibraryFennelM</module>             
+        <module>../../ResourceLibraryFennelM</module>
+        <module>../../ResourceJ2MEJavaLibraryFennelM</module>
+        <!--<module>../../AndroidResourceLibraryFennelM</module>-->
+        <!--<module>../../../allbinary_src/hardware/AndroidSystemJavaLibraryFennelM</module>-->
+
+        <module>../../../game/behavior/ArtificialIntelligenceLibraryFennelM</module>
+
+        <module>../../media/graphics/PlatformNullImageJavaLibraryFennelM</module>
+        <module>../../media/graphics/ImageCacheBaseJ2MEJavaLibraryFennelM</module>
+        <module>../../media/graphics/ImageCacheJ2MEJavaLibraryFennelM</module>
+        <module>../../../graphics/opengl/OpenGLJ2MENoneJavaLibraryFennelM</module>
+        <module>../../../graphics/opengl/OpenGLNoneJavaLibraryFennelM</module>
+        <module>../../../graphics/opengl/OpenGLNoneOtherJavaLibraryFennelM</module>
+        <module>../../../graphics/opengl/OpenGLNoneOther2JavaLibraryFennelM</module>
+        <module>../../../graphics/opengl/OpenGLESBaseJ2MEJavaLibraryFennelM</module>
+
+        <module>../../media/graphics/animation/AnimationLibraryFennelM</module>
+        <module>../../media/graphics/animation/RotationAnimationJavaLibraryFennelM</module>
+
+        <module>../../games/GameInputLibraryFennelM</module>
+
+        <module>../../games/GameScoresBaseJavaLibraryFennelM</module>
+        <module>../../games/GameScoresBaseJ2MELibraryFennelM</module>
+
+        <module>../../statistics/ApplicationStatisticsHTMLLibraryFennelM</module>
+        <!--
+        <module>../../games/GameConfigurationHTMLJavaLibraryFennelM</module>
+        -->
+        <module>../../games/GameConfigurationJ2MEJavaLibraryFennelM</module>   
+        <module>../../games/GameConfigurationJavaLibraryFennelM</module>
+
+        <module>../../games/GameIntermissionLibraryFennelM</module>
+
+        <module>../../GroupLibraryFennelM</module>
+
+        <module>../../input/NoSensorJavaLibraryFennelM</module>
+
+        <module>../../input/AllBinarySensorJavaLibraryFennelM</module>
+
+        <module>../../input/platform/me/GameInputMEJavaLibraryFennelM</module>
+        <module>../../input/platform/me/GameInputMEKeyOnlyJavaLibraryFennelM</module>
+        <module>../../input/platform/me/GameInputMEMotionJavaLibraryFennelM</module>
+        <module>../../input/platform/pc/GameInputPCBaseJavaLibraryFennelM</module>
+        <module>../../input/platform/pc/GameInputPCJavaLibraryFennelM</module>
+        <module>../../input/platform/pc/GameInputPCKeyOnlyJavaLibraryFennelM</module>
+        <module>../../input/platform/pc/GameInputPCMotionJavaLibraryFennelM</module>
+        <module>../../input/platform/pc/GameInputSwtJavaLibraryFennelM</module>
+
+        <module>../../input/AllBinaryGyroSensorJavaLibraryFennelM</module>
+        <module>../../input/MotionGestureJavaLibraryFennelM</module>
+        
+        <module>../../input/MotionGestureBaseJavaLibraryFennelM</module>
+
+        <module>../../games/GameInputPersistanceLibraryFennelM</module>
+        <module>../../games/GameInputNoPersistanceLibraryFennelM</module>
+        
+        <module>../../lib/VectorThreeDimensionalLibraryFennelM</module>
+        <module>../../input/AllBinaryAccelerometerSensorJavaLibraryFennelM</module>
+        <module>../../input/NoGyroSensorJavaLibraryFennelM</module>
+        <module>../../input/JSEGyroSensorJavaLibraryFennelM</module>
+        <!--
+        <module>../../input/android/</module>
+        <module>../../input/platform/android/GameInputAndroidBaseJavaLibraryFennelM</module>
+        -->
+
+        <module>../../media/sound/BasicPlayerJavaLibraryFennelM</module>
+        <module>../../media/sound/BasicPlayerMIDP2JavaLibraryFennelM</module>
+        <module>../../media/sound/NoPlayerJavaLibraryFennelM</module>
+        <module>../../media/sound/SoundJ2MELibraryFennelM</module>
+
+        <module>../../media/motion/AllBinaryVibrationJavaLibraryFennelM</module>
+        <module>../../media/motion/NoVibrateJavaLibraryFennelM</module>
+        <!--<module>../../media/motion/VibrateAndroidJavaLibraryFennelM</module>-->
+
+        <module>../../media/graphics/NullCustomUIJavaLibraryFennelM</module>
+        <module>../../media/graphics/NullCustomUIBaseJavaLibraryFennelM</module>
+
+        <module>../../media/graphics/FormValidationJavaLibraryFennelM</module>
+        
+        <module>../../media/graphics/FormJavaLibraryFennelM</module>
+        <module>../../media/graphics/FormBaseJavaLibraryFennelM</module>
+        <!--
+        <module>../../media/graphics/FormJMEJavaLibraryFennelM</module>
+        -->
+        <module>../../../j2me/media/graphics/FormJMEJavaLibraryFennelM</module>
+
+        <module>../../media/graphics/animation/AnimationResourceJavaLibraryFennelM</module>
+        <module>../../media/graphics/animation/TransitionAnimationJavaLibraryFennelM</module>
+        <module>../../media/graphics/animation/NoTransitionAnimationJavaLibraryFennelM</module>
+        <!--
+        AndroidTransitionAnimationJavaLibraryM
+        -->
+        <module>../../media/graphics/animation/GameAnimationJavaLibraryFennelM</module>
+        <module>../../games/GameResourceJavaLibraryFennelM</module>
+        <module>../../games/GameSoundsJavaLibraryFennelM</module>
+
+        <module>../../input/TouchInputLibraryFennelP</module>
+
+        <module>../../media/MediaDataFennelM</module>
+        <module>../../media/sound/NotDeviceSpecificNoMediaMIDP1LibraryFennelM</module>
+
+        <module>../../../allbinary_src/content/ContentNoneJavaLibraryFennelM</module>
+        <!--<module>../../../allbinary_src/content/ContentAndroidJavaLibraryFennelM</module>-->
+
+        <module>../../games/GameConfigurationFormJavaLibraryFennelM</module>
+
+        <module>../../FullScreenNoneJavaLibraryFennelM</module>
+        <!--
+        <module>../../FullScreenJavaLibraryFennelM</module>
+        -->
+
+        <module>../../../physics/VelocityLibraryFennelM</module>
+
+        <module>../../games/weapon/SoundsBasicWeaponsJavaLibraryFennelM</module>
+
+        <module>../../lib/TrigJ2MELibraryFennelM</module>
+
+        <module>../../media/graphics/geography/map/LayerPlacementLibraryFennelM</module>
+        <module>../../media/graphics/layer/AllBinaryLayerJavaLibraryFennelM</module>
+
+        <module>../../ScreenCaptureNoneJavaLibraryFennelM</module>
+        
+        <module>../licensing/GameLicensingNullJavaLibraryFennelM</module>
+        
+        <module>../../business/advertisement/AllBinaryAdvertisementClientJavaLibraryFennelM</module>
+        <module>../../business/advertisement/AdvertisementClientNoneJavaLibraryFennelM</module>
+
+        <module>../GameNotificationJavaLibraryFennelM</module>
+
+        <module>../../../graphics/opengl/NoSWTJavaLibraryFennelM</module>
+        <module>../../../graphics/opengl/SWTWithoutJOGLJavaLibraryFennelM</module>
+        <module>../SWTJavaLibraryFennelM</module>
+        <module>../GameJ2MELibraryFennelM</module>
+        
+        <!--
+        <module>../GameJ2MEOptionalLibraryPOFennelM</module>
+        -->
+    
+    </modules>
+
+</project>
+

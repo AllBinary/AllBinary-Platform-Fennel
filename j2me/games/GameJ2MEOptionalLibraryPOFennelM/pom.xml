@@ -1,0 +1,76 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>org.allbinary</groupId>
+    <artifactId>GameJ2MEOptionalLibraryPOMFennel</artifactId>
+    <packaging>pom</packaging>
+    <!-- AllBinary Platform Version Start -->
+    <version>1.0.0-SNAPSHOT</version>
+    <!-- AllBinary Platform Version End -->
+
+    <name>GameJ2MEOptionalLibraryPOMFennel</name>
+    <url>http://www.allbinary.com/</url>
+    <distributionManagement>
+        <snapshotRepository>
+            <id>nexus-snapshots</id>
+            <name>AllBinary Snapshots Nexus</name>
+            <url>https://nexus-allbinary.rhcloud.com/nexus/content/repositories/snapshots/</url>
+        </snapshotRepository>
+        <repository>
+            <id>nexus-releases</id>
+            <name>AllBinary Releases Nexus</name>
+            <url>https://nexus-allbinary.rhcloud.com/nexus/content/repositories/releases/</url>
+        </repository>
+    </distributionManagement>
+
+
+
+    <modules>
+        
+        <!--<module>../../ProgressLazyJ2MEJavaLibraryFennelM</module>-->
+        <!--
+                <module>../../games/GameScoresBaseHTMLLibraryFennelM</module>
+                <module>../../games/GameScoresJ2MEJavaLibraryFennelM</module>
+                <module>../../../allbinary_src/licensing/RemoteXmlRpcJavaLibraryFennelM</module>
+                <module>../../games/GameScoresLocalLibraryFennelM</module>
+                <module>../../games/GameScoresRemoteAndLocalLibraryFennelM</module>
+        -->
+<!-- in GameJ2MELibraryPOM <module>../../media/graphics/ImageCacheJ2MEJavaLibraryFennelM</module>-->
+        <!--<module>../../media/graphics/ImageCacheLazyJ2MEJavaLibraryFennelM</module>-->
+        <!--        <module>../../media/graphics/ImageCacheOpenGLESJavaLibraryFennelM</module>-->
+        <module>../../media/graphics/LazyGameResourceNoneJavaLibraryFennelM</module>
+
+<!-- in GameJ2MELibraryPOM <module>../../../graphics/opengl/OpenGLNoneJavaLibraryFennelM</module>-->
+
+        <!--
+                <module>../../../graphics/opengl/OpenGLESJavaLibraryFennelM</module>
+        -->
+
+<!-- in GameJ2MELibraryPOM <module>../../input/JSEGyroSensorJavaLibraryFennelM</module>-->
+        <!--        
+                <module>../../ProgressJ2MEJavaLibraryFennelM</module>
+        -->
+        <!--        
+                //At some point the GameInput libraries were here
+        -->
+        
+        <!--
+        ../../
+        <module>../../../../workfennel/j2me/media/graphics/FormJMEJavaLibraryFennelM</module>
+        -->
+        <!--
+        ../../
+        <module>../../../../workfennel/j2me/media/graphics/FormJSEJavaLibraryFennelM</module>
+        -->
+
+        <!--<module>../../media/sound/J2SEMediaMIDPMinimalJavaLibraryFennelM</module>-->
+<!--        <module>../../media/sound/NotDeviceSpecificMIDP2JavaLibraryFennelM</module>-->
+        <!--<module>../../media/sound/MediaMIDP2ForHTMLJavaLibraryFennelM</module>-->
+
+        <!--
+                <module>../../../../workfennel/j2me/ScreenCaptureAndroidJavaLibraryFennelM</module>
+        -->
+    </modules>
+
+</project>
+

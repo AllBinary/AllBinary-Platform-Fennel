@@ -1,0 +1,355 @@
+;; 
+;; AllBinary Open License Version 1
+;; Copyright (c) 2011 AllBinary
+;; 
+;; By agreeing to this license you and any business entity you represent are
+;; legally bound to the AllBinary Open License Version 1 legal agreement.
+;; 
+;; You may obtain the AllBinary Open License Version 1 legal agreement from
+;; AllBinary or the root directory of AllBinary's AllBinary Platform repository.
+;; 
+;; Created By: Travis Berthelot
+;; 
+;; Generated Code Do Not Modify
+;; package admin.taghelpers
+(var OrderHelper {})
+(tset package.loaded "admin.taghelpers.OrderHelper" OrderHelper)
+(require "java.lang.String")
+(fn java_lazy [name]
+  (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
+      (. (require name) key)) "__newindex" (fn [_ key value]
+      (tset (require name) key value))}))
+(fn java_real [class]
+  (var metatable (and (= (type class) "table") (getmetatable class)))
+  (if (and metatable (rawget metatable "__jmodule"))
+    (do
+      (require metatable.__jmodule))
+    (do
+      class)))
+(var HashMap (java_lazy "java.util.HashMap"))
+(var BasicArrayList (java_lazy "org.allbinary.util.BasicArrayList"))
+(var BasicArrayListD (java_lazy "org.allbinary.util.BasicArrayListD"))
+(var HttpServletRequest (java_lazy "javax.servlet.http.HttpServletRequest"))
+(var PageContext (java_lazy "javax.servlet.jsp.PageContext"))
+(var StoreFrontData (java_lazy "org.allbinary.business.context.modules.storefront.StoreFrontData"))
+(var StoreFrontFactory (java_lazy "org.allbinary.business.context.modules.storefront.StoreFrontFactory"))
+(var StoreFrontInterface (java_lazy "org.allbinary.business.context.modules.storefront.StoreFrontInterface"))
+(var Order (java_lazy "org.allbinary.business.user.commerce.inventory.order.Order"))
+(var OrderInterface (java_lazy "org.allbinary.business.user.commerce.inventory.order.OrderInterface"))
+(var OrderProcessorUtil (java_lazy "org.allbinary.business.user.commerce.inventory.order.OrderProcessorUtil"))
+(var PaymentGatewayData (java_lazy "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayData"))
+(var PaymentGatewayInterface (java_lazy "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayInterface"))
+(var BasicPaymentType (java_lazy "org.allbinary.business.user.commerce.money.payment.types.BasicPaymentType"))
+(var PaymentGatewayEntity (java_lazy "org.allbinary.data.tables.user.commerce.money.payment.gateway.PaymentGatewayEntity"))
+(var PaymentGatewayEntityFactory (java_lazy "org.allbinary.data.tables.user.commerce.money.payment.gateway.PaymentGatewayEntityFactory"))
+(var WeblisketSession (java_lazy "org.allbinary.logic.communication.http.request.session.WeblisketSession"))
+(var LogUtil (java_lazy "org.allbinary.logic.communication.log.LogUtil"))
+(var StringMaker (java_lazy "org.allbinary.logic.string.StringMaker"))
+(var StringValidationUtil (java_lazy "org.allbinary.logic.string.StringValidationUtil"))
+(var LogConfigTypeFactory (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory"))
+(var LogConfigTypes (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypes"))
+(var TagHelper (require "admin.taghelpers.TagHelper"))
+(fn java_is_interface [interface name depth]
+  (var jf_ret_6 false)
+  (var jf_val_6 nil)
+  (var interface interface)
+  (set interface (java_real interface))
+  (if (or (not= (type interface) "table") (> depth 32))
+    (do
+      false)
+    (do
+      (if (= (rawget interface "className") name)
+        (do
+          true)
+        (do
+          (var interfaces (rawget interface "java_interfaces"))
+          (if (not= interfaces nil)
+            (do
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_6]
+                (if (java_is_interface each_jf name (+ depth 1))
+                  (do
+                    (set jf_ret_6 true) (set jf_val_6 true))))))
+          (if jf_ret_6 jf_val_6
+            (do
+            (var parent (getmetatable interface))
+            (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
+(fn java_class_matches [class name]
+  (var jf_ret_8 false)
+  (var jf_val_8 nil)
+  (var class class)
+  (while (and (not jf_ret_8) (= (type class) "table"))
+    (set class (java_real class))
+    (if (= (rawget class "className") name)
+      (do
+        (set jf_ret_8 true) (set jf_val_8 true)))
+    (when (not jf_ret_8)
+      (var implements (rawget class "java_implements"))
+      (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
+        (do
+          (set jf_ret_8 true) (set jf_val_8 true)))
+      (when (not jf_ret_8)
+        (var interfaces (rawget class "java_interfaces"))
+        (if (not= interfaces nil)
+          (do
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_8]
+              (if (java_is_interface each_jf name 0)
+                (do
+                  (set jf_ret_8 true) (set jf_val_8 true))))))
+        (when (not jf_ret_8)
+          (var parent (getmetatable class))
+          (if (not= parent nil)
+            (do
+              (set class parent.__index))
+            (do
+              (var index (rawget class "__index"))
+              (if (not= index class)
+                (do
+                  (set class index))
+                (do
+                  (set class nil)))))))))
+  (if jf_ret_8 jf_val_8
+    (do
+    false)))
+(var java_type_matches (setmetatable {} {"__mode" "k"}))
+(fn java_is [object name]
+  (if (not= (type object) "table")
+    (do
+      false)
+    (do
+      (var class (getmetatable object))
+      (if (not= (type class) "table")
+        (do
+          false)
+        (do
+          (var matches (. java_type_matches class))
+          (if (and matches (. matches name))
+            (do
+              true)
+            (do
+              (if (not (java_class_matches class name))
+                (do
+                  false)
+                (do
+                  (if (not matches)
+                    (do
+                      (set matches {})
+                      (tset java_type_matches class matches)))
+                  (tset matches name true)
+                  true)))))))))
+(fn java_super_init [base self ...]
+  (var init (rawget base "_jinit"))
+  (if (not= init nil)
+    (do
+      (init self ...))
+    (do
+      (if (not= base.new nil)
+        (do
+          (var object (base.new ...))
+          (if (= (type object) "table")
+            (do
+              (each [key value (pairs object)]
+                (if (= (rawget self key) nil)
+                  (do
+                    (tset self key value)))))))))))
+(fn java_overload [class name count test]
+  (var parent (getmetatable class))
+  (var base (and parent parent.__index))
+  (if (or (not= (type base) "table") (= base class))
+    (do
+      (values))
+    (do
+      (var override (rawget class name))
+      (var mangled (.. name (.. "_j" count)))
+      (var typed (fn [self ...]
+      (if (or (= test nil) (test ...))
+        (do
+          (override self ...))
+        (do
+          (var inherited (. base mangled))
+          (if (= inherited nil)
+            (do
+              (var plain (. base name))
+              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+                (do
+                  (set inherited plain)))))
+          (if (or (= inherited nil) (= inherited override))
+            (do
+              (override self ...))
+            (do
+              (inherited self ...)))))))
+      (tset class mangled typed)
+      (var dispatcher (fn [self ...]
+      (if (= (select "#" ...) count)
+        (do
+          (typed self ...))
+        (do
+          (var inherited (. base name))
+          (if (= inherited nil)
+            (do
+              (override self ...))
+            (do
+              (inherited self ...)))))))
+      (tset class name dispatcher)
+      (tset class (.. name "__jdispatcher") dispatcher))))
+(fn java_idiv [a b]
+  (var q (/ a b))
+  (if (< q 0)
+    (do
+      (math.ceil q))
+    (do
+      (math.floor q))))
+(fn java_int [value]
+  (if (= (type value) "string")
+    (do
+      (var (ok code) (pcall utf8.codepoint value))
+      (if (and ok (not= code nil))
+        (do
+          code)
+        (do
+          (or (string.byte value) 0))))
+    (do
+      (if (< value 0)
+        (do
+          (math.tointeger (math.ceil value)))
+        (do
+          (math.tointeger (math.floor value)))))))
+(set OrderHelper.__index OrderHelper)
+(set OrderHelper.className "OrderHelper")
+(set OrderHelper.javaClassName "admin.taghelpers.OrderHelper")
+(setmetatable OrderHelper {"__index" TagHelper})
+(fn OrderHelper._init_fields [self]
+  (set self.logUtil (LogUtil.getInstance))
+  (if (= self.weblisketSession nil)
+    (do
+      (set self.weblisketSession nil)))
+  (if (= self.storeFrontInterface nil)
+    (do
+      (set self.storeFrontInterface nil)))
+  (if (= self.propertiesHashMap nil)
+    (do
+      (set self.propertiesHashMap nil)))
+  (if (= self.pageContext nil)
+    (do
+      (set self.pageContext nil)))
+  (if (= self.request nil)
+    (do
+      (set self.request nil))))
+(fn OrderHelper._jinit [self propertiesHashMap pageContext]
+  (java_super_init TagHelper self)
+  (OrderHelper._init_fields self)
+  (set self.propertiesHashMap propertiesHashMap)
+  (set self.pageContext pageContext)
+  (set self.request (pageContext:getRequest))
+  (var storeName (propertiesHashMap:get (. (StoreFrontData.getInstance) "NAME")))
+  (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" storeName)))
+    (do
+      (set self.storeFrontInterface (StoreFrontFactory.getInstance storeName))))
+  (set self.weblisketSession (WeblisketSession.new self.propertiesHashMap self.pageContext))
+  self)
+(fn OrderHelper.new [...]
+  (var self (setmetatable {} OrderHelper))
+  (OrderHelper._jinit self ...)
+  self)
+(fn OrderHelper.setPaymentGateway [self]
+  (var (try_ok try_error try_value) (pcall (fn []
+      (var paymentGatewayBoolean false)
+      (var orderInterface (self.weblisketSession:getOrder))
+      (var requestPaymentGateway (self.request:getParameter (tostring PaymentGatewayData.NAME)))
+      (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" requestPaymentGateway)))
+        (do
+          (self.weblisketSession:setPaymentMethod requestPaymentGateway)
+          (orderInterface:setPaymentMethod requestPaymentGateway)
+          (set paymentGatewayBoolean true)))
+      (var paymentGatewayEntityInterface (PaymentGatewayEntityFactory.getInstance))
+      (var paymentTypeVector (paymentGatewayEntityInterface:findPaymentTypeVectorByStore (self.weblisketSession:getStoreName)))
+      (if (rawequal (paymentTypeVector:size) 1)
+        (do
+          (var paymentType (paymentTypeVector:get 0))
+          (var paymentGatewayInterface (paymentGatewayEntityInterface:getPaymentGatewayInterface (self.weblisketSession:getStoreName) paymentType))
+          (var paymentGateway (paymentGatewayInterface:getName))
+          (self.weblisketSession:setPaymentMethod paymentGateway)
+          (orderInterface:setPaymentMethod paymentGateway)
+          (set paymentGatewayBoolean true)))
+      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGS"))
+        (do
+          (var stringBuffer (StringMaker.new))
+          (stringBuffer:append "Successfully set PaymentGateway Order: ")
+          (stringBuffer:append (orderInterface:getId))
+          (stringBuffer:append " to: ")
+          (stringBuffer:append (orderInterface:getPaymentMethod))
+          (self.logUtil:putF (tostring stringBuffer) self "setPaymentGateway()")))
+      (do
+        (values "__jreturn" paymentGatewayBoolean)))))
+  (if (not try_ok)
+    (do
+      (var e try_error)
+      (if (not= (type e) "table")
+        (do
+          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
+      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+        (do
+          (var stringBuffer (StringMaker.new))
+          (stringBuffer:append "Failed to set PaymentGateway for Order: ")
+          (var (try_ok try_error try_value) (pcall (fn []
+      (var orderInterface (self.weblisketSession:getOrder))
+      (if (not (rawequal orderInterface nil))
+        (do
+          (stringBuffer:append (orderInterface:getId))
+          (stringBuffer:append " to: ")
+          (stringBuffer:append (orderInterface:getPaymentMethod)))))))
+          (if (not try_ok)
+            (do
+              (var ex try_error)
+              (if (not= (type ex) "table")
+                (do
+                  (set ex ((. (require "java.lang.RuntimeException") "new") (tostring ex)))))
+              (stringBuffer:append " Exception Getting")))
+          (self.logUtil:put (tostring stringBuffer) self "setPaymentGateway()" e)))
+      false)
+    (do
+      (if (and try_ok (= try_error "__jreturn"))
+        (do
+          try_value)
+        (values)))))
+(java_overload OrderHelper "setPaymentGateway" 0)
+(fn OrderHelper.process [self]
+  (var (try_ok try_error try_value) (pcall (fn []
+      (var order (self.weblisketSession:getOrder))
+      (order:setStoreName (self.storeFrontInterface:getName))
+      (var result (: (OrderProcessorUtil.getInstance) "process" (self.weblisketSession:getUserName) order))
+      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGS"))
+        (do
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Successfully Processed Order: ") ((. (require "allbinary_java") "to_string") result)) self "processOrder()")))
+      (do
+        (values "__jreturn" result)))))
+  (if (not try_ok)
+    (do
+      (var e try_error)
+      (if (not= (type e) "table")
+        (do
+          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
+      (var stringBuffer (StringMaker.new))
+      (stringBuffer:append "Failed to Process Order: ")
+      (var (try_ok try_error try_value) (pcall (fn []
+      (stringBuffer:append (: (self.weblisketSession:getOrder) "getId"))
+      (values))))
+      (if (not try_ok)
+        (do
+          (var ex try_error)
+          (if (not= (type ex) "table")
+            (do
+              (set ex ((. (require "java.lang.RuntimeException") "new") (tostring ex)))))
+          (stringBuffer:append " Exception Getting Id")))
+      (var error (tostring stringBuffer))
+      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+        (do
+          (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.PROCESS e)))
+      error)
+    (do
+      (if (and try_ok (= try_error "__jreturn"))
+        (do
+          try_value)
+        (values)))))
+(java_overload OrderHelper "process" 0)
+OrderHelper
+

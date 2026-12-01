@@ -1,0 +1,372 @@
+;; 
+;; AllBinary Open License Version 1
+;; Copyright (c) 2011 AllBinary
+;; 
+;; By agreeing to this license you and any business entity you represent are
+;; legally bound to the AllBinary Open License Version 1 legal agreement.
+;; 
+;; You may obtain the AllBinary Open License Version 1 legal agreement from
+;; AllBinary or the root directory of AllBinary's AllBinary Platform repository.
+;; 
+;; Created By: Travis Berthelot
+;; 
+;; Generated Code Do Not Modify
+;; package org.allbinary.game.layer.identification
+(var GroupLayerManagerListener {})
+(tset package.loaded "org.allbinary.game.layer.identification.GroupLayerManagerListener" GroupLayerManagerListener)
+(require "java.lang.String")
+(fn java_lazy [name]
+  (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
+      (. (require name) key)) "__newindex" (fn [_ key value]
+      (tset (require name) key value))}))
+(fn java_real [class]
+  (var metatable (and (= (type class) "table") (getmetatable class)))
+  (if (and metatable (rawget metatable "__jmodule"))
+    (do
+      (require metatable.__jmodule))
+    (do
+      class)))
+(var Group (java_lazy "org.allbinary.game.identification.Group"))
+(var GroupInterfaceCompositeInterface (java_lazy "org.allbinary.game.identification.GroupInterfaceCompositeInterface"))
+(var AllBinaryLayer (java_lazy "org.allbinary.layer.AllBinaryLayer"))
+(var LayerManagerEvent (java_lazy "org.allbinary.layer.event.LayerManagerEvent"))
+(var LayerManagerEventHandler (java_lazy "org.allbinary.layer.event.LayerManagerEventHandler"))
+(var LayerManagerEventListener (require "org.allbinary.layer.event.LayerManagerEventListener"))
+(var ForcedLogUtil (java_lazy "org.allbinary.logic.communication.log.ForcedLogUtil"))
+(var LogUtil (java_lazy "org.allbinary.logic.communication.log.LogUtil"))
+(var StringMaker (java_lazy "org.allbinary.logic.string.StringMaker"))
+(var AllBinaryEventObject (java_lazy "org.allbinary.logic.util.event.AllBinaryEventObject"))
+(var EventStrings (java_lazy "org.allbinary.logic.util.event.EventStrings"))
+(var CommonLabels (java_lazy "org.allbinary.string.CommonLabels"))
+(var CommonSeps (java_lazy "org.allbinary.string.CommonSeps"))
+(var BasicArrayList (java_lazy "org.allbinary.util.BasicArrayList"))
+(var BasicArrayListD (java_lazy "org.allbinary.util.BasicArrayListD"))
+(fn java_is_interface [interface name depth]
+  (var jf_ret_6 false)
+  (var jf_val_6 nil)
+  (var interface interface)
+  (set interface (java_real interface))
+  (if (or (not= (type interface) "table") (> depth 32))
+    (do
+      false)
+    (do
+      (if (= (rawget interface "className") name)
+        (do
+          true)
+        (do
+          (var interfaces (rawget interface "java_interfaces"))
+          (if (not= interfaces nil)
+            (do
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_6]
+                (if (java_is_interface each_jf name (+ depth 1))
+                  (do
+                    (set jf_ret_6 true) (set jf_val_6 true))))))
+          (if jf_ret_6 jf_val_6
+            (do
+            (var parent (getmetatable interface))
+            (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
+(fn java_class_matches [class name]
+  (var jf_ret_8 false)
+  (var jf_val_8 nil)
+  (var class class)
+  (while (and (not jf_ret_8) (= (type class) "table"))
+    (set class (java_real class))
+    (if (= (rawget class "className") name)
+      (do
+        (set jf_ret_8 true) (set jf_val_8 true)))
+    (when (not jf_ret_8)
+      (var implements (rawget class "java_implements"))
+      (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
+        (do
+          (set jf_ret_8 true) (set jf_val_8 true)))
+      (when (not jf_ret_8)
+        (var interfaces (rawget class "java_interfaces"))
+        (if (not= interfaces nil)
+          (do
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_8]
+              (if (java_is_interface each_jf name 0)
+                (do
+                  (set jf_ret_8 true) (set jf_val_8 true))))))
+        (when (not jf_ret_8)
+          (var parent (getmetatable class))
+          (if (not= parent nil)
+            (do
+              (set class parent.__index))
+            (do
+              (var index (rawget class "__index"))
+              (if (not= index class)
+                (do
+                  (set class index))
+                (do
+                  (set class nil)))))))))
+  (if jf_ret_8 jf_val_8
+    (do
+    false)))
+(var java_type_matches (setmetatable {} {"__mode" "k"}))
+(fn java_is [object name]
+  (if (not= (type object) "table")
+    (do
+      false)
+    (do
+      (var class (getmetatable object))
+      (if (not= (type class) "table")
+        (do
+          false)
+        (do
+          (var matches (. java_type_matches class))
+          (if (and matches (. matches name))
+            (do
+              true)
+            (do
+              (if (not (java_class_matches class name))
+                (do
+                  false)
+                (do
+                  (if (not matches)
+                    (do
+                      (set matches {})
+                      (tset java_type_matches class matches)))
+                  (tset matches name true)
+                  true)))))))))
+(fn java_super_init [base self ...]
+  (var init (rawget base "_jinit"))
+  (if (not= init nil)
+    (do
+      (init self ...))
+    (do
+      (if (not= base.new nil)
+        (do
+          (var object (base.new ...))
+          (if (= (type object) "table")
+            (do
+              (each [key value (pairs object)]
+                (if (= (rawget self key) nil)
+                  (do
+                    (tset self key value)))))))))))
+(fn java_overload [class name count test]
+  (var parent (getmetatable class))
+  (var base (and parent parent.__index))
+  (if (or (not= (type base) "table") (= base class))
+    (do
+      (values))
+    (do
+      (var override (rawget class name))
+      (var mangled (.. name (.. "_j" count)))
+      (var typed (fn [self ...]
+      (if (or (= test nil) (test ...))
+        (do
+          (override self ...))
+        (do
+          (var inherited (. base mangled))
+          (if (= inherited nil)
+            (do
+              (var plain (. base name))
+              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+                (do
+                  (set inherited plain)))))
+          (if (or (= inherited nil) (= inherited override))
+            (do
+              (override self ...))
+            (do
+              (inherited self ...)))))))
+      (tset class mangled typed)
+      (var dispatcher (fn [self ...]
+      (if (= (select "#" ...) count)
+        (do
+          (typed self ...))
+        (do
+          (var inherited (. base name))
+          (if (= inherited nil)
+            (do
+              (override self ...))
+            (do
+              (inherited self ...)))))))
+      (tset class name dispatcher)
+      (tset class (.. name "__jdispatcher") dispatcher))))
+(fn java_idiv [a b]
+  (var q (/ a b))
+  (if (< q 0)
+    (do
+      (math.ceil q))
+    (do
+      (math.floor q))))
+(fn java_int [value]
+  (if (= (type value) "string")
+    (do
+      (var (ok code) (pcall utf8.codepoint value))
+      (if (and ok (not= code nil))
+        (do
+          code)
+        (do
+          (or (string.byte value) 0))))
+    (do
+      (if (< value 0)
+        (do
+          (math.tointeger (math.ceil value)))
+        (do
+          (math.tointeger (math.floor value)))))))
+(set GroupLayerManagerListener.__index GroupLayerManagerListener)
+(set GroupLayerManagerListener.className "GroupLayerManagerListener")
+(set GroupLayerManagerListener.javaClassName "org.allbinary.game.layer.identification.GroupLayerManagerListener")
+(setmetatable GroupLayerManagerListener {"__index" LayerManagerEventListener})
+(fn GroupLayerManagerListener._init_fields [self]
+  (set self.logUtil (LogUtil.getInstance))
+  (tset self "list" (BasicArrayListD.new)))
+(fn GroupLayerManagerListener.getInstance []
+  GroupLayerManagerListener.SINGLETON)
+(fn GroupLayerManagerListener._jinit [self]
+  (java_super_init LayerManagerEventListener self)
+  (GroupLayerManagerListener._init_fields self)
+  (: (LayerManagerEventHandler.getInstance) "addListener" self)
+  self)
+(fn GroupLayerManagerListener.new [...]
+  (var self (setmetatable {} GroupLayerManagerListener))
+  (GroupLayerManagerListener._jinit self ...)
+  self)
+(fn GroupLayerManagerListener.clear [self]
+  (var groupList nil)
+  (var size (: (. self "list") "size"))
+  (for [index (- size 1) 0 (- 1)]
+    (set groupList (. (. (. self "list") "objectArray") (+ index 1)))
+    (groupList:clear)))
+(java_overload GroupLayerManagerListener "clear" 0)
+(fn GroupLayerManagerListener.getGroupSizeFromInterface [self groupInterfaceCompositeInterface]
+  (var groupInterfaceArray (groupInterfaceCompositeInterface:getGroupInterface))
+  (self:getGroupSize (. groupInterfaceArray 1)))
+(java_overload GroupLayerManagerListener "getGroupSizeFromInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GroupInterfaceCompositeInterface")))))
+(fn GroupLayerManagerListener.getGroupSize [self groupInterface]
+  (var id (java_int (groupInterface:getGroupId)))
+  (self:getGroupSizeById id))
+(java_overload GroupLayerManagerListener "getGroupSize" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Group")))))
+(fn GroupLayerManagerListener.getList [self groupInterface]
+  (var id (java_int (groupInterface:getGroupId)))
+  (self:getListById id))
+(java_overload GroupLayerManagerListener "getList" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Group")))))
+(fn GroupLayerManagerListener.getListById [self groupId]
+  (var groupList (. (. (. self "list") "objectArray") (+ groupId 1)))
+  groupList)
+(java_overload GroupLayerManagerListener "getListById" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number"))))
+(fn GroupLayerManagerListener.getGroupSizeById [self groupId]
+  (var groupList (. (. (. self "list") "objectArray") (+ groupId 1)))
+  (var size (groupList:size))
+  size)
+(java_overload GroupLayerManagerListener "getGroupSizeById" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number"))))
+(fn GroupLayerManagerListener.areAllOtherGroupsEmpty [self groupInterface]
+  (var jf_ret_35 false)
+  (var jf_val_35 nil)
+  (var id (java_int (groupInterface:getGroupId)))
+  (var size (: (. self "list") "size"))
+  (for [index (- size 1) 0 (- 1) &until jf_ret_35]
+    (if (not (rawequal id index))
+      (do
+        (var groupSize (self:getGroupSizeById index))
+        (if (not (rawequal groupSize 0))
+          (do
+            (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Group Size: ") "appendint" groupSize)) self "areAllOtherGroupsEmpty")
+            (set jf_ret_35 true) (set jf_val_35 false))))))
+  (if jf_ret_35 jf_val_35
+    (do
+    true)))
+(java_overload GroupLayerManagerListener "areAllOtherGroupsEmpty" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Group")))))
+(fn GroupLayerManagerListener.isIdInList [self id excludeGroupList]
+  (var jf_ret_38 false)
+  (var jf_val_38 nil)
+  (var size (excludeGroupList:size))
+  (var groupInterfaceArray nil)
+  (var groupInterface nil)
+  (var groupId 0)
+  (for [index (- size 1) 0 (- 1) &until jf_ret_38]
+    (set groupInterfaceArray (. excludeGroupList.objectArray (+ index 1)))
+    (var size2 (or groupInterfaceArray.n (length groupInterfaceArray)))
+    (for [index2 0 (- size2 1) &until jf_ret_38]
+      (set groupInterface (. groupInterfaceArray (+ index2 1)))
+      (set groupId (java_int (groupInterface:getGroupId)))
+      (if (rawequal groupId id)
+        (do
+          (set jf_ret_38 true) (set jf_val_38 true)))))
+  (if jf_ret_38 jf_val_38
+    (do
+    false)))
+(java_overload GroupLayerManagerListener "isIdInList" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(fn GroupLayerManagerListener.areAllOtherGroupsLessThan [self excludeGroupList maxSize]
+  (var jf_ret_42 false)
+  (var jf_val_42 nil)
+  (var size (: (. self "list") "size"))
+  (for [index (- size 1) 0 (- 1) &until jf_ret_42]
+    (if (not (pick-values 1 (self:isIdInList index excludeGroupList)))
+      (do
+        (var groupSize (self:getGroupSizeById index))
+        (if (>= groupSize maxSize)
+          (do
+            (set jf_ret_42 true) (set jf_val_42 false))))))
+  (if jf_ret_42 jf_val_42
+    (do
+    true)))
+(java_overload GroupLayerManagerListener "areAllOtherGroupsLessThan" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (= (type java_a2) "number"))))
+(fn GroupLayerManagerListener.init [self total]
+  (while (<= (: (. self "list") "size") (+ total 1))
+    (: (. self "list") "add" (BasicArrayListD.new))))
+(java_overload GroupLayerManagerListener "init" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number"))))
+(fn GroupLayerManagerListener.onEvent [self eventObject]
+  (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
+  (values))
+(java_overload GroupLayerManagerListener "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(fn GroupLayerManagerListener.onCreateLayerManagerEvent [self layerManagerEvent]
+  (var layerInterface (layerManagerEvent:getLayerInterface))
+  (var groupInterfaceArray (layerInterface:getGroupInterface))
+  (var size (or groupInterfaceArray.n (length groupInterfaceArray)))
+  (var id 0)
+  (var groupList nil)
+  (for [index 0 (- size 1)]
+    (set id (java_int (: (. groupInterfaceArray (+ index 1)) "getGroupId")))
+    (set groupList (. (. (. self "list") "objectArray") (+ id 1)))
+    (if (rawequal groupList nil)
+      (do
+        (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "id: ") "appendint" id)) self "onCreateLayerManagerEvent")))
+    (if (not (pick-values 1 (groupList:contains layerInterface)))
+      (do
+        (groupList:add layerInterface)))))
+(java_overload GroupLayerManagerListener "onCreateLayerManagerEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManagerEvent")))))
+(fn GroupLayerManagerListener.onDeleteLayerManagerEvent [self layerManagerEvent]
+  (var layerInterface (layerManagerEvent:getLayerInterface))
+  (var groupInterfaceArray (layerInterface:getGroupInterface))
+  (var size (or groupInterfaceArray.n (length groupInterfaceArray)))
+  (var id 0)
+  (var groupList nil)
+  (for [index 0 (- size 1)]
+    (set id (java_int (: (. groupInterfaceArray (+ index 1)) "getGroupId")))
+    (set groupList (. (. (. self "list") "objectArray") (+ id 1)))
+    (groupList:remove layerInterface)))
+(java_overload GroupLayerManagerListener "onDeleteLayerManagerEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManagerEvent")))))
+(fn GroupLayerManagerListener.log [self]
+  (var stringBuffer (StringMaker.new))
+  (var GROUP "Group: ")
+  (var SPACE (. (CommonSeps.getInstance) "SPACE"))
+  (var TOTAL_LABEL (. (CommonLabels.getInstance) "TOTAL_LABEL"))
+  (var size (: (. self "list") "size"))
+  (for [index (- size 1) 0 (- 1)]
+    (var groupList (. (. (. self "list") "objectArray") (+ index 1)))
+    (stringBuffer:append GROUP)
+    (stringBuffer:appendint index)
+    (stringBuffer:append SPACE)
+    (stringBuffer:append TOTAL_LABEL)
+    (stringBuffer:appendint (groupList:size))
+    (stringBuffer:append SPACE))
+  (self.logUtil:putF (tostring stringBuffer) self "log")
+  (values))
+(java_overload GroupLayerManagerListener "log" 0)
+(set GroupLayerManagerListener.SINGLETON (GroupLayerManagerListener.new))
+GroupLayerManagerListener
+
