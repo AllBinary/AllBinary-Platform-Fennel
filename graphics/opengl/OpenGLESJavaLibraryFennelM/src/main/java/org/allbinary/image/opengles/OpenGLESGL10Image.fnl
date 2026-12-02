@@ -380,17 +380,20 @@
       (gl10:glDisable GL10.GL_TEXTURE_2D)
       (set self.openGLESImageDraw self.realOpenGLESImageDraw)
       (: (OpenGLLogUtil.getInstance) "logError" gl10 self)))))
-(java_overload OpenGLESGL10Image "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload OpenGLESGL10Image "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 (fn OpenGLESGL10Image.drawRegion [self gl viewHeight x_src y_src width height x y z]
   (self.openGLESImageDraw:drawRegion gl viewHeight x_src y_src width height x y z)
   (values))
-(java_overload OpenGLESGL10Image "drawRegion" 9 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8 java_a9]
-      (and (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number")) (= (type java_a8) "number")) (= (type java_a9) "number"))))
+(do
+  (java_overload OpenGLESGL10Image "drawRegion" 9 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8 java_a9]
+      (and (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number")) (= (type java_a8) "number")) (= (type java_a9) "number")))))
 (fn OpenGLESGL10Image.draw [self gl x y z]
   (self.openGLESImageDraw:draw gl x y z)
   (values))
-(java_overload OpenGLESGL10Image "draw" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload OpenGLESGL10Image "draw" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 OpenGLESGL10Image
 

@@ -207,8 +207,9 @@
 (set PressStartMenuPaintable.javaClassName "org.allbinary.game.paint.PressStartMenuPaintable")
 (setmetatable PressStartMenuPaintable {"__index" Paintable})
 (set PressStartMenuPaintable.java_implements " UpdateMyFontInterface ")
-(set PressStartMenuPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set PressStartMenuPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn PressStartMenuPaintable._init_fields [self]
   (set self.displayInfo (DisplayInfoSingleton.getInstance))
   (set self.PRESS_START "Press Screen To Start")
@@ -247,8 +248,9 @@
   (set self.beginWidth (// (pick-values 1 (: (graphics:getFont) "stringWidth" self.startString)) (lshift 1 1)))
   (set self.line (+ (* 4 (MyFontProcessor.defaultCharWidth font)) (// (pick-values 1 (font:getHeight)) (lshift 1 1))))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload PressStartMenuPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PressStartMenuPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PressStartMenuPaintable.paint [self graphics]
   (if (self.timeDelayHelper:isTimeTNT)
     (do
@@ -261,12 +263,14 @@
     (do
       (self.myFontProcessor:process graphics)
       (graphics:drawString self.startString (- (self.displayInfo:getLastHalfWidth) self.beginWidth) (- (self.displayInfo:getLastHeight) self.line) self.anchor))))
-(java_overload PressStartMenuPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PressStartMenuPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PressStartMenuPaintable.setFlash [self flash]
   (set self.flash flash))
-(java_overload PressStartMenuPaintable "setFlash" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload PressStartMenuPaintable "setFlash" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn PressStartMenuPaintable.isFlash [self]
   self.flash)
 (java_overload PressStartMenuPaintable "isFlash" 0)

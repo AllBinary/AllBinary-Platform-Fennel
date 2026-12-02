@@ -63,8 +63,9 @@
 (set AllBinaryFlickerAndroidImageRotationAnimationFactory.className "AllBinaryFlickerAndroidImageRotationAnimationFactory")
 (set AllBinaryFlickerAndroidImageRotationAnimationFactory.javaClassName "org.allbinary.animation.image.AllBinaryFlickerAndroidImageRotationAnimationFactory")
 (set AllBinaryFlickerAndroidImageRotationAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set AllBinaryFlickerAndroidImageRotationAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set AllBinaryFlickerAndroidImageRotationAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn AllBinaryFlickerAndroidImageRotationAnimationFactory._init_fields [self]
   (set self.image NullImage.NULL_IMAGE)
   (if (= self.angleIncrement nil)

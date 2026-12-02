@@ -213,16 +213,18 @@
 (fn GameInitializedEvent.setLevel [self level]
   (set self.level level)
   (set self.resourceLoadingLevel (. (ResourceLoadingLevelFactory.getInstance) "LEVEL")))
-(java_overload GameInitializedEvent "setLevel" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameInitializedEvent "setLevel" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameInitializedEvent.getLevel [self]
   self.level)
 (java_overload GameInitializedEvent "getLevel" 0)
 (fn GameInitializedEvent.setResourceLoadingLevel [self resourceLoadingLevel]
   (set self.resourceLoadingLevel resourceLoadingLevel)
   (set self.level (self.resourceLoadingLevel:getLevel)))
-(java_overload GameInitializedEvent "setResourceLoadingLevel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ResourceLoadingLevel")))))
+(do
+  (java_overload GameInitializedEvent "setResourceLoadingLevel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ResourceLoadingLevel"))))))
 (fn GameInitializedEvent.getResourceLoadingLevel [self]
   self.resourceLoadingLevel)
 (java_overload GameInitializedEvent "getResourceLoadingLevel" 0)

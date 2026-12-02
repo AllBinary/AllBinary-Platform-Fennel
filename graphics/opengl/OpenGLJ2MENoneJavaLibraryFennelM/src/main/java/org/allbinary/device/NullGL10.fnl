@@ -53,8 +53,9 @@
 (set NullGL10.className "NullGL10")
 (set NullGL10.javaClassName "org.allbinary.device.NullGL10")
 (set NullGL10.java_implements " GL10 ")
-(set NullGL10.java_interfaces (fn []
-      [GL10]))
+(do
+  (set NullGL10.java_interfaces (fn []
+      [GL10])))
 (fn NullGL10._jinit [self]
   self)
 (fn NullGL10.new []

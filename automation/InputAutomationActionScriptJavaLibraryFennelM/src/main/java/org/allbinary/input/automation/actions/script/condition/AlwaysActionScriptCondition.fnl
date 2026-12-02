@@ -257,8 +257,9 @@
 (set AlwaysActionScriptCondition.javaClassName "org.allbinary.input.automation.actions.script.condition.AlwaysActionScriptCondition")
 (setmetatable AlwaysActionScriptCondition {"__index" BasicProfileActionScriptCondition})
 (set AlwaysActionScriptCondition.java_implements " AlwaysActionScriptConditionInterface ")
-(set AlwaysActionScriptCondition.java_interfaces (fn []
-      [AlwaysActionScriptConditionInterface]))
+(do
+  (set AlwaysActionScriptCondition.java_interfaces (fn []
+      [AlwaysActionScriptConditionInterface])))
 (fn AlwaysActionScriptCondition._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.alwaysActionScriptConditionJPanel nil)
@@ -313,8 +314,9 @@
 (java_overload AlwaysActionScriptCondition "isIsOn" 0)
 (fn AlwaysActionScriptCondition.setIsOn [self isOn]
   (set self.isOn isOn))
-(java_overload AlwaysActionScriptCondition "setIsOn" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload AlwaysActionScriptCondition "setIsOn" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn AlwaysActionScriptCondition.showDialog [self]
   (: (self.alwaysActionScriptConditionJPanel:getAlwaysActionJDialog) "setVisible" true)
   (values))
@@ -329,16 +331,18 @@
   (var node ((java_super BasicProfileActionScriptCondition "toXmlNode" 1) self document))
   (node:appendChild (ModDomHelper.createNodeWithValueNodes document AlwaysActionScriptConditionData.NAME (self:toHashMap)))
   node)
-(java_overload AlwaysActionScriptCondition "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload AlwaysActionScriptCondition "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn AlwaysActionScriptCondition.shouldProcess [self frame]
   (if (self:isIsOn)
     (do
       ((java_super BasicProfileActionScriptCondition "shouldProcess" 1) self frame))
     (do
       false)))
-(java_overload AlwaysActionScriptCondition "shouldProcess" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload AlwaysActionScriptCondition "shouldProcess" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn AlwaysActionScriptCondition.log [self]
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Is On: ") ((. (require "allbinary_java") "to_string") (self:isIsOn))) self "log")
   (values))

@@ -65,8 +65,9 @@
 (set MusicManagerPlayerListener.className "MusicManagerPlayerListener")
 (set MusicManagerPlayerListener.javaClassName "org.allbinary.media.audio.music.MusicManager$MusicManagerPlayerListener")
 (set MusicManagerPlayerListener.java_implements " PlayerListener ")
-(set MusicManagerPlayerListener.java_interfaces (fn []
-      [PlayerListener]))
+(do
+  (set MusicManagerPlayerListener.java_interfaces (fn []
+      [PlayerListener])))
 (set MusicManager.MusicManagerPlayerListener MusicManagerPlayerListener)
 (fn MusicManagerPlayerListener._init_fields [self]
   (if (= self.musicManager nil)

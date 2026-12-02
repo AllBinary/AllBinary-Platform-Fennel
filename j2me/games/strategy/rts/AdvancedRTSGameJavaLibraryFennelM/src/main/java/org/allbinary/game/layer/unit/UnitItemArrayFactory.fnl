@@ -12,9 +12,6 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.layer.unit
-(var jf_ret_1 false)
-(var jf_val_1 nil)
-(var jf_pack_1 nil)
 (var UnitItemArrayFactory {})
 (tset package.loaded "org.allbinary.game.layer.unit.UnitItemArrayFactory" UnitItemArrayFactory)
 (require "java.lang.String")
@@ -84,8 +81,9 @@
 (set UnitItemArrayFactory.className "UnitItemArrayFactory")
 (set UnitItemArrayFactory.javaClassName "org.allbinary.game.layer.unit.UnitItemArrayFactory")
 (set UnitItemArrayFactory.java_implements " ItemArraySingletonFactoryInterface ")
-(set UnitItemArrayFactory.java_interfaces (fn []
-      [ItemArraySingletonFactoryInterface]))
+(do
+  (set UnitItemArrayFactory.java_interfaces (fn []
+      [ItemArraySingletonFactoryInterface])))
 (fn UnitItemArrayFactory._init_fields [self]
   (set self.commonSeps (CommonSeps.getInstance))
   (set self.basicColor (. (BasicColorFactory.getInstance) "WHITE"))
@@ -117,13 +115,13 @@
 (fn UnitItemArrayFactory.getResources [self]
   self.resources)
 (fn UnitItemArrayFactory.indexOf [self basicGameResources]
-  (var jf_ret_19 false)
-  (var jf_val_19 nil)
-  (for [index (- (or self.resources.n (length self.resources)) 1) 0 (- 1) &until jf_ret_19]
+  (var jf_ret_20 false)
+  (var jf_val_20 nil)
+  (for [index (- (or self.resources.n (length self.resources)) 1) 0 (- 1) &until jf_ret_20]
     (if (rawequal (. self.resources (+ index 1)) basicGameResources)
       (do
-        (set jf_ret_19 true) (set jf_val_19 index))))
-  (if jf_ret_19 jf_val_19
+        (set jf_ret_20 true) (set jf_val_20 index))))
+  (if jf_ret_20 jf_val_20
     (do
     (- 1))))
 (set UnitItemArrayFactory.ITEMS (. (CustomItemUtil.getInstance) "CUSTOM_ITEM_ARRAY"))

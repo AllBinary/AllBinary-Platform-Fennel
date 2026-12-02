@@ -277,8 +277,9 @@
 (set KeyboardActionScriptInput.javaClassName "org.allbinary.input.automation.actions.script.condition.processors.input.KeyboardActionScriptInput")
 (setmetatable KeyboardActionScriptInput {"__index" BasicProfileActionScriptInput})
 (set KeyboardActionScriptInput.java_implements " KeyboardActionScriptInputInterface ")
-(set KeyboardActionScriptInput.java_interfaces (fn []
-      [KeyboardActionScriptInputInterface]))
+(do
+  (set KeyboardActionScriptInput.java_interfaces (fn []
+      [KeyboardActionScriptInputInterface])))
 (fn KeyboardActionScriptInput._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.keyArray [(KeySingletonFactory.getInstance 48)])
@@ -358,22 +359,25 @@
 (java_overload KeyboardActionScriptInput "getDelayBetweenKeys" 0)
 (fn KeyboardActionScriptInput.setDelayBetweenKeys [self delayBetweenKeys]
   (set self.delayBetweenKeys delayBetweenKeys))
-(java_overload KeyboardActionScriptInput "setDelayBetweenKeys" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload KeyboardActionScriptInput "setDelayBetweenKeys" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn KeyboardActionScriptInput.isPress [self]
   self.press)
 (java_overload KeyboardActionScriptInput "isPress" 0)
 (fn KeyboardActionScriptInput.setPress [self press]
   (set self.press press))
-(java_overload KeyboardActionScriptInput "setPress" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload KeyboardActionScriptInput "setPress" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn KeyboardActionScriptInput.isRelease [self]
   self.release)
 (java_overload KeyboardActionScriptInput "isRelease" 0)
 (fn KeyboardActionScriptInput.setRelease [self release]
   (set self.release release))
-(java_overload KeyboardActionScriptInput "setRelease" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload KeyboardActionScriptInput "setRelease" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn KeyboardActionScriptInput.isNormal [self]
   (and (self:isRelease) (self:isPress)))
 (java_overload KeyboardActionScriptInput "isNormal" 0)
@@ -390,8 +394,9 @@
     (do
       (self.logUtil:putF (+ (. (CommonLabels.getInstance) "START") (or keyArray.n (length keyArray))) self "setKeyArray")))
   (set self.keyArray keyArray))
-(java_overload KeyboardActionScriptInput "setKeyArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload KeyboardActionScriptInput "setKeyArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn KeyboardActionScriptInput.showDialog [self]
   (: (self.keyboardActionScriptInputJPanel:getKeyActionJDialog) "setVisible" true)
   (values))
@@ -404,8 +409,9 @@
   (var integerArray (self:integerArrayValue text))
   (self:setKeyArray integerArray)
   (values))
-(java_overload KeyboardActionScriptInput "setText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload KeyboardActionScriptInput "setText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn KeyboardActionScriptInput.getText [integerArray]
   (var index 0)
   (var stringBuffer (StringMaker.new))
@@ -444,8 +450,9 @@
     (set jf_go_continue_N69468 false))
   (var integerArray (vector:toArrayType (java_new_array nil (vector:size))))
   integerArray)
-(java_overload KeyboardActionScriptInput "integerArrayValue" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload KeyboardActionScriptInput "integerArrayValue" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn KeyboardActionScriptInput.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
   (for [index 0 (- (or (. (self:getKeyArray) "n") (length (self:getKeyArray))) 1)]
@@ -460,13 +467,15 @@
   (var node ((java_super BasicProfileActionScriptInput "toXmlNode" 1) self document))
   (node:appendChild (ModDomHelper.createNodeWithValueNodes document KeyboardActionScriptInputData.NAME (self:toHashMap)))
   node)
-(java_overload KeyboardActionScriptInput "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload KeyboardActionScriptInput "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn KeyboardActionScriptInput.process [self frame]
   (KeyboardInputAutomationProcessor.process self)
   (values))
-(java_overload KeyboardActionScriptInput "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload KeyboardActionScriptInput "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn KeyboardActionScriptInput.log [self]
   (self.logUtil:putF (tostring self) self "log")
   (values))
@@ -484,8 +493,9 @@
   (stringBuffer:appendint (self:getDelayBetweenKeys))
   (tostring stringBuffer))
 (java_overload KeyboardActionScriptInput "toString" 0)
-(set KeyboardActionScriptInput.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set KeyboardActionScriptInput.__tostring (fn [self]
+      (self:toString))))
 (set KeyboardActionScriptInput.NAME "Keyboard")
 KeyboardActionScriptInput
 

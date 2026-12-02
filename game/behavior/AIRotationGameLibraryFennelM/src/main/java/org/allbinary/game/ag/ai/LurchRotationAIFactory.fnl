@@ -58,8 +58,9 @@
 (set LurchRotationAIFactory.className "LurchRotationAIFactory")
 (set LurchRotationAIFactory.javaClassName "org.allbinary.game.ag.ai.LurchRotationAIFactory")
 (set LurchRotationAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set LurchRotationAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set LurchRotationAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn LurchRotationAIFactory._jinit [self]
   self)
 (fn LurchRotationAIFactory.new []

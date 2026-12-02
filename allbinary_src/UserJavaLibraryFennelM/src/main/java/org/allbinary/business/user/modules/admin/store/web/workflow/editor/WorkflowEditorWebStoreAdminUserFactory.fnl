@@ -143,8 +143,9 @@
 (set WorkflowEditorWebStoreAdminUserFactory.className "WorkflowEditorWebStoreAdminUserFactory")
 (set WorkflowEditorWebStoreAdminUserFactory.javaClassName "org.allbinary.business.user.modules.admin.store.web.workflow.editor.WorkflowEditorWebStoreAdminUserFactory")
 (set WorkflowEditorWebStoreAdminUserFactory.java_implements " UserFactoryInterface ")
-(set WorkflowEditorWebStoreAdminUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set WorkflowEditorWebStoreAdminUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn WorkflowEditorWebStoreAdminUserFactory._jinit [self]
   self)
 (fn WorkflowEditorWebStoreAdminUserFactory.new [...]

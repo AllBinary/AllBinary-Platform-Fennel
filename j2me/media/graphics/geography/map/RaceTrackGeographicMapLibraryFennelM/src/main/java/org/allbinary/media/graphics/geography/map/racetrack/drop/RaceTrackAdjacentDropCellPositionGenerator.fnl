@@ -300,17 +300,19 @@
           (set nonRoadGeographicMapCellPosition geographicMapCellPosition)
           (set jf_brk_29 true)))))
   nonRoadGeographicMapCellPosition)
-(java_overload RaceTrackAdjacentDropCellPositionGenerator "getFirstNonRoadAdjacentCellPosition" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload RaceTrackAdjacentDropCellPositionGenerator "getFirstNonRoadAdjacentCellPosition" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn RaceTrackAdjacentDropCellPositionGenerator.update [self allBinaryGameLayerManager geographicMapInterface]
   (self.hashtable:put AllBinaryGameLayerManager.ID allBinaryGameLayerManager)
   ((java_super RaceTrackDropCellPositionGenerator "update" 2) self allBinaryGameLayerManager geographicMapInterface)
   (values))
-(java_overload RaceTrackAdjacentDropCellPositionGenerator "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicGeographicMap")))))
+(do
+  (java_overload RaceTrackAdjacentDropCellPositionGenerator "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicGeographicMap"))))))
 (fn RaceTrackAdjacentDropCellPositionGenerator.drop [self allBinaryLayerManager index]
-  (var jf_ret_34 false)
-  (var jf_val_34 nil)
+  (var jf_ret_36 false)
+  (var jf_val_36 nil)
   (var geographicMapCellPosition (: (. self "list") "get" index))
   (var randomGeographicMapCellPosition (self:getFirstNonRoadAdjacentCellPosition (geographicMapCellPosition:getColumn) (geographicMapCellPosition:getRow)))
   (if (rawequal randomGeographicMapCellPosition nil)
@@ -341,21 +343,22 @@
               (var geographicMapCellType nil)
               (do
                 (var index2 (list_jf:size))
-                (while (and (not jf_ret_34) (>= ((fn []
+                (while (and (not jf_ret_36) (>= ((fn []
       (set index2 (- index2 1))
       index2)) 0))
                   (set geographicMapCellType (self.raceTrackGeographicMap:getCellTypeAt (list_jf:get index2)))
                   (if (self.raceTrackGeographicMapCellTypeFactory:isPath geographicMapCellType)
                     (do
-                      (set jf_ret_34 true)))))
-              (if jf_ret_34 jf_val_34
+                      (set jf_ret_36 true)))))
+              (if jf_ret_36 jf_val_36
                 (do
                 (dropCellPositionHistory:addAll list_jf layerInterface)
                 (allBinaryLayerManager:append layerInterface)
                 (values))))))
         (values)))))
-(java_overload RaceTrackAdjacentDropCellPositionGenerator "drop" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number"))))
+(do
+  (java_overload RaceTrackAdjacentDropCellPositionGenerator "drop" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number")))))
 (set RaceTrackAdjacentDropCellPositionGenerator.SINGLETON (RaceTrackAdjacentDropCellPositionGenerator.new))
 RaceTrackAdjacentDropCellPositionGenerator
 

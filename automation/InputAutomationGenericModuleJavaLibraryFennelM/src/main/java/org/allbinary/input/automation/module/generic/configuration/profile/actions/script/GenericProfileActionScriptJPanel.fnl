@@ -231,8 +231,9 @@
 (set GenericProfileActionScriptJPanel.javaClassName "org.allbinary.input.automation.module.generic.configuration.profile.actions.script.GenericProfileActionScriptJPanel")
 (setmetatable GenericProfileActionScriptJPanel {"__index" JPanel})
 (set GenericProfileActionScriptJPanel.java_implements " JTreeInterface ")
-(set GenericProfileActionScriptJPanel.java_interfaces (fn []
-      [JTreeInterface]))
+(do
+  (set GenericProfileActionScriptJPanel.java_interfaces (fn []
+      [JTreeInterface])))
 (fn GenericProfileActionScriptJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -268,15 +269,17 @@
 (java_overload GenericProfileActionScriptJPanel "getGenericProfileActionScript" 0)
 (fn GenericProfileActionScriptJPanel.setGenericProfileActionScript [self genericProfileActionScript]
   (set self.genericProfileActionScript genericProfileActionScript))
-(java_overload GenericProfileActionScriptJPanel "setGenericProfileActionScript" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActionScript")))))
+(do
+  (java_overload GenericProfileActionScriptJPanel "setGenericProfileActionScript" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActionScript"))))))
 (fn GenericProfileActionScriptJPanel.getActionScriptJTree [self]
   self.actionScriptJTree)
 (java_overload GenericProfileActionScriptJPanel "getActionScriptJTree" 0)
 (fn GenericProfileActionScriptJPanel.setActionScriptJTree [self actionScriptJTree]
   (set self.actionScriptJTree actionScriptJTree))
-(java_overload GenericProfileActionScriptJPanel "setActionScriptJTree" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JTree")))))
+(do
+  (java_overload GenericProfileActionScriptJPanel "setActionScriptJTree" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JTree"))))))
 (fn GenericProfileActionScriptJPanel.initComponents [self]
   (set self.jScrollPane1 (JScrollPane.new))
   (set self.actionScriptJTree (JTree.new))
@@ -313,10 +316,12 @@
               (var customTreeNodeInterface anyType)
               (var jPopupMenu (customTreeNodeInterface:getJPopupMenu))
               (jPopupMenu:show (evt:getSource) (evt:getX) (evt:getY)))))))))
-(java_overload GenericProfileActionScriptJPanel "actionScriptJTreeMouseReleased" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload GenericProfileActionScriptJPanel "actionScriptJTreeMouseReleased" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn GenericProfileActionScriptJPanel.actionScriptJTreeMouseClicked [self evt] nil)
-(java_overload GenericProfileActionScriptJPanel "actionScriptJTreeMouseClicked" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload GenericProfileActionScriptJPanel "actionScriptJTreeMouseClicked" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 GenericProfileActionScriptJPanel
 

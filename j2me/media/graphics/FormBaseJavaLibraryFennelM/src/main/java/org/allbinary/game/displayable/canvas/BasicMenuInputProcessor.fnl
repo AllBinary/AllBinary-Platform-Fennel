@@ -203,8 +203,9 @@
 (set BasicMenuInputProcessor.javaClassName "org.allbinary.game.displayable.canvas.BasicMenuInputProcessor")
 (setmetatable BasicMenuInputProcessor {"__index" PlayerGameInput})
 (set BasicMenuInputProcessor.java_implements " BaseMotionGestureEventListener ")
-(set BasicMenuInputProcessor.java_interfaces (fn []
-      [BaseMotionGestureEventListener]))
+(do
+  (set BasicMenuInputProcessor.java_interfaces (fn []
+      [BaseMotionGestureEventListener])))
 (fn BasicMenuInputProcessor._init_fields [self]
   (set self.motionGestureEventList (BasicArrayListD.new))
   (set self.canvas NullCanvas.NULL_CANVAS))
@@ -220,15 +221,18 @@
 (fn BasicMenuInputProcessor.onMotionGestureEvent [self motionGestureEvent]
   (self.motionGestureEventList:add motionGestureEvent)
   (values))
-(java_overload BasicMenuInputProcessor "onMotionGestureEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent")))))
+(do
+  (java_overload BasicMenuInputProcessor "onMotionGestureEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent"))))))
 (fn BasicMenuInputProcessor.onScrolledMotionGestureEvent [self motionGestureEvent] nil)
-(java_overload BasicMenuInputProcessor "onScrolledMotionGestureEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent")))))
+(do
+  (java_overload BasicMenuInputProcessor "onScrolledMotionGestureEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent"))))))
 (fn BasicMenuInputProcessor.setCanvas [self canvas]
   (set self.canvas canvas))
-(java_overload BasicMenuInputProcessor "setCanvas" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvas")))))
+(do
+  (java_overload BasicMenuInputProcessor "setCanvas" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvas"))))))
 (fn BasicMenuInputProcessor.getCanvas [self]
   self.canvas)
 (java_overload BasicMenuInputProcessor "getCanvas" 0)

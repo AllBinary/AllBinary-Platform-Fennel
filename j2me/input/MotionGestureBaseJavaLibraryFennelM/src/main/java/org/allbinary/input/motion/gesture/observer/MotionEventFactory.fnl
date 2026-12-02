@@ -59,8 +59,9 @@
 (set MotionEventFactory.className "MotionEventFactory")
 (set MotionEventFactory.javaClassName "org.allbinary.input.motion.gesture.observer.MotionEventFactory")
 (set MotionEventFactory.java_implements " AllBinaryEventObjectFactoryInterface ")
-(set MotionEventFactory.java_interfaces (fn []
-      [AllBinaryEventObjectFactoryInterface]))
+(do
+  (set MotionEventFactory.java_interfaces (fn []
+      [AllBinaryEventObjectFactoryInterface])))
 (fn MotionEventFactory._init_fields [self]
   (if (= self.source nil)
     (do

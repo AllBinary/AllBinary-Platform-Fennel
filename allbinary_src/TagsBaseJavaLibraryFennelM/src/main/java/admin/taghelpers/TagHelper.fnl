@@ -54,8 +54,9 @@
 (set TagHelper.className "TagHelper")
 (set TagHelper.javaClassName "admin.taghelpers.TagHelper")
 (set TagHelper.java_implements " TagHelperInterface ")
-(set TagHelper.java_interfaces (fn []
-      [TagHelperInterface]))
+(do
+  (set TagHelper.java_interfaces (fn []
+      [TagHelperInterface])))
 (fn TagHelper._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance)))
 (fn TagHelper._jinit [self]

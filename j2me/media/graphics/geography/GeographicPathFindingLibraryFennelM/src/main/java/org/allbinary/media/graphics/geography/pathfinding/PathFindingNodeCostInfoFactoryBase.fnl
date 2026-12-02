@@ -76,8 +76,9 @@
 (set PathFindingNodeCostInfoFactoryBase.className "PathFindingNodeCostInfoFactoryBase")
 (set PathFindingNodeCostInfoFactoryBase.javaClassName "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactoryBase")
 (set PathFindingNodeCostInfoFactoryBase.java_implements " PathFindingNodeCostInfoFactoryBaseInterface ")
-(set PathFindingNodeCostInfoFactoryBase.java_interfaces (fn []
-      [PathFindingNodeCostInfoFactoryBaseInterface]))
+(do
+  (set PathFindingNodeCostInfoFactoryBase.java_interfaces (fn []
+      [PathFindingNodeCostInfoFactoryBaseInterface])))
 (fn PathFindingNodeCostInfoFactoryBase._jinit [self]
   self)
 (fn PathFindingNodeCostInfoFactoryBase.new []

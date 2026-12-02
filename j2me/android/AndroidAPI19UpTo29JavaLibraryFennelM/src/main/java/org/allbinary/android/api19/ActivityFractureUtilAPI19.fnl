@@ -209,8 +209,9 @@
   (var visibility (bor (bor View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) View.SYSTEM_UI_FLAG_FULLSCREEN))
   (decorView:setSystemUiVisibility visibility)
   (values))
-(java_overload ActivityFractureUtilAPI19 "setFullScreen" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Activity")))))
+(do
+  (java_overload ActivityFractureUtilAPI19 "setFullScreen" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))))))
 (set ActivityFractureUtilAPI19.instance19 (ActivityFractureUtilAPI19.new))
 ActivityFractureUtilAPI19
 

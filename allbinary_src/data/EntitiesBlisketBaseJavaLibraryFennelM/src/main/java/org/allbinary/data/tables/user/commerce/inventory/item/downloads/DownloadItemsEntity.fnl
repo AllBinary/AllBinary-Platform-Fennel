@@ -238,8 +238,9 @@
 (set DownloadItemsEntity.javaClassName "org.allbinary.data.tables.user.commerce.inventory.item.downloads.DownloadItemsEntity")
 (setmetatable DownloadItemsEntity {"__index" AbSqlBean})
 (set DownloadItemsEntity.java_implements " DownloadItemsEntityInterface ")
-(set DownloadItemsEntity.java_interfaces (fn []
-      [DownloadItemsEntityInterface]))
+(do
+  (set DownloadItemsEntity.java_interfaces (fn []
+      [DownloadItemsEntityInterface])))
 (fn DownloadItemsEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicItemData (BasicItemData.getInstance))
@@ -268,8 +269,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload DownloadItemsEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload DownloadItemsEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn DownloadItemsEntity.delete [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "deleteWhere" 2) self DownloadItemData.ID value)
@@ -285,13 +287,15 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload DownloadItemsEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload DownloadItemsEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn DownloadItemsEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self DownloadItemData.ID (updatedValues:get DownloadItemData.ID) updatedValues)
   (values))
-(java_overload DownloadItemsEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload DownloadItemsEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn DownloadItemsEntity.getForItem_j1 [self id]
   (var returnVector (BasicArrayListD.new))
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))

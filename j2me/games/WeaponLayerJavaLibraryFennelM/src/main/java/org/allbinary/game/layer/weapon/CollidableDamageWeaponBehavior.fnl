@@ -253,29 +253,32 @@
   (self:setCollided false)
   (self.collisionHelper:setOwnerLayerInterface sourceLayerInterface)
   (values))
-(java_overload CollidableDamageWeaponBehavior "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload CollidableDamageWeaponBehavior "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (fn CollidableDamageWeaponBehavior.isCollision [self ownerLayer collisionLayer]
-  (var jf_ret_26 false)
-  (var jf_pack_26 nil)
+  (var jf_ret_27 false)
+  (var jf_pack_27 nil)
   (if (self.collisionHelper:isCollidable collisionLayer)
     (do
       (if (not (rawequal (. (ownerLayer:getGroupInterface) 1) (. (collisionLayer:getGroupInterface) 1)))
         (do
-          (set jf_ret_26 true) (set jf_pack_26 (table.pack ((java_super CollidableDestroyableDamageableBehavior "isCollision" 2) self ownerLayer collisionLayer)))))))
-  (if jf_ret_26 (if jf_pack_26 (table.unpack jf_pack_26 1 jf_pack_26.n))
+          (set jf_ret_27 true) (set jf_pack_27 (table.pack ((java_super CollidableDestroyableDamageableBehavior "isCollision" 2) self ownerLayer collisionLayer)))))))
+  (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
     (do
     false)))
-(java_overload CollidableDamageWeaponBehavior "isCollision" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableDamageWeaponBehavior "isCollision" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableDamageWeaponBehavior.collide [self ownerLayer collisionLayer]
   ((java_super CollidableDestroyableDamageableBehavior "collide" 2) self ownerLayer collisionLayer)
   (set self.collided true))
-(java_overload CollidableDamageWeaponBehavior "collide" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableDamageWeaponBehavior "collide" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableDamageWeaponBehavior.isCollisionInterface [self ownerLayer collidableInterfaceCompositeInterface]
-  (var jf_ret_30 false)
-  (var jf_val_30 nil)
+  (var jf_ret_33 false)
+  (var jf_val_33 nil)
   (if (self.collisionHelper:isCollidable collidableInterfaceCompositeInterface)
     (do
       (var layerInterface collidableInterfaceCompositeInterface)
@@ -283,27 +286,31 @@
         (do
           (if (self.layerCollisionUtil:isCollision ownerLayer layerInterface)
             (do
-              (set jf_ret_30 true) (set jf_val_30 true)))))))
-  (if jf_ret_30 jf_val_30
+              (set jf_ret_33 true) (set jf_val_33 true)))))))
+  (if jf_ret_33 jf_val_33
     (do
     false)))
-(java_overload CollidableDamageWeaponBehavior "isCollisionInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableDamageWeaponBehavior "isCollisionInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 (fn CollidableDamageWeaponBehavior.collideInterface [self ownerLayer collidableInterfaceCompositeInterface]
   (self.damageUtil:process ownerLayer collidableInterfaceCompositeInterface)
   (set self.collided true))
-(java_overload CollidableDamageWeaponBehavior "collideInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableDamageWeaponBehavior "collideInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 (fn CollidableDamageWeaponBehavior.getCollisionTypeWith [self layerInterface]
   (. (CollisionTypeFactory.getInstance) "COLLISION"))
-(java_overload CollidableDamageWeaponBehavior "getCollisionTypeWith" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload CollidableDamageWeaponBehavior "getCollisionTypeWith" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (fn CollidableDamageWeaponBehavior.isCollided [self]
   self.collided)
 (java_overload CollidableDamageWeaponBehavior "isCollided" 0)
 (fn CollidableDamageWeaponBehavior.setCollided [self collided]
   (set self.collided collided))
-(java_overload CollidableDamageWeaponBehavior "setCollided" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload CollidableDamageWeaponBehavior "setCollided" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 CollidableDamageWeaponBehavior
 

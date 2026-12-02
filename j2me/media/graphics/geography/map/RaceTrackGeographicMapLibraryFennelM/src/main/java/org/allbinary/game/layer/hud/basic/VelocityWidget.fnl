@@ -269,16 +269,18 @@
   ((java_super BasicHud "updateMeasurement" 1) self graphics)
   (set self.offset (+ (MyFontProcessor.defaultStringWidth font (self.primitiveLongUtil:getMaxDigits)) (MyFontProcessor.defaultStringWidth font 2)))
   (set self.offset2 (- (- self.offset (MyFontProcessor.defaultStringWidth font self.totalDigits)) (MyFontProcessor.defaultStringWidth font 2))))
-(java_overload VelocityWidget "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload VelocityWidget "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn VelocityWidget.get [self]
   self.velocity)
 (java_overload VelocityWidget "get" 0)
 (fn VelocityWidget.add [self value]
   (: self "set" (+ self.velocity value))
   (values))
-(java_overload VelocityWidget "add" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityWidget "add" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (tset VelocityWidget "set" (fn [self value]
   (var lastVelocity self.velocity)
   (set self.velocity value)
@@ -294,17 +296,20 @@
         (do
           (set self.totalDigits (self.primitiveLongUtil:getCurrentTotalDigits))))
       (set self.myFontProcessor self.updateMyFontProcessor)))))
-(java_overload VelocityWidget "set" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityWidget "set" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityWidget.reduce [self value]
   (: self "set" (- self.velocity value))
   (values))
-(java_overload VelocityWidget "reduce" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityWidget "reduce" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityWidget.paint [self graphics]
   ((java_super BasicHud "paintDXY" 9) self graphics self.string_ 0 self.totalDigits self.KILOMETERS_PER_HOUR_STR 0 self.totalChars self.offset2 self.offset)
   (values))
-(java_overload VelocityWidget "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload VelocityWidget "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 VelocityWidget
 

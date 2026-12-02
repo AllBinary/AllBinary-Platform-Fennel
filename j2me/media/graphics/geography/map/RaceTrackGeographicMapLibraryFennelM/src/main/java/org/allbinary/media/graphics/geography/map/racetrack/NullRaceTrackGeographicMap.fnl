@@ -83,8 +83,9 @@
 (set NullRaceTrackGeographicMap.className "NullRaceTrackGeographicMap")
 (set NullRaceTrackGeographicMap.javaClassName "org.allbinary.media.graphics.geography.map.racetrack.NullRaceTrackGeographicMap")
 (set NullRaceTrackGeographicMap.java_implements " RaceTrackGeographicMapInterface ")
-(set NullRaceTrackGeographicMap.java_interfaces (fn []
-      [RaceTrackGeographicMapInterface]))
+(do
+  (set NullRaceTrackGeographicMap.java_interfaces (fn []
+      [RaceTrackGeographicMapInterface])))
 (fn NullRaceTrackGeographicMap._jinit [self]
   self)
 (fn NullRaceTrackGeographicMap.new []

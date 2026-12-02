@@ -197,8 +197,9 @@
 (set CustomTransformInfo.javaClassName "org.allbinary.logic.visual.transform.info.CustomTransformInfo")
 (setmetatable CustomTransformInfo {"__index" TransformInfo})
 (set CustomTransformInfo.java_implements " TransformInfoInterface ")
-(set CustomTransformInfo.java_interfaces (fn []
-      [TransformInfoInterface]))
+(do
+  (set CustomTransformInfo.java_interfaces (fn []
+      [TransformInfoInterface])))
 (fn CustomTransformInfo._jinit [self outputTypeName inputOutputTypeName inputOutputTypeFile name objectFileName objectConfigFileName templateFileName dataFileName]
   (java_super_init TransformInfo self)
   self)

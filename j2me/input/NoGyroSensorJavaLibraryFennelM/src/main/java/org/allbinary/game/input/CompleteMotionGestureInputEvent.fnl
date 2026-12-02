@@ -202,8 +202,9 @@
 (set CompleteMotionGestureInputEvent.javaClassName "org.allbinary.game.input.CompleteMotionGestureInputEvent")
 (setmetatable CompleteMotionGestureInputEvent {"__index" AllBinaryEventObject})
 (set CompleteMotionGestureInputEvent.java_implements " CompleteMotionGestureInputInterface ")
-(set CompleteMotionGestureInputEvent.java_interfaces (fn []
-      [CompleteMotionGestureInputInterface]))
+(do
+  (set CompleteMotionGestureInputEvent.java_interfaces (fn []
+      [CompleteMotionGestureInputInterface])))
 (fn CompleteMotionGestureInputEvent._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.name_f (. (StringUtil.getInstance) "EMPTY_STRING"))
@@ -230,15 +231,17 @@
   self)
 (fn CompleteMotionGestureInputEvent.setName [self name]
   (set self.name_f name))
-(java_overload CompleteMotionGestureInputEvent "setName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload CompleteMotionGestureInputEvent "setName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn CompleteMotionGestureInputEvent.getName [self]
   self.name_f)
 (java_overload CompleteMotionGestureInputEvent "getName" 0)
 (fn CompleteMotionGestureInputEvent.setMotionGestureInput [self motionGestureInput]
   (set self.motionGestureInput motionGestureInput))
-(java_overload CompleteMotionGestureInputEvent "setMotionGestureInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureInput")))))
+(do
+  (java_overload CompleteMotionGestureInputEvent "setMotionGestureInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureInput"))))))
 (fn CompleteMotionGestureInputEvent.getMotionGestureInput [self]
   self.motionGestureInput)
 (java_overload CompleteMotionGestureInputEvent "getMotionGestureInput" 0)

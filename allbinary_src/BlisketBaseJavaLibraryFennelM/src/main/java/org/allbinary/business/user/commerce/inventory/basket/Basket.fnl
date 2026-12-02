@@ -62,8 +62,9 @@
 (set Basket.className "Basket")
 (set Basket.javaClassName "org.allbinary.business.user.commerce.inventory.basket.Basket")
 (set Basket.java_implements " BasketInterface Serializable ")
-(set Basket.java_interfaces (fn []
-      [BasketInterface Serializable]))
+(do
+  (set Basket.java_interfaces (fn []
+      [BasketInterface Serializable])))
 (fn Basket._init_fields [self]
   (set self.items (: (StdUtil.getInstance) "createHashMap")))
 (fn Basket._jinit [self]

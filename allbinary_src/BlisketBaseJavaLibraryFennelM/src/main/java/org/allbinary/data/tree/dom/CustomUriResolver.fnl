@@ -90,8 +90,9 @@
 (set CustomUriResolver.className "CustomUriResolver")
 (set CustomUriResolver.javaClassName "org.allbinary.data.tree.dom.CustomUriResolver")
 (set CustomUriResolver.java_implements " URIResolver ")
-(set CustomUriResolver.java_interfaces (fn []
-      [URIResolver]))
+(do
+  (set CustomUriResolver.java_interfaces (fn []
+      [URIResolver])))
 (fn CustomUriResolver._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.uriResolverStrings (URIResolverStrings.getInstance))
@@ -146,7 +147,8 @@
     (values)))
 (fn CustomUriResolver.toString [self]
   self.path)
-(set CustomUriResolver.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CustomUriResolver.__tostring (fn [self]
+      (self:toString))))
 CustomUriResolver
 

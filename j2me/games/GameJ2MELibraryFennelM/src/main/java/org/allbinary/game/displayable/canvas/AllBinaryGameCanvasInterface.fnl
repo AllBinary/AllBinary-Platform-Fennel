@@ -54,8 +54,9 @@
 (set AllBinaryGameCanvasInterface.className "AllBinaryGameCanvasInterface")
 (set AllBinaryGameCanvasInterface.javaClassName "org.allbinary.game.displayable.canvas.AllBinaryGameCanvasInterface")
 (setmetatable AllBinaryGameCanvasInterface {"__index" DisplayableInterface})
-(set AllBinaryGameCanvasInterface.java_interfaces (fn []
-      [DisplayableInterface]))
+(do
+  (set AllBinaryGameCanvasInterface.java_interfaces (fn []
+      [DisplayableInterface])))
 (fn AllBinaryGameCanvasInterface.getLayerManager [self]
   (error "abstract method getLayerManager")
   (values))

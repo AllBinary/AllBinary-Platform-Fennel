@@ -56,8 +56,9 @@
 (set NullCompleteMotionGestureReceiver.className "NullCompleteMotionGestureReceiver")
 (set NullCompleteMotionGestureReceiver.javaClassName "org.allbinary.input.motion.gesture.observer.NullCompleteMotionGestureReceiver")
 (set NullCompleteMotionGestureReceiver.java_implements " CompleteMotionGestureListenerInterface ")
-(set NullCompleteMotionGestureReceiver.java_interfaces (fn []
-      [CompleteMotionGestureListenerInterface]))
+(do
+  (set NullCompleteMotionGestureReceiver.java_interfaces (fn []
+      [CompleteMotionGestureListenerInterface])))
 (fn NullCompleteMotionGestureReceiver._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn NullCompleteMotionGestureReceiver._jinit [self]

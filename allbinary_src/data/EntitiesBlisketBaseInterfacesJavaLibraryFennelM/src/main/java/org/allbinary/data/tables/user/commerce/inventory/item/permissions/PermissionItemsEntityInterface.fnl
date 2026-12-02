@@ -56,8 +56,9 @@
 (set PermissionItemsEntityInterface.className "PermissionItemsEntityInterface")
 (set PermissionItemsEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.inventory.item.permissions.PermissionItemsEntityInterface")
 (setmetatable PermissionItemsEntityInterface {"__index" BasicDataTableInterface})
-(set PermissionItemsEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set PermissionItemsEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn PermissionItemsEntityInterface.delete [self value]
   (error "abstract method delete")
   (values))

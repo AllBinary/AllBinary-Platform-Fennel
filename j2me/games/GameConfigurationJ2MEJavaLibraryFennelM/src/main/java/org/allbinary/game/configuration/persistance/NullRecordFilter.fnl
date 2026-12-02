@@ -53,8 +53,9 @@
 (set NullRecordFilter.className "NullRecordFilter")
 (set NullRecordFilter.javaClassName "org.allbinary.game.configuration.persistance.NullRecordFilter")
 (set NullRecordFilter.java_implements " RecordFilter ")
-(set NullRecordFilter.java_interfaces (fn []
-      [RecordFilter]))
+(do
+  (set NullRecordFilter.java_interfaces (fn []
+      [RecordFilter])))
 (fn NullRecordFilter._jinit [self]
   self)
 (fn NullRecordFilter.new []

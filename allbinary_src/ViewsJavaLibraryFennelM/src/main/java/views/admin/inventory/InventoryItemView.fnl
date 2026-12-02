@@ -252,8 +252,9 @@
 (set InventoryItemView.javaClassName "views.admin.inventory.InventoryItemView")
 (setmetatable InventoryItemView {"__index" HttpStoreComponentView})
 (set InventoryItemView.java_implements " RequestMapInterface ")
-(set InventoryItemView.java_interfaces (fn []
-      [RequestMapInterface]))
+(do
+  (set InventoryItemView.java_interfaces (fn []
+      [RequestMapInterface])))
 (fn InventoryItemView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicItemData (BasicItemData.getInstance))
@@ -374,8 +375,9 @@
 (java_overload InventoryItemView "processImageFiles" 0)
 (fn InventoryItemView.setRequestHashMap [self requestHashMap]
   (set self.requestHashMap requestHashMap))
-(java_overload InventoryItemView "setRequestHashMap" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload InventoryItemView "setRequestHashMap" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn InventoryItemView.getRequestHashMap [self]
   self.requestHashMap)
 (java_overload InventoryItemView "getRequestHashMap" 0)

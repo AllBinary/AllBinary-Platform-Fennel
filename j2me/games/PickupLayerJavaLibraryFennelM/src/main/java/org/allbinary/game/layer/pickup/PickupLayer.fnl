@@ -211,8 +211,9 @@
 (set PickupLayer.javaClassName "org.allbinary.game.layer.pickup.PickupLayer")
 (setmetatable PickupLayer {"__index" MultiPlayerGameLayer})
 (set PickupLayer.java_implements " PickedUpLayerInterface PickupableInterface ")
-(set PickupLayer.java_interfaces (fn []
-      [PickedUpLayerInterface PickupableInterface]))
+(do
+  (set PickupLayer.java_interfaces (fn []
+      [PickedUpLayerInterface PickupableInterface])))
 (fn PickupLayer._init_fields [self]
   (set self.pickedUpLayerInterfaceFactoryInterface CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY)
   (if (= self.destroyed nil)
@@ -236,29 +237,33 @@
   (set self.animationInterface animationInterface)
   (self:setDestroyed false)
   (values))
-(java_overload PickupLayer "init" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PickedUpLayerInterfaceFactoryInterface"))) (or (= java_a2 nil) (java_is java_a2 "Animation")))))
+(do
+  (java_overload PickupLayer "init" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PickedUpLayerInterfaceFactoryInterface"))) (or (= java_a2 nil) (java_is java_a2 "Animation"))))))
 (fn PickupLayer.initXYZ [self x y z]
   (self:setPosition x y z)
   (values))
-(java_overload PickupLayer "initXYZ" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload PickupLayer "initXYZ" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn PickupLayer.paint [self graphics]
   (var viewPosition (self:getViewPosition))
   (var viewX (viewPosition:getX))
   (var viewY (viewPosition:getY))
   (self.animationInterface:paintXY graphics viewX viewY)
   (values))
-(java_overload PickupLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PickupLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PickupLayer.paintThreed [self graphics]
   (var viewPosition (self:getViewPosition))
   (var viewX (viewPosition:getX))
   (var viewY (viewPosition:getY))
   (self.animationInterface:paintThreedXYZ graphics viewX viewY 3)
   (values))
-(java_overload PickupLayer "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PickupLayer "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PickupLayer.getPickedUpLayerInterfaceFactoryInterface [self]
   self.pickedUpLayerInterfaceFactoryInterface)
 (java_overload PickupLayer "getPickedUpLayerInterfaceFactoryInterface" 0)
@@ -274,20 +279,24 @@
   (if (self:isDestroyed)
     (do
       (: (DestroyedLayerProcessor.getInstance) "add" self))))
-(java_overload PickupLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload PickupLayer "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn PickupLayer.damage [self damage damageType] nil)
-(java_overload PickupLayer "damage" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload PickupLayer "damage" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn PickupLayer.getDamage [self damageType]
   0)
-(java_overload PickupLayer "getDamage" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload PickupLayer "getDamage" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (tset PickupLayer "set" (fn [self gl]
   (var openGLSurfaceChangedInterface self.animationInterface)
   (: openGLSurfaceChangedInterface "set" gl)
   (values)))
-(java_overload PickupLayer "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload PickupLayer "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 PickupLayer
 

@@ -62,8 +62,9 @@
 (set GenericProfileDataWorkerType.className "GenericProfileDataWorkerType")
 (set GenericProfileDataWorkerType.javaClassName "org.allbinary.input.automation.module.generic.configuration.profile.GenericProfileDataWorkerType")
 (set GenericProfileDataWorkerType.java_implements " GenericProfileDataWorkerTypeInterface ")
-(set GenericProfileDataWorkerType.java_interfaces (fn []
-      [GenericProfileDataWorkerTypeInterface]))
+(do
+  (set GenericProfileDataWorkerType.java_interfaces (fn []
+      [GenericProfileDataWorkerTypeInterface])))
 (fn GenericProfileDataWorkerType._init_fields [self]
   (if (= self.name_f nil)
     (do
@@ -86,8 +87,9 @@
   node)
 (fn GenericProfileDataWorkerType.toString [self]
   (.. ((. (require "allbinary_java") "to_string") "GenericProfileDataWorkerType: ") ((. (require "allbinary_java") "to_string") (self:getName))))
-(set GenericProfileDataWorkerType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GenericProfileDataWorkerType.__tostring (fn [self]
+      (self:toString))))
 (fn GenericProfileDataWorkerType.getInstance [node]
   (var name (DomNodeHelper.getTextNodeValue node))
   (GenericProfileDataWorkerType.hashMap:get name))

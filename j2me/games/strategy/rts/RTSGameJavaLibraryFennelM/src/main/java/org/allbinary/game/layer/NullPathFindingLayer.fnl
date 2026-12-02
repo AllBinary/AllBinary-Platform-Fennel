@@ -88,8 +88,9 @@
 (set NullPathFindingLayer.className "NullPathFindingLayer")
 (set NullPathFindingLayer.javaClassName "org.allbinary.game.layer.NullPathFindingLayer")
 (set NullPathFindingLayer.java_implements " PathFindingLayerInterface ")
-(set NullPathFindingLayer.java_interfaces (fn []
-      [PathFindingLayerInterface]))
+(do
+  (set NullPathFindingLayer.java_interfaces (fn []
+      [PathFindingLayerInterface])))
 (fn NullPathFindingLayer._jinit [self]
   self)
 (fn NullPathFindingLayer.new []

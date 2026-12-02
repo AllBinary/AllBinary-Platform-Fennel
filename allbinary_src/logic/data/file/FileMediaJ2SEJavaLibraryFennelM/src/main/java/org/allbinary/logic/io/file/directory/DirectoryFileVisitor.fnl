@@ -55,8 +55,9 @@
 (set DirectoryFileVisitor.className "DirectoryFileVisitor")
 (set DirectoryFileVisitor.javaClassName "org.allbinary.logic.io.file.directory.DirectoryFileVisitor")
 (set DirectoryFileVisitor.java_implements " VisitorInterface FileFilter ")
-(set DirectoryFileVisitor.java_interfaces (fn []
-      [VisitorInterface FileFilter]))
+(do
+  (set DirectoryFileVisitor.java_interfaces (fn []
+      [VisitorInterface FileFilter])))
 (fn DirectoryFileVisitor._jinit [self]
   self)
 (fn DirectoryFileVisitor.new [...]

@@ -201,8 +201,9 @@
 (set ImageArrayRotationAnimationCacheable.javaClassName "org.allbinary.animation.image.ImageArrayRotationAnimationCacheable")
 (setmetatable ImageArrayRotationAnimationCacheable {"__index" AdjustedImageArrayRotationAnimation})
 (set ImageArrayRotationAnimationCacheable.java_implements " CacheableInterface ")
-(set ImageArrayRotationAnimationCacheable.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set ImageArrayRotationAnimationCacheable.java_interfaces (fn []
+      [CacheableInterface])))
 (fn ImageArrayRotationAnimationCacheable._jinit [self anyType animationBehavior]
   (java_super_init AdjustedImageArrayRotationAnimation self (: anyType "getImageArray") (: anyType "getAngleInfoP") (: anyType "getTotalAngle") (: anyType "getDx") (: anyType "getDy") animationBehavior)
   self)
@@ -216,7 +217,8 @@
 (fn ImageArrayRotationAnimationCacheable.toString [self]
   (. (StringUtil.getInstance) "EMPTY_STRING"))
 (java_overload ImageArrayRotationAnimationCacheable "toString" 0)
-(set ImageArrayRotationAnimationCacheable.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ImageArrayRotationAnimationCacheable.__tostring (fn [self]
+      (self:toString))))
 ImageArrayRotationAnimationCacheable
 

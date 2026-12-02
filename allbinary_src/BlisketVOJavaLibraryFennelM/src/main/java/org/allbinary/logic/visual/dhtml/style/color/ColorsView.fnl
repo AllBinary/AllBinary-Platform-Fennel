@@ -60,8 +60,9 @@
 (set ColorsView.className "ColorsView")
 (set ColorsView.javaClassName "org.allbinary.logic.visual.dhtml.style.color.ColorsView")
 (set ColorsView.java_implements " DomNodeInterface ")
-(set ColorsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set ColorsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn ColorsView._init_fields [self]
   (set self.commonPhoneStrings (CommonPhoneStrings.getInstance))
   (set self.HEXRADIX 16)

@@ -228,11 +228,12 @@
   (var self (setmetatable {} NullShaderComposite))
   (NullShaderComposite._jinit self ...)
   self)
-(set NullShaderComposite.instance_f ((fn []
+(do
+  (set NullShaderComposite.instance_f ((fn []
       (var o (or (and NullShaderComposite.new (NullShaderComposite.new (. (OpenGLCapabilities.getInstance) "VERSION_2_0") [(Shader.new) (Shader.new)] (CompositeShaderUpdater.getInstance) (ShaderInitializer.getInstance) (ModelViewProjection.getInstance) (NullOpenGLProcessorFactory.getInstance) (NullOpenGLProcessorFactory.getInstance) (NullOpenGLProcessorFactory.getInstance))) (setmetatable {} {"__index" NullShaderComposite})))
       (fn o.init [self gl] nil)
       (java_overload o "init" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
-      o)))
+      o))))
 NullShaderComposite
 

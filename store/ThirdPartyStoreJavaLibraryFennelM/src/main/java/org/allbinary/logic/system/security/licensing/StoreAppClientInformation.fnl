@@ -197,8 +197,9 @@
 (set StoreAppClientInformation.javaClassName "org.allbinary.logic.system.security.licensing.StoreAppClientInformation")
 (setmetatable StoreAppClientInformation {"__index" AbeClientInformation})
 (set StoreAppClientInformation.java_implements " LongArrayIdentifierInterface ")
-(set StoreAppClientInformation.java_interfaces (fn []
-      [LongArrayIdentifierInterface]))
+(do
+  (set StoreAppClientInformation.java_interfaces (fn []
+      [LongArrayIdentifierInterface])))
 (fn StoreAppClientInformation._init_fields [self]
   (if (= self.longArrayIdentifier nil)
     (do

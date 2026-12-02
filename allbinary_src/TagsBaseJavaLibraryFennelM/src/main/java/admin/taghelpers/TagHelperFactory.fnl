@@ -78,8 +78,9 @@
 (set TagHelperFactory.className "TagHelperFactory")
 (set TagHelperFactory.javaClassName "admin.taghelpers.TagHelperFactory")
 (set TagHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set TagHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set TagHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn TagHelperFactory._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance)))
 (fn TagHelperFactory._jinit [self]

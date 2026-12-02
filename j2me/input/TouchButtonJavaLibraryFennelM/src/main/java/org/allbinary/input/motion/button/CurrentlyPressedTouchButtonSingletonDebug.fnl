@@ -253,18 +253,21 @@
   (stringBuffer:append append)
   (set self.appendText (tostring stringBuffer))
   (set self.string_ (tostring (: (: (StringMaker.new) "append" self.listString) "append" self.appendText))))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "appendTouchButtonInput" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "TouchButtonInput")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "appendTouchButtonInput" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "TouchButtonInput"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.append [self append]
   (set self.appendText (tostring (: (: (StringMaker.new) "append" self.appendText) "append" append)))
   (set self.string_ (tostring (: (: (StringMaker.new) "append" self.listString) "append" self.appendText))))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "append" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "append" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.clearLog [self x y]
   (set self.appendText (tostring (: (: (StringMaker.new) "append" (GPoint.toStringStatic x y 0)) "append" (. (CommonSeps.getInstance) "SPACE"))))
   (set self.string_ (tostring (: (: (StringMaker.new) "append" self.listString) "append" self.appendText))))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "clearLog" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "clearLog" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.releaseAndNotFired [self]
   (self:append self.RELEASED_AND_NOT_FIRED)
   (values))
@@ -272,53 +275,62 @@
 (fn CurrentlyPressedTouchButtonSingletonDebug.releaseAndFired [self touchButtonInput]
   (self:appendTouchButtonInput self.RELEASED_AND_FIRED touchButtonInput)
   (values))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "releaseAndFired" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "releaseAndFired" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.releaseAndFired2 [self touchButtonInput]
   (self:appendTouchButtonInput self.RELEASED_AND_FIRED_2 touchButtonInput)
   (values))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "releaseAndFired2" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "releaseAndFired2" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.releaseAndFiredAssociated [self touchButtonInput]
   (self:appendTouchButtonInput self.ASSOCIATED_RELEASED_AND_FIRED touchButtonInput)
   (values))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "releaseAndFiredAssociated" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "releaseAndFiredAssociated" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.pressedAndFired [self touchButtonInput]
   (self:appendTouchButtonInput self.PRESSED_AND_FIRED touchButtonInput)
   (values))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "pressedAndFired" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "pressedAndFired" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.pressedAndNotFired [self touchButtonInput]
   (self:appendTouchButtonInput self.PRESSED_AND_NOT_FIRED touchButtonInput)
   (values))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "pressedAndNotFired" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "pressedAndNotFired" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.removeAt [self index]
   (var touchButtonInput ((java_super CurrentlyPressedTouchButtonSingleton "removeAt" 1) self index))
   (set self.listString (tostring (. self "list")))
   (set self.string_ (tostring (: (: (StringMaker.new) "append" self.listString) "append" self.appendText)))
   touchButtonInput)
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "removeAt" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "removeAt" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.remove [self touchButtonInput]
   (var isRemoved ((java_super CurrentlyPressedTouchButtonSingleton "remove" 1) self touchButtonInput))
   (set self.listString (tostring (. self "list")))
   (set self.string_ (tostring (: (: (StringMaker.new) "append" self.listString) "append" self.appendText)))
   isRemoved)
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "remove" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "remove" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.add [self touchButtonInput]
   ((java_super CurrentlyPressedTouchButtonSingleton "add" 1) self touchButtonInput)
   (set self.listString (tostring (. self "list")))
   (set self.string_ (tostring (: (: (StringMaker.new) "append" self.listString) "append" self.appendText))))
-(java_overload CurrentlyPressedTouchButtonSingletonDebug "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput")))))
+(do
+  (java_overload CurrentlyPressedTouchButtonSingletonDebug "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))))))
 (fn CurrentlyPressedTouchButtonSingletonDebug.toString [self]
   self.string_)
 (java_overload CurrentlyPressedTouchButtonSingletonDebug "toString" 0)
-(set CurrentlyPressedTouchButtonSingletonDebug.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CurrentlyPressedTouchButtonSingletonDebug.__tostring (fn [self]
+      (self:toString))))
 (set CurrentlyPressedTouchButtonSingletonDebug.instanceC (CurrentlyPressedTouchButtonSingletonDebug.new))
 CurrentlyPressedTouchButtonSingletonDebug
 

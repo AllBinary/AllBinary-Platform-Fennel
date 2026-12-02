@@ -66,8 +66,9 @@
 (set TopUBoundBounceAIFactory.className "TopUBoundBounceAIFactory")
 (set TopUBoundBounceAIFactory.javaClassName "org.allbinary.game.ag.ai.TopUBoundBounceAIFactory")
 (set TopUBoundBounceAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set TopUBoundBounceAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set TopUBoundBounceAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn TopUBoundBounceAIFactory._jinit [self]
   self)
 (fn TopUBoundBounceAIFactory.new []

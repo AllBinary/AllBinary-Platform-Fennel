@@ -149,8 +149,9 @@
 (set BasicStoreFront.className "BasicStoreFront")
 (set BasicStoreFront.javaClassName "org.allbinary.business.context.modules.storefronts.BasicStoreFront")
 (set BasicStoreFront.java_implements " BasicStoreFrontInterface ")
-(set BasicStoreFront.java_interfaces (fn []
-      [BasicStoreFrontInterface]))
+(do
+  (set BasicStoreFront.java_interfaces (fn []
+      [BasicStoreFrontInterface])))
 (fn BasicStoreFront._init_fields [self]
   (if (= self.name_f nil)
     (do

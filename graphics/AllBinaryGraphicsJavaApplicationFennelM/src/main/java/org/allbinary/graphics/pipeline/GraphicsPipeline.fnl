@@ -216,7 +216,8 @@
     (var point (: (PointFactory.getInstance) "createXY" (pick-values 1 (java_int secondX)) (pick-values 1 (java_int secondY))))
     (newVector:add point))
   (set self.pointBasicArrayList newVector))
-(java_overload GraphicsPipeline "rotateTheta" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GraphicsPipeline "rotateTheta" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 GraphicsPipeline
 

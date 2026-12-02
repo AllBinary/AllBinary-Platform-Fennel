@@ -210,15 +210,17 @@
   (var tickableInterface layerInterface)
   (tickableInterface:processTick allBinaryLayerManager)
   (values))
-(java_overload TickableLayerProcessor "processAt" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "number"))))
+(do
+  (java_overload TickableLayerProcessor "processAt" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "number")))))
 (fn TickableLayerProcessor.isProcessorLayer [self layerInterface]
   (if (layerInterface:implmentsTickableInterface)
     (do
       true)
     (do
       false)))
-(java_overload TickableLayerProcessor "isProcessorLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload TickableLayerProcessor "isProcessorLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 TickableLayerProcessor
 

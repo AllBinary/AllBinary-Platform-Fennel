@@ -217,7 +217,8 @@
       (tset (. self.geographicMapCellPositionArray (+ i_row 1)) (+ i_column 1) cellPositionCanBeNull)
       (hashtable:put cellPositionKey cellPositionCanBeNull)))
   cellPositionCanBeNull)
-(java_overload CachingGeographicMapCellPositionFactory "createInstance" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload CachingGeographicMapCellPositionFactory "createInstance" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 CachingGeographicMapCellPositionFactory
 

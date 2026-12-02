@@ -241,8 +241,9 @@
 (fn J2MEGameKey.toString [self]
   (tostring (: (: (StringMaker.new) "append" "J2MEGameKey: ") "append" (tostring Input))))
 (java_overload J2MEGameKey "toString" 0)
-(set J2MEGameKey.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set J2MEGameKey.__tostring (fn [self]
+      (self:toString))))
 (fn J2MEGameKey.getString [keyCode]
   (var input (: (InputFactory.getInstance) "getInstanceById" keyCode))
   (if (not (rawequal input nil))

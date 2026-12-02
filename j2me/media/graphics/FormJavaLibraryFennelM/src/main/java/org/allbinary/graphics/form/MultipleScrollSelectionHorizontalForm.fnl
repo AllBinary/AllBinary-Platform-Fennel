@@ -254,8 +254,9 @@
 (set MultipleScrollSelectionHorizontalForm.javaClassName "org.allbinary.graphics.form.MultipleScrollSelectionHorizontalForm")
 (setmetatable MultipleScrollSelectionHorizontalForm {"__index" ScrollSelectionForm})
 (set MultipleScrollSelectionHorizontalForm.java_implements " UpdateMyFontInterface ")
-(set MultipleScrollSelectionHorizontalForm.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set MultipleScrollSelectionHorizontalForm.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn MultipleScrollSelectionHorizontalForm._init_fields [self]
   (set self.rectPaintable (NullPaintable.getInstance))
   (set self.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable (ItemIndexPaintable.getInstance))
@@ -283,8 +284,9 @@
   (graphics:setColor self.backgroundColor)
   (graphics:fillRect self.x self.y (self.rectangle:getWidth) (self.rectangle:getHeight))
   (values))
-(java_overload MultipleScrollSelectionHorizontalForm "fillRect" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MultipleScrollSelectionHorizontalForm "fillRect" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn MultipleScrollSelectionHorizontalForm.init [self rectangle formType]
   ((java_super ScrollSelectionForm "init" 2) self rectangle formType)
   (var formTypeFactory (FormTypeFactory.getInstance))
@@ -296,28 +298,32 @@
     nil
     (do
       (error ((. (require "java.lang.Exception") "new") formTypeFactory.UNK) 0))))
-(java_overload MultipleScrollSelectionHorizontalForm "init" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))) (or (= java_a2 nil) (java_is java_a2 "FormType")))))
+(do
+  (java_overload MultipleScrollSelectionHorizontalForm "init" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))) (or (= java_a2 nil) (java_is java_a2 "FormType"))))))
 (fn MultipleScrollSelectionHorizontalForm.updateMeasurement [self graphics]
   (var font (graphics:getFont))
   (set self.fontHeight (font:getHeight))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload MultipleScrollSelectionHorizontalForm "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MultipleScrollSelectionHorizontalForm "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn MultipleScrollSelectionHorizontalForm.paintHorizontal [self graphics index item dx dy]
   (var dx dx)
   (var dx2 (+ (self:paintItem graphics index item dx dy) self.border))
   (self.paintable:paint graphics index dx dy)
   (set dx dx2)
   dx)
-(java_overload MultipleScrollSelectionHorizontalForm "paintHorizontal" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number"))))
+(do
+  (java_overload MultipleScrollSelectionHorizontalForm "paintHorizontal" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number")))))
 (fn MultipleScrollSelectionHorizontalForm.paintVertical [self graphics index item dx dy]
   (self:paintItem graphics index item dx dy)
   (self.paintable:paint graphics index dx dy)
   dx)
-(java_overload MultipleScrollSelectionHorizontalForm "paintVertical" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number"))))
+(do
+  (java_overload MultipleScrollSelectionHorizontalForm "paintVertical" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number")))))
 (fn MultipleScrollSelectionHorizontalForm.getStartIndex [self]
   (self:getSelectedIndex))
 (java_overload MultipleScrollSelectionHorizontalForm "getStartIndex" 0)
@@ -348,7 +354,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (PreLogUtil.put self.commonStrings.EXCEPTION self self.canvasStrings.PAINT))))
-(java_overload MultipleScrollSelectionHorizontalForm "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MultipleScrollSelectionHorizontalForm "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 MultipleScrollSelectionHorizontalForm
 

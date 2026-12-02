@@ -253,13 +253,15 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put "Key Event Error" self self.gameInputStrings.ADD_KEY_EVENT e))))
-(java_overload GameCanvasInputProcessor "keyPressedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload GameCanvasInputProcessor "keyPressedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn GameCanvasInputProcessor.keyReleasedByDevice [self canvas keyCode deviceId]
   (self:removeGameKeyEvent canvas keyCode deviceId false)
   (values))
-(java_overload GameCanvasInputProcessor "keyReleasedByDevice" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload GameCanvasInputProcessor "keyReleasedByDevice" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn GameCanvasInputProcessor.removeGameKeyEvent [self canvas keyCode deviceId repeated]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameKey (self.inputToGameKeyMapping:getInstanceForCanvas canvas keyCode))
@@ -278,7 +280,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put "Key Event Error" self self.gameInputStrings.REMOVE_KEY_EVENT e))))
-(java_overload GameCanvasInputProcessor "removeGameKeyEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "boolean"))))
+(do
+  (java_overload GameCanvasInputProcessor "removeGameKeyEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "boolean")))))
 GameCanvasInputProcessor
 

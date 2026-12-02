@@ -241,8 +241,9 @@
 (set MyCanvas.javaClassName "org.allbinary.graphics.displayable.MyCanvas")
 (setmetatable MyCanvas {"__index" Canvas})
 (set MyCanvas.java_implements " DisplayableInterface MyCommandInterface ")
-(set MyCanvas.java_interfaces (fn []
-      [DisplayableInterface MyCommandInterface]))
+(do
+  (set MyCanvas.java_interfaces (fn []
+      [DisplayableInterface MyCommandInterface])))
 (fn MyCanvas._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -286,33 +287,38 @@
   ((java_super Canvas "setFullScreenMode" 1) self mode)
   (self.displayInfo:update self self.canvasStrings.SET_FULL_SCREEN_MODE)
   (values))
-(java_overload MyCanvas "setFullScreenMode" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload MyCanvas "setFullScreenMode" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn MyCanvas.sizeChanged [self w h]
   (self.displayInfo:update self self.canvasStrings.SIZE_CHANGED)
   (values))
-(java_overload MyCanvas "sizeChanged" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload MyCanvas "sizeChanged" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn MyCanvas.getCommandStack [self]
   self.commandStack)
 (java_overload MyCanvas "getCommandStack" 0)
 (fn MyCanvas.isCommand [self command]
   (self.commandStack:contains command))
-(java_overload MyCanvas "isCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Command")))))
+(do
+  (java_overload MyCanvas "isCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Command"))))))
 (fn MyCanvas.addCommand [self command]
   (if (not (pick-values 1 (self.commandStack:contains command)))
     (do
       (self.commandStack:push command)
       ((java_super Canvas "addCommand" 1) self command))))
-(java_overload MyCanvas "addCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Command")))))
+(do
+  (java_overload MyCanvas "addCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Command"))))))
 (fn MyCanvas.removeCommand [self command]
   (self.commandStack:removeElement command)
   ((java_super Canvas "removeCommand" 1) self command)
   (values))
-(java_overload MyCanvas "removeCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Command")))))
+(do
+  (java_overload MyCanvas "removeCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Command"))))))
 (fn MyCanvas.removeAllCommands [self]
   (var size (self.commandStack:size))
   (for [index 0 (- size 1)]
@@ -321,8 +327,9 @@
 (fn MyCanvas.setCommandListener [self l]
   ((java_super Canvas "setCommandListener" 1) self l)
   (set self.commandListener l))
-(java_overload MyCanvas "setCommandListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload MyCanvas "setCommandListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn MyCanvas.getCustomCommandListener [self]
   self.commandListener)
 (java_overload MyCanvas "getCustomCommandListener" 0)
@@ -352,49 +359,60 @@
   (values))
 (java_overload MyCanvas "process" 0)
 (fn MyCanvas.paint [self graphics] nil)
-(java_overload MyCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MyCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn MyCanvas.draw [self graphics] nil)
-(java_overload MyCanvas "draw" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MyCanvas "draw" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn MyCanvas.hasChild [self displayable]
   (self.childNameList:contains displayable.name_f))
-(java_overload MyCanvas "hasChild" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvas")))))
+(do
+  (java_overload MyCanvas "hasChild" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvas"))))))
 (fn MyCanvas.destroy [self]
   (self.logUtil:putF "Destroyed MyCanvas" self "destroy")
   (values))
 (java_overload MyCanvas "destroy" 0)
 (fn MyCanvas.setPaused [self isPaused]
   (set self.paused isPaused))
-(java_overload MyCanvas "setPaused" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload MyCanvas "setPaused" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn MyCanvas.keyPressedByDevice [self keyCode deviceId] nil)
-(java_overload MyCanvas "keyPressedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload MyCanvas "keyPressedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn MyCanvas.keyRepeatedByDevice [self keyCode deviceId] nil)
-(java_overload MyCanvas "keyRepeatedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload MyCanvas "keyRepeatedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn MyCanvas.keyReleasedByDevice [self keyCode deviceId] nil)
-(java_overload MyCanvas "keyReleasedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload MyCanvas "keyReleasedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn MyCanvas.pointerDragged [self x y]
   (self.touchME:pointerDragged x y)
   (values))
-(java_overload MyCanvas "pointerDragged" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload MyCanvas "pointerDragged" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn MyCanvas.pointerPressed [self x y]
   (self.touchME:pointerPressed x y)
   (values))
-(java_overload MyCanvas "pointerPressed" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload MyCanvas "pointerPressed" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn MyCanvas.pointerReleased [self x y]
   (self.touchME:pointerReleased x y)
   (values))
-(java_overload MyCanvas "pointerReleased" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload MyCanvas "pointerReleased" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn MyCanvas.nextSong [self nextSongSound leftVolume rightVolume] nil)
-(java_overload MyCanvas "nextSong" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Sound"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload MyCanvas "nextSong" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Sound"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 MyCanvas
 

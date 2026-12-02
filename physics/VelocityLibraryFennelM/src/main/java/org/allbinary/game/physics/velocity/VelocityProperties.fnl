@@ -225,8 +225,9 @@
 (set VelocityProperties.javaClassName "org.allbinary.game.physics.velocity.VelocityProperties")
 (setmetatable VelocityProperties {"__index" BasicVelocityProperties})
 (set VelocityProperties.java_implements " VelocityInterface ")
-(set VelocityProperties.java_interfaces (fn []
-      [VelocityInterface]))
+(do
+  (set VelocityProperties.java_interfaces (fn []
+      [VelocityInterface])))
 (fn VelocityProperties._init_fields [self]
   (if (= self.maxForwardVelocity nil)
     (do
@@ -249,15 +250,17 @@
 (java_overload VelocityProperties "getMaxForwardVelocity" 0)
 (fn VelocityProperties.setMaxForwardVelocity [self maxForwardVelocity]
   (set self.maxForwardVelocity maxForwardVelocity))
-(java_overload VelocityProperties "setMaxForwardVelocity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityProperties "setMaxForwardVelocity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityProperties.getMaxReverseVelocity [self]
   self.maxReverseVelocity)
 (java_overload VelocityProperties "getMaxReverseVelocity" 0)
 (fn VelocityProperties.setMaxReverseVelocity [self maxReverseVelocity]
   (set self.maxReverseVelocity maxReverseVelocity))
-(java_overload VelocityProperties "setMaxReverseVelocity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityProperties "setMaxReverseVelocity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityProperties.limitMaxXYForwardVelocity [self]
   (self:limitMaxXYVelocity (self:getMaxForwardVelocity))
   (values))
@@ -297,26 +300,30 @@
   (self:limitMaxXVelocity maxVelocity)
   (self:limitMaxYVelocity maxVelocity)
   (values))
-(java_overload VelocityProperties "limitMaxXYVelocity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityProperties "limitMaxXYVelocity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityProperties.limitMaxPositiveYVelocity [self maxVelocity]
   (if (> (self.velocityYBasicDecimal:getUnscaled) maxVelocity)
     (do
       (self.velocityYBasicDecimal:setint maxVelocity))))
-(java_overload VelocityProperties "limitMaxPositiveYVelocity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityProperties "limitMaxPositiveYVelocity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityProperties.limitMaxNegativeYVelocity [self maxVelocity]
   (if (< (self.velocityYBasicDecimal:getUnscaled) (- maxVelocity))
     (do
       (self.velocityYBasicDecimal:setint (- maxVelocity)))))
-(java_overload VelocityProperties "limitMaxNegativeYVelocity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityProperties "limitMaxNegativeYVelocity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityProperties.limitMaxYVelocity [self maxVelocity]
   (self:limitMaxPositiveYVelocity maxVelocity)
   (self:limitMaxNegativeYVelocity maxVelocity)
   (values))
-(java_overload VelocityProperties "limitMaxYVelocity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityProperties "limitMaxYVelocity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityProperties.limitMaxXVelocity [self maxVelocity]
   (if (> (self.velocityXBasicDecimal:getUnscaled) maxVelocity)
     (do
@@ -324,8 +331,9 @@
   (if (< (self.velocityXBasicDecimal:getUnscaled) (- maxVelocity))
     (do
       (self.velocityXBasicDecimal:setint (- maxVelocity)))))
-(java_overload VelocityProperties "limitMaxXVelocity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityProperties "limitMaxXVelocity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityProperties.isOverXYMaxVelocity [self maxVelocity]
   (if (> (self.velocityXBasicDecimal:getUnscaled) maxVelocity)
     (do
@@ -344,20 +352,23 @@
                   true)
                 (do
                   false)))))))))
-(java_overload VelocityProperties "isOverXYMaxVelocity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VelocityProperties "isOverXYMaxVelocity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VelocityProperties.setVelocityi [self magnitude angle otherAngle]
   ((java_super BasicVelocityProperties "setVelocityi" 3) self magnitude angle otherAngle)
   (self:limitXYToForwardAndReverseMaxVelocity)
   (values))
-(java_overload VelocityProperties "setVelocityi" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload VelocityProperties "setVelocityi" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn VelocityProperties.addVelocityi [self magnitude angle otherAngle]
   ((java_super BasicVelocityProperties "addVelocityi" 3) self magnitude angle otherAngle)
   (self:limitXYToForwardAndReverseMaxVelocity)
   (values))
-(java_overload VelocityProperties "addVelocityi" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload VelocityProperties "addVelocityi" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (set VelocityProperties.NULL_VELOCITY_PROPERTIES (VelocityProperties.new 0 0))
 VelocityProperties
 

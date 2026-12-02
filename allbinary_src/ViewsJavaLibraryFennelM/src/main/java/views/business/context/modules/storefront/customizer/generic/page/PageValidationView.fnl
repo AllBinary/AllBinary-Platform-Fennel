@@ -245,8 +245,9 @@
 (set PageValidationView.javaClassName "views.business.context.modules.storefront.customizer.generic.page.PageValidationView")
 (setmetatable PageValidationView {"__index" PageView})
 (set PageValidationView.java_implements " ValidationComponentInterface ")
-(set PageValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set PageValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn PageValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn PageValidationView._jinit [self transformInfoInterface]
@@ -384,8 +385,9 @@
 (java_overload PageValidationView "toValidationInfoDoc" 0)
 (fn PageValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload PageValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload PageValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn PageValidationView.getTransformInfoInterface [self]
   ((java_super PageView "getTransformInfoInterface" 0) self))
 (java_overload PageValidationView "getTransformInfoInterface" 0)

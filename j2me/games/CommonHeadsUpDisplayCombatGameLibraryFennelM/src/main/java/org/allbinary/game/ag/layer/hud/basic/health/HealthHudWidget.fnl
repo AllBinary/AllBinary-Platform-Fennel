@@ -246,8 +246,9 @@
 (set HealthHudWidget.javaClassName "org.allbinary.game.ag.layer.hud.basic.health.HealthHudWidget")
 (setmetatable HealthHudWidget {"__index" BasicHud})
 (set HealthHudWidget.java_implements " PaintableInterface HealthListenerInterface ")
-(set HealthHudWidget.java_interfaces (fn []
-      [PaintableInterface HealthListenerInterface]))
+(do
+  (set HealthHudWidget.java_interfaces (fn []
+      [PaintableInterface HealthListenerInterface])))
 (fn HealthHudWidget._init_fields [self]
   (if (= self.healthScale nil)
     (do
@@ -296,8 +297,9 @@
   ((java_super BasicHud "setX" 1) self x)
   (self:update)
   (values))
-(java_overload HealthHudWidget "setX" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload HealthHudWidget "setX" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn HealthHudWidget.onHealthChange [self]
   (set self.max (/ (self.healthInterface:getHealth) self.healthScale))
   (set self.timeDelayHelper NoTimeDelayHelper.SINGLETON)
@@ -318,10 +320,12 @@
     (if (self.timeDelayHelper:isTime self.gameTickTimeDelayHelper.startTime)
       (do
         (self.animationInterface:paintXY graphics (. self.xArray (+ index 1)) (self:getY))))))
-(java_overload HealthHudWidget "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HealthHudWidget "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HealthHudWidget.paintThreed [self graphics] nil)
-(java_overload HealthHudWidget "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HealthHudWidget "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 HealthHudWidget
 

@@ -238,8 +238,9 @@
 (set CollidableCompositeLayer.javaClassName "org.allbinary.game.layer.CollidableCompositeLayer")
 (setmetatable CollidableCompositeLayer {"__index" AllBinaryGameLayer})
 (set CollidableCompositeLayer.java_implements " CollidableInterfaceCompositeInterface ")
-(set CollidableCompositeLayer.java_interfaces (fn []
-      [CollidableInterfaceCompositeInterface]))
+(do
+  (set CollidableCompositeLayer.java_interfaces (fn []
+      [CollidableInterfaceCompositeInterface])))
 (fn CollidableCompositeLayer._init_fields [self]
   (set self.collidableInferface (: (CollidableNeverCollideBehaviorFactory.getInstance) "createBehavior")))
 (fn CollidableCompositeLayer.getNullInstance []
@@ -267,8 +268,9 @@
 (java_overload CollidableCompositeLayer "getCollidableInferface" 0)
 (fn CollidableCompositeLayer.setCollidableInferface [self collidableInferface]
   (set self.collidableInferface collidableInferface))
-(java_overload CollidableCompositeLayer "setCollidableInferface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CollidableBaseBehavior")))))
+(do
+  (java_overload CollidableCompositeLayer "setCollidableInferface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CollidableBaseBehavior"))))))
 (fn CollidableCompositeLayer.implmentsCollidableInterface [self]
   true)
 (java_overload CollidableCompositeLayer "implmentsCollidableInterface" 0)
@@ -278,15 +280,17 @@
   (stringBuffer:append commonSeps.NEW_LINE)
   (stringBuffer:append (tostring (self:getCollidableInferface)))
   (values))
-(java_overload CollidableCompositeLayer "toStringAppend" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StringMaker")))))
+(do
+  (java_overload CollidableCompositeLayer "toStringAppend" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StringMaker"))))))
 (fn CollidableCompositeLayer.toString [self]
   (var stringBuffer (StringMaker.new))
   (self:toStringAppend stringBuffer)
   (tostring stringBuffer))
 (java_overload CollidableCompositeLayer "toString" 0)
-(set CollidableCompositeLayer.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CollidableCompositeLayer.__tostring (fn [self]
+      (self:toString))))
 (set CollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER (. (NullUtil.getInstance) "NULL_OBJECT"))
 CollidableCompositeLayer
 

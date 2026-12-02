@@ -217,8 +217,9 @@
 (set BasicPopupMenuPaintable.javaClassName "org.allbinary.game.displayable.canvas.BasicPopupMenuPaintable")
 (setmetatable BasicPopupMenuPaintable {"__index" Paintable})
 (set BasicPopupMenuPaintable.java_implements " UpdateMyFontInterface ")
-(set BasicPopupMenuPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set BasicPopupMenuPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn BasicPopupMenuPaintable._init_fields [self]
   (set self.basicSetColorUtil (BasicColorSetUtil.getInstance))
   (set self.drawStringUtil (DrawVerticalStringUtil.getInstance))
@@ -291,8 +292,9 @@
         (do
           0)))))))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload BasicPopupMenuPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BasicPopupMenuPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn BasicPopupMenuPaintable.init [self rectangle]
   (set self.rectangle rectangle)
   (var width (self.rectangle:getWidth))
@@ -303,8 +305,9 @@
       (var rectangleFilledAnimation self.animationInterface)
       (rectangleFilledAnimation:setWidth width)
       (rectangleFilledAnimation:setHeight height))))
-(java_overload BasicPopupMenuPaintable "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle")))))
+(do
+  (java_overload BasicPopupMenuPaintable "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))))))
 (fn BasicPopupMenuPaintable.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (var point (self.rectangle:getPoint))
@@ -317,8 +320,9 @@
   (self.drawStringUtil:paintVerticle graphics self.label (+ x self.BORDER) (+ y self.offset) 0)
   (graphics:drawRect x y width height)
   (values))
-(java_overload BasicPopupMenuPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BasicPopupMenuPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (set BasicPopupMenuPaintable.NAME "MENU")
 BasicPopupMenuPaintable
 

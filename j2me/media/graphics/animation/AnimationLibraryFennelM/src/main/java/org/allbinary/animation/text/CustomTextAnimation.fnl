@@ -252,8 +252,9 @@
 (set CustomTextAnimation.javaClassName "org.allbinary.animation.text.CustomTextAnimation")
 (setmetatable CustomTextAnimation {"__index" TextAnimation})
 (set CustomTextAnimation.java_implements " TextInterface ")
-(set CustomTextAnimation.java_interfaces (fn []
-      [TextInterface]))
+(do
+  (set CustomTextAnimation.java_interfaces (fn []
+      [TextInterface])))
 (fn CustomTextAnimation._init_fields [self]
   (set self.fontDebugFactory (FontDebugFactory.getInstance))
   (if (= self.fontSize nil)
@@ -284,29 +285,33 @@
   ((java_super TextAnimation "paintXYNoUpdate" 3) self graphics x y)
   (self.fontDebugFactory:setFont existingFont graphics)
   (values))
-(java_overload CustomTextAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CustomTextAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn CustomTextAnimation.setScale [self scaleX scaleY]
   (if (not (rawequal scaleX scaleY))
     (do
       (error ((. (require "java.lang.RuntimeException") "new")) 0)))
   (set self.hasChanged true)
   (set self.font (Font.getFont Font.FACE_SYSTEM Font.STYLE_PLAIN (java_int (* (+ self.fontSize 0.0) scaleX)))))
-(java_overload CustomTextAnimation "setScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload CustomTextAnimation "setScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn CustomTextAnimation.setTextWithOnMeasure [self text textChangeListener]
   ((java_super TextAnimation "setTextWithOnMeasure" 2) self text textChangeListener)
   (values))
-(java_overload CustomTextAnimation "setTextWithOnMeasure" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "TextChangeListener")))))
+(do
+  (java_overload CustomTextAnimation "setTextWithOnMeasure" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "TextChangeListener"))))))
 (fn CustomTextAnimation.setText [self text]
   (if (not (rawequal self.lastText text))
     (do
       (set self.hasChanged true)
       (set self.lastText text)
       ((java_super TextAnimation "setText" 1) self text))))
-(java_overload CustomTextAnimation "setText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload CustomTextAnimation "setText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn CustomTextAnimation.getText [self]
   self.lastText)
 (java_overload CustomTextAnimation "getText" 0)

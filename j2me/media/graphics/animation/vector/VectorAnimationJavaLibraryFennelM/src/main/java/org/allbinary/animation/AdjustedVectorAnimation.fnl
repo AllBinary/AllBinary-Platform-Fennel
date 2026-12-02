@@ -246,7 +246,8 @@
 (fn AdjustedVectorAnimation.paintXY [self graphics x y]
   ((java_super VectorAnimation "paintXY" 3) self graphics (+ x self.dx) (+ y self.dy))
   (values))
-(java_overload AdjustedVectorAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AdjustedVectorAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 AdjustedVectorAnimation
 

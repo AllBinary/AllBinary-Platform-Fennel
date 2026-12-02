@@ -268,8 +268,9 @@
 (fn RemoteHighScores.addHighScore [self newHighScore]
   (: (RemoteHighScoresSubmissionProcessorFactory.getInstance) "process" self self.abeClientInformation newHighScore)
   (values))
-(java_overload RemoteHighScores "addHighScore" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HighScore")))))
+(do
+  (java_overload RemoteHighScores "addHighScore" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HighScore"))))))
 (fn RemoteHighScores.update [self hashtable]
   (: (self:getList) "clear")
   (var vector (hashtable:get (. (RemoteHighScoresData.getInstance) "HIGH_SCORES")))
@@ -291,12 +292,14 @@
       (while (self.enumerationUtil:hasMoreElements enumeration)
         (set nextElement (self.enumerationUtil:nextElement enumeration))
         (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") NEXT_ELEMENT) ((. (require "allbinary_java") "to_string") nextElement)) self commonStrings.PROCESS)))))
-(java_overload RemoteHighScores "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable")))))
+(do
+  (java_overload RemoteHighScores "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable"))))))
 (fn RemoteHighScores.setAscending [self ascending]
   (set self.ascending ascending))
-(java_overload RemoteHighScores "setAscending" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "boolean")))))
+(do
+  (java_overload RemoteHighScores "setAscending" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "boolean"))))))
 (fn RemoteHighScores.getAscending [self]
   self.ascending)
 (java_overload RemoteHighScores "getAscending" 0)

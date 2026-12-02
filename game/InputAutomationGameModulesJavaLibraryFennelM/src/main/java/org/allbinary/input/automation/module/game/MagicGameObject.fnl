@@ -228,8 +228,9 @@
 (set MagicGameObject.javaClassName "org.allbinary.input.automation.module.game.MagicGameObject")
 (setmetatable MagicGameObject {"__index" MeteredGameObject})
 (set MagicGameObject.java_implements " MagicGameObjectInterface ")
-(set MagicGameObject.java_interfaces (fn []
-      [MagicGameObjectInterface]))
+(do
+  (set MagicGameObject.java_interfaces (fn []
+      [MagicGameObjectInterface])))
 (fn MagicGameObject._init_fields [self]
   (set self.MP_LABEL "MP:"))
 (fn MagicGameObject._jinit [self bufferedImage minX maxX y]
@@ -247,7 +248,8 @@
   (stringBuffer:append (tostring MeteredGameObject))
   (tostring stringBuffer))
 (java_overload MagicGameObject "toString" 0)
-(set MagicGameObject.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set MagicGameObject.__tostring (fn [self]
+      (self:toString))))
 MagicGameObject
 

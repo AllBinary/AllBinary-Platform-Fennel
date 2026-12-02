@@ -54,8 +54,9 @@
 (set RotationAnimationInterfaceCompositeInterface.className "RotationAnimationInterfaceCompositeInterface")
 (set RotationAnimationInterfaceCompositeInterface.javaClassName "org.allbinary.animation.RotationAnimationInterfaceCompositeInterface")
 (setmetatable RotationAnimationInterfaceCompositeInterface {"__index" IndexedAnimationInterfaceCompositeInterface})
-(set RotationAnimationInterfaceCompositeInterface.java_interfaces (fn []
-      [IndexedAnimationInterfaceCompositeInterface]))
+(do
+  (set RotationAnimationInterfaceCompositeInterface.java_interfaces (fn []
+      [IndexedAnimationInterfaceCompositeInterface])))
 (fn RotationAnimationInterfaceCompositeInterface.getRotationAnimationInterface [self]
   (error "abstract method getRotationAnimationInterface")
   (values))

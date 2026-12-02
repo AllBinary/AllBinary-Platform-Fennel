@@ -252,8 +252,9 @@
 (set UpdateFileValidationView.javaClassName "views.admin.inventory.download.UpdateFileValidationView")
 (setmetatable UpdateFileValidationView {"__index" DownloadableInventoryItemView})
 (set UpdateFileValidationView.java_implements " ValidationComponentInterface ")
-(set UpdateFileValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set UpdateFileValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn UpdateFileValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance)))
@@ -267,8 +268,8 @@
   self)
 (fn UpdateFileValidationView.isValid_j0 [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_26 false)
-      (var jf_pack_26 nil)
+      (var jf_ret_27 false)
+      (var jf_pack_27 nil)
       (var command (: (self:getRequestHashMap) "get" GLOBALS2.ADMINCOMMAND))
       (if (or (: (StringValidationUtil.getInstance) "isEmpty" command) (not (rawequal (or (or (and (< command self.commonStrings.UPDATE) (- 1)) (and (> command self.commonStrings.UPDATE) 1)) 0) 0)))
         (do
@@ -327,13 +328,13 @@
                           (if (rawequal (self:isValid fileName size) false)
                             (do
                               (do
-                                (set jf_ret_26 true) (set jf_pack_26 (table.pack "__jreturn" false))))
+                                (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" false))))
                             (do
                               (self:processFile fileItem)
                               (: (self:getRequestHashMap) "put" DownloadItemData.SIZE (tostring size)))))
                         (do
                           (: (self:getRequestHashMap) "remove" DownloadItemData.FILE)))
-                      (if jf_ret_26 (if jf_pack_26 (table.unpack jf_pack_26 1 jf_pack_26.n))
+                      (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
                         (do
                         (var licenseFileObject (: (self:getRequestHashMap) "get" DownloadItemData.LICENSE_FILE))
                         (if (: (HttpFileUploadUtil.getInstance) "isValid" licenseFileObject)
@@ -408,8 +409,9 @@
 (java_overload UpdateFileValidationView "toValidationInfoDoc" 0)
 (fn UpdateFileValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload UpdateFileValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload UpdateFileValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn UpdateFileValidationView.validationInfo_j0 [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringBuffer (StringMaker.new))

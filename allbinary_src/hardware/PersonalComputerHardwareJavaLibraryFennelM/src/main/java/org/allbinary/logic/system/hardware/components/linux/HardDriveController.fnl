@@ -54,8 +54,9 @@
 (set HardDriveController.className "HardDriveController")
 (set HardDriveController.javaClassName "org.allbinary.logic.system.hardware.components.linux.HardDriveController")
 (set HardDriveController.java_implements " HardwareComponentInterface HardDriveControllerInterface ")
-(set HardDriveController.java_interfaces (fn []
-      [HardwareComponentInterface HardDriveControllerInterface]))
+(do
+  (set HardDriveController.java_interfaces (fn []
+      [HardwareComponentInterface HardDriveControllerInterface])))
 (fn HardDriveController._init_fields [self]
   (if (= self.data nil)
     (do
@@ -72,7 +73,8 @@
   true)
 (fn HardDriveController.toString [self]
   self.data)
-(set HardDriveController.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HardDriveController.__tostring (fn [self]
+      (self:toString))))
 HardDriveController
 

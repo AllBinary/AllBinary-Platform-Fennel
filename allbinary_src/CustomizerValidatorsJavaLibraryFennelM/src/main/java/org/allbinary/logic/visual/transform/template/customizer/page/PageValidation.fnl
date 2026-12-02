@@ -208,8 +208,9 @@
 (set PageValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.page.PageValidation")
 (setmetatable PageValidation {"__index" Validation})
 (set PageValidation.java_implements " DomNodeInterface ")
-(set PageValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set PageValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn PageValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.title nil)
@@ -254,8 +255,9 @@
   self)
 (fn PageValidation.getFormData [self hashMap]
   (set self.title (TitleValidation.new hashMap)))
-(java_overload PageValidation "getFormData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload PageValidation "getFormData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn PageValidation.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var valid true)
@@ -315,13 +317,15 @@
 (java_overload PageValidation "toValidationInfoDoc" 0)
 (fn PageValidation.toValidationInfoNode [self document]
   nil)
-(java_overload PageValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload PageValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn PageValidation.toXmlNode [self document]
   (var node (document:createElement (. (PageData.getInstance) "NAME")))
   (node:appendChild (self.title:toXmlNode document))
   node)
-(java_overload PageValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload PageValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 PageValidation
 

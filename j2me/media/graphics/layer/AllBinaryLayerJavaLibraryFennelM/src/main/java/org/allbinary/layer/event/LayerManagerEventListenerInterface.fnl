@@ -54,8 +54,9 @@
 (set LayerManagerEventListenerInterface.className "LayerManagerEventListenerInterface")
 (set LayerManagerEventListenerInterface.javaClassName "org.allbinary.layer.event.LayerManagerEventListenerInterface")
 (setmetatable LayerManagerEventListenerInterface {"__index" EventListenerInterface})
-(set LayerManagerEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set LayerManagerEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn LayerManagerEventListenerInterface.onCreateLayerManagerEvent [self layerManagerEvent]
   (error "abstract method onCreateLayerManagerEvent")
   (values))

@@ -53,8 +53,9 @@
 (set KeyboardActionScriptInputInterface.className "KeyboardActionScriptInputInterface")
 (set KeyboardActionScriptInputInterface.javaClassName "org.allbinary.input.automation.actions.script.condition.processors.input.KeyboardActionScriptInputInterface")
 (setmetatable KeyboardActionScriptInputInterface {"__index" ProfileActionScriptInputInterface})
-(set KeyboardActionScriptInputInterface.java_interfaces (fn []
-      [ProfileActionScriptInputInterface]))
+(do
+  (set KeyboardActionScriptInputInterface.java_interfaces (fn []
+      [ProfileActionScriptInputInterface])))
 (fn KeyboardActionScriptInputInterface.getDelayBetweenKeys [self]
   (error "abstract method getDelayBetweenKeys")
   (values))

@@ -269,8 +269,9 @@
 (set MultipassNoCacheWaypoint.javaClassName "org.allbinary.game.layer.waypoint.MultipassNoCacheWaypoint")
 (setmetatable MultipassNoCacheWaypoint {"__index" WaypointBase})
 (set MultipassNoCacheWaypoint.java_implements " BuildingEventListenerInterface ")
-(set MultipassNoCacheWaypoint.java_interfaces (fn []
-      [BuildingEventListenerInterface]))
+(do
+  (set MultipassNoCacheWaypoint.java_interfaces (fn []
+      [BuildingEventListenerInterface])))
 (fn MultipassNoCacheWaypoint._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.ownerLayer nil)
@@ -288,13 +289,14 @@
 (fn MultipassNoCacheWaypoint.setAllBinaryGameLayerManager [self allBinaryGameLayerManager]
   ((java_super WaypointBase "setAllBinaryGameLayerManager" 1) self allBinaryGameLayerManager)
   (values))
-(java_overload MultipassNoCacheWaypoint "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload MultipassNoCacheWaypoint "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn MultipassNoCacheWaypoint.releaseCachedPaths [self] nil)
 (java_overload MultipassNoCacheWaypoint "releaseCachedPaths" 0)
 (fn MultipassNoCacheWaypoint.getPathFindingInfo [self geographicMapCellPosition]
-  (var jf_ret_33 false)
-  (var jf_val_33 nil)
+  (var jf_ret_35 false)
+  (var jf_val_35 nil)
   (var startGeographicMapCellPosition geographicMapCellPosition)
   (var endGeographicMapCellPosition (self:getEndGeographicMapCellPosition startGeographicMapCellPosition))
   (if (rawequal endGeographicMapCellPosition nil)
@@ -305,10 +307,10 @@
         (do
           (if (self.ownerLayer:shouldHandleStartSameAsEnd)
             (do
-              (set jf_ret_33 true) (set jf_val_33 PathFindingInfo.NULL_PATH_FINDING_INFO))
+              (set jf_ret_35 true) (set jf_val_35 PathFindingInfo.NULL_PATH_FINDING_INFO))
             (do
               (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Start should not be End: ") ((. (require "allbinary_java") "to_string") endGeographicMapCellPosition))) 0)))))
-      (if jf_ret_33 jf_val_33
+      (if jf_ret_35 jf_val_35
         (do
         (var geographicMapCompositeInterface self.allBinaryGameLayerManagerP)
         (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
@@ -321,8 +323,9 @@
         (tset (. customMapArray (+ (endGeographicMapCellPosition:getRow) 1)) (+ (endGeographicMapCellPosition:getColumn) 1) (raceTrackGeographicMapCellTypeFactory:getEndType))
         (var pathFindingInfo (: (PathFindingInfoFactory.getInstance) "getInstancePathFindingInfo" raceTrackGeographicMap customMapArray))
         pathFindingInfo)))))
-(java_overload MultipassNoCacheWaypoint "getPathFindingInfo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload MultipassNoCacheWaypoint "getPathFindingInfo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn MultipassNoCacheWaypoint.getPathsList [self geographicMapCellPosition pathFindingInfo multipassState]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (rawequal pathFindingInfo nil)
@@ -358,30 +361,34 @@
         (do
           try_value)
         (values)))))
-(java_overload MultipassNoCacheWaypoint "getPathsList" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingInfo"))) (or (= java_a3 nil) (java_is java_a3 "MultipassState")))))
+(do
+  (java_overload MultipassNoCacheWaypoint "getPathsList" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingInfo"))) (or (= java_a3 nil) (java_is java_a3 "MultipassState"))))))
 (fn MultipassNoCacheWaypoint.getEndGeographicMapCellPosition [self startGeographicMapCellPosition]
   (var endList (self.ownerLayer:getEndGeographicMapCellPositionList))
   (var endGeographicMapCellPosition (: (BasicArrayListUtil.getInstance) "getRandom" endList))
   (if (rawequal startGeographicMapCellPosition endGeographicMapCellPosition)
     (do
-      (var jf_brk_39 false)
-      (for [index (- (endList:size) 1) 0 (- 1) &until jf_brk_39]
+      (var jf_brk_43 false)
+      (for [index (- (endList:size) 1) 0 (- 1) &until jf_brk_43]
         (set endGeographicMapCellPosition (endList:get index))
         (if (not (rawequal startGeographicMapCellPosition endGeographicMapCellPosition))
           (do
-            (set jf_brk_39 true))))))
+            (set jf_brk_43 true))))))
   endGeographicMapCellPosition)
-(java_overload MultipassNoCacheWaypoint "getEndGeographicMapCellPosition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload MultipassNoCacheWaypoint "getEndGeographicMapCellPosition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn MultipassNoCacheWaypoint.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload MultipassNoCacheWaypoint "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload MultipassNoCacheWaypoint "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn MultipassNoCacheWaypoint.onBuildingEvent [self event] nil)
-(java_overload MultipassNoCacheWaypoint "onBuildingEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent")))))
+(do
+  (java_overload MultipassNoCacheWaypoint "onBuildingEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent"))))))
 (fn MultipassNoCacheWaypoint.reset [self]
   (: (self:getConnectedWaypointList) "clear")
   (values))
@@ -395,8 +402,8 @@
       (if (> size 0)
         (do
           (var unitWaypointBehavior (unitLayer:getWaypointBehavior))
-          (var jf_brk_47 false)
-          (while (and (not jf_brk_47) (> (: (self:getConnectedWaypointList) "size") 0))
+          (var jf_brk_54 false)
+          (while (and (not jf_brk_54) (> (: (self:getConnectedWaypointList) "size") 0))
             (var rtsLayer (: (self:getConnectedWaypointList) "get" 0))
             (if (rtsLayer:isDestroyed)
               (do
@@ -404,8 +411,9 @@
               (do
                 (unitLayer:handleCost self.ownerLayer)
                 (unitWaypointBehavior:insertWaypoint 0 rtsLayer)
-                (set jf_brk_47 true)))))))))
-(java_overload MultipassNoCacheWaypoint "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+                (set jf_brk_54 true)))))))))
+(do
+  (java_overload MultipassNoCacheWaypoint "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 MultipassNoCacheWaypoint
 

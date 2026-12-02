@@ -227,8 +227,9 @@
 (set CircleFilledAnimation.javaClassName "org.allbinary.animation.vector.CircleFilledAnimation")
 (setmetatable CircleFilledAnimation {"__index" Animation})
 (set CircleFilledAnimation.java_implements " ColorCompositeInterface ")
-(set CircleFilledAnimation.java_interfaces (fn []
-      [ColorCompositeInterface]))
+(do
+  (set CircleFilledAnimation.java_interfaces (fn []
+      [ColorCompositeInterface])))
 (fn CircleFilledAnimation._init_fields [self]
   (if (= self.width nil)
     (do
@@ -253,15 +254,17 @@
   (self.basicSetColorUtil:setBasicColorP3 graphics (self:getBasicColorP) (self:getColor))
   (graphics:fillRect x y self.width self.height)
   (values))
-(java_overload CircleFilledAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CircleFilledAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn CircleFilledAnimation.getBasicColorP [self]
   ((java_super Animation "getBasicColorP" 0) self))
 (java_overload CircleFilledAnimation "getBasicColorP" 0)
 (fn CircleFilledAnimation.setBasicColorP [self basicColor]
   ((java_super Animation "setBasicColorP" 1) self basicColor)
   (values))
-(java_overload CircleFilledAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload CircleFilledAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 CircleFilledAnimation
 

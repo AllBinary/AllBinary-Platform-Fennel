@@ -238,8 +238,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.PROCESS e))))
-(java_overload TrackballGameInputMotionEventProcessor "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionEvent")))))
+(do
+  (java_overload TrackballGameInputMotionEventProcessor "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionEvent"))))))
 (set TrackballGameInputMotionEventProcessor.PROCESSOR (TrackballGameInputMotionEventProcessor.new))
 TrackballGameInputMotionEventProcessor
 

@@ -143,8 +143,9 @@
 (set ColorDelta.className "ColorDelta")
 (set ColorDelta.javaClassName "org.allbinary.media.image.comparison.color.ColorDelta")
 (set ColorDelta.java_implements " CacheableInterface ")
-(set ColorDelta.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set ColorDelta.java_interfaces (fn []
+      [CacheableInterface])))
 (fn ColorDelta._init_fields [self]
   (if (= self.rgb1 nil)
     (do
@@ -179,7 +180,8 @@
   (set self.rgb2 rgb2))
 (fn ColorDelta.toString [self]
   (tostring (: (: (: (: (: (: (StringMaker.new) "append" "ColorDelta: ") "append" (: (StringUtil.getInstance) "toString" (self:getKey))) "append" " RGB1: ") "appendint" (self:getRgb1)) "append" " RGB2: ") "appendint" (self:getRgb2))))
-(set ColorDelta.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ColorDelta.__tostring (fn [self]
+      (self:toString))))
 ColorDelta
 

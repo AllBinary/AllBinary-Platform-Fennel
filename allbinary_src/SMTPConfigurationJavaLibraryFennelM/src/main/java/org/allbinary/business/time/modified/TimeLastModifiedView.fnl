@@ -146,8 +146,9 @@
 (set TimeLastModifiedView.className "TimeLastModifiedView")
 (set TimeLastModifiedView.javaClassName "org.allbinary.business.time.modified.TimeLastModifiedView")
 (set TimeLastModifiedView.java_implements " DomNodeInterface ")
-(set TimeLastModifiedView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set TimeLastModifiedView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn TimeLastModifiedView._init_fields [self]
   (if (= self.timeLastModified nil)
     (do

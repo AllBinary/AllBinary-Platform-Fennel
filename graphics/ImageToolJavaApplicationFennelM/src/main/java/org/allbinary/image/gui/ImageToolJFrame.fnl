@@ -271,8 +271,9 @@
 (set ImageToolJFrame.javaClassName "org.allbinary.image.gui.ImageToolJFrame")
 (setmetatable ImageToolJFrame {"__index" JFrame})
 (set ImageToolJFrame.java_implements " FileJDialogListenerInterface ")
-(set ImageToolJFrame.java_interfaces (fn []
-      [FileJDialogListenerInterface]))
+(do
+  (set ImageToolJFrame.java_interfaces (fn []
+      [FileJDialogListenerInterface])))
 (fn ImageToolJFrame._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -609,8 +610,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "createStripImageJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "createStripImageJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "createStripImageJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.okJButtonActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "okJButtonActionPerformed")
@@ -627,11 +629,13 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "okJButtonActionPerformed" e))))
-(java_overload ImageToolJFrame "okJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "okJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.processingJMenuActionPerformed [self evt] nil)
-(java_overload ImageToolJFrame "processingJMenuActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "processingJMenuActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.openImageJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "openImageJMenuItemActionPerformed")
@@ -644,8 +648,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "openImageJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "openImageJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "openImageJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.onFiles [self files]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Reading ") ((. (require "allbinary_java") "to_string") (or files.n (length files))))) ((. (require "allbinary_java") "to_string") " files.")) self "onFiles")
@@ -693,11 +698,13 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "onFiles" e))))
-(java_overload ImageToolJFrame "onFiles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload ImageToolJFrame "onFiles" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn ImageToolJFrame.fileJMenuActionPerformed [self evt] nil)
-(java_overload ImageToolJFrame "fileJMenuActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "fileJMenuActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.analyzeJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "analyzeJMenuItemActionPerformed")
@@ -710,8 +717,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "analyzeJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "analyzeJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "analyzeJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.generateRotationSpriteJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "generateRotationSpriteJMenuItemActionPerformed")
@@ -727,8 +735,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "generateRotationSpriteJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "generateRotationSpriteJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "generateRotationSpriteJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.generateSpriteSplitterMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "generateRotationSpriteJMenuItemActionPerformed")
@@ -744,8 +753,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "generateRotationMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "generateSpriteSplitterMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "generateSpriteSplitterMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.generateRotationMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "generateRotationSpriteJMenuItemActionPerformed")
@@ -761,8 +771,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "generateRotationMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "generateRotationMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "generateRotationMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.scaleImagesJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self "scaleImagesJMenuItemActionPerformed")
@@ -778,8 +789,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "scaleImagesJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "scaleImagesJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "scaleImagesJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.createIconsJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self "createIconsJMenuItemActionPerformed")
@@ -795,8 +807,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "scaleImagesJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "createIconsJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "createIconsJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.canvasImagesJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self "canvasImagesJMenuItemActionPerformed")
@@ -812,8 +825,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "scaleImagesJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "canvasImagesJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "canvasImagesJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.generateMirrorSpriteMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "generateMirrorSpriteJMenuItemActionPerformed")
@@ -829,8 +843,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "generateMirrorSpriteJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "generateMirrorSpriteMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "generateMirrorSpriteMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.mirrorJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "generateMirrorJMenuItemActionPerformed")
@@ -846,8 +861,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "generateMirrorJMenuItemActionPerformed" e))))
-(java_overload ImageToolJFrame "mirrorJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageToolJFrame "mirrorJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageToolJFrame.getColorRangeInterface [self]
   (var colorRangeInterface (ColorRange.new))
   (colorRangeInterface:setMinRed ((. (require "allbinary_java") "number_value") (: (self:getMinRedJTextField) "getText") "intValue"))
@@ -863,43 +879,49 @@
 (java_overload ImageToolJFrame "getMaxBlueJTextField" 0)
 (fn ImageToolJFrame.setMaxBlueJTextField [self maxBlueJTextField]
   (set self.maxBlueJTextField self.maxBlueJTextField))
-(java_overload ImageToolJFrame "setMaxBlueJTextField" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField")))))
+(do
+  (java_overload ImageToolJFrame "setMaxBlueJTextField" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField"))))))
 (fn ImageToolJFrame.getMaxGreenJTextField [self]
   self.maxGreenJTextField)
 (java_overload ImageToolJFrame "getMaxGreenJTextField" 0)
 (fn ImageToolJFrame.setMaxGreenJTextField [self maxGreenJTextField]
   (set self.maxGreenJTextField self.maxGreenJTextField))
-(java_overload ImageToolJFrame "setMaxGreenJTextField" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField")))))
+(do
+  (java_overload ImageToolJFrame "setMaxGreenJTextField" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField"))))))
 (fn ImageToolJFrame.getMaxRedJTextField [self]
   self.maxRedJTextField)
 (java_overload ImageToolJFrame "getMaxRedJTextField" 0)
 (fn ImageToolJFrame.setMaxRedJTextField [self maxRedJTextField]
   (set self.maxRedJTextField self.maxRedJTextField))
-(java_overload ImageToolJFrame "setMaxRedJTextField" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField")))))
+(do
+  (java_overload ImageToolJFrame "setMaxRedJTextField" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField"))))))
 (fn ImageToolJFrame.getMinBlueJTextField [self]
   self.minBlueJTextField)
 (java_overload ImageToolJFrame "getMinBlueJTextField" 0)
 (fn ImageToolJFrame.setMinBlueJTextField [self minBlueJTextField]
   (set self.minBlueJTextField self.minBlueJTextField))
-(java_overload ImageToolJFrame "setMinBlueJTextField" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField")))))
+(do
+  (java_overload ImageToolJFrame "setMinBlueJTextField" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField"))))))
 (fn ImageToolJFrame.getMinGreenJTextField [self]
   self.minGreenJTextField)
 (java_overload ImageToolJFrame "getMinGreenJTextField" 0)
 (fn ImageToolJFrame.setMinGreenJTextField [self minGreenJTextField]
   (set self.minGreenJTextField self.minGreenJTextField))
-(java_overload ImageToolJFrame "setMinGreenJTextField" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField")))))
+(do
+  (java_overload ImageToolJFrame "setMinGreenJTextField" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField"))))))
 (fn ImageToolJFrame.getMinRedJTextField [self]
   self.minRedJTextField)
 (java_overload ImageToolJFrame "getMinRedJTextField" 0)
 (fn ImageToolJFrame.setMinRedJTextField [self minRedJTextField]
   (set self.minRedJTextField self.minRedJTextField))
-(java_overload ImageToolJFrame "setMinRedJTextField" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField")))))
+(do
+  (java_overload ImageToolJFrame "setMinRedJTextField" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField"))))))
 (set ImageToolJFrame.imageProcessorInputCompositeInterface nil)
 ImageToolJFrame
 

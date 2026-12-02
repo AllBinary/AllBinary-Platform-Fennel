@@ -63,8 +63,9 @@
 (set PooledImageArrayRotationAnimationFactory.className "PooledImageArrayRotationAnimationFactory")
 (set PooledImageArrayRotationAnimationFactory.javaClassName "org.allbinary.animation.image.PooledImageArrayRotationAnimationFactory")
 (set PooledImageArrayRotationAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set PooledImageArrayRotationAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set PooledImageArrayRotationAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn PooledImageArrayRotationAnimationFactory._init_fields [self]
   (set self.allBinaryImageRotationAnimationInfo (. (NullUtil.getInstance) "NULL_OBJECT"))
   (if (= self.animationBehaviorFactory nil)

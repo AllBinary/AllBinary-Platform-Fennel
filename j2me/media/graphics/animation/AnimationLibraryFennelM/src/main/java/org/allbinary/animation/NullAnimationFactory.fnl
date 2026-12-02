@@ -199,8 +199,9 @@
 (set NullAnimationFactory.className "NullAnimationFactory")
 (set NullAnimationFactory.javaClassName "org.allbinary.animation.NullAnimationFactory")
 (set NullAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface ")
-(set NullAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set NullAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface])))
 (fn NullAnimationFactory._init_fields [self]
   (set self.NULL_ANIMATION ((fn []
       (var o (or (and Animation.new (Animation.new)) (setmetatable {} {"__index" Animation})))

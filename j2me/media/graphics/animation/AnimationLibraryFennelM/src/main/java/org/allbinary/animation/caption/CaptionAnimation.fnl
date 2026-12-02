@@ -235,13 +235,15 @@
   (self.animationInterface:paintXY graphics (+ x self.captionDx) (+ y self.captionDy))
   (self.overlayAnimationInterface:paintXY graphics (+ (+ x self.captionDx) self.dx) (+ (+ y self.captionDy) self.dy))
   (values))
-(java_overload CaptionAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CaptionAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn CaptionAnimation.paintThreedXYZ [self graphics x y z]
   (self.animationInterface:paintThreedXYZ graphics (+ x self.captionDx) (+ y self.captionDy) z)
   (self.overlayAnimationInterface:paintThreedXYZ graphics (+ (+ x self.captionDx) self.dx) (+ (+ y self.captionDy) self.dy) z)
   (values))
-(java_overload CaptionAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload CaptionAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 CaptionAnimation
 

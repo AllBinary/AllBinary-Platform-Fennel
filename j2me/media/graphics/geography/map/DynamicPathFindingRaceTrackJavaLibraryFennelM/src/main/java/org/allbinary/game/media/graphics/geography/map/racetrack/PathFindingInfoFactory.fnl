@@ -281,14 +281,16 @@
   (self.basicGeographicMapPathFinder:init geographicMapInterface self.basicGeographicMapGraph (self.pathFinderGraphVisitorFactoryInterface:getInstance geographicMapInterface))
   (pathFindingInfo:setPathFinder self.basicGeographicMapPathFinder)
   pathFindingInfo)
-(java_overload PathFindingInfoFactory "getInstancePathFindingInfo" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table")))))))
+(do
+  (java_overload PathFindingInfoFactory "getInstancePathFindingInfo" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))))))
 (fn PathFindingInfoFactory.init [self geographicMapInterface pathFindingInfo mapArray]
   ((java_super BasePathFindingInfoFactory "init" 3) self geographicMapInterface pathFindingInfo mapArray)
   (self:buildPathFindingNodes geographicMapInterface pathFindingInfo mapArray)
   (values))
-(java_overload PathFindingInfoFactory "init" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingInfo"))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table")))))))
+(do
+  (java_overload PathFindingInfoFactory "init" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingInfo"))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table"))))))))
 (fn PathFindingInfoFactory.buildPathFindingNodesForCellPosition [self geographicMapInterface pathFindingInfo mapArray cellPosition]
   (var geographicMapCellPositionFactory (geographicMapInterface:getGeographicMapCellPositionFactory))
   (var cellTypeId (. (. mapArray (+ (cellPosition:getRow) 1)) (+ (cellPosition:getColumn) 1)))
@@ -311,8 +313,9 @@
         (set costFromStart (raceTrackGeographicMapCellType:getTravelCost))
         (set costToEnd costFromStart)
         (pathFindingNodeCostInfoFactoryInterface:create geographicMapInterface goingToGeographicMapCellPosition cellPosition costFromStart costToEnd)))))
-(java_overload PathFindingInfoFactory "buildPathFindingNodesForCellPosition" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingInfo"))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table"))))) (or (= java_a4 nil) (java_is java_a4 "GeographicMapCellPosition")))))
+(do
+  (java_overload PathFindingInfoFactory "buildPathFindingNodesForCellPosition" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingInfo"))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table"))))) (or (= java_a4 nil) (java_is java_a4 "GeographicMapCellPosition"))))))
 (fn PathFindingInfoFactory.buildPathFindingNodes [self geographicMapInterface pathFindingInfo mapArray]
   (var geographicMapCellPositionFactory (geographicMapInterface:getGeographicMapCellPositionFactory))
   (var allBinaryTiledLayer (geographicMapInterface:getAllBinaryTiledLayer))
@@ -321,8 +324,9 @@
   (for [column 0 (- totalColumns 1)]
     (for [row 0 (- totalRows 1)]
       (self:buildPathFindingNodesForCellPosition geographicMapInterface pathFindingInfo mapArray (geographicMapCellPositionFactory:getAt column row)))))
-(java_overload PathFindingInfoFactory "buildPathFindingNodes" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingInfo"))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table")))))))
+(do
+  (java_overload PathFindingInfoFactory "buildPathFindingNodes" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingInfo"))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table"))))))))
 (set PathFindingInfoFactory.instance_f nil)
 PathFindingInfoFactory
 

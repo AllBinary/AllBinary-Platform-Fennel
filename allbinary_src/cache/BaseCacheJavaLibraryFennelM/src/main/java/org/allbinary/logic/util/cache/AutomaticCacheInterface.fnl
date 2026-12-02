@@ -54,8 +54,9 @@
 (set AutomaticCacheInterface.className "AutomaticCacheInterface")
 (set AutomaticCacheInterface.javaClassName "org.allbinary.logic.util.cache.AutomaticCacheInterface")
 (setmetatable AutomaticCacheInterface {"__index" CacheInterface})
-(set AutomaticCacheInterface.java_interfaces (fn []
-      [CacheInterface]))
+(do
+  (set AutomaticCacheInterface.java_interfaces (fn []
+      [CacheInterface])))
 (fn AutomaticCacheInterface.get [self key]
   (error "abstract method get")
   (values))

@@ -54,8 +54,9 @@
 (set PlayerGameInputCompositeInterface.className "PlayerGameInputCompositeInterface")
 (set PlayerGameInputCompositeInterface.javaClassName "org.allbinary.game.input.PlayerGameInputCompositeInterface")
 (setmetatable PlayerGameInputCompositeInterface {"__index" GameInputInterface})
-(set PlayerGameInputCompositeInterface.java_interfaces (fn []
-      [GameInputInterface]))
+(do
+  (set PlayerGameInputCompositeInterface.java_interfaces (fn []
+      [GameInputInterface])))
 (fn PlayerGameInputCompositeInterface.getPlayerGameInput [self]
   (error "abstract method getPlayerGameInput")
   (values))

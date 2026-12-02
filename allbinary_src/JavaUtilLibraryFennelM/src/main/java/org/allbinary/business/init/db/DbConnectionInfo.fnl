@@ -56,8 +56,9 @@
 (set DbConnectionInfo.className "DbConnectionInfo")
 (set DbConnectionInfo.javaClassName "org.allbinary.business.init.db.DbConnectionInfo")
 (set DbConnectionInfo.java_implements " DatabaseConnectionInfoInterface ")
-(set DbConnectionInfo.java_interfaces (fn []
-      [DatabaseConnectionInfoInterface]))
+(do
+  (set DbConnectionInfo.java_interfaces (fn []
+      [DatabaseConnectionInfoInterface])))
 (fn DbConnectionInfo._init_fields [self]
   (if (= self.jdbcDriver nil)
     (do

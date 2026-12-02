@@ -92,8 +92,9 @@
 (set StoreUriResolver.className "StoreUriResolver")
 (set StoreUriResolver.javaClassName "org.allbinary.data.tree.dom.StoreUriResolver")
 (set StoreUriResolver.java_implements " URIResolver ")
-(set StoreUriResolver.java_interfaces (fn []
-      [URIResolver]))
+(do
+  (set StoreUriResolver.java_interfaces (fn []
+      [URIResolver])))
 (fn StoreUriResolver._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.uriResolverStrings (URIResolverStrings.getInstance))
@@ -162,7 +163,8 @@
         (do
           try_value)
         (values)))))
-(set StoreUriResolver.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set StoreUriResolver.__tostring (fn [self]
+      (self:toString))))
 StoreUriResolver
 

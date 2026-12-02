@@ -251,7 +251,8 @@
       (: (genericProfileAction:getGenericProfileActionScript) "removeCondition" self.profileActionScriptConditionInterface)
       (self.genericProfileActionJPanel:updateProfileActionUI)
       (values))))
-(java_overload RemoveActionScriptItemJPanel "removeJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload RemoveActionScriptItemJPanel "removeJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 RemoveActionScriptItemJPanel
 

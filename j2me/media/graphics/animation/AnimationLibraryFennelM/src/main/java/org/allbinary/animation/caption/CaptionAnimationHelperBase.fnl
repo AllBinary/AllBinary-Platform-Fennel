@@ -208,11 +208,13 @@
 (fn CaptionAnimationHelperBase.tick [self] nil)
 (java_overload CaptionAnimationHelperBase "tick" 0)
 (fn CaptionAnimationHelperBase.update [self message basicColor] nil)
-(java_overload CaptionAnimationHelperBase "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "BasicColor")))))
+(do
+  (java_overload CaptionAnimationHelperBase "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "BasicColor"))))))
 (fn CaptionAnimationHelperBase.paintXY [self graphics x y] nil)
-(java_overload CaptionAnimationHelperBase "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CaptionAnimationHelperBase "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (set CaptionAnimationHelperBase.INSTANCE (CaptionAnimationHelperBase.new))
 CaptionAnimationHelperBase
 

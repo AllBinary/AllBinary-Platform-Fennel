@@ -214,8 +214,9 @@
 (set StoreFront.className "StoreFront")
 (set StoreFront.javaClassName "org.allbinary.business.context.modules.storefront.StoreFront")
 (set StoreFront.java_implements " StoreFrontInterface ")
-(set StoreFront.java_interfaces (fn []
-      [StoreFrontInterface]))
+(do
+  (set StoreFront.java_interfaces (fn []
+      [StoreFrontInterface])))
 (fn StoreFront._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -365,11 +366,11 @@
   (set self.timeCreated (storeHashMap:get (. (EntryData.getInstance) "TIMECREATED")))
   (set self.lastModified (storeHashMap:get (. (EntryData.getInstance) "LASTMODIFIED"))))
 (fn StoreFront.isNameValid [self]
-  (var jf_ret_37 false)
-  (var jf_val_37 nil)
+  (var jf_ret_38 false)
+  (var jf_val_38 nil)
   (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isValidRequired" self.name_f self.MINSTORENAMELENGTH self.MAXCHAR)))
     (do
-      (set jf_ret_37 true) (set jf_val_37 false))
+      (set jf_ret_38 true) (set jf_val_38 false))
     (do
       (var isEscapedCharactersContained false)
       (var storeNameEscaped (StringEscapeUtils.escapeHtml3 self.name_f))
@@ -386,7 +387,7 @@
           (var hashMap (SpecialCharacterUtil.getHashMap))
           (hashMap:put [(. (CommonSeps.getInstance) "SPACE")] self.ONE_EMPTY_STRING_ARRAY)
           (set self.name_f (: (Replace.new hashMap) "all" self.name_f))))))
-  (if jf_ret_37 jf_val_37
+  (if jf_ret_38 jf_val_38
     (do
     true)))
 (fn StoreFront.isValid [self]

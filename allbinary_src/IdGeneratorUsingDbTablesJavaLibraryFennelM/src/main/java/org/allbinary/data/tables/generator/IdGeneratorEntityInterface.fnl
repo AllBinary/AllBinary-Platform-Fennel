@@ -56,8 +56,9 @@
 (set IdGeneratorEntityInterface.className "IdGeneratorEntityInterface")
 (set IdGeneratorEntityInterface.javaClassName "org.allbinary.data.tables.generator.IdGeneratorEntityInterface")
 (setmetatable IdGeneratorEntityInterface {"__index" BasicDataTableInterface})
-(set IdGeneratorEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set IdGeneratorEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn IdGeneratorEntityInterface.get [self name]
   (error "abstract method get")
   (values))

@@ -236,7 +236,8 @@
   vector)
 (fn AbeHttpRequestInfo.toString [self]
   (tostring (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" self.NAME) "append" self.commonSeps.COLON_SEP) "append" self.abeHttpRequestInfoData.HTTP_USER_AGENT) "append" self.commonSeps.COLON_SEP) "append" self.httpUserAgent) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REMOTE_ADDRESS) "append" self.commonSeps.COLON_SEP) "append" self.remoteAddress) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REMOTE_HOST) "append" self.commonSeps.COLON_SEP) "append" self.remoteHost) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REMOTE_HOST_BY_ADDRESS) "append" self.commonSeps.COLON_SEP) "append" self.remoteHostByAddr) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REMOTE_PORT) "append" self.commonSeps.COLON_SEP) "append" self.remotePort) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REQUEST_FILE_PATH) "append" self.commonSeps.COLON_SEP) "append" self.requestedFilePath)))
-(set AbeHttpRequestInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AbeHttpRequestInfo.__tostring (fn [self]
+      (self:toString))))
 AbeHttpRequestInfo
 

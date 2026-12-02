@@ -249,8 +249,9 @@
   self)
 (fn BillingAddressTag.setValue [self value]
   (set self.value value))
-(java_overload BillingAddressTag "setValue" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BillingAddressTag "setValue" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (tset BillingAddressTag "set" (fn [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (BillingAddressHelperFactory.new) "getInstance" (self:getPropertiesHashMap) self.pageContext))
@@ -293,8 +294,8 @@
 (java_overload BillingAddressTag "setToShippingAddress" 0)
 (fn BillingAddressTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_31 false)
-      (var jf_pack_31 nil)
+      (var jf_ret_32 false)
+      (var jf_pack_32 nil)
       (if (self:isEnabled)
         (do
           (if (not (rawequal (self:getCommand) nil))
@@ -303,13 +304,13 @@
                 (do
                   (: self "set")
                   (do
-                    (set jf_ret_31 true) (set jf_pack_31 (table.pack "__jreturn" self.EVAL_BODY_INCLUDE)))) (rawequal (: (self:getCommand) "compareTo" BillingAddressData.SETTOSHIPPINGADDRESS) 0)
+                    (set jf_ret_32 true) (set jf_pack_32 (table.pack "__jreturn" self.EVAL_BODY_INCLUDE)))) (rawequal (: (self:getCommand) "compareTo" BillingAddressData.SETTOSHIPPINGADDRESS) 0)
                 (do
                   (self:setToShippingAddress))
                 (do
                   (do
-                    (set jf_ret_31 true) (set jf_pack_31 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))))
-      (if jf_ret_31 (if jf_pack_31 (table.unpack jf_pack_31 1 jf_pack_31.n))
+                    (set jf_ret_32 true) (set jf_pack_32 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))))
+      (if jf_ret_32 (if jf_pack_32 (table.unpack jf_pack_32 1 jf_pack_32.n))
         (do
         (do
           (values "__jreturn" self.SKIP_BODY)))))))

@@ -146,8 +146,9 @@
 (set InputAutomationRobotOSGIServiceVisitor.className "InputAutomationRobotOSGIServiceVisitor")
 (set InputAutomationRobotOSGIServiceVisitor.javaClassName "org.allbinary.input.automation.robot.osgi.InputAutomationRobotOSGIServiceVisitor")
 (set InputAutomationRobotOSGIServiceVisitor.java_implements " OSGIServiceVisitorInterface ")
-(set InputAutomationRobotOSGIServiceVisitor.java_interfaces (fn []
-      [OSGIServiceVisitorInterface]))
+(do
+  (set InputAutomationRobotOSGIServiceVisitor.java_interfaces (fn []
+      [OSGIServiceVisitorInterface])))
 (fn InputAutomationRobotOSGIServiceVisitor._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance)))

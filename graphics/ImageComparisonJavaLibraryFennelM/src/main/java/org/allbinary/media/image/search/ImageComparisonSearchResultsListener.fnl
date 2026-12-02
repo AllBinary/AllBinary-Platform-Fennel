@@ -54,8 +54,9 @@
 (set ImageComparisonSearchResultsListener.className "ImageComparisonSearchResultsListener")
 (set ImageComparisonSearchResultsListener.javaClassName "org.allbinary.media.image.search.ImageComparisonSearchResultsListener")
 (setmetatable ImageComparisonSearchResultsListener {"__index" BasicEventListenerInterface})
-(set ImageComparisonSearchResultsListener.java_interfaces (fn []
-      [BasicEventListenerInterface]))
+(do
+  (set ImageComparisonSearchResultsListener.java_interfaces (fn []
+      [BasicEventListenerInterface])))
 (fn ImageComparisonSearchResultsListener.onImageComparisonResultsEvent [self imageComparisonSearchResultsEvent]
   (error "abstract method onImageComparisonResultsEvent")
   (values))

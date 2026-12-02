@@ -228,8 +228,9 @@
 (set ProfileActionScriptItem.javaClassName "org.allbinary.input.automation.actions.script.ProfileActionScriptItem")
 (setmetatable ProfileActionScriptItem {"__index" DefaultMutableTreeNode})
 (set ProfileActionScriptItem.java_implements " ProfileActionScriptItemInterface ActionListener ")
-(set ProfileActionScriptItem.java_interfaces (fn []
-      [ProfileActionScriptItemInterface ActionListener]))
+(do
+  (set ProfileActionScriptItem.java_interfaces (fn []
+      [ProfileActionScriptItemInterface ActionListener])))
 (fn ProfileActionScriptItem._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -275,8 +276,9 @@
 (fn ProfileActionScriptItem.process [self frame]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload ProfileActionScriptItem "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload ProfileActionScriptItem "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn ProfileActionScriptItem.getJPopupMenu [self]
   self.jPopupMenu)
 (java_overload ProfileActionScriptItem "getJPopupMenu" 0)
@@ -288,12 +290,14 @@
   (if (rawequal (: (actionEvent:getActionCommand) "compareTo" ProfileActionScriptItem.EDIT) 0)
     (do
       (self:showDialog))))
-(java_overload ProfileActionScriptItem "actionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ProfileActionScriptItem "actionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ProfileActionScriptItem.setJPopupMenu [self jPopupMenu]
   (set self.jPopupMenu jPopupMenu))
-(java_overload ProfileActionScriptItem "setJPopupMenu" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JPopupMenu")))))
+(do
+  (java_overload ProfileActionScriptItem "setJPopupMenu" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JPopupMenu"))))))
 (set ProfileActionScriptItem.EDIT "Edit")
 (set ProfileActionScriptItem.DELETE "Delete")
 (set ProfileActionScriptItem.NEW_CONDITION "New Condition")

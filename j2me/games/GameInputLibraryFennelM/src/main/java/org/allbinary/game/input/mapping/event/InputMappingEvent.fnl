@@ -208,8 +208,9 @@
   self)
 (fn InputMappingEvent.setInputToGameKeyMapping [self inputToGameKeyMapping]
   (set self.inputToGameKeyMapping inputToGameKeyMapping))
-(java_overload InputMappingEvent "setInputToGameKeyMapping" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "InputToGameKeyMapping")))))
+(do
+  (java_overload InputMappingEvent "setInputToGameKeyMapping" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "InputToGameKeyMapping"))))))
 (fn InputMappingEvent.getInputToGameKeyMapping [self]
   self.inputToGameKeyMapping)
 (java_overload InputMappingEvent "getInputToGameKeyMapping" 0)

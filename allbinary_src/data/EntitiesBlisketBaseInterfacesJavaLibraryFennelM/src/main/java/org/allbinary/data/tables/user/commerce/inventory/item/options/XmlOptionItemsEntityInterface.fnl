@@ -56,8 +56,9 @@
 (set XmlOptionItemsEntityInterface.className "XmlOptionItemsEntityInterface")
 (set XmlOptionItemsEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.inventory.item.options.XmlOptionItemsEntityInterface")
 (setmetatable XmlOptionItemsEntityInterface {"__index" BasicDataTableInterface})
-(set XmlOptionItemsEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set XmlOptionItemsEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn XmlOptionItemsEntityInterface.delete [self value]
   (error "abstract method delete")
   (values))

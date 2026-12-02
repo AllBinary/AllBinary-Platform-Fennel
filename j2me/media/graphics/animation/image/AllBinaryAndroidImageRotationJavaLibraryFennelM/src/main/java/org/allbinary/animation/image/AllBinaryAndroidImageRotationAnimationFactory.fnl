@@ -235,8 +235,9 @@
   (set self.animationFactoryInitializationVisitor.dy dy)
   (set self.animationFactoryInitializationVisitor.originalDx dx)
   (set self.animationFactoryInitializationVisitor.originalDy dy))
-(java_overload AllBinaryAndroidImageRotationAnimationFactory "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinaryAndroidImageRotationAnimationFactory "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinaryAndroidImageRotationAnimationFactory._jinit [self image width height angleIncrement animationBehaviorFactory resizeCanvasForRotation]
   (java_super_init BaseImageAnimationFactory self image (PrimitiveIntUtil.getArrayInstance) width height 0 0 animationBehaviorFactory)
   (AllBinaryAndroidImageRotationAnimationFactory._init_fields self)
@@ -265,7 +266,8 @@
       (AllBinaryAdjustedAndroidImageRotationAnimation.new scaledImage copyOfScaledImage (AngleInfo.getInstance self.angleIncrement) (. (AngleFactory.getInstance) "TOTAL_ANGLE") self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (AllBinaryFlickerAndroidImageRotationAnimation.new scaledImage copyOfScaledImage (AngleInfo.getInstance self.angleIncrement) (. (AngleFactory.getInstance) "TOTAL_ANGLE") (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload AllBinaryAndroidImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryAndroidImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 AllBinaryAndroidImageRotationAnimationFactory
 

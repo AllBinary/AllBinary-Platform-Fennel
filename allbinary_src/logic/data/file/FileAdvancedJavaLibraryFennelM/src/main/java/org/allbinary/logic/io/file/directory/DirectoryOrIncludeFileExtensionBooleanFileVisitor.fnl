@@ -263,7 +263,8 @@
           ((java_super IncludeFileExtensionsBooleanFileVisitor "visit" 1) self file))
         (do
           false)))))
-(java_overload DirectoryOrIncludeFileExtensionBooleanFileVisitor "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbFile")))))
+(do
+  (java_overload DirectoryOrIncludeFileExtensionBooleanFileVisitor "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbFile"))))))
 DirectoryOrIncludeFileExtensionBooleanFileVisitor
 

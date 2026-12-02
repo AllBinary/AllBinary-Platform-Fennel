@@ -240,8 +240,9 @@
 (set AdvertisementAreasEntity.javaClassName "org.allbinary.data.tables.advertisement.areas.AdvertisementAreasEntity")
 (setmetatable AdvertisementAreasEntity {"__index" AbSqlBean})
 (set AdvertisementAreasEntity.java_implements " AdvertisementAreasEntityInterface ")
-(set AdvertisementAreasEntity.java_interfaces (fn []
-      [AdvertisementAreasEntityInterface]))
+(do
+  (set AdvertisementAreasEntity.java_interfaces (fn []
+      [AdvertisementAreasEntityInterface])))
 (fn AdvertisementAreasEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "advertisements"))
@@ -269,8 +270,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload AdvertisementAreasEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AdvertisementAreasEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AdvertisementAreasEntity.get_j1 [self storeName]
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
   (keysAndValues:put (. (StoreFrontData.getInstance) "NAME") storeName)
@@ -327,15 +329,17 @@
 (fn AdvertisementAreasEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self (. (AdvertisementAreaData.getInstance) "NAME") (updatedValues:get (. (AdvertisementAreaData.getInstance) "NAME")) updatedValues)
   (values))
-(java_overload AdvertisementAreasEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload AdvertisementAreasEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn AdvertisementAreasEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload AdvertisementAreasEntity "dropTable" 0)
 (fn AdvertisementAreasEntity.insert [self values_jf]
   ((java_super AbSqlBean "insert" 1) self values_jf)
   (values))
-(java_overload AdvertisementAreasEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload AdvertisementAreasEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 AdvertisementAreasEntity
 

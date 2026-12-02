@@ -204,8 +204,9 @@
 (set CategoryPropertiesValidationView.javaClassName "org.allbinary.business.category.properties.CategoryPropertiesValidationView")
 (setmetatable CategoryPropertiesValidationView {"__index" CategoryPropertiesView})
 (set CategoryPropertiesValidationView.java_implements " ValidationInterface ")
-(set CategoryPropertiesValidationView.java_interfaces (fn []
-      [ValidationInterface]))
+(do
+  (set CategoryPropertiesValidationView.java_interfaces (fn []
+      [ValidationInterface])))
 (fn CategoryPropertiesValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn CategoryPropertiesValidationView._jinit [self categoryPropertiesInterface]
@@ -246,7 +247,8 @@
 (java_overload CategoryPropertiesValidationView "toValidationInfoDoc" 0)
 (fn CategoryPropertiesValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload CategoryPropertiesValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload CategoryPropertiesValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 CategoryPropertiesValidationView
 

@@ -221,8 +221,9 @@
 (set ProgressCanvas.javaClassName "org.allbinary.graphics.canvas.transition.progress.ProgressCanvas")
 (setmetatable ProgressCanvas {"__index" RunnableCanvas})
 (set ProgressCanvas.java_implements " PaintableInterface UpdateMyFontInterface ")
-(set ProgressCanvas.java_interfaces (fn []
-      [PaintableInterface UpdateMyFontInterface]))
+(do
+  (set ProgressCanvas.java_interfaces (fn []
+      [PaintableInterface UpdateMyFontInterface])))
 (fn ProgressCanvas._init_fields [self]
   (if (= self.hasPainted nil)
     (do
@@ -274,18 +275,22 @@
   (var font (graphics:getFont))
   (self.gauge:setHeight (+ (font:getHeight) 2))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload ProgressCanvas "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ProgressCanvas "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn ProgressCanvas.init [self gameMidlet]
   (set self.allbinaryMidlet gameMidlet))
-(java_overload ProgressCanvas "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryMidlet")))))
+(do
+  (java_overload ProgressCanvas "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryMidlet"))))))
 (fn ProgressCanvas.update [self graphics] nil)
-(java_overload ProgressCanvas "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ProgressCanvas "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn ProgressCanvas.initCommands [self cmdListener] nil)
-(java_overload ProgressCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload ProgressCanvas "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn ProgressCanvas.getMaxValue [self]
   self.maxValue)
 (java_overload ProgressCanvas "getMaxValue" 0)
@@ -309,8 +314,9 @@
   (self:setValue 0)
   (set self.inGameProcessor (Processor.getInstance))
   (set self.paintable self.GAUGE_PAINTABLE))
-(java_overload ProgressCanvas "startBackground" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload ProgressCanvas "startBackground" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn ProgressCanvas.endActual [self]
   (self.allbinaryMidlet:commandAction (. (GameCommandsFactory.getInstance) "SHOW_GAME_CANVAS") NullCanvas.NULL_CANVAS)
   (set self.inProgress false)
@@ -345,15 +351,17 @@
   (self:setText (tostring (: (: (StringMaker.new) "append" text) "append" (tostring (: (SmallIntegerSingletonFactory.getInstance) "getAt" index)))))
   (self.gauge:setValue (+ (self.gauge:getValue) (/ (self:getMaxValue) (+ value 0.0))))
   (values))
-(java_overload ProgressCanvas "addEarlyPortion" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload ProgressCanvas "addEarlyPortion" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn ProgressCanvas.addPortion [self value text index]
   (self:setText (tostring (: (: (StringMaker.new) "append" text) "append" (tostring (: (SmallIntegerSingletonFactory.getInstance) "getAt" index)))))
   (PreLogUtil.put self.text self self.ADD_PORTION)
   (self.gauge:setValue (+ (self.gauge:getValue) (/ (self:getMaxValue) (+ value 0.0))))
   (values))
-(java_overload ProgressCanvas "addPortion" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload ProgressCanvas "addPortion" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn ProgressCanvas.addNormalPortion [self value text]
   (if (not (rawequal self.text text))
     (do
@@ -361,44 +369,51 @@
   (self:setText text)
   (self.gauge:setValue (+ (self.gauge:getValue) (/ (self:getMaxValue) (+ value 0.0))))
   (values))
-(java_overload ProgressCanvas "addNormalPortion" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload ProgressCanvas "addNormalPortion" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn ProgressCanvas.setValue [self value]
   (set self.value (+ value 0.0))
   (self.gauge:setValue (+ value 0.0))
   (values))
-(java_overload ProgressCanvas "setValue" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ProgressCanvas "setValue" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ProgressCanvas.paint [self graphics]
   (self.paintable:paint graphics)
   (values))
-(java_overload ProgressCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ProgressCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn ProgressCanvas.paint2 [self graphics]
   (self.myFontProcessor:process graphics)
   (graphics:setColor ((. (require "allbinary_java") "number_value") self.backgroundBasicColor "intValue"))
   (graphics:fillRect 0 0 (self.displayInfo:getLastWidth) (self.displayInfo:getLastHeight))
   (self.gauge:paintXY graphics 0 0)
   (set self.hasPainted true))
-(java_overload ProgressCanvas "paint2" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ProgressCanvas "paint2" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn ProgressCanvas.paintThreed [self graphics] nil)
-(java_overload ProgressCanvas "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ProgressCanvas "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn ProgressCanvas.getValue [self]
   self.value)
 (java_overload ProgressCanvas "getValue" 0)
 (fn ProgressCanvas.setText [self text]
   (set self.text text))
-(java_overload ProgressCanvas "setText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload ProgressCanvas "setText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn ProgressCanvas.getText [self]
   self.text)
 (java_overload ProgressCanvas "getText" 0)
 (fn ProgressCanvas.setBackground [self background]
   (set self.background background))
-(java_overload ProgressCanvas "setBackground" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload ProgressCanvas "setBackground" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn ProgressCanvas.isBackground [self]
   self.background)
 (java_overload ProgressCanvas "isBackground" 0)

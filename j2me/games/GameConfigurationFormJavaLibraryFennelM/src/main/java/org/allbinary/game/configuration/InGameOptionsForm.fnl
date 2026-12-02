@@ -221,8 +221,9 @@
   (self:addCommand InGameOptionsForm.DEFAULT)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload InGameOptionsForm "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload InGameOptionsForm "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (set InGameOptionsForm.DISPLAY (Command.new "Options In Game" (. (StringUtil.getInstance) "EMPTY_STRING") Command.SCREEN 1))
 (set InGameOptionsForm.SAVE (Command.new "Save" (. (StringUtil.getInstance) "EMPTY_STRING") Command.SCREEN 1))
 (set InGameOptionsForm.DEFAULT (Command.new "Default" (. (StringUtil.getInstance) "EMPTY_STRING") Command.SCREEN 1))

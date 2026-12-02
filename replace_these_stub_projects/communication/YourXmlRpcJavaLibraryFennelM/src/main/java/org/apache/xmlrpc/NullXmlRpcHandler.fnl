@@ -56,8 +56,9 @@
 (set NullXmlRpcHandler.className "NullXmlRpcHandler")
 (set NullXmlRpcHandler.javaClassName "org.apache.xmlrpc.NullXmlRpcHandler")
 (set NullXmlRpcHandler.java_implements " XmlRpcHandler ")
-(set NullXmlRpcHandler.java_interfaces (fn []
-      [XmlRpcHandler]))
+(do
+  (set NullXmlRpcHandler.java_interfaces (fn []
+      [XmlRpcHandler])))
 (fn NullXmlRpcHandler._jinit [self]
   self)
 (fn NullXmlRpcHandler.new []

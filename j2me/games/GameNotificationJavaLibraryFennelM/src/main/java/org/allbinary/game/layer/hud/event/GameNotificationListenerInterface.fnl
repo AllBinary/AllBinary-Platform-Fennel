@@ -54,8 +54,9 @@
 (set GameNotificationListenerInterface.className "GameNotificationListenerInterface")
 (set GameNotificationListenerInterface.javaClassName "org.allbinary.game.layer.hud.event.GameNotificationListenerInterface")
 (setmetatable GameNotificationListenerInterface {"__index" EventListenerInterface})
-(set GameNotificationListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set GameNotificationListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn GameNotificationListenerInterface.onGameNotificationEvent [self gameNotificationEvent]
   (error "abstract method onGameNotificationEvent")
   (values))

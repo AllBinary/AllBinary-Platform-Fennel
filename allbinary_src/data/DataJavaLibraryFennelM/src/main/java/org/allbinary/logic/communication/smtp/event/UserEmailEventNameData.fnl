@@ -107,8 +107,9 @@
       userEmailEventNameData)))
 (fn UserEmailEventNameData.toString [self]
   self.eventHandlerName)
-(set UserEmailEventNameData.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set UserEmailEventNameData.__tostring (fn [self]
+      (self:toString))))
 (set UserEmailEventNameData.userNameEvenNameHashMap (: (StdUtil.getInstance) "createHashMap"))
 (set UserEmailEventNameData.nextId 0)
 (set UserEmailEventNameData.INSTALLER (UserEmailEventNameData.new "Installer"))

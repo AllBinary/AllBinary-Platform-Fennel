@@ -60,8 +60,9 @@
 (set LazyImageRotationAnimationFactory.className "LazyImageRotationAnimationFactory")
 (set LazyImageRotationAnimationFactory.javaClassName "org.allbinary.animation.image.LazyImageRotationAnimationFactory")
 (set LazyImageRotationAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set LazyImageRotationAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set LazyImageRotationAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn LazyImageRotationAnimationFactory._init_fields [self]
   (if (= self.layoutIndex nil)
     (do

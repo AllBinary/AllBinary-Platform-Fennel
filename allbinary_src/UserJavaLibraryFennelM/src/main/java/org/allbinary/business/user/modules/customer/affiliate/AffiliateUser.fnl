@@ -258,13 +258,15 @@
   ((java_super User "validateSession" 1) self weblisketSession)
   (self:updateSession weblisketSession)
   (values))
-(java_overload AffiliateUser "validateSession" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WeblisketSessionInterface")))))
+(do
+  (java_overload AffiliateUser "validateSession" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WeblisketSessionInterface"))))))
 (fn AffiliateUser.updateSession [self weblisketSession]
   (weblisketSession:setStoreName (self:getPermissions))
   (values))
-(java_overload AffiliateUser "updateSession" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WeblisketSessionInterface")))))
+(do
+  (java_overload AffiliateUser "updateSession" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WeblisketSessionInterface"))))))
 (fn AffiliateUser.isSessionValid [self]
   (self.affiliateSales:isValid))
 (java_overload AffiliateUser "isSessionValid" 0)

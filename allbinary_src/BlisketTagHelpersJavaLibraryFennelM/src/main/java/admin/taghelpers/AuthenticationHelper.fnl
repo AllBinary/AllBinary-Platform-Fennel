@@ -459,8 +459,9 @@
         (do
           try_value)
         (values)))))
-(java_overload AuthenticationHelper "isAuthenticationSessionValid" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload AuthenticationHelper "isAuthenticationSessionValid" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn AuthenticationHelper.nextAttempt [self]
   (if (and (not (rawequal self.attemptsInteger nil)) (> ((. (require "allbinary_java") "number_value") self.attemptsInteger "intValue") 0))
     (do
@@ -470,8 +471,8 @@
 (java_overload AuthenticationHelper "nextAttempt" 0)
 (fn AuthenticationHelper.processIfNewLogin [self userName password]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_41 false)
-      (var jf_pack_41 nil)
+      (var jf_ret_42 false)
+      (var jf_pack_42 nil)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "AUTHENTICATIONERROR"))
         (do
           (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Starting: ") ((. (require "allbinary_java") "to_string") userName)) self "processIfNewLogin()")))
@@ -487,8 +488,8 @@
                 (do
                   (self.weblisketSession:setAttempts 0)
                   (do
-                    (set jf_ret_41 true) (set jf_pack_41 (table.pack "__jreturn" true)))))))
-          (if jf_ret_41 (if jf_pack_41 (table.unpack jf_pack_41 1 jf_pack_41.n))
+                    (set jf_ret_42 true) (set jf_pack_42 (table.pack "__jreturn" true)))))))
+          (if jf_ret_42 (if jf_pack_42 (table.unpack jf_pack_42 1 jf_pack_42.n))
             (do
             (self:nextAttempt)
             (do
@@ -512,8 +513,9 @@
         (do
           try_value)
         (values)))))
-(java_overload AuthenticationHelper "processIfNewLogin" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload AuthenticationHelper "processIfNewLogin" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn AuthenticationHelper.processInvalidation [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (: (BooleanUtil.getInstance) "getFromString" self.timeout)

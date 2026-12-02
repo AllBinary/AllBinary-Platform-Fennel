@@ -231,7 +231,8 @@
         (do
           try_value)
         (values)))))
-(java_overload PaymentTransactionResultHelperFactory "getInstance" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))) (or (= java_a2 nil) (java_is java_a2 "PageContext")))))
+(do
+  (java_overload PaymentTransactionResultHelperFactory "getInstance" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))) (or (= java_a2 nil) (java_is java_a2 "PageContext"))))))
 PaymentTransactionResultHelperFactory
 

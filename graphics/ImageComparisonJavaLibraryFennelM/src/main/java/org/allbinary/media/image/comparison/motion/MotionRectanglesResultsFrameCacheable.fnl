@@ -55,8 +55,9 @@
 (set MotionRectanglesResultsFrameCacheable.className "MotionRectanglesResultsFrameCacheable")
 (set MotionRectanglesResultsFrameCacheable.javaClassName "org.allbinary.media.image.comparison.motion.MotionRectanglesResultsFrameCacheable")
 (set MotionRectanglesResultsFrameCacheable.java_implements " CacheableInterface ")
-(set MotionRectanglesResultsFrameCacheable.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set MotionRectanglesResultsFrameCacheable.java_interfaces (fn []
+      [CacheableInterface])))
 (fn MotionRectanglesResultsFrameCacheable._init_fields [self]
   (if (= self.motionRectangles nil)
     (do
@@ -85,7 +86,8 @@
   (stringBuffer:append " Frame: ")
   (stringBuffer:append (tostring (self:getKey)))
   (tostring stringBuffer))
-(set MotionRectanglesResultsFrameCacheable.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set MotionRectanglesResultsFrameCacheable.__tostring (fn [self]
+      (self:toString))))
 MotionRectanglesResultsFrameCacheable
 

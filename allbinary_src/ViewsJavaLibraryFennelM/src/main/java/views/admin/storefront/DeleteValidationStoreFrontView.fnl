@@ -233,8 +233,9 @@
 (set DeleteValidationStoreFrontView.javaClassName "views.admin.storefront.DeleteValidationStoreFrontView")
 (setmetatable DeleteValidationStoreFrontView {"__index" StoreFrontComponent})
 (set DeleteValidationStoreFrontView.java_implements " ValidationComponentInterface ")
-(set DeleteValidationStoreFrontView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set DeleteValidationStoreFrontView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn DeleteValidationStoreFrontView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn DeleteValidationStoreFrontView._jinit [self transformInfoInterface]
@@ -305,8 +306,9 @@
 (java_overload DeleteValidationStoreFrontView "toValidationInfoDoc" 0)
 (fn DeleteValidationStoreFrontView.toValidationInfoNode [self document]
   nil)
-(java_overload DeleteValidationStoreFrontView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload DeleteValidationStoreFrontView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn DeleteValidationStoreFrontView.getTransformInfoInterface [self]
   ((java_super StoreFrontComponent "getTransformInfoInterface" 0) self))
 (java_overload DeleteValidationStoreFrontView "getTransformInfoInterface" 0)

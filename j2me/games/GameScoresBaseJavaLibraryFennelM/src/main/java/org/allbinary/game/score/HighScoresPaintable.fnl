@@ -212,8 +212,9 @@
 (set HighScoresPaintable.javaClassName "org.allbinary.game.score.HighScoresPaintable")
 (setmetatable HighScoresPaintable {"__index" Paintable})
 (set HighScoresPaintable.java_implements " ColorChangeListener UpdateMyFontInterface ")
-(set HighScoresPaintable.java_interfaces (fn []
-      [ColorChangeListener UpdateMyFontInterface]))
+(do
+  (set HighScoresPaintable.java_interfaces (fn []
+      [ColorChangeListener UpdateMyFontInterface])))
 (fn HighScoresPaintable._init_fields [self]
   (set self.displayInfoSingleton (DisplayInfoSingleton.getInstance))
   (set self.myFontProcessor (UpdateMyFontProcessor.new self))
@@ -235,13 +236,15 @@
   (var font (graphics:getFont))
   (set self.charHeight (font:getHeight))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload HighScoresPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HighScoresPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HighScoresPaintable.onEvent [self eventObject]
   (var colorChangeEvent eventObject)
   (set self.basicColor (colorChangeEvent:getBasicColorP)))
-(java_overload HighScoresPaintable "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload HighScoresPaintable "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn HighScoresPaintable.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (var width (self.displayInfoSingleton:getLastWidth))
@@ -275,18 +278,21 @@
     (graphics:drawString (highScore:getScoreString) (- (- width 10) largestSecondColumnWidth) (* charHeight index) self.anchor)
     (set index (+ index 1))
     (set vectorIndex (+ vectorIndex 1))))
-(java_overload HighScoresPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HighScoresPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HighScoresPaintable.setBasicColorP [self basicColor]
   (set self.basicColor basicColor))
-(java_overload HighScoresPaintable "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload HighScoresPaintable "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn HighScoresPaintable.getBasicColorP [self]
   self.basicColor)
 (java_overload HighScoresPaintable "getBasicColorP" 0)
 (fn HighScoresPaintable.setHighScores [self highScores]
   (set self.highScores highScores))
-(java_overload HighScoresPaintable "setHighScores" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HighScores")))))
+(do
+  (java_overload HighScoresPaintable "setHighScores" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HighScores"))))))
 HighScoresPaintable
 

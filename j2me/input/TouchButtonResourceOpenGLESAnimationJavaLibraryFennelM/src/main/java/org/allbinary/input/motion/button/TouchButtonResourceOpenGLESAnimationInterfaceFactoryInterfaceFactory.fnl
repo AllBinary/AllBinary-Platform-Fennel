@@ -236,8 +236,9 @@
 (fn TouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory.init [self level]
   ((java_super TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory "initImageCache" 2) self (OpenGLImageCacheFactory.getInstance) level)
   (values))
-(java_overload TouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory "init" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory "init" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory.isFeature [self]
   (if (: (Features.getInstance) "isDefault" (. (OpenGLFeatureFactory.getInstance) "OPENGL"))
     (do

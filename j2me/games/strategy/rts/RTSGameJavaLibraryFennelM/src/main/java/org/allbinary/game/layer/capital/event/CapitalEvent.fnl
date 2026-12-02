@@ -213,14 +213,16 @@
   (stringBuffer:appendint (self:getValue))
   (tostring stringBuffer))
 (java_overload CapitalEvent "toString" 0)
-(set CapitalEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CapitalEvent.__tostring (fn [self]
+      (self:toString))))
 (fn CapitalEvent.getValue [self]
   self.value)
 (java_overload CapitalEvent "getValue" 0)
 (fn CapitalEvent.setValue [self value]
   (set self.value value))
-(java_overload CapitalEvent "setValue" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CapitalEvent "setValue" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 CapitalEvent
 

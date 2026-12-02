@@ -255,15 +255,17 @@
     (set jf_go_continue_N66349 false))
   (self:setVector vector)
   (values))
-(java_overload ConstrainedMotionRectangles "applyMotionRectangleConstraints" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangles")))))
+(do
+  (java_overload ConstrainedMotionRectangles "applyMotionRectangleConstraints" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangles"))))))
 (fn ConstrainedMotionRectangles.getMotionRectangleConstraintsInterface [self]
   self.motionRectangleConstraintsInterface)
 (java_overload ConstrainedMotionRectangles "getMotionRectangleConstraintsInterface" 0)
 (fn ConstrainedMotionRectangles.setMotionRectangleConstraintsInterface [self motionRectangleConstraintsInterface]
   (set self.motionRectangleConstraintsInterface motionRectangleConstraintsInterface))
-(java_overload ConstrainedMotionRectangles "setMotionRectangleConstraintsInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangleConstraintsInterface")))))
+(do
+  (java_overload ConstrainedMotionRectangles "setMotionRectangleConstraintsInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangleConstraintsInterface"))))))
 (set ConstrainedMotionRectangles.NAME "constrainedMotionRectangles_")
 ConstrainedMotionRectangles
 

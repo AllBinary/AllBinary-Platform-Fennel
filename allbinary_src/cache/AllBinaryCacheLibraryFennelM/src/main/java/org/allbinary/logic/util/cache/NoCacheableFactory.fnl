@@ -75,8 +75,9 @@
 (set NoCacheableFactory.className "NoCacheableFactory")
 (set NoCacheableFactory.javaClassName "org.allbinary.logic.util.cache.NoCacheableFactory")
 (set NoCacheableFactory.java_implements " CacheableInterfaceFactoryInterface ")
-(set NoCacheableFactory.java_interfaces (fn []
-      [CacheableInterfaceFactoryInterface]))
+(do
+  (set NoCacheableFactory.java_interfaces (fn []
+      [CacheableInterfaceFactoryInterface])))
 (fn NoCacheableFactory._jinit [self]
   self)
 (fn NoCacheableFactory.new [...]

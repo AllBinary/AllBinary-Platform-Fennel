@@ -213,8 +213,9 @@
   (windowInsetsController:hide (WindowInsetsCompat.Type:systemBars))
   (windowInsetsController:setSystemBarsBehavior WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE)
   (values))
-(java_overload ActivityFractureUtilAPI30 "setFullScreen" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Activity")))))
+(do
+  (java_overload ActivityFractureUtilAPI30 "setFullScreen" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))))))
 (set ActivityFractureUtilAPI30.instance30 (ActivityFractureUtilAPI30.new))
 ActivityFractureUtilAPI30
 

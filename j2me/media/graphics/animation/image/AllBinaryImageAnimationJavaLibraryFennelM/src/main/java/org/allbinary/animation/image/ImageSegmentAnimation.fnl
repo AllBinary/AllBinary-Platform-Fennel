@@ -243,8 +243,9 @@
 (fn ImageSegmentAnimation.setFrame [self index]
   (self.circularIndexUtil:setIndex index)
   (values))
-(java_overload ImageSegmentAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageSegmentAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ImageSegmentAnimation.getFrame [self]
   (self.circularIndexUtil:getIndex))
 (java_overload ImageSegmentAnimation "getFrame" 0)
@@ -253,41 +254,47 @@
 (java_overload ImageSegmentAnimation "getSize" 0)
 (fn ImageSegmentAnimation.setSequence [self sequenceArray]
   (set self.sequenceArray sequenceArray))
-(java_overload ImageSegmentAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload ImageSegmentAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn ImageSegmentAnimation.getSequence [self]
   self.sequenceArray)
 (java_overload ImageSegmentAnimation "getSequence" 0)
 (fn ImageSegmentAnimation.paintXY [self graphics x y] nil)
-(java_overload ImageSegmentAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageSegmentAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn ImageSegmentAnimation.getStartX [self]
   self.startX)
 (java_overload ImageSegmentAnimation "getStartX" 0)
 (fn ImageSegmentAnimation.setStartX [self startX]
   (set self.startX startX))
-(java_overload ImageSegmentAnimation "setStartX" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageSegmentAnimation "setStartX" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ImageSegmentAnimation.getStartY [self]
   self.startY)
 (java_overload ImageSegmentAnimation "getStartY" 0)
 (fn ImageSegmentAnimation.setStartY [self startY]
   (set self.startY startY))
-(java_overload ImageSegmentAnimation "setStartY" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageSegmentAnimation "setStartY" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ImageSegmentAnimation.getDrawWidth [self]
   self.drawWidth)
 (java_overload ImageSegmentAnimation "getDrawWidth" 0)
 (fn ImageSegmentAnimation.setDrawWidth [self drawWidth]
   (set self.drawWidth drawWidth))
-(java_overload ImageSegmentAnimation "setDrawWidth" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageSegmentAnimation "setDrawWidth" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ImageSegmentAnimation.getDrawHeight [self]
   self.drawHeight)
 (java_overload ImageSegmentAnimation "getDrawHeight" 0)
 (fn ImageSegmentAnimation.setDrawHeight [self drawHeight]
   (set self.drawHeight drawHeight))
-(java_overload ImageSegmentAnimation "setDrawHeight" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageSegmentAnimation "setDrawHeight" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 ImageSegmentAnimation
 

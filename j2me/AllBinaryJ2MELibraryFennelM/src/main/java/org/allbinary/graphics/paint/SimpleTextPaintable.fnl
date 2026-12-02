@@ -204,8 +204,9 @@
 (set SimpleTextPaintable.javaClassName "org.allbinary.graphics.paint.SimpleTextPaintable")
 (setmetatable SimpleTextPaintable {"__index" Paintable})
 (set SimpleTextPaintable.java_implements " UpdateMyFontInterface ")
-(set SimpleTextPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set SimpleTextPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn SimpleTextPaintable._init_fields [self]
   (set self.displayInfoSingleton (DisplayInfoSingleton.getInstance))
   (set self.updateMyFontProcessor (UpdateMyFontProcessor.new self))
@@ -234,28 +235,32 @@
   (set self.topScoresWidth (// (pick-values 1 (font:stringWidth self.text)) (lshift 1 1)))
   (set self.fontHeight (font:getHeight))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload SimpleTextPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload SimpleTextPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn SimpleTextPaintable.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (var width (. (self.displayInfoSingleton:getLast) (+ self.displayInfoSingleton.WIDTH 1)))
   (graphics:setColor ((. (require "allbinary_java") "number_value") (self:getBasicColorP) "intValue"))
   (graphics:drawString self.text (- (// width (lshift 1 1)) self.topScoresWidth) self.fontHeight self.anchor)
   (values))
-(java_overload SimpleTextPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload SimpleTextPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn SimpleTextPaintable.setBasicColorP [self basicColor]
   (set self.basicColor basicColor))
-(java_overload SimpleTextPaintable "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload SimpleTextPaintable "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn SimpleTextPaintable.getBasicColorP [self]
   self.basicColor)
 (java_overload SimpleTextPaintable "getBasicColorP" 0)
 (fn SimpleTextPaintable.setText [self text]
   (set self.text text)
   (set self.myFontProcessor self.updateMyFontProcessor))
-(java_overload SimpleTextPaintable "setText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload SimpleTextPaintable "setText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn SimpleTextPaintable.getText [self]
   self.text)
 (java_overload SimpleTextPaintable "getText" 0)

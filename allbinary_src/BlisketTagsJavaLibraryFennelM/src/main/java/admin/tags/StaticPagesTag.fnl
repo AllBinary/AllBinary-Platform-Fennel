@@ -251,8 +251,9 @@
   self)
 (fn StaticPagesTag.setXsl [self value]
   (set self.xslFile value))
-(java_overload StaticPagesTag "setXsl" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StaticPagesTag "setXsl" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StaticPagesTag.generateStaticPages [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (StaticPagesRequestHelperFactory.new) "getInstance" (self:getPropertiesHashMap) self.pageContext))
@@ -295,8 +296,8 @@
 (java_overload StaticPagesTag "makePublic" 0)
 (fn StaticPagesTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_31 false)
-      (var jf_pack_31 nil)
+      (var jf_ret_32 false)
+      (var jf_pack_32 nil)
       (if (self:isEnabled)
         (do
           (if (not (rawequal (self:getCommand) nil))
@@ -315,8 +316,8 @@
                       (: (self.pageContext:getOut) "print" output))))
                 (do
                   (do
-                    (set jf_ret_31 true) (set jf_pack_31 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))))
-      (if jf_ret_31 (if jf_pack_31 (table.unpack jf_pack_31 1 jf_pack_31.n))
+                    (set jf_ret_32 true) (set jf_pack_32 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))))
+      (if jf_ret_32 (if jf_pack_32 (table.unpack jf_pack_32 1 jf_pack_32.n))
         (do
         (do
           (values "__jreturn" self.SKIP_BODY)))))))

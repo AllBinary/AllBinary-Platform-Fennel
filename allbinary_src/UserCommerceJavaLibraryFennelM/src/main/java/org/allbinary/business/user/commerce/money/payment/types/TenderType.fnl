@@ -71,7 +71,8 @@
       false)))
 (fn TenderType.toString [self]
   self.name_f)
-(set TenderType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TenderType.__tostring (fn [self]
+      (self:toString))))
 TenderType
 

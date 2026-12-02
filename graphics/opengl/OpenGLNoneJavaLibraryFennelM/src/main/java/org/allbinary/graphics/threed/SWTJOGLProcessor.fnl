@@ -77,8 +77,9 @@
 (set SWTJOGLProcessor.className "SWTJOGLProcessor")
 (set SWTJOGLProcessor.javaClassName "org.allbinary.graphics.threed.SWTJOGLProcessor")
 (set SWTJOGLProcessor.java_implements " Runnable ")
-(set SWTJOGLProcessor.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set SWTJOGLProcessor.java_interfaces (fn []
+      [Runnable])))
 (fn SWTJOGLProcessor._jinit [self]
   self)
 (fn SWTJOGLProcessor.new []

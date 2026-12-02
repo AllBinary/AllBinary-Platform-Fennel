@@ -57,8 +57,9 @@
 (set ReverseVelocityBoundsVisitor.className "ReverseVelocityBoundsVisitor")
 (set ReverseVelocityBoundsVisitor.javaClassName "org.allbinary.game.ag.ai.ReverseVelocityBoundsVisitor")
 (set ReverseVelocityBoundsVisitor.java_implements " BoundsVisitorInterface ")
-(set ReverseVelocityBoundsVisitor.java_interfaces (fn []
-      [BoundsVisitorInterface]))
+(do
+  (set ReverseVelocityBoundsVisitor.java_interfaces (fn []
+      [BoundsVisitorInterface])))
 (fn ReverseVelocityBoundsVisitor._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.velocityInterface nil)

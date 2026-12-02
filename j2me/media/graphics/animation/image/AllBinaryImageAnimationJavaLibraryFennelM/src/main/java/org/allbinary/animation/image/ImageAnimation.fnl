@@ -223,8 +223,9 @@
 (fn ImageAnimation.previousFrame [self] nil)
 (java_overload ImageAnimation "previousFrame" 0)
 (fn ImageAnimation.setFrame [self index] nil)
-(java_overload ImageAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ImageAnimation.getFrame [self]
   0)
 (java_overload ImageAnimation "getFrame" 0)
@@ -232,16 +233,18 @@
   1)
 (java_overload ImageAnimation "getSize" 0)
 (fn ImageAnimation.setSequence [self sequence_jf] nil)
-(java_overload ImageAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload ImageAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn ImageAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload ImageAnimation "getSequence" 0)
 (fn ImageAnimation.paintXY [self graphics x y]
   (graphics:drawImage self.image x y self.anchor)
   (values))
-(java_overload ImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn ImageAnimation.getImage [self]
   self.image)
 (java_overload ImageAnimation "getImage" 0)

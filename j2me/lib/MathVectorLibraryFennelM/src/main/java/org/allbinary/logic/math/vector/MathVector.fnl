@@ -54,8 +54,9 @@
 (set MathVector.className "MathVector")
 (set MathVector.javaClassName "org.allbinary.logic.math.vector.MathVector")
 (set MathVector.java_implements " MathVectorInterface ")
-(set MathVector.java_interfaces (fn []
-      [MathVectorInterface]))
+(do
+  (set MathVector.java_interfaces (fn []
+      [MathVectorInterface])))
 (fn MathVector._init_fields [self]
   (if (= self.magnitudeBasicDecimal nil)
     (do

@@ -237,29 +237,33 @@
           (self.gravityUtil:process velocityProperties self.gravityUtil.GAME_GRAVITY_VELOCITY)
           (velocityProperties:limitXYToForwardAndReverseMaxVelocity)
           (self:gravity))))))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "gravity" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "VelocityProperties"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table"))))) (or (= java_a4 nil) (java_is java_a4 "GeographicMapCellPosition")))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "gravity" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "VelocityProperties"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table"))))) (or (= java_a4 nil) (java_is java_a4 "GeographicMapCellPosition"))))))
 (fn GeographicMapTopViewGameLayerBehavior1.getPosition [self geographicMapInterfaceArray layer x y]
   (var xCellPosition (+ (+ (layer:getXP) (- x)) (layer:getWidth)))
   (var yCellPosition (+ (+ (layer:getYP) (- y)) (layer:getHeight)))
   (: (. geographicMapInterfaceArray 1) "getCellPositionAtXYNoThrow" xCellPosition yCellPosition))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "getPosition" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "getPosition" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn GeographicMapTopViewGameLayerBehavior1.getLeftPosition [self geographicMapInterfaceArray layer]
   (var xCellPosition (layer:getXP))
   (var yCellPosition (+ (layer:getYP) (layer:getHeight)))
   (: (. geographicMapInterfaceArray 1) "getCellPositionAtXYNoThrow" xCellPosition yCellPosition))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "getLeftPosition" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer")))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "getLeftPosition" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))))))
 (fn GeographicMapTopViewGameLayerBehavior1.getRightPosition [self geographicMapInterfaceArray layer]
   (var xCellPosition (+ (layer:getXP) (layer:getWidth)))
   (var yCellPosition (+ (layer:getYP) (layer:getHeight)))
   (: (. geographicMapInterfaceArray 1) "getCellPositionAtXYNoThrow" xCellPosition yCellPosition))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "getRightPosition" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer")))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "getRightPosition" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))))))
 (fn GeographicMapTopViewGameLayerBehavior1.getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation [self geographicMapInterfaceArray geographicMapCellTypeArray velocityProperties layer x y]
-  (var jf_ret_30 false)
-  (var jf_val_30 nil)
+  (var jf_ret_34 false)
+  (var jf_val_34 nil)
   (var geographicMapCellPosition (self:getPosition geographicMapInterfaceArray layer x y))
   (if (and (not (rawequal self.previousGeographicMapCellPosition geographicMapCellPosition)) (not (rawequal geographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)))
     (do
@@ -273,23 +277,25 @@
             (do
               (: (velocityProperties:getVelocityXBasicDecimalP) "setint" 0)
               (set self.previousGeographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
-              (set jf_ret_30 true) (set jf_val_30 SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION))
+              (set jf_ret_34 true) (set jf_val_34 SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION))
             (do
               (set self.previousGeographicMapCellPosition possibleStepGeographicMapCellPosition)
-              (set jf_ret_30 true) (set jf_val_30 possibleStepGeographicMapCellPosition)))))))
-  (if jf_ret_30 jf_val_30
+              (set jf_ret_34 true) (set jf_val_34 possibleStepGeographicMapCellPosition)))))))
+  (if jf_ret_34 jf_val_34
     (do
     (set self.previousGeographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
     SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation" 6 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6]
-      (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "VelocityProperties"))) (or (= java_a4 nil) (java_is java_a4 "AllBinaryLayer"))) (= (type java_a5) "number")) (= (type java_a6) "number"))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation" 6 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6]
+      (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "VelocityProperties"))) (or (= java_a4 nil) (java_is java_a4 "AllBinaryLayer"))) (= (type java_a5) "number")) (= (type java_a6) "number")))))
 (fn GeographicMapTopViewGameLayerBehavior1.moveAndLand [self geographicMapInterfaceArray geographicMapCellTypeArray geographicMapCellPosition velocityProperties layer x y]
   (if (not (rawequal geographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION))
     (do
       (var topViewCharacterInterface layer)
       (topViewCharacterInterface:terrainMove geographicMapInterfaceArray geographicMapCellTypeArray x y))))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "moveAndLand" 7 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7]
-      (and (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))) (or (= java_a4 nil) (java_is java_a4 "VelocityProperties"))) (or (= java_a5 nil) (java_is java_a5 "AllBinaryLayer"))) (= (type java_a6) "number")) (= (type java_a7) "number"))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "moveAndLand" 7 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7]
+      (and (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))) (or (= java_a4 nil) (java_is java_a4 "VelocityProperties"))) (or (= java_a5 nil) (java_is java_a5 "AllBinaryLayer"))) (= (type java_a6) "number")) (= (type java_a7) "number")))))
 (fn GeographicMapTopViewGameLayerBehavior1.move [self geographicMapInterfaceArray geographicMapCellTypeArray velocityProperties layer x y]
   (var geographicMapCellPosition (self:getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation geographicMapInterfaceArray geographicMapCellTypeArray velocityProperties layer x y))
   (self:moveAndLand geographicMapInterfaceArray geographicMapCellTypeArray geographicMapCellPosition velocityProperties layer x y)
@@ -298,8 +304,9 @@
       false)
     (do
       true)))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "move" 6 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6]
-      (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "VelocityProperties"))) (or (= java_a4 nil) (java_is java_a4 "AllBinaryLayer"))) (= (type java_a5) "number")) (= (type java_a6) "number"))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "move" 6 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6]
+      (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "VelocityProperties"))) (or (= java_a4 nil) (java_is java_a4 "AllBinaryLayer"))) (= (type java_a5) "number")) (= (type java_a6) "number")))))
 (fn GeographicMapTopViewGameLayerBehavior1.left [self geographicMapInterfaceArray geographicMapCellTypeArray velocityProperties layer]
   (var geographicMapCellPosition (self:getLeftPosition geographicMapInterfaceArray layer))
   (if (not (rawequal geographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION))
@@ -318,8 +325,9 @@
         (do
           (var topViewCharacterInterface layer)
           (topViewCharacterInterface:leftp))))))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "left" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "VelocityProperties"))) (or (= java_a4 nil) (java_is java_a4 "AllBinaryLayer")))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "left" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "VelocityProperties"))) (or (= java_a4 nil) (java_is java_a4 "AllBinaryLayer"))))))
 (fn GeographicMapTopViewGameLayerBehavior1.right [self geographicMapInterfaceArray geographicMapCellTypeArray velocityProperties layer]
   (var geographicMapCellPosition (self:getRightPosition geographicMapInterfaceArray layer))
   (if (not (rawequal geographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION))
@@ -338,7 +346,8 @@
         (do
           (var topViewCharacterInterface layer)
           (topViewCharacterInterface:rightp))))))
-(java_overload GeographicMapTopViewGameLayerBehavior1 "right" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "VelocityProperties"))) (or (= java_a4 nil) (java_is java_a4 "AllBinaryLayer")))))
+(do
+  (java_overload GeographicMapTopViewGameLayerBehavior1 "right" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (java_is java_a3 "VelocityProperties"))) (or (= java_a4 nil) (java_is java_a4 "AllBinaryLayer"))))))
 GeographicMapTopViewGameLayerBehavior1
 

@@ -118,8 +118,9 @@
   (stringBuffer:append self.TIME_LABEL)
   (stringBuffer:appendlong (self:getTime))
   (tostring stringBuffer))
-(set GameSkill.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameSkill.__tostring (fn [self]
+      (self:toString))))
 (set GameSkill.hashMap (: (StdUtil.getInstance) "createHashMap"))
 GameSkill
 

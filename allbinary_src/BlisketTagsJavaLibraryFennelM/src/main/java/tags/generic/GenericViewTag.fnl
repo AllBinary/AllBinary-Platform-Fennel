@@ -222,13 +222,15 @@
   (set self.output value)
   (: (self:getPropertiesHashMap) "put" (. (InputOutputTypeData.getInstance) "NAME") self.output)
   (values))
-(java_overload GenericViewTag "setOutput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload GenericViewTag "setOutput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn GenericViewTag.setFile [self value]
   (set self.file value)
   (: (self:getPropertiesHashMap) "put" (. (InputOutputTypeData.getInstance) "FILE") self.file)
   (values))
-(java_overload GenericViewTag "setFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload GenericViewTag "setFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 GenericViewTag
 

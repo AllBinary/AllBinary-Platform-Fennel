@@ -234,8 +234,9 @@
 (set TitleProgressBarSetProgressRunnable.className "TitleProgressBarSetProgressRunnable")
 (set TitleProgressBarSetProgressRunnable.javaClassName "org.allbinary.graphics.canvas.transition.progress.AndroidTitleProgressBar$TitleProgressBarSetProgressRunnable")
 (set TitleProgressBarSetProgressRunnable.java_implements " Runnable ")
-(set TitleProgressBarSetProgressRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set TitleProgressBarSetProgressRunnable.java_interfaces (fn []
+      [Runnable])))
 (set AndroidTitleProgressBar.TitleProgressBarSetProgressRunnable TitleProgressBarSetProgressRunnable)
 (fn TitleProgressBarSetProgressRunnable._init_fields [self]
   (if (= self.androidTitleProgressBar nil)
@@ -272,8 +273,9 @@
 (set TitleProgressBarPortionSetProgressRunnable.className "TitleProgressBarPortionSetProgressRunnable")
 (set TitleProgressBarPortionSetProgressRunnable.javaClassName "org.allbinary.graphics.canvas.transition.progress.AndroidTitleProgressBar$TitleProgressBarPortionSetProgressRunnable")
 (set TitleProgressBarPortionSetProgressRunnable.java_implements " Runnable ")
-(set TitleProgressBarPortionSetProgressRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set TitleProgressBarPortionSetProgressRunnable.java_interfaces (fn []
+      [Runnable])))
 (set AndroidTitleProgressBar.TitleProgressBarPortionSetProgressRunnable TitleProgressBarPortionSetProgressRunnable)
 (fn TitleProgressBarPortionSetProgressRunnable._init_fields [self]
   (if (= self.androidTitleProgressBar nil)
@@ -310,8 +312,9 @@
 (set ShowTitleProgressBarRunnable.className "ShowTitleProgressBarRunnable")
 (set ShowTitleProgressBarRunnable.javaClassName "org.allbinary.graphics.canvas.transition.progress.AndroidTitleProgressBar$ShowTitleProgressBarRunnable")
 (set ShowTitleProgressBarRunnable.java_implements " Runnable ")
-(set ShowTitleProgressBarRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set ShowTitleProgressBarRunnable.java_interfaces (fn []
+      [Runnable])))
 (set AndroidTitleProgressBar.ShowTitleProgressBarRunnable ShowTitleProgressBarRunnable)
 (fn ShowTitleProgressBarRunnable._init_fields [self]
   (if (= self.androidTitleProgressBar nil)
@@ -348,8 +351,9 @@
 (set DismissTitleProgressBarRunnable.className "DismissTitleProgressBarRunnable")
 (set DismissTitleProgressBarRunnable.javaClassName "org.allbinary.graphics.canvas.transition.progress.AndroidTitleProgressBar$DismissTitleProgressBarRunnable")
 (set DismissTitleProgressBarRunnable.java_implements " Runnable ")
-(set DismissTitleProgressBarRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set DismissTitleProgressBarRunnable.java_interfaces (fn []
+      [Runnable])))
 (set AndroidTitleProgressBar.DismissTitleProgressBarRunnable DismissTitleProgressBarRunnable)
 (fn DismissTitleProgressBarRunnable._init_fields [self]
   (if (= self.androidTitleProgressBar nil)
@@ -397,8 +401,9 @@
   self)
 (fn AndroidTitleProgressBar.init [self activity]
   (set self.progressActivity activity))
-(java_overload AndroidTitleProgressBar "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProgressActivityInterface")))))
+(do
+  (java_overload AndroidTitleProgressBar "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProgressActivityInterface"))))))
 (fn AndroidTitleProgressBar.isInitialized [self]
   (if (not (rawequal self.progressActivity NullProgressActivity.NULL_PROGRESS_ACTIVITY))
     (do
@@ -447,8 +452,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.ADD_PORTION e))))
-(java_overload AndroidTitleProgressBar "addPortion" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload AndroidTitleProgressBar "addPortion" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn AndroidTitleProgressBar.addNormalPortion [self value text]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super ProgressCanvas "addNormalPortion" 2) self value text)
@@ -462,8 +468,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.ADD_PORTION e))))
-(java_overload AndroidTitleProgressBar "addNormalPortion" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload AndroidTitleProgressBar "addNormalPortion" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn AndroidTitleProgressBar.setValue [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super ProgressCanvas "setValue" 1) self value)
@@ -476,12 +483,14 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "setValue" e))))
-(java_overload AndroidTitleProgressBar "setValue" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AndroidTitleProgressBar "setValue" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AndroidTitleProgressBar.waitUntilDisplayed [self] nil)
 (java_overload AndroidTitleProgressBar "waitUntilDisplayed" 0)
 (fn AndroidTitleProgressBar.paint [self graphics] nil)
-(java_overload AndroidTitleProgressBar "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AndroidTitleProgressBar "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 AndroidTitleProgressBar
 

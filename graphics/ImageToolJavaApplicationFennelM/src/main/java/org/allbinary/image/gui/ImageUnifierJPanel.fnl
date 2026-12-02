@@ -247,8 +247,9 @@
 (set ImageUnifierJPanel.javaClassName "org.allbinary.image.gui.ImageUnifierJPanel")
 (setmetatable ImageUnifierJPanel {"__index" JPanel})
 (set ImageUnifierJPanel.java_implements " ImageProcessorInputCompositeInterface ")
-(set ImageUnifierJPanel.java_interfaces (fn []
-      [ImageProcessorInputCompositeInterface]))
+(do
+  (set ImageUnifierJPanel.java_interfaces (fn []
+      [ImageProcessorInputCompositeInterface])))
 (fn ImageUnifierJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -633,42 +634,51 @@
 (fn ImageUnifierJPanel.jButton2ActionPerformed [self evt]
   (self:updateOnPropertiesChange)
   (values))
-(java_overload ImageUnifierJPanel "jButton2ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "jButton2ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.columnsJTextFieldKeyPressed [self evt] nil)
-(java_overload ImageUnifierJPanel "columnsJTextFieldKeyPressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "columnsJTextFieldKeyPressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn ImageUnifierJPanel.columnsJTextFieldKeyTyped [self evt] nil)
-(java_overload ImageUnifierJPanel "columnsJTextFieldKeyTyped" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "columnsJTextFieldKeyTyped" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn ImageUnifierJPanel.columnsJTextFieldPropertyChange [self evt] nil)
-(java_overload ImageUnifierJPanel "columnsJTextFieldPropertyChange" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PropertyChangeEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "columnsJTextFieldPropertyChange" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PropertyChangeEvent"))))))
 (fn ImageUnifierJPanel.fudgeItJButtonActionPerformed [self evt]
   (self:updateImageWithFudgedImages)
   (values))
-(java_overload ImageUnifierJPanel "fudgeItJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "fudgeItJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.cellHeightJTextFieldActionPerformed [self evt]
   (self:updateOnPropertiesChange)
   (values))
-(java_overload ImageUnifierJPanel "cellHeightJTextFieldActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "cellHeightJTextFieldActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.cellWidthJTextFieldActionPerformed [self evt]
   (self:updateOnPropertiesChange)
   (values))
-(java_overload ImageUnifierJPanel "cellWidthJTextFieldActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "cellWidthJTextFieldActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.columnsJTextFieldActionPerformed [self evt]
   (self:updateOnPropertiesChange)
   (values))
-(java_overload ImageUnifierJPanel "columnsJTextFieldActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "columnsJTextFieldActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.rowsJTextFieldActionPerformed [self evt]
   (self:updateOnPropertiesChange)
   (values))
-(java_overload ImageUnifierJPanel "rowsJTextFieldActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "rowsJTextFieldActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.jButton1ActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var fileArray (self.imageProcessorInput:getFiles))
@@ -687,8 +697,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "jButton1ActionPerformed" e))))
-(java_overload ImageUnifierJPanel "jButton1ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "jButton1ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.downJButtonActionPerformed [self evt]
   (var index (self.imageJList:getSelectedIndex))
   (var defaultListModel (self.imageJList:getModel))
@@ -698,8 +709,9 @@
       (defaultListModel:insertElementAt indexedImageIcon (+ index 1))
       (self.imageJList:setSelectedIndex (+ index 1))
       (self:updateImage))))
-(java_overload ImageUnifierJPanel "downJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "downJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.upJButtonActionPerformed [self evt]
   (var index (self.imageJList:getSelectedIndex))
   (if (> index 0)
@@ -709,8 +721,9 @@
       (defaultListModel:insertElementAt indexedImageIcon (- index 1))
       (self.imageJList:setSelectedIndex (- index 1))
       (self:updateImage))))
-(java_overload ImageUnifierJPanel "upJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "upJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.jButtonOrderActionPerformed [self evt]
   (var defaultListModel (self.imageJList:getModel))
   (var size (defaultListModel:size))
@@ -722,8 +735,9 @@
     (do
       (self.imageJList:setSelectedIndex 0)
       (self:updateImage))))
-(java_overload ImageUnifierJPanel "jButtonOrderActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageUnifierJPanel "jButtonOrderActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageUnifierJPanel.getImageProcessorInput [self]
   self.imageProcessorInput)
 (java_overload ImageUnifierJPanel "getImageProcessorInput" 0)
@@ -731,7 +745,8 @@
   (set self.imageProcessorInput imageProcessorInput)
   (self:init)
   (values))
-(java_overload ImageUnifierJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload ImageUnifierJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 ImageUnifierJPanel
 

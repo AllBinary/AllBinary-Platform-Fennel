@@ -232,8 +232,9 @@
 (set NullInputRobot.javaClassName "org.allbinary.input.automation.robot.NullInputRobot")
 (setmetatable NullInputRobot {"__index" AbstractInputRobot})
 (set NullInputRobot.java_implements " InputRobotInterface ")
-(set NullInputRobot.java_interfaces (fn []
-      [InputRobotInterface]))
+(do
+  (set NullInputRobot.java_interfaces (fn []
+      [InputRobotInterface])))
 (fn NullInputRobot._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn NullInputRobot._jinit [self]
@@ -256,57 +257,68 @@
 (fn NullInputRobot.keyPress [self keycode]
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "KeyCode: ") ((. (require "allbinary_java") "to_string") keycode)) self "keyPress")
   (values))
-(java_overload NullInputRobot "keyPress" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NullInputRobot "keyPress" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NullInputRobot.keyRelease [self keycode]
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "KeyCode: ") ((. (require "allbinary_java") "to_string") keycode)) self "keyRelease")
   (values))
-(java_overload NullInputRobot "keyRelease" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NullInputRobot "keyRelease" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NullInputRobot.mouseMove_j2 [self x y]
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "X: ") ((. (require "allbinary_java") "to_string") x))) ((. (require "allbinary_java") "to_string") " Y: "))) ((. (require "allbinary_java") "to_string") y)) self "mouseMove")
   (values))
 (fn NullInputRobot.mousePress [self buttons]
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Buttons: ") ((. (require "allbinary_java") "to_string") buttons)) self "mousePress")
   (values))
-(java_overload NullInputRobot "mousePress" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NullInputRobot "mousePress" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NullInputRobot.mouseRelease [self buttons]
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Buttons: ") ((. (require "allbinary_java") "to_string") buttons)) self "mouseRelease")
   (values))
-(java_overload NullInputRobot "mouseRelease" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NullInputRobot "mouseRelease" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NullInputRobot.createScreenCapture [self screenRect]
   nil)
-(java_overload NullInputRobot "createScreenCapture" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle")))))
+(do
+  (java_overload NullInputRobot "createScreenCapture" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))))))
 (fn NullInputRobot.delay [self ms] nil)
-(java_overload NullInputRobot "delay" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NullInputRobot "delay" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NullInputRobot.getAutoDelay [self]
   (- 1))
 (java_overload NullInputRobot "getAutoDelay" 0)
 (fn NullInputRobot.getPixelColor [self x y]
   nil)
-(java_overload NullInputRobot "getPixelColor" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))) (or (= java_a2 nil) (= (math.type java_a2) "integer")))))
+(do
+  (java_overload NullInputRobot "getPixelColor" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))) (or (= java_a2 nil) (= (math.type java_a2) "integer"))))))
 (fn NullInputRobot.isAutoWaitForIdle [self]
   false)
 (java_overload NullInputRobot "isAutoWaitForIdle" 0)
 (fn NullInputRobot.mouseWheel [self wheelAmt] nil)
-(java_overload NullInputRobot "mouseWheel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NullInputRobot "mouseWheel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NullInputRobot.setAutoDelay [self ms] nil)
-(java_overload NullInputRobot "setAutoDelay" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NullInputRobot "setAutoDelay" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NullInputRobot.setAutoWaitForIdle [self isOn] nil)
-(java_overload NullInputRobot "setAutoWaitForIdle" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload NullInputRobot "setAutoWaitForIdle" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn NullInputRobot.toString [self]
   "DirectXWindowsInputRobot")
 (java_overload NullInputRobot "toString" 0)
-(set NullInputRobot.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set NullInputRobot.__tostring (fn [self]
+      (self:toString))))
 (fn NullInputRobot.waitForIdle [self] nil)
 (java_overload NullInputRobot "waitForIdle" 0)
 (fn NullInputRobot.mouseMove_j1 [self point]

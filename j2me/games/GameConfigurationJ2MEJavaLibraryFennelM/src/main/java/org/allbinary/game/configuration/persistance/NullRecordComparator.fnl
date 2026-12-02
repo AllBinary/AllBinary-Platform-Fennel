@@ -53,8 +53,9 @@
 (set NullRecordComparator.className "NullRecordComparator")
 (set NullRecordComparator.javaClassName "org.allbinary.game.configuration.persistance.NullRecordComparator")
 (set NullRecordComparator.java_implements " RecordComparator ")
-(set NullRecordComparator.java_interfaces (fn []
-      [RecordComparator]))
+(do
+  (set NullRecordComparator.java_interfaces (fn []
+      [RecordComparator])))
 (fn NullRecordComparator._jinit [self]
   self)
 (fn NullRecordComparator.new []

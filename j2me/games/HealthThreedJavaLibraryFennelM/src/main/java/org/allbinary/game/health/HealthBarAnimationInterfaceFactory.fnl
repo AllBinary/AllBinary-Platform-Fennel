@@ -59,8 +59,9 @@
 (set HealthBarAnimationInterfaceFactory.className "HealthBarAnimationInterfaceFactory")
 (set HealthBarAnimationInterfaceFactory.javaClassName "org.allbinary.game.health.HealthBarAnimationInterfaceFactory")
 (set HealthBarAnimationInterfaceFactory.java_implements " AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface ")
-(set HealthBarAnimationInterfaceFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set HealthBarAnimationInterfaceFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface])))
 (fn HealthBarAnimationInterfaceFactory._jinit [self]
   self)
 (fn HealthBarAnimationInterfaceFactory.new [...]

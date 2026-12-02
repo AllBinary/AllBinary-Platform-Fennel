@@ -145,8 +145,9 @@
 (set WorkFlowEntityInterface.className "WorkFlowEntityInterface")
 (set WorkFlowEntityInterface.javaClassName "org.allbinary.data.tables.workflow.WorkFlowEntityInterface")
 (setmetatable WorkFlowEntityInterface {"__index" BasicDataTableInterface})
-(set WorkFlowEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set WorkFlowEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn WorkFlowEntityInterface.get_j1 [self storeName]
   (error "abstract method get")
   (values))

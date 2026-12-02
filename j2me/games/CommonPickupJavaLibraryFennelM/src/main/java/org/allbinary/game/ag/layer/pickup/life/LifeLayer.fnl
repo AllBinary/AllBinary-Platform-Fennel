@@ -203,8 +203,9 @@
 (set LifeLayer.javaClassName "org.allbinary.game.ag.layer.pickup.life.LifeLayer")
 (setmetatable LifeLayer {"__index" AllBinaryLayer})
 (set LifeLayer.java_implements " LifeVisitorInterface ")
-(set LifeLayer.java_interfaces (fn []
-      [LifeVisitorInterface]))
+(do
+  (set LifeLayer.java_interfaces (fn []
+      [LifeVisitorInterface])))
 (fn LifeLayer._jinit [self]
   (java_super_init AllBinaryLayer self (. (StringUtil.getInstance) "EMPTY_STRING") (Rectangle.new (. (PointFactory.getInstance) "ZERO_ZERO") 0 0) (ViewPosition.getInstanceD))
   self)
@@ -213,12 +214,14 @@
   (LifeLayer._jinit self ...)
   self)
 (fn LifeLayer.paint [self graphics] nil)
-(java_overload LifeLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LifeLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn LifeLayer.visit [self lifeInterface]
   (lifeInterface:add 1)
   (values))
-(java_overload LifeLayer "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Life")))))
+(do
+  (java_overload LifeLayer "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Life"))))))
 LifeLayer
 

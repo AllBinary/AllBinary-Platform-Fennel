@@ -216,7 +216,8 @@
   (var analogLocationInput (: (AnalogLocationInputFactory.getInstance) "getInstanceForPlayer" self.playerInputId))
   (analogLocationInputProcessor:process allbinaryLayerManager analogLocationInput)
   (values))
-(java_overload SingleAnalogControllerVisitor "process" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AnalogLocationInputProcessor")))))
+(do
+  (java_overload SingleAnalogControllerVisitor "process" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AnalogLocationInputProcessor"))))))
 SingleAnalogControllerVisitor
 

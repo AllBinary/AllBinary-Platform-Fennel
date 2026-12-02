@@ -55,8 +55,9 @@
 (set FedExShippingModule.className "FedExShippingModule")
 (set FedExShippingModule.javaClassName "org.allbinary.business.user.commerce.shipping.modules.FedExShippingModule")
 (set FedExShippingModule.java_implements " ShippingInterface ")
-(set FedExShippingModule.java_interfaces (fn []
-      [ShippingInterface]))
+(do
+  (set FedExShippingModule.java_interfaces (fn []
+      [ShippingInterface])))
 (fn FedExShippingModule._init_fields [self]
   (set self.name_f "FedEx")
   (set self.description "Fast Mail"))

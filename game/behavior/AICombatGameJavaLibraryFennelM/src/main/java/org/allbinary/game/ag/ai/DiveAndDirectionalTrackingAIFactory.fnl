@@ -64,8 +64,9 @@
 (set DiveAndDirectionalTrackingAIFactory.className "DiveAndDirectionalTrackingAIFactory")
 (set DiveAndDirectionalTrackingAIFactory.javaClassName "org.allbinary.game.ag.ai.DiveAndDirectionalTrackingAIFactory")
 (set DiveAndDirectionalTrackingAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set DiveAndDirectionalTrackingAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set DiveAndDirectionalTrackingAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn DiveAndDirectionalTrackingAIFactory._jinit [self]
   self)
 (fn DiveAndDirectionalTrackingAIFactory.new []

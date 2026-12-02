@@ -86,8 +86,9 @@
 (set BasicWeaponPart.className "BasicWeaponPart")
 (set BasicWeaponPart.javaClassName "org.allbinary.game.part.weapon.BasicWeaponPart")
 (set BasicWeaponPart.java_implements " PartInterface SalvoInterface ")
-(set BasicWeaponPart.java_interfaces (fn []
-      [PartInterface SalvoInterface]))
+(do
+  (set BasicWeaponPart.java_interfaces (fn []
+      [PartInterface SalvoInterface])))
 (fn BasicWeaponPart._init_fields [self]
   (set self.animationInterface (: (NullAnimationFactory.getFactoryInstance) "getInstance" 0))
   (set self.ownerLayerInterface AllBinaryLayer.NULL_ALLBINARY_LAYER)

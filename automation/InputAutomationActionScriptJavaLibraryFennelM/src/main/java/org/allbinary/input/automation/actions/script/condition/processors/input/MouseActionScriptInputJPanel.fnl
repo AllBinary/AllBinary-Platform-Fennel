@@ -362,8 +362,9 @@
 (java_overload MouseActionScriptInputJPanel "getMouseActionJDialog" 0)
 (fn MouseActionScriptInputJPanel.setMouseActionJDialog [self mouseActionJDialog]
   (set self.mouseActionJDialog mouseActionJDialog))
-(java_overload MouseActionScriptInputJPanel "setMouseActionJDialog" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog")))))
+(do
+  (java_overload MouseActionScriptInputJPanel "setMouseActionJDialog" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog"))))))
 (fn MouseActionScriptInputJPanel.initComponents [self]
   (set self.mouseActionJDialog (JDialog.new))
   (set self.titleJLabel (JLabel.new))
@@ -441,8 +442,9 @@
   (values))
 (java_overload MouseActionScriptInputJPanel "initComponents" 0)
 (fn MouseActionScriptInputJPanel.button2JCheckBoxActionPerformed [self evt] nil)
-(java_overload MouseActionScriptInputJPanel "button2JCheckBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MouseActionScriptInputJPanel "button2JCheckBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MouseActionScriptInputJPanel.okJButtonActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:update)
@@ -455,12 +457,14 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "okButtonActionPerformed" e))))
-(java_overload MouseActionScriptInputJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MouseActionScriptInputJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MouseActionScriptInputJPanel.mouseActionJButtonActionPerformed [self evt]
   (: (self:getMouseActionJDialog) "setVisible" true)
   (values))
-(java_overload MouseActionScriptInputJPanel "mouseActionJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MouseActionScriptInputJPanel "mouseActionJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 MouseActionScriptInputJPanel
 

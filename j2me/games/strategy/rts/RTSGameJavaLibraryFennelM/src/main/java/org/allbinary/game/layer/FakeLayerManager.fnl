@@ -215,8 +215,9 @@
 (set FakeLayerManager.javaClassName "org.allbinary.game.layer.FakeLayerManager")
 (setmetatable FakeLayerManager {"__index" AllBinaryGameLayerManager})
 (set FakeLayerManager.java_implements " GeographicMapCompositeInterface ")
-(set FakeLayerManager.java_interfaces (fn []
-      [GeographicMapCompositeInterface]))
+(do
+  (set FakeLayerManager.java_interfaces (fn []
+      [GeographicMapCompositeInterface])))
 (fn FakeLayerManager._init_fields [self]
   (set self.geographicMapInterfaceArray BasicGeographicMap.NULL_BASIC_GEOGRAPHIC_MAP_ARRAY)
   (set self.cachedGeographicMapCellTypes GeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY))
@@ -234,8 +235,9 @@
 (fn FakeLayerManager.setGeographicMapInterface [self geographicMapInterfaceArray]
   (set self.geographicMapInterfaceArray geographicMapInterfaceArray)
   (set self.cachedGeographicMapCellTypes (java_new_array nil (or self.geographicMapInterfaceArray.n (length self.geographicMapInterfaceArray)))))
-(java_overload FakeLayerManager "setGeographicMapInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload FakeLayerManager "setGeographicMapInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn FakeLayerManager.geographicMapCellTypeArray [self]
   self.cachedGeographicMapCellTypes)
 (java_overload FakeLayerManager "geographicMapCellTypeArray" 0)

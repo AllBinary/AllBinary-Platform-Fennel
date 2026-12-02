@@ -12,9 +12,6 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.layer.pickup
-(var jf_ret_1 false)
-(var jf_val_1 nil)
-(var jf_pack_1 nil)
 (var PickupBehavior {})
 (tset package.loaded "org.allbinary.game.layer.pickup.PickupBehavior" PickupBehavior)
 (require "java.lang.String")
@@ -72,8 +69,9 @@
 (set PickupBehavior.className "PickupBehavior")
 (set PickupBehavior.javaClassName "org.allbinary.game.layer.pickup.PickupBehavior")
 (set PickupBehavior.java_implements " PickupBehaviorInterface ")
-(set PickupBehavior.java_interfaces (fn []
-      [PickupBehaviorInterface]))
+(do
+  (set PickupBehavior.java_interfaces (fn []
+      [PickupBehaviorInterface])))
 (fn PickupBehavior._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.countedIndex nil)
@@ -145,47 +143,47 @@
   (countedLayerInterfaceFactory:setTotal (+ (countedLayerInterfaceFactory:getTotal) (countedPickedUpLayerInterfaceFactoryInterface:getTotal)))
   (values))
 (fn PickupBehavior.getFirstAvailableCountedLayerInterfaceFactory [self pickedUpLayerTypeArray]
-  (var jf_ret_19 false)
-  (var jf_val_19 nil)
+  (var jf_ret_20 false)
+  (var jf_val_20 nil)
   (var collidableDestroyableDamageableLayer self.ownerLayerInterface)
   (var partInterfaceArray (collidableDestroyableDamageableLayer:getPartInterfaceArray))
   (var size (or partInterfaceArray.n (length partInterfaceArray)))
   (var nextCountedLayerInterfaceFactory nil)
   (var countedPickedUpLayerInterfaceFactory nil)
-  (for [index self.countedIndex (- size 1) &until jf_ret_19]
+  (for [index self.countedIndex (- size 1) &until jf_ret_20]
     (set nextCountedLayerInterfaceFactory (. (collidableDestroyableDamageableLayer:getPartInterfaceArray) (+ index 1)))
     (set countedPickedUpLayerInterfaceFactory (nextCountedLayerInterfaceFactory:getCountedPickedUpLayerInterfaceFactory))
     (do
       (var index2 (or pickedUpLayerTypeArray.n (length pickedUpLayerTypeArray)))
-      (while (and (not jf_ret_19) (>= ((fn []
+      (while (and (not jf_ret_20) (>= ((fn []
       (set index2 (- index2 1))
       index2)) 0))
         (if (rawequal (countedPickedUpLayerInterfaceFactory:getPickedUpLayerType) (. pickedUpLayerTypeArray (+ index2 1)))
           (do
             (if (> (nextCountedLayerInterfaceFactory:getTotal) 0)
               (do
-                (set jf_ret_19 true) (set jf_val_19 nextCountedLayerInterfaceFactory))))))))
-  (if jf_ret_19 jf_val_19
+                (set jf_ret_20 true) (set jf_val_20 nextCountedLayerInterfaceFactory))))))))
+  (if jf_ret_20 jf_val_20
     (do
     CountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY)))
 (fn PickupBehavior.getCountedLayerInterfaceFactoryForSlot [self slotIndex]
-  (var jf_ret_23 false)
-  (var jf_val_23 nil)
+  (var jf_ret_24 false)
+  (var jf_val_24 nil)
   (var currentSlot 0)
   (var collidableDestroyableDamageableLayer self.ownerLayerInterface)
   (var partInterfaceArray (collidableDestroyableDamageableLayer:getPartInterfaceArray))
   (var size (or partInterfaceArray.n (length partInterfaceArray)))
   (var nextCountedLayerInterfaceFactory nil)
-  (for [index self.countedIndex (- size 1) &until jf_ret_23]
+  (for [index self.countedIndex (- size 1) &until jf_ret_24]
     (set nextCountedLayerInterfaceFactory (. (collidableDestroyableDamageableLayer:getPartInterfaceArray) (+ index 1)))
     (if (> (nextCountedLayerInterfaceFactory:getTotal) 0)
       (do
         (if (rawequal currentSlot slotIndex)
           (do
-            (set jf_ret_23 true) (set jf_val_23 nextCountedLayerInterfaceFactory))
+            (set jf_ret_24 true) (set jf_val_24 nextCountedLayerInterfaceFactory))
           (do
             (set currentSlot (+ currentSlot 1)))))))
-  (if jf_ret_23 jf_val_23
+  (if jf_ret_24 jf_val_24
     (do
     CountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY)))
 (fn PickupBehavior.getCountedIndex [self]

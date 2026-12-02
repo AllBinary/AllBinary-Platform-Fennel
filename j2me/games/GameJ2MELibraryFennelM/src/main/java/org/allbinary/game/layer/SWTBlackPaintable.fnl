@@ -211,7 +211,8 @@
 (fn SWTBlackPaintable.paint [self graphics]
   (self.basicSetColorUtil:setBasicColorP graphics self.BLACK)
   (values))
-(java_overload SWTBlackPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload SWTBlackPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 SWTBlackPaintable
 

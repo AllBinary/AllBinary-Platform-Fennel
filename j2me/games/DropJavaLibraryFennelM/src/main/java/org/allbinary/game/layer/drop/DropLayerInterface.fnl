@@ -54,8 +54,9 @@
 (set DropLayerInterface.className "DropLayerInterface")
 (set DropLayerInterface.javaClassName "org.allbinary.game.layer.drop.DropLayerInterface")
 (setmetatable DropLayerInterface {"__index" LayerInterface})
-(set DropLayerInterface.java_interfaces (fn []
-      [LayerInterface]))
+(do
+  (set DropLayerInterface.java_interfaces (fn []
+      [LayerInterface])))
 (fn DropLayerInterface.getDroppedLayer [self]
   (error "abstract method getDroppedLayer")
   (values))

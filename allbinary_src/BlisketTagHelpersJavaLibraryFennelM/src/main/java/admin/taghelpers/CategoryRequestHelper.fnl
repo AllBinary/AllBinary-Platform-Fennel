@@ -365,8 +365,9 @@
           (set self.categoryLoaderInterface (CategoryLoaderFactory.getInstance storeCategoryFactory)))
         (do
           (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Store Name Error: ") ((. (require "allbinary_java") "to_string") storeName))) 0))))))
-(java_overload CategoryRequestHelper "setCategoryLoader" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Node")))))
+(do
+  (java_overload CategoryRequestHelper "setCategoryLoader" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Node"))))))
 (fn CategoryRequestHelper.insert [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var success "Successfully Added the following to the Category table")
@@ -397,8 +398,8 @@
         (values)))))
 (java_overload CategoryRequestHelper "insert" 0)
 (fn CategoryRequestHelper.delete [self]
-  (var jf_ret_35 false)
-  (var jf_val_35 nil)
+  (var jf_ret_36 false)
+  (var jf_val_36 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var success (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Successfully Removed ") ((. (require "allbinary_java") "to_string") (. (CategoryData.getInstance) "NAME")))) ((. (require "allbinary_java") "to_string") "="))) ((. (require "allbinary_java") "to_string") (self.childCategoryInterface:getPath))))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGS"))
@@ -433,12 +434,12 @@
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
             (do
               (self.logUtil:put self.commonStrings.EXCEPTION self "delete()" e2)))
-          (set jf_ret_35 true) (set jf_val_35 error)))
-      (when (not jf_ret_35)
+          (set jf_ret_36 true) (set jf_val_36 error)))
+      (when (not jf_ret_36)
         (if (and try_ok (= try_error "__jreturn"))
           (do
-            (set jf_ret_35 true) (set jf_val_35 try_value))))))
-  (if jf_ret_35 jf_val_35
+            (set jf_ret_36 true) (set jf_val_36 try_value))))))
+  (if jf_ret_36 jf_val_36
     (do
     (if (and try_ok (= try_error "__jreturn"))
       (do

@@ -157,8 +157,9 @@
 (set BasicItem.className "BasicItem")
 (set BasicItem.javaClassName "org.allbinary.business.user.commerce.inventory.item.BasicItem")
 (set BasicItem.java_implements " ItemInterface ")
-(set BasicItem.java_interfaces (fn []
-      [ItemInterface]))
+(do
+  (set BasicItem.java_interfaces (fn []
+      [ItemInterface])))
 (fn BasicItem._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

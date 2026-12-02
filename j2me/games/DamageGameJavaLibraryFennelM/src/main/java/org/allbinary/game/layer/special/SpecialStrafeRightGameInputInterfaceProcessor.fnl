@@ -208,7 +208,8 @@
 (fn SpecialStrafeRightGameInputInterfaceProcessor.processEvent [self allbinaryLayerManager gameKeyEvent]
   (self.specialGameInputInterface:strafeRight)
   (values))
-(java_overload SpecialStrafeRightGameInputInterfaceProcessor "processEvent" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))))
+(do
+  (java_overload SpecialStrafeRightGameInputInterfaceProcessor "processEvent" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
 SpecialStrafeRightGameInputInterfaceProcessor
 

@@ -54,8 +54,9 @@
 (set Monitor.className "Monitor")
 (set Monitor.javaClassName "org.allbinary.logic.system.hardware.components.linux.Monitor")
 (set Monitor.java_implements " HardwareComponentInterface MonitorInterface ")
-(set Monitor.java_interfaces (fn []
-      [HardwareComponentInterface MonitorInterface]))
+(do
+  (set Monitor.java_interfaces (fn []
+      [HardwareComponentInterface MonitorInterface])))
 (fn Monitor._init_fields [self]
   (if (= self.data nil)
     (do
@@ -72,7 +73,8 @@
   true)
 (fn Monitor.toString [self]
   self.data)
-(set Monitor.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Monitor.__tostring (fn [self]
+      (self:toString))))
 Monitor
 

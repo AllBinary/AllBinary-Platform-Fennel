@@ -54,8 +54,9 @@
 (set PCI.className "PCI")
 (set PCI.javaClassName "org.allbinary.logic.system.hardware.components.linux.PCI")
 (set PCI.java_implements " HardwareComponentInterface VideoInterface ")
-(set PCI.java_interfaces (fn []
-      [HardwareComponentInterface VideoInterface]))
+(do
+  (set PCI.java_interfaces (fn []
+      [HardwareComponentInterface VideoInterface])))
 (fn PCI._init_fields [self]
   (if (= self.data nil)
     (do
@@ -72,7 +73,8 @@
   true)
 (fn PCI.toString [self]
   self.data)
-(set PCI.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PCI.__tostring (fn [self]
+      (self:toString))))
 PCI
 

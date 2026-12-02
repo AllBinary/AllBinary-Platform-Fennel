@@ -65,8 +65,9 @@
 (set PaymentGatewayView.className "PaymentGatewayView")
 (set PaymentGatewayView.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayView")
 (set PaymentGatewayView.java_implements " DomNodeInterface ")
-(set PaymentGatewayView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set PaymentGatewayView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn PaymentGatewayView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

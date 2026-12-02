@@ -59,8 +59,9 @@
 (fn HardwareInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set HardwareInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HardwareInterface.__tostring (fn [self]
+      (self:toString))))
 (fn HardwareInterface.compareTo [self hardwareInterface]
   (error "abstract method compareTo")
   (values))

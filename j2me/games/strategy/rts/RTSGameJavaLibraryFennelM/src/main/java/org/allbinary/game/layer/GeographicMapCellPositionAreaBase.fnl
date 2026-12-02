@@ -77,8 +77,9 @@
 (set GeographicMapCellPositionAreaBase.className "GeographicMapCellPositionAreaBase")
 (set GeographicMapCellPositionAreaBase.javaClassName "org.allbinary.game.layer.GeographicMapCellPositionAreaBase")
 (set GeographicMapCellPositionAreaBase.java_implements " GeographicMapCellPositionAreaInterface ")
-(set GeographicMapCellPositionAreaBase.java_interfaces (fn []
-      [GeographicMapCellPositionAreaInterface]))
+(do
+  (set GeographicMapCellPositionAreaBase.java_interfaces (fn []
+      [GeographicMapCellPositionAreaInterface])))
 (fn GeographicMapCellPositionAreaBase._jinit [self]
   self)
 (fn GeographicMapCellPositionAreaBase.new []

@@ -143,8 +143,9 @@
 (set WholesaleUserFactory.className "WholesaleUserFactory")
 (set WholesaleUserFactory.javaClassName "org.allbinary.business.user.modules.customer.wholesale.WholesaleUserFactory")
 (set WholesaleUserFactory.java_implements " UserFactoryInterface ")
-(set WholesaleUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set WholesaleUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn WholesaleUserFactory._jinit [self]
   self)
 (fn WholesaleUserFactory.new [...]

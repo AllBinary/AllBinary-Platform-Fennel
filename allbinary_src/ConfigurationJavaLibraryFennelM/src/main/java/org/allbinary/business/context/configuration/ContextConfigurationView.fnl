@@ -150,8 +150,9 @@
 (set ContextConfigurationView.className "ContextConfigurationView")
 (set ContextConfigurationView.javaClassName "org.allbinary.business.context.configuration.ContextConfigurationView")
 (set ContextConfigurationView.java_implements " DomNodeInterface ")
-(set ContextConfigurationView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set ContextConfigurationView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn ContextConfigurationView._init_fields [self]
   (if (= self.contextConfigurationInterface nil)
     (do

@@ -202,8 +202,9 @@
 (set JOGL11.javaClassName "org.allbinary.opengles.JOGL11")
 (setmetatable JOGL11 {"__index" JOGL10})
 (set JOGL11.java_implements " GL11 ")
-(set JOGL11.java_interfaces (fn []
-      [GL11]))
+(do
+  (set JOGL11.java_interfaces (fn []
+      [GL11])))
 (fn JOGL11._init_fields [self]
   (if (= self.gl11 nil)
     (do
@@ -233,18 +234,21 @@
 (fn JOGL11.glBindBuffer [self target buffer]
   (self.gl11:glBindBuffer target buffer)
   (values))
-(java_overload JOGL11 "glBindBuffer" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload JOGL11 "glBindBuffer" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn JOGL11.glBufferData [self target size data usage]
   (self.gl11:glBufferData target size data usage)
   (values))
-(java_overload JOGL11 "glBufferData" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "Buffer"))) (= (type java_a4) "number"))))
+(do
+  (java_overload JOGL11 "glBufferData" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "Buffer"))) (= (type java_a4) "number")))))
 (fn JOGL11.glBufferSubData [self target offset size data]
   (self.gl11:glBufferSubData target offset size data)
   (values))
-(java_overload JOGL11 "glBufferSubData" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "Buffer")))))
+(do
+  (java_overload JOGL11 "glBufferSubData" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "Buffer"))))))
 (fn JOGL11.glClipPlanef_j3 [self plane equation offset]
   (self.gl11:glClipPlanef plane equation offset)
   (values))
@@ -272,13 +276,15 @@
 (fn JOGL11.glColor4ub [self red green blue alpha]
   (self.gl11:glColor4ub red green blue alpha)
   (values))
-(java_overload JOGL11 "glColor4ub" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload JOGL11 "glColor4ub" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn JOGL11.glColorPointer [self size type stride offset]
   (self.gl11:glColorPointer size type stride offset)
   (values))
-(java_overload JOGL11 "glColorPointer" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload JOGL11 "glColorPointer" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn JOGL11.glDeleteBuffers_j3 [self n buffers offset]
   (self.gl11:glDeleteBuffers n buffers offset)
   (values))
@@ -306,8 +312,9 @@
 (fn JOGL11.glDrawElements [self mode count type offset]
   (self.gl11:glDrawElements mode count type offset)
   (values))
-(java_overload JOGL11 "glDrawElements" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload JOGL11 "glDrawElements" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn JOGL11.glGenBuffers_j3 [self n buffers offset]
   (self.gl11:glGenBuffers n buffers offset)
   (values))
@@ -526,26 +533,31 @@
 (set JOGL11.glGetTexParameteriv__jdispatcher JOGL11.glGetTexParameteriv)
 (fn JOGL11.glIsBuffer [self buffer]
   (self.gl11:glIsBuffer buffer))
-(java_overload JOGL11 "glIsBuffer" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload JOGL11 "glIsBuffer" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn JOGL11.glIsEnabled [self cap]
   (self.gl11:glIsEnabled cap))
-(java_overload JOGL11 "glIsEnabled" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload JOGL11 "glIsEnabled" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn JOGL11.glIsTexture [self texture]
   (self.gl11:glIsTexture texture))
-(java_overload JOGL11 "glIsTexture" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload JOGL11 "glIsTexture" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn JOGL11.glNormalPointer [self type stride offset]
   (self.gl11:glNormalPointer type stride offset)
   (values))
-(java_overload JOGL11 "glNormalPointer" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload JOGL11 "glNormalPointer" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn JOGL11.glPointParameterf [self pname param]
   (self.gl11:glPointParameterf pname param)
   (values))
-(java_overload JOGL11 "glPointParameterf" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload JOGL11 "glPointParameterf" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn JOGL11.glPointParameterfv_j3 [self pname params offset]
   (self.gl11:glPointParameterfv pname params offset)
   (values))
@@ -573,13 +585,15 @@
 (fn JOGL11.glTexCoordPointer [self size type stride offset]
   (self.gl11:glTexCoordPointer size type stride offset)
   (values))
-(java_overload JOGL11 "glTexCoordPointer" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload JOGL11 "glTexCoordPointer" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn JOGL11.glTexEnvi [self target pname param]
   (self.gl11:glTexEnvi target pname param)
   (values))
-(java_overload JOGL11 "glTexEnvi" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload JOGL11 "glTexEnvi" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn JOGL11.glTexEnviv_j4 [self target pname params offset]
   (self.gl11:glTexEnviv target pname params offset)
   (values))
@@ -631,8 +645,9 @@
 (fn JOGL11.glTexParameteri [self target pname param]
   (self.gl11:glTexParameteri target pname param)
   (values))
-(java_overload JOGL11 "glTexParameteri" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload JOGL11 "glTexParameteri" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn JOGL11.glTexParameteriv_j4 [self target pname params offset]
   (self.gl11:glTexParameteriv target pname params offset)
   (values))
@@ -660,12 +675,14 @@
 (fn JOGL11.glTexParameterxv [self target pname params offset]
   (self.gl11:glTexParameteriv target pname params offset)
   (values))
-(java_overload JOGL11 "glTexParameterxv" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (or (= java_a3.jt nil) (= java_a3.jt "I"))) (or (= (. java_a3 1) nil) (= (math.type (. java_a3 1)) "integer"))))) (= (type java_a4) "number"))))
+(do
+  (java_overload JOGL11 "glTexParameterxv" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (or (= java_a3.jt nil) (= java_a3.jt "I"))) (or (= (. java_a3 1) nil) (= (math.type (. java_a3 1)) "integer"))))) (= (type java_a4) "number")))))
 (fn JOGL11.glVertexPointer [self size type stride offset]
   (self.gl11:glVertexPointer size type stride offset)
   (values))
-(java_overload JOGL11 "glVertexPointer" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload JOGL11 "glVertexPointer" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 JOGL11
 

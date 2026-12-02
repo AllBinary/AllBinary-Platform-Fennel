@@ -343,8 +343,9 @@
       (var commonStrings (CommonStrings.getInstance))
       (PreLogUtil.putOE commonStrings.EXCEPTION self commonStrings.TOSTRING e)))
   (tostring stringBuffer))
-(set OpenGLCapabilities.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set OpenGLCapabilities.__tostring (fn [self]
+      (self:toString))))
 (set OpenGLCapabilities.instance_f (OpenGLCapabilities.new))
 OpenGLCapabilities
 

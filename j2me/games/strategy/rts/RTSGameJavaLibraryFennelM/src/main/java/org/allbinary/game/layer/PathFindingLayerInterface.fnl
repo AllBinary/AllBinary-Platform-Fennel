@@ -60,8 +60,9 @@
 (set PathFindingLayerInterface.className "PathFindingLayerInterface")
 (set PathFindingLayerInterface.javaClassName "org.allbinary.game.layer.PathFindingLayerInterface")
 (setmetatable PathFindingLayerInterface {"__index" WaypointLayerInterface})
-(set PathFindingLayerInterface.java_interfaces (fn []
-      [WaypointLayerInterface GameKeyEventSourceInterface GroupInterfaceCompositeInterface DestroyableInterface]))
+(do
+  (set PathFindingLayerInterface.java_interfaces (fn []
+      [WaypointLayerInterface GameKeyEventSourceInterface GroupInterfaceCompositeInterface DestroyableInterface])))
 (fn PathFindingLayerInterface.getEndGeographicMapCellPositionList [self]
   (error "abstract method getEndGeographicMapCellPositionList")
   (values))

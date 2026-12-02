@@ -239,8 +239,9 @@
       self.stringUtil.EMPTY_STRING)
     (do
       value)))
-(java_overload AbSqlRow "getValue" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AbSqlRow "getValue" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AbSqlRow.updateWhere_j3 [self key value updatedKeyValuePairs]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append self.sqlStrings.UPDATE)
@@ -465,16 +466,17 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
         (do
           (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") (tostring stringBuffer))) self self.INSERT e))))))
-(java_overload AbSqlRow "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload AbSqlRow "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn AbSqlRow.getRow [self keysAndValues]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append self.sqlStrings.SELECT_ALL_FROM)
   (stringBuffer:append (self:getTableName))
   (stringBuffer:append self.sqlStrings.WHERE)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_43 false)
-      (var jf_pack_43 nil)
+      (var jf_ret_45 false)
+      (var jf_pack_45 nil)
       (var result nil)
       (var set_jf (keysAndValues:keySet))
       (var keyArray (set_jf:toArray))
@@ -495,7 +497,7 @@
           (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.sqlStrings.SQL_STATEMENT_LABEL) ((. (require "allbinary_java") "to_string") sqlStatement)) self self.METHOD_GET_ROW)))
       (var rset (self:executeSQLStatement sqlStatement))
       (var resultSetMetaData (rset:getMetaData))
-      (while (and (not jf_ret_43) (rset:next))
+      (while (and (not jf_ret_45) (rset:next))
         (set result (self.stdUtil:createHashMap))
         (var columnCount (resultSetMetaData:getColumnCount))
         (for [index 1 columnCount]
@@ -506,8 +508,8 @@
           (do
             (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.ROW_VALUE_LABEL) ((. (require "allbinary_java") "to_string") (tostring result))) self self.METHOD_GET_ROW)))
         (do
-          (set jf_ret_43 true) (set jf_pack_43 (table.pack "__jreturn" result))))
-      (if jf_ret_43 (if jf_pack_43 (table.unpack jf_pack_43 1 jf_pack_43.n))
+          (set jf_ret_45 true) (set jf_pack_45 (table.pack "__jreturn" result))))
+      (if jf_ret_45 (if jf_pack_45 (table.unpack jf_pack_45 1 jf_pack_45.n))
         (do
         (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
           (do
@@ -529,8 +531,9 @@
         (do
           try_value)
         (values)))))
-(java_overload AbSqlRow "getRow" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload AbSqlRow "getRow" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn AbSqlRow.getRows_j1 [self keysAndValues]
   (self:getRows keysAndValues (. (StringUtil.getInstance) "EMPTY_STRING")))
 (fn AbSqlRow.getRows_j2 [self keysAndValues more]

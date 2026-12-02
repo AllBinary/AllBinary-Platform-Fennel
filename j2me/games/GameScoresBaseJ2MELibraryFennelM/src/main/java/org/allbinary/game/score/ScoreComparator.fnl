@@ -59,8 +59,9 @@
 (set ScoreComparator.className "ScoreComparator")
 (set ScoreComparator.javaClassName "org.allbinary.game.score.ScoreComparator")
 (set ScoreComparator.java_implements " RecordComparator ")
-(set ScoreComparator.java_interfaces (fn []
-      [RecordComparator]))
+(do
+  (set ScoreComparator.java_interfaces (fn []
+      [RecordComparator])))
 (fn ScoreComparator._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.isHighestBest nil)

@@ -281,8 +281,9 @@
   (if self.positionBeforeMeasurement
     (do
       ((java_super NumberStringHud "updateMeasurement" 1) self graphics))))
-(java_overload BuildingNumberHud "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BuildingNumberHud "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn BuildingInfoHudPaintable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.HEALTH "Health:")
@@ -341,8 +342,9 @@
   (var totalLength (+ (length self.HEALTH) (: (MathUtil.getInstance) "getTotalDigits" self.currentHealth)))
   (self.maxHealthHud:setX (+ self.textX (MyFontProcessor.defaultStringWidth font totalLength)))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload BuildingInfoHudPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BuildingInfoHudPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn BuildingInfoHudPaintable.setBasicColorP [self basicColor]
   ((java_super SelectionHudPaintable "setBasicColorP" 1) self basicColor)
   (self.productivityHud:setBasicColorP basicColor)
@@ -350,8 +352,9 @@
   (self.healthHud:setBasicColorP basicColor)
   (self.maxHealthHud:setBasicColorP basicColor)
   (values))
-(java_overload BuildingInfoHudPaintable "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload BuildingInfoHudPaintable "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn BuildingInfoHudPaintable.paint [self graphics]
   ((java_super SelectionHudPaintable "paint" 1) self graphics)
   (self.myFontProcessor:process graphics)
@@ -361,8 +364,9 @@
   (self.maxHealthHud:paint graphics)
   (: (self:getAnimationInterface) "paintXY" graphics self.imageX self.y)
   (values))
-(java_overload BuildingInfoHudPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BuildingInfoHudPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn BuildingInfoHudPaintable.updateSelectionInfo [self]
   (var buildingLayer self.rtsLayer)
   (self:setName (buildingLayer:getName))
@@ -377,8 +381,9 @@
 (java_overload BuildingInfoHudPaintable "updateSelectionInfo" 0)
 (fn BuildingInfoHudPaintable.setRtsLayer [self rtsLayer]
   (set self.rtsLayer rtsLayer))
-(java_overload BuildingInfoHudPaintable "setRtsLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload BuildingInfoHudPaintable "setRtsLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (set BuildingInfoHudPaintable.instance_f (BuildingInfoHudPaintable.new))
 BuildingInfoHudPaintable
 

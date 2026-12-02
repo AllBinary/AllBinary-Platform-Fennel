@@ -218,8 +218,9 @@
   self)
 (fn AbSqlTable.setTableName [self tableName]
   (set self.tableName tableName))
-(java_overload AbSqlTable "setTableName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AbSqlTable "setTableName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AbSqlTable.getTableName [self]
   self.tableName)
 (java_overload AbSqlTable "getTableName" 0)
@@ -246,8 +247,9 @@
         (do
           try_value)
         (values)))))
-(java_overload AbSqlTable "createTable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AbSqlTable "createTable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AbSqlTable.dropTable [self]
   (var sqlStatement (.. ((. (require "allbinary_java") "to_string") self.sqlStrings.DROP_TABLE) ((. (require "allbinary_java") "to_string") self.tableName)))
   (var (try_ok try_error try_value) (pcall (fn []

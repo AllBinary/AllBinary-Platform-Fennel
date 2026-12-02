@@ -267,15 +267,17 @@
   ((java_super ImageSegmentAnimation "setFrame" 1) self index)
   (self:update)
   (values))
-(java_overload LeftToRightImageAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload LeftToRightImageAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn LeftToRightImageAnimation.update [self]
   (set self.currentWidth (/ (* (self:getDrawWidth) (self:getFrame)) (self:getSize))))
 (java_overload LeftToRightImageAnimation "update" 0)
 (fn LeftToRightImageAnimation.paintXY [self graphics x y]
   (graphics:drawRegion (self:getImage) (self:getStartX) (self:getStartY) self.currentWidth (self:getDrawHeight) Sprite.TRANS_NONE x y self.anchor)
   (values))
-(java_overload LeftToRightImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload LeftToRightImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 LeftToRightImageAnimation
 

@@ -56,8 +56,9 @@
 (set ImageArrayRotationAnimationCacheableInterfaceFactory.className "ImageArrayRotationAnimationCacheableInterfaceFactory")
 (set ImageArrayRotationAnimationCacheableInterfaceFactory.javaClassName "org.allbinary.animation.image.ImageArrayRotationAnimationCacheableInterfaceFactory")
 (set ImageArrayRotationAnimationCacheableInterfaceFactory.java_implements " CacheableInterfaceFactoryInterface ")
-(set ImageArrayRotationAnimationCacheableInterfaceFactory.java_interfaces (fn []
-      [CacheableInterfaceFactoryInterface]))
+(do
+  (set ImageArrayRotationAnimationCacheableInterfaceFactory.java_interfaces (fn []
+      [CacheableInterfaceFactoryInterface])))
 (fn ImageArrayRotationAnimationCacheableInterfaceFactory._jinit [self]
   self)
 (fn ImageArrayRotationAnimationCacheableInterfaceFactory.new []

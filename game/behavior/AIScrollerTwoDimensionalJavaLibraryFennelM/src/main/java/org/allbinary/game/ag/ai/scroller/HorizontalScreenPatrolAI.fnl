@@ -306,8 +306,9 @@
               (set self.firedIndex 0)
               (set self.firingX (. (require "java.lang.Integer") "MIN_VALUE"))))
           (set self.firedIndex (+ self.firedIndex 1)))))))
-(java_overload HorizontalScreenPatrolAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload HorizontalScreenPatrolAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn HorizontalScreenPatrolAI.nextDirection [self] nil)
 (java_overload HorizontalScreenPatrolAI "nextDirection" 0)
 (set HorizontalScreenPatrolAI.SOUND (: (SmallIntegerSingletonFactory.getInstance) "getAt" 433))

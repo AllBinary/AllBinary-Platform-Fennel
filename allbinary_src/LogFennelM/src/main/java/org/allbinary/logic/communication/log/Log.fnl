@@ -93,7 +93,8 @@
     (do
       (set className (or clazz.javaClassName clazz.className))))
   (self.logFormatUtil:get className self.functionName self.specialMessage self.exception))
-(set Log.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Log.__tostring (fn [self]
+      (self:toString))))
 Log
 

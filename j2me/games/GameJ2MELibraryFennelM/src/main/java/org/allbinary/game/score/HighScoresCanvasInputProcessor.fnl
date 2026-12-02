@@ -249,23 +249,27 @@
   ((java_super PlayerGameInput "onPressGameKeyEvent" 1) self gameKeyEvent)
   (self:update)
   (values))
-(java_overload HighScoresCanvasInputProcessor "onPressGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload HighScoresCanvasInputProcessor "onPressGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn HighScoresCanvasInputProcessor.onDownGameKeyEvent [self gameKeyEvent]
   ((java_super PlayerGameInput "onDownGameKeyEvent" 1) self gameKeyEvent)
   (self:update)
   (values))
-(java_overload HighScoresCanvasInputProcessor "onDownGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload HighScoresCanvasInputProcessor "onDownGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn HighScoresCanvasInputProcessor.onUpGameKeyEvent [self gameKeyEvent]
   ((java_super PlayerGameInput "onUpGameKeyEvent" 1) self gameKeyEvent)
   (self:update)
   (values))
-(java_overload HighScoresCanvasInputProcessor "onUpGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload HighScoresCanvasInputProcessor "onUpGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn HighScoresCanvasInputProcessor.paint [self graphics] nil)
-(java_overload HighScoresCanvasInputProcessor "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HighScoresCanvasInputProcessor "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HighScoresCanvasInputProcessor.getHighScoresCanvas [self]
   self.highScoresCanvas)
 (java_overload HighScoresCanvasInputProcessor "getHighScoresCanvas" 0)

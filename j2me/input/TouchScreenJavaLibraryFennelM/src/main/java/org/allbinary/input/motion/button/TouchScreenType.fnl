@@ -67,7 +67,8 @@
   self.name_f)
 (fn TouchScreenType.toString [self]
   (self:getName))
-(set TouchScreenType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TouchScreenType.__tostring (fn [self]
+      (self:toString))))
 TouchScreenType
 

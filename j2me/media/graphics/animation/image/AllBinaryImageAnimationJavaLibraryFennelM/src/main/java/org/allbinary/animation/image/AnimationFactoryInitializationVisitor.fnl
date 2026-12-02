@@ -92,7 +92,8 @@
   (stringBuffer:append commonLabels.HEIGHT_LABEL)
   (stringBuffer:appendint self.height)
   (tostring stringBuffer))
-(set AnimationFactoryInitializationVisitor.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AnimationFactoryInitializationVisitor.__tostring (fn [self]
+      (self:toString))))
 AnimationFactoryInitializationVisitor
 

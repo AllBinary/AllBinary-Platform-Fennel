@@ -175,7 +175,8 @@
   ((. (require "allbinary_java") "number_value") self.timeLong "longValue"))
 (fn Time.toString [self]
   (tostring (self:getLong)))
-(set Time.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Time.__tostring (fn [self]
+      (self:toString))))
 Time
 

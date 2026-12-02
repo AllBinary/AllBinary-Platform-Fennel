@@ -247,8 +247,9 @@
 (set UserEntity.javaClassName "org.allbinary.data.tables.user.UserEntity")
 (setmetatable UserEntity {"__index" AbSqlBean})
 (set UserEntity.java_implements " UserEntityInterface ")
-(set UserEntity.java_interfaces (fn []
-      [UserEntityInterface]))
+(do
+  (set UserEntity.java_interfaces (fn []
+      [UserEntityInterface])))
 (fn UserEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "user")
@@ -283,8 +284,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload UserEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload UserEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn UserEntity.getAdministrators [self]
   (self:getUsersWithRole (. (UserRoleFactory.getInstance) "ADMINISTRATOR")))
 (java_overload UserEntity "getAdministrators" 0)
@@ -301,8 +303,9 @@
       (do
         (usersVector:add (User.new userHashMap)))))
   usersVector)
-(java_overload UserEntity "getStoreManagers" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface")))))
+(do
+  (java_overload UserEntity "getStoreManagers" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface"))))))
 (fn UserEntity.getCustomers [self]
   (self:getUsersWithRole (. (UserRoleFactory.getInstance) "CUSTOMER")))
 (java_overload UserEntity "getCustomers" 0)
@@ -318,8 +321,9 @@
       (do
         (usersVector:add (User.new userHashMap)))))
   usersVector)
-(java_overload UserEntity "getUsersWithRole" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "UserRole")))))
+(do
+  (java_overload UserEntity "getUsersWithRole" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "UserRole"))))))
 (fn UserEntity.getUsers [self storeFrontInterface]
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
   (var usersVector (BasicArrayListD.new))
@@ -332,8 +336,9 @@
       (do
         (usersVector:add (User.new userHashMap)))))
   usersVector)
-(java_overload UserEntity "getUsers" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface")))))
+(do
+  (java_overload UserEntity "getUsers" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface"))))))
 (fn UserEntity.getUser [self userName]
   (var row (: (StdUtil.getInstance) "createHashMap"))
   (row:put UserData.USERNAME userName)
@@ -343,8 +348,9 @@
       (CreateUserFactory.getInstance userHashMap))
     (do
       nil)))
-(java_overload UserEntity "getUser" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload UserEntity "getUser" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn UserEntity.deleteWhere [self key value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "deleteWhere" 2) self key value)
@@ -360,8 +366,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "deleteWhere" e))))))
-(java_overload UserEntity "deleteWhere" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload UserEntity "deleteWhere" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn UserEntity.login [self userName password]
   (var (try_ok try_error try_value) (pcall (fn []
       (var isUserNameAndPasswordCorrect 0)
@@ -419,13 +426,15 @@
         (do
           try_value)
         (values)))))
-(java_overload UserEntity "login" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload UserEntity "login" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn UserEntity.update [self userName updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self UserData.USERNAME userName updatedValues)
   (values))
-(java_overload UserEntity "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "HashMap")))))
+(do
+  (java_overload UserEntity "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "HashMap"))))))
 (fn UserEntity.dropTables [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload UserEntity "dropTables" 0)

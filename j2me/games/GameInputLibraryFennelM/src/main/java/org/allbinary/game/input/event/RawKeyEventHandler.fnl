@@ -139,8 +139,9 @@
         (self.logUtil:put commonStrings.EXCEPTION self commonStrings.TOSTRING e)))
     (set index (+ index 1)))
   (tostring stringBuffer))
-(set RawKeyEventHandler.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set RawKeyEventHandler.__tostring (fn [self]
+      (self:toString))))
 (set RawKeyEventHandler.instance_f (RawKeyEventHandler.new))
 (set RawKeyEventHandler.TOTAL_LISTENERS "Total Listeners: ")
 (set RawKeyEventHandler.LISTENER_LABEL " Listener: ")

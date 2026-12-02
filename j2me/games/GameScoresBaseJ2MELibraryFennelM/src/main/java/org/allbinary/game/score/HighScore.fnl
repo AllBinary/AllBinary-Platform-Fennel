@@ -105,7 +105,8 @@
 (fn HighScore.toString [self]
   (var commonSeps (CommonSeps.getInstance))
   (tostring (: (: (: (: (: (StringMaker.new) "append" self.name_f) "append" commonSeps.COLON) "appendlong" self.score) "append" commonSeps.FORWARD_SLASH) "append" self.scoreString)))
-(set HighScore.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HighScore.__tostring (fn [self]
+      (self:toString))))
 HighScore
 

@@ -53,8 +53,9 @@
 (set BaseScalable.className "BaseScalable")
 (set BaseScalable.javaClassName "org.allbinary.graphics.displayable.BaseScalable")
 (set BaseScalable.java_implements " ScalableListener ")
-(set BaseScalable.java_interfaces (fn []
-      [ScalableListener]))
+(do
+  (set BaseScalable.java_interfaces (fn []
+      [ScalableListener])))
 (fn BaseScalable._jinit [self]
   self)
 (fn BaseScalable.new []

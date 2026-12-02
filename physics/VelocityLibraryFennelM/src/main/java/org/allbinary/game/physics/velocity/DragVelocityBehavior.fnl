@@ -213,24 +213,27 @@
       (var basicDecimal (velocityProperties:getVelocityYBasicDecimalP))
       (basicDecimal:multiplyint nominator)
       (basicDecimal:divideint denominator))))
-(java_overload DragVelocityBehavior "reduce" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicVelocityProperties"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload DragVelocityBehavior "reduce" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicVelocityProperties"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn DragVelocityBehavior.reduceX [self velocityProperties nominator denominator]
   (var basicDecimal (velocityProperties:getVelocityXBasicDecimalP))
   (if (not (rawequal (basicDecimal:getUnscaled) 0))
     (do
       (basicDecimal:multiplyint nominator)
       (basicDecimal:divideint denominator))))
-(java_overload DragVelocityBehavior "reduceX" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicVelocityProperties"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload DragVelocityBehavior "reduceX" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicVelocityProperties"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn DragVelocityBehavior.reduceY [self velocityProperties nominator denominator]
   (if (not (rawequal (: (velocityProperties:getVelocityYBasicDecimalP) "getUnscaled") 0))
     (do
       (var basicDecimal (velocityProperties:getVelocityYBasicDecimalP))
       (basicDecimal:multiplyint nominator)
       (basicDecimal:divideint denominator))))
-(java_overload DragVelocityBehavior "reduceY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicVelocityProperties"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload DragVelocityBehavior "reduceY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicVelocityProperties"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (set DragVelocityBehavior.instance_f (DragVelocityBehavior.new))
 DragVelocityBehavior
 

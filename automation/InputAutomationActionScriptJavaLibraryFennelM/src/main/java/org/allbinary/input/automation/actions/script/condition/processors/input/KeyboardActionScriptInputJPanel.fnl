@@ -367,8 +367,9 @@
 (java_overload KeyboardActionScriptInputJPanel "getKeyActionJDialog" 0)
 (fn KeyboardActionScriptInputJPanel.setKeyActionJDialog [self keyActionJDialog]
   (set self.keyActionJDialog keyActionJDialog))
-(java_overload KeyboardActionScriptInputJPanel "setKeyActionJDialog" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "setKeyActionJDialog" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog"))))))
 (fn KeyboardActionScriptInputJPanel.initComponents [self]
   (set self.keyActionJDialog (JDialog.new))
   (set self.titleJLabel (JLabel.new))
@@ -522,35 +523,40 @@
     (do
       (var newKey (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "&#") ((. (require "allbinary_java") "to_string") (tostring integer)))) ((. (require "allbinary_java") "to_string") ";")))
       (self.textJTextField:setText (.. ((. (require "allbinary_java") "to_string") newKey) ((. (require "allbinary_java") "to_string") (self.textJTextField:getText)))))))
-(java_overload KeyboardActionScriptInputJPanel "prependText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "prependText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn KeyboardActionScriptInputJPanel.keyIntegerJComboBoxActionPerformed [self evt]
   (self.keyIntegerJComboBox:getSelectedIndex)
   (self.keyNameJComboBox:setSelectedIndex (self.keyIntegerJComboBox:getSelectedIndex))
   (values))
-(java_overload KeyboardActionScriptInputJPanel "keyIntegerJComboBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "keyIntegerJComboBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn KeyboardActionScriptInputJPanel.sequenceJRadioButtonActionPerformed [self evt]
   (if (self.sequenceJRadioButton:isSelected)
     (do
       (self.delayJTextField:setText (. (CommonPhoneStrings.getInstance) "ONE"))
       (self.simultaneousJRadioButton:setSelected false))))
-(java_overload KeyboardActionScriptInputJPanel "sequenceJRadioButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "sequenceJRadioButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn KeyboardActionScriptInputJPanel.simultaneousJRadioButtonActionPerformed [self evt]
   (if (self.simultaneousJRadioButton:isSelected)
     (do
       (self.delayJTextField:setText (. (CommonPhoneStrings.getInstance) "ZERO"))
       (self.sequenceJRadioButton:setSelected false))))
-(java_overload KeyboardActionScriptInputJPanel "simultaneousJRadioButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "simultaneousJRadioButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn KeyboardActionScriptInputJPanel.keyNameJComboBoxActionPerformed [self evt]
   (var integer (self:getSelectedKey))
   (self:prependText integer)
   (self.keyIntegerJComboBox:setSelectedIndex (self.keyNameJComboBox:getSelectedIndex))
   (values))
-(java_overload KeyboardActionScriptInputJPanel "keyNameJComboBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "keyNameJComboBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn KeyboardActionScriptInputJPanel.okJButtonActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:update)
@@ -563,21 +569,24 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "okButtonActionPerformed" e))))
-(java_overload KeyboardActionScriptInputJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn KeyboardActionScriptInputJPanel.keyActionJButtonActionPerformed [self evt]
   (: (self:getKeyActionJDialog) "setVisible" true)
   (values))
-(java_overload KeyboardActionScriptInputJPanel "keyActionJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "keyActionJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn KeyboardActionScriptInputJPanel.normalJRadioButtonActionPerformed [self evt]
   (if (self.normalJRadioButton:isSelected)
     (do
       (self.keyActionScriptInputInterface:setNormal)
       (self.pressJRadioButton:setSelected false)
       (self.releaseJRadioButton:setSelected false))))
-(java_overload KeyboardActionScriptInputJPanel "normalJRadioButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "normalJRadioButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn KeyboardActionScriptInputJPanel.releaseJRadioButtonActionPerformed [self evt]
   (if (self.releaseJRadioButton:isSelected)
     (do
@@ -585,8 +594,9 @@
       (self.keyActionScriptInputInterface:setPress false)
       (self.pressJRadioButton:setSelected false)
       (self.normalJRadioButton:setSelected false))))
-(java_overload KeyboardActionScriptInputJPanel "releaseJRadioButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "releaseJRadioButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn KeyboardActionScriptInputJPanel.pressJRadioButtonActionPerformed [self evt]
   (if (self.pressJRadioButton:isSelected)
     (do
@@ -594,7 +604,8 @@
       (self.keyActionScriptInputInterface:setRelease false)
       (self.releaseJRadioButton:setSelected false)
       (self.normalJRadioButton:setSelected false))))
-(java_overload KeyboardActionScriptInputJPanel "pressJRadioButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload KeyboardActionScriptInputJPanel "pressJRadioButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 KeyboardActionScriptInputJPanel
 

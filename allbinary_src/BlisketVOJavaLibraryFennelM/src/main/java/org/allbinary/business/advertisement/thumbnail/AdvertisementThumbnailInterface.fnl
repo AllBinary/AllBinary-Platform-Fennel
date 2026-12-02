@@ -53,7 +53,8 @@
 (set AdvertisementThumbnailInterface.className "AdvertisementThumbnailInterface")
 (set AdvertisementThumbnailInterface.javaClassName "org.allbinary.business.advertisement.thumbnail.AdvertisementThumbnailInterface")
 (setmetatable AdvertisementThumbnailInterface {"__index" AdvertisementImageInterface})
-(set AdvertisementThumbnailInterface.java_interfaces (fn []
-      [AdvertisementImageInterface]))
+(do
+  (set AdvertisementThumbnailInterface.java_interfaces (fn []
+      [AdvertisementImageInterface])))
 AdvertisementThumbnailInterface
 

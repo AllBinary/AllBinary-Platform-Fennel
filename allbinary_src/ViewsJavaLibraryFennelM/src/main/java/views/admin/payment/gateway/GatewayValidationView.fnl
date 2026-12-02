@@ -250,8 +250,9 @@
 (set GatewayValidationView.javaClassName "views.admin.payment.gateway.GatewayValidationView")
 (setmetatable GatewayValidationView {"__index" HttpStoreComponentView})
 (set GatewayValidationView.java_implements " ValidationComponentInterface ")
-(set GatewayValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set GatewayValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn GatewayValidationView._jinit [self transformInfoInterface]
   (java_super_init HttpStoreComponentView self transformInfoInterface)
   self)
@@ -267,8 +268,9 @@
 (java_overload GatewayValidationView "toValidationInfoDoc" 0)
 (fn GatewayValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload GatewayValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GatewayValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn GatewayValidationView.validationInfo [self]
   (error ((. (require "java.lang.Exception") "new") "validationInfo") 0)
   (values))
@@ -278,8 +280,9 @@
 (java_overload GatewayValidationView "toXmlDoc" 0)
 (fn GatewayValidationView.toXmlNode [self document]
   nil)
-(java_overload GatewayValidationView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GatewayValidationView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn GatewayValidationView.view [self]
   (: (GatewayView.new (self:getTransformInfoInterface)) "view"))
 (java_overload GatewayValidationView "view" 0)

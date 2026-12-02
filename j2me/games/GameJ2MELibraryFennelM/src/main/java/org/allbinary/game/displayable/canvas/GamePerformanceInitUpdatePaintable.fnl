@@ -219,8 +219,9 @@
 (set GamePerformanceInitUpdatePaintable.javaClassName "org.allbinary.game.displayable.canvas.GamePerformanceInitUpdatePaintable")
 (setmetatable GamePerformanceInitUpdatePaintable {"__index" InitUpdatePaintable})
 (set GamePerformanceInitUpdatePaintable.java_implements " UpdateMyFontInterface ")
-(set GamePerformanceInitUpdatePaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set GamePerformanceInitUpdatePaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn GamePerformanceInitUpdatePaintable._init_fields [self]
   (set self.halfHeight (: (DisplayInfoSingleton.getInstance) "getLastHalfHeight"))
   (set self.yArray {"jt" "I" 1 (+ self.halfHeight 30) 2 (+ self.halfHeight 30) 3 (+ (+ self.halfHeight 30) 15) 4 (+ (+ self.halfHeight 30) 15) 5 (+ (+ self.halfHeight 30) 30) 6 (+ (+ self.halfHeight 30) 30) 7 (+ (+ self.halfHeight 30) 45) 8 (+ (+ self.halfHeight 30) 45)})
@@ -240,8 +241,9 @@
   (var font (graphics:getFont))
   (set self.defaultStringWidth (MyFontProcessor.defaultStringWidth font 2))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload GamePerformanceInitUpdatePaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GamePerformanceInitUpdatePaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn GamePerformanceInitUpdatePaintable.init [self] nil)
 (java_overload GamePerformanceInitUpdatePaintable "init" 0)
 (fn GamePerformanceInitUpdatePaintable.update [self]
@@ -262,7 +264,8 @@
     (set size3 (or charArray2.n (length charArray2)))
     (graphics:drawChars charArray 0 size2 0 (. self.yArray (+ index 1)) 0)
     (graphics:drawChars charArray2 0 size3 (* size2 self.defaultStringWidth) (. self.yArray (+ (+ index 1) 1)) 0)))
-(java_overload GamePerformanceInitUpdatePaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GamePerformanceInitUpdatePaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 GamePerformanceInitUpdatePaintable
 

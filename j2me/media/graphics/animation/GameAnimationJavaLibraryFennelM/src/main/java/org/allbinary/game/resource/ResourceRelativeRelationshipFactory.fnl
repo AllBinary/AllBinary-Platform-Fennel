@@ -59,8 +59,9 @@
 (set ResourceRelativeRelationshipFactory.className "ResourceRelativeRelationshipFactory")
 (set ResourceRelativeRelationshipFactory.javaClassName "org.allbinary.game.resource.ResourceRelativeRelationshipFactory")
 (set ResourceRelativeRelationshipFactory.java_implements " ResourceRelativeRelationshipFactoryInterface ")
-(set ResourceRelativeRelationshipFactory.java_interfaces (fn []
-      [ResourceRelativeRelationshipFactoryInterface]))
+(do
+  (set ResourceRelativeRelationshipFactory.java_interfaces (fn []
+      [ResourceRelativeRelationshipFactoryInterface])))
 (fn ResourceRelativeRelationshipFactory._init_fields [self]
   (set self.basicArrayListUtil (BasicArrayListUtil.getInstance))
   (set self.hashtable (: (StdUtil.getInstance) "createHashtable"))

@@ -61,8 +61,9 @@
 (set ShowVirtualKeyboardRunnable.className "ShowVirtualKeyboardRunnable")
 (set ShowVirtualKeyboardRunnable.javaClassName "org.allbinary.android.input.api3.ShowVirtualKeyboardRunnable")
 (set ShowVirtualKeyboardRunnable.java_implements " Runnable ")
-(set ShowVirtualKeyboardRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set ShowVirtualKeyboardRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn ShowVirtualKeyboardRunnable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.activity nil)

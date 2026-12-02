@@ -80,8 +80,9 @@
 (set HighScoresHelperBase.className "HighScoresHelperBase")
 (set HighScoresHelperBase.javaClassName "org.allbinary.game.score.HighScoresHelperBase")
 (set HighScoresHelperBase.java_implements " HighScoresHelperBaseInterface ")
-(set HighScoresHelperBase.java_interfaces (fn []
-      [HighScoresHelperBaseInterface]))
+(do
+  (set HighScoresHelperBase.java_interfaces (fn []
+      [HighScoresHelperBaseInterface])))
 (fn HighScoresHelperBase._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.highScoresArrayP (. (LastFetchHighScoresFactory.getInstance) "highScoresArray")))

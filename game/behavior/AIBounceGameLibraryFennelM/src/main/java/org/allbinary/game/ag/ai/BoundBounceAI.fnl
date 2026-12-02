@@ -224,12 +224,14 @@
   (var rectange (self.layerBounds:getRectangleP))
   (graphics:drawRect (: (rectange:getPoint) "getX") (: (rectange:getPoint) "getY") (rectange:getWidth) (rectange:getHeight))
   (values))
-(java_overload BoundBounceAI "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BoundBounceAI "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn BoundBounceAI.processAI [self allBinaryLayerManager]
   (self.layerBounds:visit self.boundsVisitorInterface)
   (values))
-(java_overload BoundBounceAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload BoundBounceAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 BoundBounceAI
 

@@ -54,8 +54,9 @@
 (set AdvertisementImage.className "AdvertisementImage")
 (set AdvertisementImage.javaClassName "org.allbinary.business.advertisement.image.AdvertisementImage")
 (set AdvertisementImage.java_implements " AdvertisementImageInterface ")
-(set AdvertisementImage.java_interfaces (fn []
-      [AdvertisementImageInterface]))
+(do
+  (set AdvertisementImage.java_interfaces (fn []
+      [AdvertisementImageInterface])))
 (fn AdvertisementImage._init_fields [self]
   (if (= self.imageFileName nil)
     (do

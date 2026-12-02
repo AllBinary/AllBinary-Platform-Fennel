@@ -53,8 +53,9 @@
 (set MenuListener.className "MenuListener")
 (set MenuListener.javaClassName "org.allbinary.game.displayable.canvas.MenuListener")
 (setmetatable MenuListener {"__index" GameKeyEventSourceInterface})
-(set MenuListener.java_interfaces (fn []
-      [GameKeyEventSourceInterface]))
+(do
+  (set MenuListener.java_interfaces (fn []
+      [GameKeyEventSourceInterface])))
 (fn MenuListener.open [self]
   (error "abstract method open")
   (values))

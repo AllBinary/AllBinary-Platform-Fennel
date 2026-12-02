@@ -45,8 +45,9 @@
 (set GameAdStateFactory.className "GameAdStateFactory")
 (set GameAdStateFactory.javaClassName "org.allbinary.business.advertisement.GameAdStateFactory")
 (set GameAdStateFactory.java_implements " GameAdStateFactoryInterface ")
-(set GameAdStateFactory.java_interfaces (fn []
-      [GameAdStateFactoryInterface]))
+(do
+  (set GameAdStateFactory.java_interfaces (fn []
+      [GameAdStateFactoryInterface])))
 (fn GameAdStateFactory._init_fields [self]
   (set self.gameAdStateArray [(GameAdState.new (AppNameLicensingAdConfiguration.new))])
   (set self.gameAdState (. self.gameAdStateArray 1)))

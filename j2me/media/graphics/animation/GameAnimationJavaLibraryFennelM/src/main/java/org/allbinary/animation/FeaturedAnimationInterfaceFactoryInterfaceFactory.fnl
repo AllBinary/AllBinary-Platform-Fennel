@@ -244,46 +244,50 @@
   FeaturedAnimationInterfaceFactoryInterfaceFactory.INSTANCE)
 (fn FeaturedAnimationInterfaceFactoryInterfaceFactory.getRectangle [self resource]
   (self:getRectangleXY resource 0 0))
-(java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "getRectangle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "getRectangle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn FeaturedAnimationInterfaceFactoryInterfaceFactory.getRectangleXY [self resource x y]
-  (var jf_ret_29 false)
-  (var jf_pack_29 nil)
+  (var jf_ret_30 false)
+  (var jf_pack_30 nil)
   (var pointFactory (PointFactory.getInstance))
   (var list_jf (self:getList))
   (var scale ((. (require "allbinary_java") "number_value") (: (. (GameConfigurationCentral.getInstance) "SCALE") "getValue") "intValue"))
   (var size (: (self:getList) "size"))
-  (for [index 0 (- size 1) &until jf_ret_29]
+  (for [index 0 (- size 1) &until jf_ret_30]
     (var featureInterface (. list_jf.objectArray (+ index 1)))
     (if (featureInterface:isFeature)
       (do
         (var rectangle (featureInterface:getRectangle resource))
         (if (not (rawequal rectangle RectangleFactory.SINGLETON))
           (do
-            (set jf_ret_29 true) (set jf_pack_29 (table.pack (Rectangle.new (pointFactory:createXY x y) (// (* (rectangle:getWidth) scale) (lshift 1 1)) (// (* (rectangle:getHeight) scale) (lshift 1 1))))))))))
-  (if jf_ret_29 (if jf_pack_29 (table.unpack jf_pack_29 1 jf_pack_29.n))
+            (set jf_ret_30 true) (set jf_pack_30 (table.pack (Rectangle.new (pointFactory:createXY x y) (// (* (rectangle:getWidth) scale) (lshift 1 1)) (// (* (rectangle:getHeight) scale) (lshift 1 1))))))))))
+  (if jf_ret_30 (if jf_pack_30 (table.unpack jf_pack_30 1 jf_pack_30.n))
     (do
     (error ((. (require "java.lang.Exception") "new") (tostring (: (: (StringMaker.new) "append" "No rectangle available for current feature selection or Resource: ") "append" resource))) 0)
     (values))))
-(java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "getRectangleXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "getRectangleXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn FeaturedAnimationInterfaceFactoryInterfaceFactory.getProcedural [self resource]
   (self:getBasicAnimationInterfaceFactoryInstance resource))
-(java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "getProcedural" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "getProcedural" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn FeaturedAnimationInterfaceFactoryInterfaceFactory.get [self resource]
   (self:getBasicAnimationInterfaceFactoryInstance resource))
-(java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "get" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "get" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn FeaturedAnimationInterfaceFactoryInterfaceFactory.getBasicAnimationInterfaceFactoryInstance [self resource]
-  (var jf_ret_36 false)
-  (var jf_val_36 nil)
+  (var jf_ret_40 false)
+  (var jf_val_40 nil)
   (var list_jf (self:getList))
   (var resourceTypeAvailableList (BasicArrayListD.new))
   (var size (: (self:getList) "size"))
   (var featureInterface nil)
   (var animationInterfaceFactoryInterface nil)
-  (for [index 0 (- size 1) &until jf_ret_36]
+  (for [index 0 (- size 1) &until jf_ret_40]
     (set featureInterface (. list_jf.objectArray (+ index 1)))
     (if (featureInterface:isFeature)
       (do
@@ -291,8 +295,8 @@
         (set animationInterfaceFactoryInterface (featureInterface:getBasicAnimationInterfaceFactoryInstance resource))
         (if (not (rawequal animationInterfaceFactoryInterface NullAnimationFactory.NULL_NOT_FOR_USE_ANIMATION_FACTORY))
           (do
-            (set jf_ret_36 true) (set jf_val_36 animationInterfaceFactoryInterface))))))
-  (if jf_ret_36 jf_val_36
+            (set jf_ret_40 true) (set jf_val_40 animationInterfaceFactoryInterface))))))
+  (if jf_ret_40 jf_val_40
     (do
     (if (> (resourceTypeAvailableList:size) 0)
       (do
@@ -332,8 +336,9 @@
         (var result (tostring stringBuffer))
         (stringBuffer:delete 0 (: stringBuffer "length"))
         (error ((. (require "java.lang.Exception") "new") (tostring (: (: (: (stringBuffer:append "No feature resource type available for Resource: ") "append" resource) "append" " Resource Factories Available: ") "append" result))) 0))))))
-(java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "getBasicAnimationInterfaceFactoryInstance" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload FeaturedAnimationInterfaceFactoryInterfaceFactory "getBasicAnimationInterfaceFactoryInstance" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (set FeaturedAnimationInterfaceFactoryInterfaceFactory.INSTANCE (FeaturedAnimationInterfaceFactoryInterfaceFactory.new))
 FeaturedAnimationInterfaceFactoryInterfaceFactory
 

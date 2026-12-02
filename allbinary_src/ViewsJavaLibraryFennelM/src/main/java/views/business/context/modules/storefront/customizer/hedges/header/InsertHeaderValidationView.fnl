@@ -241,8 +241,9 @@
 (set InsertHeaderValidationView.javaClassName "views.business.context.modules.storefront.customizer.hedges.header.InsertHeaderValidationView")
 (setmetatable InsertHeaderValidationView {"__index" TopBarView})
 (set InsertHeaderValidationView.java_implements " ValidationComponentInterface ")
-(set InsertHeaderValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set InsertHeaderValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn InsertHeaderValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.LOGOPATH "logo/"))
@@ -316,8 +317,9 @@
 (java_overload InsertHeaderValidationView "toValidationInfoDoc" 0)
 (fn InsertHeaderValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload InsertHeaderValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload InsertHeaderValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn InsertHeaderValidationView.getTransformInfoInterface [self]
   ((java_super TopBarView "getTransformInfoInterface" 0) self))
 (java_overload InsertHeaderValidationView "getTransformInfoInterface" 0)

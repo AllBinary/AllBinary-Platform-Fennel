@@ -211,12 +211,14 @@
   (for [index 0 (- size 1)]
     (set baseTouchInput (self.baseTouchInputList:get index))
     (list_jf:addAllList (baseTouchInput:getList))))
-(java_overload TouchButtonsListBuilder "addList" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload TouchButtonsListBuilder "addList" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn TouchButtonsListBuilder.add [self baseTouchInput]
   (self.baseTouchInputList:add baseTouchInput)
   (values))
-(java_overload TouchButtonsListBuilder "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BaseTouchInput")))))
+(do
+  (java_overload TouchButtonsListBuilder "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BaseTouchInput"))))))
 TouchButtonsListBuilder
 

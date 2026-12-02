@@ -239,12 +239,14 @@
   (set self.animation self.captionAnimation)
   (self.timeHelper:setStartTimeTNT)
   (values))
-(java_overload CaptionAnimationHelper "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "BasicColor")))))
+(do
+  (java_overload CaptionAnimationHelper "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "BasicColor"))))))
 (fn CaptionAnimationHelper.paintXY [self graphics x y]
   (self.animation:paintXY graphics x y)
   (values))
-(java_overload CaptionAnimationHelper "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CaptionAnimationHelper "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 CaptionAnimationHelper
 

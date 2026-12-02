@@ -233,94 +233,104 @@
 (fn GroupLayerManagerListener.getGroupSizeFromInterface [self groupInterfaceCompositeInterface]
   (var groupInterfaceArray (groupInterfaceCompositeInterface:getGroupInterface))
   (self:getGroupSize (. groupInterfaceArray 1)))
-(java_overload GroupLayerManagerListener "getGroupSizeFromInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GroupInterfaceCompositeInterface")))))
+(do
+  (java_overload GroupLayerManagerListener "getGroupSizeFromInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GroupInterfaceCompositeInterface"))))))
 (fn GroupLayerManagerListener.getGroupSize [self groupInterface]
   (var id (java_int (groupInterface:getGroupId)))
   (self:getGroupSizeById id))
-(java_overload GroupLayerManagerListener "getGroupSize" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Group")))))
+(do
+  (java_overload GroupLayerManagerListener "getGroupSize" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Group"))))))
 (fn GroupLayerManagerListener.getList [self groupInterface]
   (var id (java_int (groupInterface:getGroupId)))
   (self:getListById id))
-(java_overload GroupLayerManagerListener "getList" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Group")))))
+(do
+  (java_overload GroupLayerManagerListener "getList" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Group"))))))
 (fn GroupLayerManagerListener.getListById [self groupId]
   (var groupList (. (. (. self "list") "objectArray") (+ groupId 1)))
   groupList)
-(java_overload GroupLayerManagerListener "getListById" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GroupLayerManagerListener "getListById" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GroupLayerManagerListener.getGroupSizeById [self groupId]
   (var groupList (. (. (. self "list") "objectArray") (+ groupId 1)))
   (var size (groupList:size))
   size)
-(java_overload GroupLayerManagerListener "getGroupSizeById" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GroupLayerManagerListener "getGroupSizeById" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GroupLayerManagerListener.areAllOtherGroupsEmpty [self groupInterface]
-  (var jf_ret_35 false)
-  (var jf_val_35 nil)
+  (var jf_ret_40 false)
+  (var jf_val_40 nil)
   (var id (java_int (groupInterface:getGroupId)))
   (var size (: (. self "list") "size"))
-  (for [index (- size 1) 0 (- 1) &until jf_ret_35]
+  (for [index (- size 1) 0 (- 1) &until jf_ret_40]
     (if (not (rawequal id index))
       (do
         (var groupSize (self:getGroupSizeById index))
         (if (not (rawequal groupSize 0))
           (do
             (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Group Size: ") "appendint" groupSize)) self "areAllOtherGroupsEmpty")
-            (set jf_ret_35 true) (set jf_val_35 false))))))
-  (if jf_ret_35 jf_val_35
+            (set jf_ret_40 true) (set jf_val_40 false))))))
+  (if jf_ret_40 jf_val_40
     (do
     true)))
-(java_overload GroupLayerManagerListener "areAllOtherGroupsEmpty" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Group")))))
+(do
+  (java_overload GroupLayerManagerListener "areAllOtherGroupsEmpty" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Group"))))))
 (fn GroupLayerManagerListener.isIdInList [self id excludeGroupList]
-  (var jf_ret_38 false)
-  (var jf_val_38 nil)
+  (var jf_ret_44 false)
+  (var jf_val_44 nil)
   (var size (excludeGroupList:size))
   (var groupInterfaceArray nil)
   (var groupInterface nil)
   (var groupId 0)
-  (for [index (- size 1) 0 (- 1) &until jf_ret_38]
+  (for [index (- size 1) 0 (- 1) &until jf_ret_44]
     (set groupInterfaceArray (. excludeGroupList.objectArray (+ index 1)))
     (var size2 (or groupInterfaceArray.n (length groupInterfaceArray)))
-    (for [index2 0 (- size2 1) &until jf_ret_38]
+    (for [index2 0 (- size2 1) &until jf_ret_44]
       (set groupInterface (. groupInterfaceArray (+ index2 1)))
       (set groupId (java_int (groupInterface:getGroupId)))
       (if (rawequal groupId id)
         (do
-          (set jf_ret_38 true) (set jf_val_38 true)))))
-  (if jf_ret_38 jf_val_38
+          (set jf_ret_44 true) (set jf_val_44 true)))))
+  (if jf_ret_44 jf_val_44
     (do
     false)))
-(java_overload GroupLayerManagerListener "isIdInList" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload GroupLayerManagerListener "isIdInList" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn GroupLayerManagerListener.areAllOtherGroupsLessThan [self excludeGroupList maxSize]
-  (var jf_ret_42 false)
-  (var jf_val_42 nil)
+  (var jf_ret_49 false)
+  (var jf_val_49 nil)
   (var size (: (. self "list") "size"))
-  (for [index (- size 1) 0 (- 1) &until jf_ret_42]
+  (for [index (- size 1) 0 (- 1) &until jf_ret_49]
     (if (not (pick-values 1 (self:isIdInList index excludeGroupList)))
       (do
         (var groupSize (self:getGroupSizeById index))
         (if (>= groupSize maxSize)
           (do
-            (set jf_ret_42 true) (set jf_val_42 false))))))
-  (if jf_ret_42 jf_val_42
+            (set jf_ret_49 true) (set jf_val_49 false))))))
+  (if jf_ret_49 jf_val_49
     (do
     true)))
-(java_overload GroupLayerManagerListener "areAllOtherGroupsLessThan" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (= (type java_a2) "number"))))
+(do
+  (java_overload GroupLayerManagerListener "areAllOtherGroupsLessThan" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (= (type java_a2) "number")))))
 (fn GroupLayerManagerListener.init [self total]
   (while (<= (: (. self "list") "size") (+ total 1))
     (: (. self "list") "add" (BasicArrayListD.new))))
-(java_overload GroupLayerManagerListener "init" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GroupLayerManagerListener "init" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GroupLayerManagerListener.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload GroupLayerManagerListener "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload GroupLayerManagerListener "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn GroupLayerManagerListener.onCreateLayerManagerEvent [self layerManagerEvent]
   (var layerInterface (layerManagerEvent:getLayerInterface))
   (var groupInterfaceArray (layerInterface:getGroupInterface))
@@ -336,8 +346,9 @@
     (if (not (pick-values 1 (groupList:contains layerInterface)))
       (do
         (groupList:add layerInterface)))))
-(java_overload GroupLayerManagerListener "onCreateLayerManagerEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManagerEvent")))))
+(do
+  (java_overload GroupLayerManagerListener "onCreateLayerManagerEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManagerEvent"))))))
 (fn GroupLayerManagerListener.onDeleteLayerManagerEvent [self layerManagerEvent]
   (var layerInterface (layerManagerEvent:getLayerInterface))
   (var groupInterfaceArray (layerInterface:getGroupInterface))
@@ -348,8 +359,9 @@
     (set id (java_int (: (. groupInterfaceArray (+ index 1)) "getGroupId")))
     (set groupList (. (. (. self "list") "objectArray") (+ id 1)))
     (groupList:remove layerInterface)))
-(java_overload GroupLayerManagerListener "onDeleteLayerManagerEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManagerEvent")))))
+(do
+  (java_overload GroupLayerManagerListener "onDeleteLayerManagerEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManagerEvent"))))))
 (fn GroupLayerManagerListener.log [self]
   (var stringBuffer (StringMaker.new))
   (var GROUP "Group: ")

@@ -262,8 +262,9 @@
 (set DeleteFileValidationView.javaClassName "views.admin.inventory.download.DeleteFileValidationView")
 (setmetatable DeleteFileValidationView {"__index" DownloadableInventoryItemView})
 (set DeleteFileValidationView.java_implements " ValidationComponentInterface ")
-(set DeleteFileValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set DeleteFileValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn DeleteFileValidationView._init_fields [self]
   (if (= self.downloadItemId nil)
     (do
@@ -326,8 +327,9 @@
 (java_overload DeleteFileValidationView "toValidationInfoDoc" 0)
 (fn DeleteFileValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload DeleteFileValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload DeleteFileValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn DeleteFileValidationView.validationInfo [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringBuffer (StringMaker.new))

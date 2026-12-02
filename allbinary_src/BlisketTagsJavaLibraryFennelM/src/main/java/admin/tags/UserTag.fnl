@@ -249,14 +249,16 @@
   (set self.role value)
   (: (self:getPropertiesHashMap) "put" UserRoleData.NAME self.role)
   (values))
-(java_overload UserTag "setRole" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload UserTag "setRole" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn UserTag.setEnable [self value]
   (set self.enable_f value)
   (: (self:getPropertiesHashMap) "put" (. (EntryData.getInstance) "ENABLE") self.enable_f)
   (values))
-(java_overload UserTag "setEnable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload UserTag "setEnable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn UserTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (self:isEnabled)

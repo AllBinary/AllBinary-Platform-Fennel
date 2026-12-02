@@ -241,8 +241,9 @@
 (set InventoryView.javaClassName "views.generic.inventory.InventoryView")
 (setmetatable InventoryView {"__index" HttpStoreComponentView})
 (set InventoryView.java_implements " DomNodeInterface ")
-(set InventoryView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set InventoryView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn InventoryView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn InventoryView._jinit [self transformInfoInterface]
@@ -287,8 +288,9 @@
     (do
       try_value)
     (values)))
-(java_overload InventoryView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload InventoryView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn InventoryView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

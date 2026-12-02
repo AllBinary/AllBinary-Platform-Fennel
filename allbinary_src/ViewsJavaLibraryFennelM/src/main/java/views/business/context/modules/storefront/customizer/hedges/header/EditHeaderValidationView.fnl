@@ -234,8 +234,9 @@
 (set EditHeaderValidationView.javaClassName "views.business.context.modules.storefront.customizer.hedges.header.EditHeaderValidationView")
 (setmetatable EditHeaderValidationView {"__index" TopBarView})
 (set EditHeaderValidationView.java_implements " ValidationComponentInterface ")
-(set EditHeaderValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditHeaderValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditHeaderValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn EditHeaderValidationView._jinit [self transformInfoInterface]
@@ -295,8 +296,9 @@
 (java_overload EditHeaderValidationView "toValidationInfoDoc" 0)
 (fn EditHeaderValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload EditHeaderValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditHeaderValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditHeaderValidationView.getTransformInfoInterface [self]
   ((java_super TopBarView "getTransformInfoInterface" 0) self))
 (java_overload EditHeaderValidationView "getTransformInfoInterface" 0)

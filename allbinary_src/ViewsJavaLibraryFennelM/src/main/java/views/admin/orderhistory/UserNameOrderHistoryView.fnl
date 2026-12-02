@@ -243,8 +243,9 @@
 (set UserNameOrderHistoryView.javaClassName "views.admin.orderhistory.UserNameOrderHistoryView")
 (setmetatable UserNameOrderHistoryView {"__index" HttpStoreComponentView})
 (set UserNameOrderHistoryView.java_implements " ValidationComponentInterface DomNodeInterface ")
-(set UserNameOrderHistoryView.java_interfaces (fn []
-      [ValidationComponentInterface DomNodeInterface]))
+(do
+  (set UserNameOrderHistoryView.java_interfaces (fn []
+      [ValidationComponentInterface DomNodeInterface])))
 (fn UserNameOrderHistoryView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.request nil)
@@ -345,8 +346,9 @@
         (do
           try_value)
         (values)))))
-(java_overload UserNameOrderHistoryView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload UserNameOrderHistoryView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn UserNameOrderHistoryView.isValid [self]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
@@ -362,8 +364,9 @@
 (java_overload UserNameOrderHistoryView "toValidationInfoDoc" 0)
 (fn UserNameOrderHistoryView.toValidationInfoNode [self document]
   nil)
-(java_overload UserNameOrderHistoryView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload UserNameOrderHistoryView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn UserNameOrderHistoryView.validationInfo [self]
   (if (rawequal self.userName nil)
     (do

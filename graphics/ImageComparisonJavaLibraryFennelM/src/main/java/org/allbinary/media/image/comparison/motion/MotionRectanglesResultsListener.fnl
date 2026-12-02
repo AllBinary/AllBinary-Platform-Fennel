@@ -54,8 +54,9 @@
 (set MotionRectanglesResultsListener.className "MotionRectanglesResultsListener")
 (set MotionRectanglesResultsListener.javaClassName "org.allbinary.media.image.comparison.motion.MotionRectanglesResultsListener")
 (setmetatable MotionRectanglesResultsListener {"__index" BasicEventListenerInterface})
-(set MotionRectanglesResultsListener.java_interfaces (fn []
-      [BasicEventListenerInterface]))
+(do
+  (set MotionRectanglesResultsListener.java_interfaces (fn []
+      [BasicEventListenerInterface])))
 (fn MotionRectanglesResultsListener.onMotionRectanglesImageComparisonResultsEvent [self motionRectanglesImageComparisonResultsEvent]
   (error "abstract method onMotionRectanglesImageComparisonResultsEvent")
   (values))

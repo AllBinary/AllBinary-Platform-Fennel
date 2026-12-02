@@ -273,8 +273,9 @@
   (self:addCommand gameCommandsFactory.CLOSE_AND_SHOW_GAME_CANVAS)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload GameDifficultyOptions "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload GameDifficultyOptions "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn GameDifficultyOptions.update [self]
   (self:deleteAll)
   (self:add (. self "list") "Difficulty" Choice.EXCLUSIVE)
@@ -288,8 +289,9 @@
       (choiceGroup:setSelectedIndex 0 true)))
   (self.meUtil:appendItem self choiceGroup)
   (values))
-(java_overload GameDifficultyOptions "add" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload GameDifficultyOptions "add" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn GameDifficultyOptions.getChoiceGroup [self list_jf name option]
   (var METHOD_NAME "addChoiceGroup")
   (var NAME "Adding Choice: ")
@@ -301,14 +303,16 @@
     (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" NAME) "append" (tostring anyType))) self METHOD_NAME)
     (choiceGroup:append (tostring anyType) NullImage.NULL_IMAGE))
   choiceGroup)
-(java_overload GameDifficultyOptions "getChoiceGroup" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload GameDifficultyOptions "getChoiceGroup" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn GameDifficultyOptions.setSelectedId [self id]
   (var choiceGroup (self:get 0))
   (choiceGroup:setSelectedIndex id true)
   (values))
-(java_overload GameDifficultyOptions "setSelectedId" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameDifficultyOptions "setSelectedId" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameDifficultyOptions.getSelectedId [self]
   (var choiceGroup (self:get 0))
   (choiceGroup:getSelectedIndex))

@@ -228,8 +228,9 @@
 (set AutoValidationInventoryView.javaClassName "views.generic.inventory.AutoValidationInventoryView")
 (setmetatable AutoValidationInventoryView {"__index" InventoryView})
 (set AutoValidationInventoryView.java_implements " ValidationComponentInterface ")
-(set AutoValidationInventoryView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set AutoValidationInventoryView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn AutoValidationInventoryView._jinit [self transformInfoInterface]
   (java_super_init InventoryView self transformInfoInterface)
   self)
@@ -245,8 +246,9 @@
 (java_overload AutoValidationInventoryView "toValidationInfoDoc" 0)
 (fn AutoValidationInventoryView.toValidationInfoNode [self document]
   nil)
-(java_overload AutoValidationInventoryView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload AutoValidationInventoryView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn AutoValidationInventoryView.validationInfo [self]
   nil)
 (java_overload AutoValidationInventoryView "validationInfo" 0)

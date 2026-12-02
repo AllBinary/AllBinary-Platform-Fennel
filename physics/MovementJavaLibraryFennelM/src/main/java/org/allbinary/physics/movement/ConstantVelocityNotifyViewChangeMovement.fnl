@@ -224,8 +224,9 @@
   (var angleFactory (AngleFactory.getInstance))
   (self.basicVelocityProperties:setVelocityWithBigDecimal speedBasicDecimal (angleFactory:getAt angle) (angleFactory:getAt otherAngle))
   (values))
-(java_overload ConstantVelocityNotifyViewChangeMovement "init" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ConstantVelocityNotifyViewChangeMovement "init" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn ConstantVelocityNotifyViewChangeMovement.moveOutsideRadius [self layer radius angle otherAngle]
   (var scaleFactorValue (self.speedBasicDecimal:getScaledFactorValue))
   (var xVector (java_int (/ (self.axisMathVectorUtil:calculateX radius angle) scaleFactorValue)))
@@ -233,8 +234,9 @@
   (var zVector (java_int (/ (self.axisMathVectorUtil:calculateZ radius otherAngle) scaleFactorValue)))
   (layer:moveDXYZ xVector yVector zVector)
   (values))
-(java_overload ConstantVelocityNotifyViewChangeMovement "moveOutsideRadius" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload ConstantVelocityNotifyViewChangeMovement "moveOutsideRadius" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn ConstantVelocityNotifyViewChangeMovement.process [self layer]
   (var x (: (self.basicVelocityProperties:getVelocityXBasicDecimalP) "getScaled"))
   (var y (: (self.basicVelocityProperties:getVelocityYBasicDecimalP) "getScaled"))
@@ -243,8 +245,9 @@
   (if (or (or (not (rawequal x 0)) (not (rawequal y 0))) (not (rawequal z 0)))
     (do
       (layer:onViewPositionChangeEvent))))
-(java_overload ConstantVelocityNotifyViewChangeMovement "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer")))))
+(do
+  (java_overload ConstantVelocityNotifyViewChangeMovement "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer"))))))
 (fn ConstantVelocityNotifyViewChangeMovement.stop [self]
   (self.basicVelocityProperties:zero)
   (values))

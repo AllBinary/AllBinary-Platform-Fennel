@@ -82,8 +82,9 @@
 (set AllBinaryPreloaderActivator.className "AllBinaryPreloaderActivator")
 (set AllBinaryPreloaderActivator.javaClassName "org.allbinary.bundle.logic.preloader.AllBinaryPreloaderActivator")
 (set AllBinaryPreloaderActivator.java_implements " BundleActivator ")
-(set AllBinaryPreloaderActivator.java_interfaces (fn []
-      [BundleActivator]))
+(do
+  (set AllBinaryPreloaderActivator.java_interfaces (fn []
+      [BundleActivator])))
 (fn AllBinaryPreloaderActivator._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance)))

@@ -56,8 +56,9 @@
 (set CategoryEntityInterface.className "CategoryEntityInterface")
 (set CategoryEntityInterface.javaClassName "org.allbinary.data.tables.category.CategoryEntityInterface")
 (setmetatable CategoryEntityInterface {"__index" BasicDataTableInterface})
-(set CategoryEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set CategoryEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn CategoryEntityInterface.delete [self value]
   (error "abstract method delete")
   (values))

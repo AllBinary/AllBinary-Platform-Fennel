@@ -200,8 +200,9 @@
 (set BasicStoreWorkFlow.javaClassName "workflows.template.data.BasicStoreWorkFlow")
 (setmetatable BasicStoreWorkFlow {"__index" BasicWorkFlow})
 (set BasicStoreWorkFlow.java_implements " StoreWorkFlowInterface ")
-(set BasicStoreWorkFlow.java_interfaces (fn []
-      [StoreWorkFlowInterface]))
+(do
+  (set BasicStoreWorkFlow.java_interfaces (fn []
+      [StoreWorkFlowInterface])))
 (fn BasicStoreWorkFlow._jinit [self propertiesHashMap pageContext]
   (java_super_init BasicWorkFlow self propertiesHashMap pageContext)
   self)

@@ -54,8 +54,9 @@
 (set PaymentProcessorInterface.className "PaymentProcessorInterface")
 (set PaymentProcessorInterface.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.processor.PaymentProcessorInterface")
 (setmetatable PaymentProcessorInterface {"__index" DomNodeInterface})
-(set PaymentProcessorInterface.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set PaymentProcessorInterface.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn PaymentProcessorInterface.process [self]
   (error "abstract method process")
   (values))

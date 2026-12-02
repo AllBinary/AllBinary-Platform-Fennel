@@ -60,8 +60,9 @@
 (set LayerBounds.className "LayerBounds")
 (set LayerBounds.javaClassName "org.allbinary.bounds.LayerBounds")
 (set LayerBounds.java_implements " BoundsChangeEventListener ")
-(set LayerBounds.java_interfaces (fn []
-      [BoundsChangeEventListener]))
+(do
+  (set LayerBounds.java_interfaces (fn []
+      [BoundsChangeEventListener])))
 (fn LayerBounds._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.rectangle nil)

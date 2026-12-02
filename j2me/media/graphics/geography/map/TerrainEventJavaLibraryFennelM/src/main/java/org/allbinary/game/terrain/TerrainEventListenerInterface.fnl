@@ -54,8 +54,9 @@
 (set TerrainEventListenerInterface.className "TerrainEventListenerInterface")
 (set TerrainEventListenerInterface.javaClassName "org.allbinary.game.terrain.TerrainEventListenerInterface")
 (setmetatable TerrainEventListenerInterface {"__index" EventListenerInterface})
-(set TerrainEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set TerrainEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn TerrainEventListenerInterface.onTerrainEvent [self trackingEvent]
   (error "abstract method onTerrainEvent")
   (values))

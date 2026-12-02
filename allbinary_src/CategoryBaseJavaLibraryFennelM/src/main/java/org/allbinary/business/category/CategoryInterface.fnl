@@ -59,8 +59,9 @@
 (set CategoryInterface.className "CategoryInterface")
 (set CategoryInterface.javaClassName "org.allbinary.business.category.CategoryInterface")
 (setmetatable CategoryInterface {"__index" TableMappingInterface})
-(set CategoryInterface.java_interfaces (fn []
-      [TableMappingInterface ValidationInterface]))
+(do
+  (set CategoryInterface.java_interfaces (fn []
+      [TableMappingInterface ValidationInterface])))
 (fn CategoryInterface.getChildNodes [self]
   (error "abstract method getChildNodes")
   (values))

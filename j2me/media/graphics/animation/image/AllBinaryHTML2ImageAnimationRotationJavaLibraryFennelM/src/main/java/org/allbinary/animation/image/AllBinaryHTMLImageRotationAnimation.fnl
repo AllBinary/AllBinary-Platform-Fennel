@@ -288,8 +288,9 @@
   (var canvas (htmlGraphics:get canvasImage))
   (canvas:translate (/ (self.originalImage:getWidth) 2) (/ (self.originalImage:getHeight) 2))
   canvas)
-(java_overload AllBinaryHTMLImageRotationAnimation "getCanvasSurface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Image")))))
+(do
+  (java_overload AllBinaryHTMLImageRotationAnimation "getCanvasSurface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Image"))))))
 (fn AllBinaryHTMLImageRotationAnimation.setBasicColorP [self basicColor]
   (var changed false)
   (if (or (rawequal (self:getBasicColorP) nil) (not (rawequal ((. (require "allbinary_java") "number_value") (self:getBasicColorP) "intValue") ((. (require "allbinary_java") "number_value") basicColor "intValue"))))
@@ -299,8 +300,9 @@
   (if changed
     (do
       (self:updateImage))))
-(java_overload AllBinaryHTMLImageRotationAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload AllBinaryHTMLImageRotationAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn AllBinaryHTMLImageRotationAnimation.setAlpha [self alpha]
   (var changed false)
   (if (not (rawequal self.alphaP alpha))
@@ -311,8 +313,9 @@
     (do
       (set self.alphaProcessor (AlphaProcessor.getInstance))
       (self:updateImage))))
-(java_overload AllBinaryHTMLImageRotationAnimation "setAlpha" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryHTMLImageRotationAnimation "setAlpha" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryHTMLImageRotationAnimation.nextRotation [self]
   ((java_super ImageBaseRotationAnimation "nextRotation" 0) self)
   (self:updateImage)
@@ -337,8 +340,9 @@
   ((java_super ImageBaseRotationAnimation "setFrame" 1) self index)
   (self:updateImage)
   (values))
-(java_overload AllBinaryHTMLImageRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryHTMLImageRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryHTMLImageRotationAnimation.swap [self]
   (set self.imageToShow (. self.twoImages (+ self.bufferedImageIndex 1)))
   (if (rawequal self.bufferedImageIndex 0)
@@ -350,7 +354,8 @@
 (fn AllBinaryHTMLImageRotationAnimation.paintXY [self graphics x y]
   (graphics:drawImage self.imageToShow x y self.anchor)
   (values))
-(java_overload AllBinaryHTMLImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryHTMLImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 AllBinaryHTMLImageRotationAnimation
 

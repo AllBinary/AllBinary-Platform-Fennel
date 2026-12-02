@@ -254,8 +254,9 @@
 (set DiveAndDirectionalTrackingAI.javaClassName "org.allbinary.game.ag.ai.DiveAndDirectionalTrackingAI")
 (setmetatable DiveAndDirectionalTrackingAI {"__index" BasicAI})
 (set DiveAndDirectionalTrackingAI.java_implements " TrackingEventListenerInterface DestroyedEventListenerInterface ")
-(set DiveAndDirectionalTrackingAI.java_interfaces (fn []
-      [TrackingEventListenerInterface DestroyedEventListenerInterface]))
+(do
+  (set DiveAndDirectionalTrackingAI.java_interfaces (fn []
+      [TrackingEventListenerInterface DestroyedEventListenerInterface])))
 (fn DiveAndDirectionalTrackingAI._init_fields [self]
   (set self.mathUtil (MathUtil.getInstance))
   (set self.directionFactory (DirectionFactory.getInstance))
@@ -314,8 +315,9 @@
       (self:attack)))
   (: (. self "list") "clear")
   (values))
-(java_overload DiveAndDirectionalTrackingAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn DiveAndDirectionalTrackingAI.init [self]
   (set self.diveP false)
   (set self.directionOfTarget (. (DirectionFactory.getInstance) "NOT_BORDERED_WITH"))
@@ -367,8 +369,9 @@
                   (self:horizontalTargeting y))
                 (do
                   (self.artificialIntelligenceInterface:processAI allBinaryLayerManager))))))))))
-(java_overload DiveAndDirectionalTrackingAI "target" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "target" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn DiveAndDirectionalTrackingAI.verticalTargeting [self x]
   (var ownerLayerInterface (self:getOwnerLayerInterface))
   (if (< (ownerLayerInterface:getXP) x)
@@ -380,8 +383,9 @@
   (if (and (> (ownerLayerInterface:getXP) (- x 3)) (< (ownerLayerInterface:getXP) (+ x 3)))
     (do
       (self:setDive))))
-(java_overload DiveAndDirectionalTrackingAI "verticalTargeting" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "verticalTargeting" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn DiveAndDirectionalTrackingAI.horizontalTargeting [self y]
   (var ownerLayerInterface (self:getOwnerLayerInterface))
   (if (< (ownerLayerInterface:getYP) y)
@@ -393,8 +397,9 @@
   (if (and (> (ownerLayerInterface:getYP) (- y 3)) (< (ownerLayerInterface:getYP) (+ y 3)))
     (do
       (self:setDive))))
-(java_overload DiveAndDirectionalTrackingAI "horizontalTargeting" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "horizontalTargeting" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn DiveAndDirectionalTrackingAI.setDive [self]
   (set self.diveP true)
   (self.velocityInterface:zero)
@@ -472,28 +477,32 @@
 (fn DiveAndDirectionalTrackingAI.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload DiveAndDirectionalTrackingAI "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn DiveAndDirectionalTrackingAI.onMovement [self trackingEvent]
   (: (. self "list") "add" trackingEvent)
   (values))
-(java_overload DiveAndDirectionalTrackingAI "onMovement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent")))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "onMovement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent"))))))
 (fn DiveAndDirectionalTrackingAI.onDestroyed [self destroyedEvent]
   (if (rawequal (self:getOwnerLayerInterface) (destroyedEvent:getLayerInterface))
     (do
       (: (TrackingEventHandler.getInstance) "removeListener" self)
       (: (DestroyedEventHandler.getInstance) "removeListener" self))))
-(java_overload DiveAndDirectionalTrackingAI "onDestroyed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DestroyedEvent")))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "onDestroyed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DestroyedEvent"))))))
 (fn DiveAndDirectionalTrackingAI.setLastDirection [self lastDirection]
   (set self.lastDirection lastDirection)
   (var value (: (self:getLastDirection) "getValue"))
   (if (< value 4)
     (do
       ((java_super BasicAI "setLastKey" 1) self (. self.directionToKeyMap (+ value 1))))))
-(java_overload DiveAndDirectionalTrackingAI "setLastDirection" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Direction")))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "setLastDirection" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Direction"))))))
 (fn DiveAndDirectionalTrackingAI.setLastKey [self lastKey]
   ((java_super BasicAI "setLastKey" 1) self lastKey)
   (if (rawequal (self:getLastKey) Canvas.LEFT)
@@ -505,8 +514,9 @@
       (set self.lastDirection (. (DirectionFactory.getInstance) "UP"))) (rawequal (self:getLastKey) Canvas.RIGHT)
     (do
       (set self.lastDirection (. (DirectionFactory.getInstance) "RIGHT")))))
-(java_overload DiveAndDirectionalTrackingAI "setLastKey" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload DiveAndDirectionalTrackingAI "setLastKey" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn DiveAndDirectionalTrackingAI.getLastDirection [self]
   self.lastDirection)
 (java_overload DiveAndDirectionalTrackingAI "getLastDirection" 0)
@@ -517,7 +527,8 @@
   (stringBuffer:append (: (StringUtil.getInstance) "toString" (self:getLastDirection)))
   (tostring stringBuffer))
 (java_overload DiveAndDirectionalTrackingAI "toString" 0)
-(set DiveAndDirectionalTrackingAI.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set DiveAndDirectionalTrackingAI.__tostring (fn [self]
+      (self:toString))))
 DiveAndDirectionalTrackingAI
 

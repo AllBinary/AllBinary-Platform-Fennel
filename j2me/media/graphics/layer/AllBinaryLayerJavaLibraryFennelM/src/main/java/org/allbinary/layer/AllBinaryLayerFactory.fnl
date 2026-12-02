@@ -57,8 +57,9 @@
 (set AllBinaryLayerFactory.className "AllBinaryLayerFactory")
 (set AllBinaryLayerFactory.javaClassName "org.allbinary.layer.AllBinaryLayerFactory")
 (set AllBinaryLayerFactory.java_implements " AllBinaryLayerFactoryInterface ")
-(set AllBinaryLayerFactory.java_interfaces (fn []
-      [AllBinaryLayerFactoryInterface]))
+(do
+  (set AllBinaryLayerFactory.java_interfaces (fn []
+      [AllBinaryLayerFactoryInterface])))
 (fn AllBinaryLayerFactory._init_fields [self]
   (if (= self.rectangle nil)
     (do

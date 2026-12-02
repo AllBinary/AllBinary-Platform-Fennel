@@ -83,8 +83,9 @@
 (set GameFeatureItemStateListener.className "GameFeatureItemStateListener")
 (set GameFeatureItemStateListener.javaClassName "org.allbinary.game.configuration.feature.GameFeatureItemStateListener")
 (set GameFeatureItemStateListener.java_implements " ItemStateListener ")
-(set GameFeatureItemStateListener.java_interfaces (fn []
-      [ItemStateListener]))
+(do
+  (set GameFeatureItemStateListener.java_interfaces (fn []
+      [ItemStateListener])))
 (fn GameFeatureItemStateListener._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.gameOptionsForm nil)

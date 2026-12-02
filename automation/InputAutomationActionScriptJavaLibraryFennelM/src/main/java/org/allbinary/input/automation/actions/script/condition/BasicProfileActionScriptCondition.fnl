@@ -267,8 +267,9 @@
 (set BasicProfileActionScriptCondition.javaClassName "org.allbinary.input.automation.actions.script.condition.BasicProfileActionScriptCondition")
 (setmetatable BasicProfileActionScriptCondition {"__index" ProfileActionScriptItem})
 (set BasicProfileActionScriptCondition.java_implements " ProfileActionScriptConditionInterface ")
-(set BasicProfileActionScriptCondition.java_interfaces (fn []
-      [ProfileActionScriptConditionInterface]))
+(do
+  (set BasicProfileActionScriptCondition.java_interfaces (fn []
+      [ProfileActionScriptConditionInterface])))
 (fn BasicProfileActionScriptCondition._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.profileActionProcessorInterfaceVector nil)
@@ -317,8 +318,9 @@
         (self:addProcessor (ProfileActionScriptInputFactory.getInstance processorActionItemNode))) (rawequal (: (processorActionItemNode:getNodeName) "compareTo" GenericProfileActionScriptOutputData.NAME) 0)
       (do
         (self:addProcessor (ProfileActionScriptOutputFactory.getInstance processorActionItemNode))))))
-(java_overload BasicProfileActionScriptCondition "addProcessorNodes" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Node")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "addProcessorNodes" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Node"))))))
 (fn BasicProfileActionScriptCondition._new1 [self label]
   (java_super_init ProfileActionScriptItem self label)
   (BasicProfileActionScriptCondition._init_fields self)
@@ -370,29 +372,33 @@
   (: (self:getProfileActionProcessorInterfaceVector) "add" profileActionProcessorInterface)
   (self:add profileActionProcessorInterface)
   (values))
-(java_overload BasicProfileActionScriptCondition "addProcessor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptProcessorInterface")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "addProcessor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptProcessorInterface"))))))
 (fn BasicProfileActionScriptCondition.removeProcessor [self profileActionProcessorInterface]
   (self.logUtil:putF self.commonStrings.START self "removeInput")
   (: (self:getProfileActionProcessorInterfaceVector) "remove" profileActionProcessorInterface)
   (self:remove profileActionProcessorInterface)
   (values))
-(java_overload BasicProfileActionScriptCondition "removeProcessor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptProcessorInterface")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "removeProcessor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptProcessorInterface"))))))
 (fn BasicProfileActionScriptCondition.removeCondition [self profileActionScriptNodeInterface]
   (self.logUtil:putF self.commonStrings.START self "removeCondition")
   (: (self:getProfileActionConditionInterfaceVector) "remove" profileActionScriptNodeInterface)
   (self:remove profileActionScriptNodeInterface)
   (values))
-(java_overload BasicProfileActionScriptCondition "removeCondition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "removeCondition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface"))))))
 (fn BasicProfileActionScriptCondition.addCondition [self profileActionScriptNodeInterface]
   (self.logUtil:putF self.commonStrings.START self "addCondition")
   (: (self:getProfileActionConditionInterfaceVector) "add" profileActionScriptNodeInterface)
   (self:add profileActionScriptNodeInterface)
   (values))
-(java_overload BasicProfileActionScriptCondition "addCondition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "addCondition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface"))))))
 (fn BasicProfileActionScriptCondition.toXmlNode [self document]
   (var node (document:createElement GenericProfileActionScriptConditionData.NAME))
   (var profileActionConditionInterfaceVector (self:getProfileActionConditionInterfaceVector))
@@ -406,15 +412,17 @@
     (var profileActionProcessorInterface (profileActionProcessorInterfaceVector:get index))
     (node:appendChild (profileActionProcessorInterface:toXmlNode document)))
   node)
-(java_overload BasicProfileActionScriptCondition "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn BasicProfileActionScriptCondition.getProfileActionConditionInterfaceVector [self]
   self.profileActionConditionInterfaceVector)
 (java_overload BasicProfileActionScriptCondition "getProfileActionConditionInterfaceVector" 0)
 (fn BasicProfileActionScriptCondition.setProfileActionConditionInterfaceVector [self profileActionConditionInterfaceVector]
   (set self.profileActionConditionInterfaceVector profileActionConditionInterfaceVector))
-(java_overload BasicProfileActionScriptCondition "setProfileActionConditionInterfaceVector" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "setProfileActionConditionInterfaceVector" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn BasicProfileActionScriptCondition.actionPerformed [self actionEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super ProfileActionScriptItem "actionPerformed" 1) self actionEvent)
@@ -450,15 +458,17 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put "Error" self "actionPerformed" e))))
-(java_overload BasicProfileActionScriptCondition "actionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "actionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn BasicProfileActionScriptCondition.getProfileActionProcessorInterfaceVector [self]
   self.profileActionProcessorInterfaceVector)
 (java_overload BasicProfileActionScriptCondition "getProfileActionProcessorInterfaceVector" 0)
 (fn BasicProfileActionScriptCondition.setProfileActionProcessorInterfaceVector [self profileActionProcessorInterfaceVector]
   (set self.profileActionProcessorInterfaceVector profileActionProcessorInterfaceVector))
-(java_overload BasicProfileActionScriptCondition "setProfileActionProcessorInterfaceVector" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "setProfileActionProcessorInterfaceVector" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn BasicProfileActionScriptCondition.updateTree [self]
   (: (: (JTreeInterfaceFactory.getInstance) "getJTreeInterface") "updateJTree")
   (var treePath (TreePath.new self))
@@ -466,20 +476,21 @@
   (values))
 (java_overload BasicProfileActionScriptCondition "updateTree" 0)
 (fn BasicProfileActionScriptCondition.shouldProcess [self frame]
-  (var jf_ret_59 false)
-  (var jf_val_59 nil)
+  (var jf_ret_69 false)
+  (var jf_val_69 nil)
   (var profileActionConditionInterfaceVector (self:getProfileActionConditionInterfaceVector))
   (var size (profileActionConditionInterfaceVector:size))
-  (for [index 0 (- size 1) &until jf_ret_59]
+  (for [index 0 (- size 1) &until jf_ret_69]
     (var profileActionScriptConditionInterface (profileActionConditionInterfaceVector:get index))
     (if (not (pick-values 1 (profileActionScriptConditionInterface:shouldProcess frame)))
       (do
-        (set jf_ret_59 true) (set jf_val_59 false))))
-  (if jf_ret_59 jf_val_59
+        (set jf_ret_69 true) (set jf_val_69 false))))
+  (if jf_ret_69 jf_val_69
     (do
     true)))
-(java_overload BasicProfileActionScriptCondition "shouldProcess" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "shouldProcess" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn BasicProfileActionScriptCondition.process [self frame]
   (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" "Start - Processing ") "appendint" (: (self:getProfileActionProcessorInterfaceVector) "size")) "append" " inputs")) self self.commonStrings.PROCESS)
   (var profileActionProcessorInterfaceVector (self:getProfileActionProcessorInterfaceVector))
@@ -487,7 +498,8 @@
   (for [index 0 (- size 1)]
     (var profileActionScriptProcessorInterface (profileActionProcessorInterfaceVector:get index))
     (profileActionScriptProcessorInterface:process frame)))
-(java_overload BasicProfileActionScriptCondition "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload BasicProfileActionScriptCondition "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 BasicProfileActionScriptCondition
 

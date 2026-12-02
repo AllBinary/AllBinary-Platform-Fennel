@@ -56,8 +56,9 @@
 (set TransformInfoObjectConfigInterface.className "TransformInfoObjectConfigInterface")
 (set TransformInfoObjectConfigInterface.javaClassName "org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigInterface")
 (setmetatable TransformInfoObjectConfigInterface {"__index" DomDocumentMappingInterface})
-(set TransformInfoObjectConfigInterface.java_interfaces (fn []
-      [DomDocumentMappingInterface]))
+(do
+  (set TransformInfoObjectConfigInterface.java_interfaces (fn []
+      [DomDocumentMappingInterface])))
 (fn TransformInfoObjectConfigInterface.containsView [self transformInfoInterface]
   (error "abstract method containsView")
   (values))
@@ -94,7 +95,8 @@
 (fn TransformInfoObjectConfigInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set TransformInfoObjectConfigInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TransformInfoObjectConfigInterface.__tostring (fn [self]
+      (self:toString))))
 TransformInfoObjectConfigInterface
 

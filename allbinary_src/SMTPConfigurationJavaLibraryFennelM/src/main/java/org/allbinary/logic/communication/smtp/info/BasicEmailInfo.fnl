@@ -120,8 +120,9 @@
   (stringBuffer:append "\nText Body: \n")
   (stringBuffer:append (self:getTextBody))
   (tostring stringBuffer))
-(set BasicEmailInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicEmailInfo.__tostring (fn [self]
+      (self:toString))))
 (fn BasicEmailInfo.init [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))

@@ -82,7 +82,8 @@
 (fn OperatingSystemInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set OperatingSystemInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set OperatingSystemInterface.__tostring (fn [self]
+      (self:toString))))
 OperatingSystemInterface
 

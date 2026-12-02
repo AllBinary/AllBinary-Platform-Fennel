@@ -219,8 +219,9 @@
       (if jf_ret_21 jf_val_21
         (do
         false)))))
-(java_overload ImageFileFilter "accept" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "File")))))
+(do
+  (java_overload ImageFileFilter "accept" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "File"))))))
 (fn ImageFileFilter.getDescription [self]
   "Accepts .jpg and .jpeg files")
 (java_overload ImageFileFilter "getDescription" 0)

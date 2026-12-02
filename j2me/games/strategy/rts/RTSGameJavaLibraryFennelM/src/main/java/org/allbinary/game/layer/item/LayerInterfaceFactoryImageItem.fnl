@@ -256,7 +256,8 @@
       (set index (- index 1))
       index)) 0)
       (: (. self.animationArray (+ index 1)) "paintXY" graphics x y))))
-(java_overload LayerInterfaceFactoryImageItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload LayerInterfaceFactoryImageItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 LayerInterfaceFactoryImageItem
 

@@ -227,23 +227,26 @@
   (BasePathFinderGraphVisitor._jinit self ...)
   self)
 (fn BasePathFinderGraphVisitor.visit [self graph startPathFindingNodeList endPathFindingNodeList] nil)
-(java_overload BasePathFinderGraphVisitor "visit" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload BasePathFinderGraphVisitor "visit" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn BasePathFinderGraphVisitor.fixPath [self startPathFindingNodeList endPathFindingNodeList pathList]
   (for [index (- (startPathFindingNodeList:size) 1) 0 (- 1)]
     (var startPathFindingNode (startPathFindingNodeList:get index))
     (pathList:remove startPathFindingNode.geographicMapCellPosition)
     (pathList:addAt 0 startPathFindingNode.geographicMapCellPosition)))
-(java_overload BasePathFinderGraphVisitor "fixPath" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload BasePathFinderGraphVisitor "fixPath" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn BasePathFinderGraphVisitor.isValid [self graphPath]
   (if (and (and (> (: (graphPath:getEdgeList) "size") self.edgeMinimum) (< (graphPath:getWeight) self.maxPathWeight)) (> (graphPath:getWeight) self.minPathWeight))
     (do
       true)
     (do
       false)))
-(java_overload BasePathFinderGraphVisitor "isValid" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GraphPath")))))
+(do
+  (java_overload BasePathFinderGraphVisitor "isValid" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GraphPath"))))))
 (fn BasePathFinderGraphVisitor.getInvalidReason [self graphPath]
   (var stringBuffer (StringMaker.new))
   (if (< (: (graphPath:getEdgeList) "size") self.edgeMinimum)
@@ -256,7 +259,8 @@
     (do
       (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") " To High Weighted Path: ") ((. (require "allbinary_java") "to_string") (graphPath:getWeight))))))
   (tostring stringBuffer))
-(java_overload BasePathFinderGraphVisitor "getInvalidReason" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GraphPath")))))
+(do
+  (java_overload BasePathFinderGraphVisitor "getInvalidReason" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GraphPath"))))))
 BasePathFinderGraphVisitor
 

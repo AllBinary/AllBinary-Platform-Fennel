@@ -242,8 +242,9 @@
   self)
 (fn FileJDialog.addFinishedListener [self finishedListenerInterface]
   (set self.finishedListenerInterface finishedListenerInterface))
-(java_overload FileJDialog "addFinishedListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "FileJDialogListenerInterface")))))
+(do
+  (java_overload FileJDialog "addFinishedListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "FileJDialogListenerInterface"))))))
 (fn FileJDialog.initComponents [self]
   (set self.jFileChooser1 (JFileChooser.new))
   (self:setDefaultCloseOperation WindowConstants.DISPOSE_ON_CLOSE)
@@ -274,8 +275,9 @@
       (if (and (not (rawequal files nil)) (> (or files.n (length files)) 0))
         (do
           (self.finishedListenerInterface:onFiles files))))))
-(java_overload FileJDialog "jFileChooser1ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload FileJDialog "jFileChooser1ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn FileJDialog.main [args]
   (EventQueue.invokeLater ((fn []
       (var o (or (and ARunnable.new (ARunnable.new)) (setmetatable {} {"__index" ARunnable})))
@@ -290,7 +292,8 @@
 (java_overload FileJDialog "getJFileChooser1" 0)
 (fn FileJDialog.setJFileChooser1 [self jFileChooser1]
   (set self.jFileChooser1 jFileChooser1))
-(java_overload FileJDialog "setJFileChooser1" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JFileChooser")))))
+(do
+  (java_overload FileJDialog "setJFileChooser1" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JFileChooser"))))))
 FileJDialog
 

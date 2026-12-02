@@ -197,8 +197,9 @@
 (set InitUpdatePaintable.javaClassName "org.allbinary.graphics.paint.InitUpdatePaintable")
 (setmetatable InitUpdatePaintable {"__index" Paintable})
 (set InitUpdatePaintable.java_implements " InitUpdatePaintableInterface ")
-(set InitUpdatePaintable.java_interfaces (fn []
-      [InitUpdatePaintableInterface]))
+(do
+  (set InitUpdatePaintable.java_interfaces (fn []
+      [InitUpdatePaintableInterface])))
 (fn InitUpdatePaintable._jinit [self]
   (java_super_init Paintable self)
   self)

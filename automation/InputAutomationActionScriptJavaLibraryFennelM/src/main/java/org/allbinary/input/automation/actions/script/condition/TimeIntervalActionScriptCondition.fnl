@@ -258,8 +258,9 @@
 (set TimeIntervalActionScriptCondition.javaClassName "org.allbinary.input.automation.actions.script.condition.TimeIntervalActionScriptCondition")
 (setmetatable TimeIntervalActionScriptCondition {"__index" BasicProfileActionScriptCondition})
 (set TimeIntervalActionScriptCondition.java_implements " TimeIntervalActionScriptConditionInterface ")
-(set TimeIntervalActionScriptCondition.java_interfaces (fn []
-      [TimeIntervalActionScriptConditionInterface]))
+(do
+  (set TimeIntervalActionScriptCondition.java_interfaces (fn []
+      [TimeIntervalActionScriptConditionInterface])))
 (fn TimeIntervalActionScriptCondition._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.timeIntervalActionScriptConditionJPanel nil)
@@ -324,8 +325,9 @@
   (var node ((java_super BasicProfileActionScriptCondition "toXmlNode" 1) self document))
   (node:appendChild (ModDomHelper.createNodeWithValueNodes document TimeIntervalActionScriptConditionData.NAME (self:toHashMap)))
   node)
-(java_overload TimeIntervalActionScriptCondition "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TimeIntervalActionScriptCondition "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn TimeIntervalActionScriptCondition.log [self]
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Time Interval: ") ((. (require "allbinary_java") "to_string") self.timeHelper.delay)) self "log")
   (values))
@@ -335,8 +337,9 @@
 (java_overload TimeIntervalActionScriptCondition "getTimeDelayHelper" 0)
 (fn TimeIntervalActionScriptCondition.setTimeDelayHelper [self timeHelper]
   (set self.timeHelper timeHelper))
-(java_overload TimeIntervalActionScriptCondition "setTimeDelayHelper" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TimeDelayHelper")))))
+(do
+  (java_overload TimeIntervalActionScriptCondition "setTimeDelayHelper" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TimeDelayHelper"))))))
 (fn TimeIntervalActionScriptCondition.shouldProcess [self frame]
   (var timeHelper (self:getTimeDelayHelper))
   (if (timeHelper:isTimeTNT)
@@ -345,8 +348,9 @@
       ((java_super BasicProfileActionScriptCondition "shouldProcess" 1) self frame))
     (do
       false)))
-(java_overload TimeIntervalActionScriptCondition "shouldProcess" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload TimeIntervalActionScriptCondition "shouldProcess" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (set TimeIntervalActionScriptCondition.NAME "Time Interval")
 TimeIntervalActionScriptCondition
 

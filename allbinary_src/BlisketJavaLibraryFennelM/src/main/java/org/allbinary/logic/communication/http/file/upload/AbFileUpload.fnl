@@ -238,7 +238,8 @@
   self)
 (fn AbFileUpload.getItemIterator [self request]
   ((java_super FileUpload "getItemIterator" 1) self (ServletRequestContext.new request)))
-(java_overload AbFileUpload "getItemIterator" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest")))))
+(do
+  (java_overload AbFileUpload "getItemIterator" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))))))
 AbFileUpload
 

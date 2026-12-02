@@ -235,8 +235,9 @@
 (set AdvertisementAreaView.javaClassName "views.generic.advertisement.area.AdvertisementAreaView")
 (setmetatable AdvertisementAreaView {"__index" HttpStoreComponentView})
 (set AdvertisementAreaView.java_implements " DomNodeInterface ")
-(set AdvertisementAreaView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set AdvertisementAreaView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn AdvertisementAreaView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.advertisementAreaName nil)
@@ -271,8 +272,9 @@
     (do
       try_value)
     (values)))
-(java_overload AdvertisementAreaView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload AdvertisementAreaView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn AdvertisementAreaView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

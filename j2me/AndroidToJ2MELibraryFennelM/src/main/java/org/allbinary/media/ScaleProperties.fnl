@@ -76,8 +76,9 @@
   (ScaleProperties._jinit (setmetatable {} ScaleProperties)))
 (fn ScaleProperties.toString [self]
   (tostring (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "COLON_SEP")) "appendboolean" self.shouldScale) "append" "scaleX: ") "appendfloat" self.scaleX) "append" "scaleY: ") "appendfloat" self.scaleY) "append" "scaleWidth: ") "appendint" self.scaleWidth) "append" "scaleHeight: ") "appendint" self.scaleHeight)))
-(set ScaleProperties.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ScaleProperties.__tostring (fn [self]
+      (self:toString))))
 (set ScaleProperties.instance_f (ScaleProperties.new))
 ScaleProperties
 

@@ -55,8 +55,9 @@
 (set UserRole.className "UserRole")
 (set UserRole.javaClassName "org.allbinary.business.user.role.UserRole")
 (set UserRole.java_implements " Serializable ")
-(set UserRole.java_interfaces (fn []
-      [Serializable]))
+(do
+  (set UserRole.java_interfaces (fn []
+      [Serializable])))
 (fn UserRole._init_fields [self]
   (if (= self.basicUserRole nil)
     (do
@@ -75,8 +76,9 @@
   self)
 (fn UserRole.toString [self]
   (tostring self.basicUserRole))
-(set UserRole.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set UserRole.__tostring (fn [self]
+      (self:toString))))
 (fn UserRole.getBasicUserRole [self]
   self.basicUserRole)
 (fn UserRole.getUserFactory [self]

@@ -357,8 +357,9 @@
 (java_overload DbInitInfo "load" 0)
 (fn DbInitInfo.setHasRead [self value]
   (set self.hasRead value))
-(java_overload DbInitInfo "setHasRead" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload DbInitInfo "setHasRead" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn DbInitInfo.updateIfNeeded [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (not self.hasRead)

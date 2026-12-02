@@ -59,8 +59,9 @@
 (set FtpConfigurationMapping.className "FtpConfigurationMapping")
 (set FtpConfigurationMapping.javaClassName "org.allbinary.logic.communication.ftp.configuration.FtpConfigurationMapping")
 (set FtpConfigurationMapping.java_implements " TableMappingInterface ")
-(set FtpConfigurationMapping.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set FtpConfigurationMapping.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn FtpConfigurationMapping._init_fields [self]
   (if (= self.ftpConfigurationInterface nil)
     (do

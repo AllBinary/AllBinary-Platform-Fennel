@@ -54,7 +54,8 @@
 (set TableInterface.className "TableInterface")
 (set TableInterface.javaClassName "admin.taghelpers.TableInterface")
 (setmetatable TableInterface {"__index" BasicTableInterface})
-(set TableInterface.java_interfaces (fn []
-      [BasicTableInterface ModifyTableInterface]))
+(do
+  (set TableInterface.java_interfaces (fn []
+      [BasicTableInterface ModifyTableInterface])))
 TableInterface
 

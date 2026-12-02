@@ -70,8 +70,9 @@
   (set self.name_f name))
 (fn GameSkillType.toString [self]
   (.. ((. (require "allbinary_java") "to_string") self.SPELL_GAME_SKILL_TYPE) ((. (require "allbinary_java") "to_string") (self:getName))))
-(set GameSkillType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameSkillType.__tostring (fn [self]
+      (self:toString))))
 (set GameSkillType.MANA (GameSkillType.new "Mana"))
 (set GameSkillType.REPLENISH (GameSkillType.new "Replenish"))
 (set GameSkillType.TIMED (GameSkillType.new "Timed"))

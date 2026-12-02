@@ -260,18 +260,21 @@
     (if (not (pick-values 1 (: (StreamUtil.getInstance) "close" inputStream)))
       (do
         (response:sendError HttpServletResponse.SC_NOT_FOUND)))))
-(java_overload MagicalImageServlet "processRequest" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload MagicalImageServlet "processRequest" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn MagicalImageServlet.doGet [self request response]
   (self:processRequest request response)
   (values))
-(java_overload MagicalImageServlet "doGet" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload MagicalImageServlet "doGet" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn MagicalImageServlet.doPost [self request response]
   (self:processRequest request response)
   (values))
-(java_overload MagicalImageServlet "doPost" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload MagicalImageServlet "doPost" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn MagicalImageServlet.getServletInfo [self]
   "Serves Up Image From Local or Cloud")
 (java_overload MagicalImageServlet "getServletInfo" 0)

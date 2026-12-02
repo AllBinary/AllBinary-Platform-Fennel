@@ -205,8 +205,9 @@
 (set ColorCompositeSpriteIndexedAnimationFactory.javaClassName "org.allbinary.animation.image.sprite.ColorCompositeSpriteIndexedAnimationFactory")
 (setmetatable ColorCompositeSpriteIndexedAnimationFactory {"__index" BaseImageAnimationFactory})
 (set ColorCompositeSpriteIndexedAnimationFactory.java_implements " ProceduralAnimationInterfaceFactoryInterface ")
-(set ColorCompositeSpriteIndexedAnimationFactory.java_interfaces (fn []
-      [ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set ColorCompositeSpriteIndexedAnimationFactory.java_interfaces (fn []
+      [ProceduralAnimationInterfaceFactoryInterface])))
 (fn ColorCompositeSpriteIndexedAnimationFactory._init_fields [self]
   (set self.animationFactorySpriteScaleUtil (AnimationFactorySpriteScaleUtil.getInstance))
   (if (= self.basicColorArray nil)
@@ -224,11 +225,13 @@
 (fn ColorCompositeSpriteIndexedAnimationFactory.getInstance [self instanceId]
   (var sprite (self.animationFactorySpriteScaleUtil:createImage (self:getImage) self.animationFactoryInitializationVisitor.width self.animationFactoryInitializationVisitor.height self.scaleProperties.scaleWidth self.scaleProperties.scaleHeight))
   (SpriteIndexedAnimation.new sprite (self:getImage) self.basicColorArray (self.animationBehaviorFactory:getOrCreateInstance)))
-(java_overload ColorCompositeSpriteIndexedAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ColorCompositeSpriteIndexedAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ColorCompositeSpriteIndexedAnimationFactory.getInstanceAnimation [self animationInterface]
   (self:getInstance 0))
-(java_overload ColorCompositeSpriteIndexedAnimationFactory "getInstanceAnimation" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Animation")))))
+(do
+  (java_overload ColorCompositeSpriteIndexedAnimationFactory "getInstanceAnimation" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Animation"))))))
 ColorCompositeSpriteIndexedAnimationFactory
 

@@ -105,7 +105,8 @@
   (stringBuffer:append " MaxY: ")
   (stringBuffer:appendint (self:getMaxY))
   (tostring stringBuffer))
-(set Rectangle.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Rectangle.__tostring (fn [self]
+      (self:toString))))
 Rectangle
 

@@ -255,8 +255,9 @@
               (self:processKeyAI Canvas.UP)) (< (farAllbinaryLayer:getYP) (ownerLayerInterface:getYP))
             (do
               (self:processKeyAI Canvas.DOWN))))))))
-(java_overload FlockingAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload FlockingAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn FlockingAI.getXYDistance [self allBinaryLayer]
   (var ownerLayerInterface (self:getOwnerLayerInterface))
   (var xTotalDistance (- (+ (allBinaryLayer:getXP) (allBinaryLayer:getHalfWidth)) (+ (ownerLayerInterface:getXP) (ownerLayerInterface:getHalfWidth))))
@@ -264,7 +265,8 @@
   (var mathUtil (MathUtil.getInstance))
   (var totalDistance (+ (mathUtil:abs xTotalDistance) (mathUtil:abs yTotalDistance)))
   totalDistance)
-(java_overload FlockingAI "getXYDistance" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload FlockingAI "getXYDistance" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 FlockingAI
 

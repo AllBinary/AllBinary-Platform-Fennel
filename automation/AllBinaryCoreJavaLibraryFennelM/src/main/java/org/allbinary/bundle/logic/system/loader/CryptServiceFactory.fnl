@@ -58,8 +58,9 @@
 (set CryptServiceFactory.className "CryptServiceFactory")
 (set CryptServiceFactory.javaClassName "org.allbinary.bundle.logic.system.loader.CryptServiceFactory")
 (set CryptServiceFactory.java_implements " ServiceFactory ")
-(set CryptServiceFactory.java_interfaces (fn []
-      [ServiceFactory]))
+(do
+  (set CryptServiceFactory.java_interfaces (fn []
+      [ServiceFactory])))
 (fn CryptServiceFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

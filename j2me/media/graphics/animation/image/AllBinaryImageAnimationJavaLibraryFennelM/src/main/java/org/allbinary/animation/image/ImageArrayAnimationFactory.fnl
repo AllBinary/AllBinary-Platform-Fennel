@@ -61,8 +61,9 @@
 (set ImageArrayAnimationFactory.className "ImageArrayAnimationFactory")
 (set ImageArrayAnimationFactory.javaClassName "org.allbinary.animation.image.ImageArrayAnimationFactory")
 (set ImageArrayAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set ImageArrayAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set ImageArrayAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn ImageArrayAnimationFactory._init_fields [self]
   (set self.dx 0)
   (set self.dy 0)

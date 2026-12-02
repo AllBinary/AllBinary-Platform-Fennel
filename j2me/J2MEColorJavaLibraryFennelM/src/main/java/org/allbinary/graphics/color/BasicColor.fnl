@@ -138,8 +138,9 @@
   (stringBuffer:append " Value: ")
   (stringBuffer:appendint self.value)
   (tostring stringBuffer))
-(set BasicColor.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicColor.__tostring (fn [self]
+      (self:toString))))
 (fn BasicColor.getName [self]
   self.name_f)
 (fn BasicColor.getRedComponent [self]

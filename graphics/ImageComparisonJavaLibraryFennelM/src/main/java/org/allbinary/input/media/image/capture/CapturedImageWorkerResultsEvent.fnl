@@ -218,8 +218,9 @@
 (java_overload CapturedImageWorkerResultsEvent "getBufferedImage" 0)
 (fn CapturedImageWorkerResultsEvent.setBufferedImage [self bufferedImage]
   (set self.bufferedImage bufferedImage))
-(java_overload CapturedImageWorkerResultsEvent "setBufferedImage" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage")))))
+(do
+  (java_overload CapturedImageWorkerResultsEvent "setBufferedImage" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage"))))))
 (fn CapturedImageWorkerResultsEvent.getFrame [self]
   self.frame)
 (java_overload CapturedImageWorkerResultsEvent "getFrame" 0)

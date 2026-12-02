@@ -260,18 +260,21 @@
     (if (not (pick-values 1 (: (StreamUtil.getInstance) "close" inputStream)))
       (do
         (response:sendError HttpServletResponse.SC_NOT_FOUND)))))
-(java_overload CloudImageServlet "processRequest" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload CloudImageServlet "processRequest" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn CloudImageServlet.doGet [self request response]
   (self:processRequest request response)
   (values))
-(java_overload CloudImageServlet "doGet" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload CloudImageServlet "doGet" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn CloudImageServlet.doPost [self request response]
   (self:processRequest request response)
   (values))
-(java_overload CloudImageServlet "doPost" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload CloudImageServlet "doPost" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn CloudImageServlet.getServletInfo [self]
   "Serves Up Cloud Image")
 (java_overload CloudImageServlet "getServletInfo" 0)

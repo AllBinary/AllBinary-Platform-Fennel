@@ -57,8 +57,9 @@
 (set NullSpecialAnimationFactory.className "NullSpecialAnimationFactory")
 (set NullSpecialAnimationFactory.javaClassName "org.allbinary.animation.NullSpecialAnimationFactory")
 (set NullSpecialAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface ")
-(set NullSpecialAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set NullSpecialAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface])))
 (fn NullSpecialAnimationFactory._jinit [self]
   self)
 (fn NullSpecialAnimationFactory.new [...]

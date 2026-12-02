@@ -65,7 +65,8 @@
   self)
 (fn GameState.toString [self]
   self.name_f)
-(set GameState.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameState.__tostring (fn [self]
+      (self:toString))))
 GameState
 

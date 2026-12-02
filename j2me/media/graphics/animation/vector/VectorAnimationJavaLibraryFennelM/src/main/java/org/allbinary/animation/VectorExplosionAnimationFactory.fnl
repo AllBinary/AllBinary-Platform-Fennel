@@ -60,8 +60,9 @@
 (set VectorExplosionAnimationFactory.className "VectorExplosionAnimationFactory")
 (set VectorExplosionAnimationFactory.javaClassName "org.allbinary.animation.VectorExplosionAnimationFactory")
 (set VectorExplosionAnimationFactory.java_implements " ProceduralAnimationInterfaceFactoryInterface ")
-(set VectorExplosionAnimationFactory.java_interfaces (fn []
-      [ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set VectorExplosionAnimationFactory.java_interfaces (fn []
+      [ProceduralAnimationInterfaceFactoryInterface])))
 (fn VectorExplosionAnimationFactory._init_fields [self]
   (set self.vectorExplosionGenerator (VectorExplosionGenerator.getInstance))
   (set self.basicColor (. (BasicColorFactory.getInstance) "WHITE"))

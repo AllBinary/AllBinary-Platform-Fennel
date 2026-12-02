@@ -55,8 +55,9 @@
 (set InterfaceCastProxy.className "InterfaceCastProxy")
 (set InterfaceCastProxy.javaClassName "org.allbinary.logic.java.proxy.InterfaceCastProxy")
 (set InterfaceCastProxy.java_implements " InvocationHandler ")
-(set InterfaceCastProxy.java_interfaces (fn []
-      [InvocationHandler]))
+(do
+  (set InterfaceCastProxy.java_interfaces (fn []
+      [InvocationHandler])))
 (fn InterfaceCastProxy._init_fields [self]
   (if (= self.anyType nil)
     (do

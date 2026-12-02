@@ -206,8 +206,9 @@
 (set LifePickedUpLayerInterfaceFactory.javaClassName "org.allbinary.game.ag.layer.pickup.life.LifePickedUpLayerInterfaceFactory")
 (setmetatable LifePickedUpLayerInterfaceFactory {"__index" PickedUpLayerInterfaceFactory})
 (set LifePickedUpLayerInterfaceFactory.java_implements " PickupProcessorInterface ")
-(set LifePickedUpLayerInterfaceFactory.java_interfaces (fn []
-      [PickupProcessorInterface]))
+(do
+  (set LifePickedUpLayerInterfaceFactory.java_interfaces (fn []
+      [PickupProcessorInterface])))
 (fn LifePickedUpLayerInterfaceFactory._init_fields [self]
   (set self.pool (LifeLayerCircularStaticPool.new (LifeLayerFactory.new) 1)))
 (fn LifePickedUpLayerInterfaceFactory.init []
@@ -228,8 +229,9 @@
 (fn LifePickedUpLayerInterfaceFactory.process [self sourceLayerInterface]
   (self.pool:visit sourceLayerInterface)
   (values))
-(java_overload LifePickedUpLayerInterfaceFactory "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload LifePickedUpLayerInterfaceFactory "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (set LifePickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY)
 LifePickedUpLayerInterfaceFactory
 

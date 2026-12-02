@@ -254,8 +254,9 @@
       false)
     (do
       true)))
-(java_overload GameInputMotionEventProcessorAPI5 "isValid" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameInputMotionEventProcessorAPI5 "isValid" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameInputMotionEventProcessorAPI5.process [self motionEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (var action (motionEvent:getAction))
@@ -302,8 +303,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.PROCESS e))))
-(java_overload GameInputMotionEventProcessorAPI5 "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionEvent")))))
+(do
+  (java_overload GameInputMotionEventProcessorAPI5 "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionEvent"))))))
 (set GameInputMotionEventProcessorAPI5.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
 GameInputMotionEventProcessorAPI5
 

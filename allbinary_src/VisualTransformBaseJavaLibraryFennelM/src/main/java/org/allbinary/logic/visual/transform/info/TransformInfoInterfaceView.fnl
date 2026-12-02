@@ -58,8 +58,9 @@
 (set TransformInfoInterfaceView.className "TransformInfoInterfaceView")
 (set TransformInfoInterfaceView.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoInterfaceView")
 (set TransformInfoInterfaceView.java_implements " DomNodeInterface ")
-(set TransformInfoInterfaceView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set TransformInfoInterfaceView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn TransformInfoInterfaceView._init_fields [self]
   (if (= self.transformInfoInterface nil)
     (do

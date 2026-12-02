@@ -74,8 +74,9 @@
 (set Life.className "Life")
 (set Life.javaClassName "org.allbinary.game.ag.life.Life")
 (set Life.java_implements " LifeInterface ")
-(set Life.java_interfaces (fn []
-      [LifeInterface]))
+(do
+  (set Life.java_interfaces (fn []
+      [LifeInterface])))
 (fn Life._init_fields [self]
   (if (= self.lives nil)
     (do

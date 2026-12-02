@@ -55,8 +55,9 @@
 (set AnimationInterfaceFactoryInterface.className "AnimationInterfaceFactoryInterface")
 (set AnimationInterfaceFactoryInterface.javaClassName "org.allbinary.animation.AnimationInterfaceFactoryInterface")
 (setmetatable AnimationInterfaceFactoryInterface {"__index" BasicAnimationInterfaceFactoryInterface})
-(set AnimationInterfaceFactoryInterface.java_interfaces (fn []
-      [BasicAnimationInterfaceFactoryInterface]))
+(do
+  (set AnimationInterfaceFactoryInterface.java_interfaces (fn []
+      [BasicAnimationInterfaceFactoryInterface])))
 (fn AnimationInterfaceFactoryInterface.getInstance [self instanceId]
   (error "abstract method getInstance")
   (values))

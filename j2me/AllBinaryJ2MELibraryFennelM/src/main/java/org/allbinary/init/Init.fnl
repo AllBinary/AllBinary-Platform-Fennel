@@ -54,8 +54,9 @@
 (set Init.className "Init")
 (set Init.javaClassName "org.allbinary.init.Init")
 (set Init.java_implements " InitInterface ")
-(set Init.java_interfaces (fn []
-      [InitInterface]))
+(do
+  (set Init.java_interfaces (fn []
+      [InitInterface])))
 (fn Init._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance)))
 (fn Init._jinit [self]

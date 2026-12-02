@@ -249,7 +249,8 @@
   hashMap)
 (fn BasicPaymentType.toString [self]
   self.name_f)
-(set BasicPaymentType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicPaymentType.__tostring (fn [self]
+      (self:toString))))
 BasicPaymentType
 

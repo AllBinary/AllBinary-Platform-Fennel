@@ -73,8 +73,9 @@
 (set BasicHud_1.className "BasicHud_1")
 (set BasicHud_1.javaClassName "org.allbinary.game.graphics.hud.BasicHud_1")
 (set BasicHud_1.java_implements " UpdateMyFontInterface ")
-(set BasicHud_1.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set BasicHud_1.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn BasicHud_1._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

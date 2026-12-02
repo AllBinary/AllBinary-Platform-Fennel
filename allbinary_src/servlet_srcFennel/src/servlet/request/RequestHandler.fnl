@@ -245,8 +245,9 @@
 (fn RequestHandler.init [self config]
   ((java_super HttpServlet "init" 1) self config)
   (values))
-(java_overload RequestHandler "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ServletConfig")))))
+(do
+  (java_overload RequestHandler "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ServletConfig"))))))
 (fn RequestHandler.destroy [self] nil)
 (java_overload RequestHandler "destroy" 0)
 (fn RequestHandler.processRequest [self request response]
@@ -270,18 +271,21 @@
         (do
           (self.logUtil:put "Servlet LicensingException" self "processRequest()" e)))
       (response:sendRedirect self.abcs.globals.URLGLOBALS.LICENSEERRORPAGE))))
-(java_overload RequestHandler "processRequest" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload RequestHandler "processRequest" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn RequestHandler.doGet [self request response]
   (self:processRequest request response)
   (values))
-(java_overload RequestHandler "doGet" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload RequestHandler "doGet" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn RequestHandler.doPost [self request response]
   (self:processRequest request response)
   (values))
-(java_overload RequestHandler "doPost" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload RequestHandler "doPost" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn RequestHandler.getServletInfo [self]
   "WorkFlow Request Handler")
 (java_overload RequestHandler "getServletInfo" 0)

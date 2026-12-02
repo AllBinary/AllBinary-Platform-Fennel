@@ -231,8 +231,9 @@
   (ABStack._jinit (setmetatable {} ABStack)))
 (fn ABStack.push [self item]
   ((java_super Stack "push" 1) self item))
-(java_overload ABStack "push" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "E")))))
+(do
+  (java_overload ABStack "push" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "E"))))))
 (fn ABStack.pop [self]
   ((java_super Stack "pop" 0) self))
 (java_overload ABStack "pop" 0)

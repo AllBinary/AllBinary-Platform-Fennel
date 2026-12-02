@@ -56,8 +56,9 @@
 (set LayerInterface.className "LayerInterface")
 (set LayerInterface.javaClassName "org.allbinary.layer.LayerInterface")
 (setmetatable LayerInterface {"__index" NamedInterface})
-(set LayerInterface.java_interfaces (fn []
-      [NamedInterface PaintableInterface GroupInterfaceCompositeInterface PositionInterface]))
+(do
+  (set LayerInterface.java_interfaces (fn []
+      [NamedInterface PaintableInterface GroupInterfaceCompositeInterface PositionInterface])))
 (fn LayerInterface.getHeight [self]
   (error "abstract method getHeight")
   (values))

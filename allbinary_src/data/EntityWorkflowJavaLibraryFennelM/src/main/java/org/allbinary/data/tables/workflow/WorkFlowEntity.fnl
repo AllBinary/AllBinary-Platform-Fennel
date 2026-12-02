@@ -243,8 +243,9 @@
 (set WorkFlowEntity.javaClassName "org.allbinary.data.tables.workflow.WorkFlowEntity")
 (setmetatable WorkFlowEntity {"__index" AbSqlBean})
 (set WorkFlowEntity.java_implements " WorkFlowEntityInterface ")
-(set WorkFlowEntity.java_interfaces (fn []
-      [WorkFlowEntityInterface]))
+(do
+  (set WorkFlowEntity.java_interfaces (fn []
+      [WorkFlowEntityInterface])))
 (fn WorkFlowEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.abeClientInformation (ServiceClientInformationInterfaceFactory.getInstance))
@@ -275,8 +276,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload WorkFlowEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload WorkFlowEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn WorkFlowEntity.delete [self name storeName]
   (var (try_ok try_error try_value) (pcall (fn []
       (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
@@ -295,8 +297,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload WorkFlowEntity "delete" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload WorkFlowEntity "delete" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn WorkFlowEntity.get_j2 [self name storeName]
   (var (try_ok try_error try_value) (pcall (fn []
       (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
@@ -382,8 +385,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.METHOD_UPDATE e))))))
-(java_overload WorkFlowEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload WorkFlowEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn WorkFlowEntity.createTableStatement [self]
   (var workFlowData (WorkFlowData.getInstance))
   (var stringBuffer (StringMaker.new))

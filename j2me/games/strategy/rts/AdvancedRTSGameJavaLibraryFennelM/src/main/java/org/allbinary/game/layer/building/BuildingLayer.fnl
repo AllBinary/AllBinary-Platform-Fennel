@@ -273,8 +273,9 @@
 (set BuildingLayer.javaClassName "org.allbinary.game.layer.building.BuildingLayer")
 (setmetatable BuildingLayer {"__index" AdvancedRTSGameLayer})
 (set BuildingLayer.java_implements " RotationAnimationInterfaceCompositeInterface TrackingEventListenerInterface ")
-(set BuildingLayer.java_interfaces (fn []
-      [RotationAnimationInterfaceCompositeInterface TrackingEventListenerInterface]))
+(do
+  (set BuildingLayer.java_interfaces (fn []
+      [RotationAnimationInterfaceCompositeInterface TrackingEventListenerInterface])))
 (fn BuildingLayer._init_fields [self]
   (if (= self.buildingLevelCost nil)
     (do
@@ -342,14 +343,16 @@
       (set self.local_ false)))
   ((java_super AdvancedRTSGameLayer "initVisibility" 1) self rtsPlayerLayerInterface)
   (values))
-(java_overload BuildingLayer "initVisibility" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))))
+(do
+  (java_overload BuildingLayer "initVisibility" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
 (fn BuildingLayer.construct [self rtsPlayerLayerInterface]
   ((java_super AdvancedRTSGameLayer "construct" 1) self rtsPlayerLayerInterface)
   (: (TrackingEventHandler.getInstance) "addListenerInterface" self)
   (values))
-(java_overload BuildingLayer "construct" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))))
+(do
+  (java_overload BuildingLayer "construct" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
 (fn BuildingLayer.onMovement [self trackingEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (var layerInterface (trackingEvent:getLayerInterface))
@@ -363,8 +366,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "onMovement" e))))
-(java_overload BuildingLayer "onMovement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent")))))
+(do
+  (java_overload BuildingLayer "onMovement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent"))))))
 (fn BuildingLayer.processBuiltTick [self allBinaryLayerManager]
   (if (: (self:getHealthInterface) "isDamaged")
     (do
@@ -393,8 +397,9 @@
       ((java_super AdvancedRTSGameLayer "processBuiltTick" 1) self allBinaryLayerManager)))
   (self.indexedButShouldBeRotationAnimationInterface:nextFrame)
   (values))
-(java_overload BuildingLayer "processBuiltTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload BuildingLayer "processBuiltTick" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn BuildingLayer.calculateEfficiency [self]
   self.efficiencyPerLevel)
 (java_overload BuildingLayer "calculateEfficiency" 0)
@@ -430,22 +435,25 @@
 (java_overload BuildingLayer "getBuildingLevelCost" 0)
 (fn BuildingLayer.setBuildingLevelCost [self buildingLevelCost]
   (set self.buildingLevelCost buildingLevelCost))
-(java_overload BuildingLayer "setBuildingLevelCost" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BuildingLayer "setBuildingLevelCost" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BuildingLayer.getProductivity [self]
   self.productivity)
 (java_overload BuildingLayer "getProductivity" 0)
 (fn BuildingLayer.setProductivity [self productivity]
   (set self.productivity productivity))
-(java_overload BuildingLayer "setProductivity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BuildingLayer "setProductivity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BuildingLayer.getEfficiency [self]
   self.efficiency)
 (java_overload BuildingLayer "getEfficiency" 0)
 (fn BuildingLayer.setEfficiency [self efficiency]
   (set self.efficiency efficiency))
-(java_overload BuildingLayer "setEfficiency" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BuildingLayer "setEfficiency" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BuildingLayer.generateMoveOutOfBuildAreaPaths [self]
   (var occupyList (self.geographicMapCellPositionAreaBase:getOccupyingGeographicMapCellPositionList))
   (var surroundList (self.geographicMapCellPositionAreaBase:getSurroundingGeographicMapCellPositionList))
@@ -470,8 +478,9 @@
 (fn BuildingLayer.getMoveOutOfBuildAreaPath [self geographicMapCellPosition]
   (var pathsList (self.pathsHashtable:get geographicMapCellPosition))
   pathsList)
-(java_overload BuildingLayer "getMoveOutOfBuildAreaPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload BuildingLayer "getMoveOutOfBuildAreaPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn BuildingLayer.getEndGeographicMapCellPositionList [self]
   (self.geographicMapCellPositionAreaBase:getSurroundingGeographicMapCellPositionList))
 (java_overload BuildingLayer "getEndGeographicMapCellPositionList" 0)
@@ -484,20 +493,23 @@
       ((java_super AdvancedRTSGameLayer "paint" 1) self graphics)
       (self.damageFloatersPaintableInterface:paint graphics)
       (self.healthBar:paint graphics))))
-(java_overload BuildingLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BuildingLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn BuildingLayer.damage [self damage damageType]
   ((java_super AdvancedRTSGameLayer "damage" 2) self damage damageType)
   (self.damageFloaters:add damage)
   (if (> damage 0)
     (do
       (: (self:getHealthInterface) "damage" damage))))
-(java_overload BuildingLayer "damage" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload BuildingLayer "damage" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn BuildingLayer.getDamage [self damageType]
   0)
-(java_overload BuildingLayer "getDamage" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BuildingLayer "getDamage" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BuildingLayer.addVisibility [self]
   (var geographicMapCellPositionArea self.geographicMapCellPositionAreaBase)
   (var occupyList (geographicMapCellPositionArea:getOccupyingGeographicMapCellPositionList))
@@ -538,8 +550,9 @@
                 (do
                   (self.shakeListener:onLargeShakeEvent)
                   (self.vibration:vibrate (* self.duration 4) 0 0))))))))))
-(java_overload BuildingLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload BuildingLayer "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn BuildingLayer.createHudPaintable [self]
   (var buildingInfoHudPaintable (BuildingInfoHudPaintable.getInstance))
   (buildingInfoHudPaintable:setBasicColorP (self.allBinaryGameLayerManagerP:getForegroundBasicColor))
@@ -561,7 +574,8 @@
 (fn BuildingLayer.setFrame [self index]
   ((java_super AdvancedRTSGameLayer "setFrame" 1) self index)
   (values))
-(java_overload BuildingLayer "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BuildingLayer "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 BuildingLayer
 

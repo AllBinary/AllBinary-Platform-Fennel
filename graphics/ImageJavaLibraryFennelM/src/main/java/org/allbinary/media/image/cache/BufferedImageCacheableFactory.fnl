@@ -56,8 +56,9 @@
 (set BufferedImageCacheableFactory.className "BufferedImageCacheableFactory")
 (set BufferedImageCacheableFactory.javaClassName "org.allbinary.media.image.cache.BufferedImageCacheableFactory")
 (set BufferedImageCacheableFactory.java_implements " CacheableInterfaceFactoryInterface ")
-(set BufferedImageCacheableFactory.java_interfaces (fn []
-      [CacheableInterfaceFactoryInterface]))
+(do
+  (set BufferedImageCacheableFactory.java_interfaces (fn []
+      [CacheableInterfaceFactoryInterface])))
 (fn BufferedImageCacheableFactory._jinit [self]
   self)
 (fn BufferedImageCacheableFactory.new [...]

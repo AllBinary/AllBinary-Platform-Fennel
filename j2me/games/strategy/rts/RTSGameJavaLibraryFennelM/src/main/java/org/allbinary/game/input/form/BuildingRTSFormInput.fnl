@@ -344,14 +344,16 @@
   (self.buildingGameNotificationEvent:setBasicColorP (geographicMapInterface:getForegroundBasicColor))
   (self.mapEdgeGameNotificationEvent:setBasicColorP (geographicMapInterface:getForegroundBasicColor))
   (values))
-(java_overload BuildingRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload BuildingRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn BuildingRTSFormInput.processGameSpecific [self associatedRtsLayer rtsPlayerLayerInterface layerManager item itemIndex]
   ((java_super RTSFormInput "process" 1) self layerManager)
   (self:buildFromMotionInput rtsPlayerLayerInterface layerManager item itemIndex)
   (values))
-(java_overload BuildingRTSFormInput "processGameSpecific" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "ABCustomItem"))) (= (type java_a5) "number"))))
+(do
+  (java_overload BuildingRTSFormInput "processGameSpecific" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "ABCustomItem"))) (= (type java_a5) "number")))))
 (fn BuildingRTSFormInput.isPositionBlocked [self]
   (self.dropCellPositionHistory:isCellPositionWithDrop (self:getSelectedGeographicCellPosition)))
 (java_overload BuildingRTSFormInput "isPositionBlocked" 0)
@@ -363,8 +365,9 @@
       true)
     (do
       false)))
-(java_overload BuildingRTSFormInput "isDemoLocked" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ABCustomItem")))))
+(do
+  (java_overload BuildingRTSFormInput "isDemoLocked" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ABCustomItem"))))))
 (fn BuildingRTSFormInput.buildFromMotionInput [self rtsPlayerLayerInterface layerManager item itemIndex]
   (var commonStrings (CommonStrings.getInstance))
   (self.logUtil:putF commonStrings.START self "buildFromMotionInput")
@@ -413,11 +416,12 @@
           (if (not (pick-values 1 (rtsPlayerLayerInterface:implmentsArtificialIntelligenceCompositeInterface)))
             (do
               (: (GameNotificationEventHandler.getInstance) "fireEvent" self.selectBuildSpotGameNotificationEvent))))))))
-(java_overload BuildingRTSFormInput "buildFromMotionInput" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number"))))
+(do
+  (java_overload BuildingRTSFormInput "buildFromMotionInput" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")))))
 (fn BuildingRTSFormInput.attemptBuild [self rtsPlayerLayerInterface layerManager layerInterface itemIndex]
-  (var jf_ret_38 false)
-  (var jf_val_38 nil)
+  (var jf_ret_42 false)
+  (var jf_val_42 nil)
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Layer: ") "append" (: (StringUtil.getInstance) "toString" layerInterface))) self "attemptBuild")
   (var geographicMapCellPositionArea layerInterface.geographicMapCellPositionAreaBase)
   (var occupyList (geographicMapCellPositionArea:getOccupyingGeographicMapCellPositionList))
@@ -426,7 +430,7 @@
       false)
     (do
       (var geographicMapCellType nil)
-      (for [index (- (occupyList:size) 1) 0 (- 1) &until jf_ret_38]
+      (for [index (- (occupyList:size) 1) 0 (- 1) &until jf_ret_42]
         (var geographicMapCompositeInterface layerManager)
         (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
         (set geographicMapCellType (geographicMapInterface:getCellTypeAt (occupyList:get index)))
@@ -437,8 +441,8 @@
             (if (not (pick-values 1 (rtsPlayerLayerInterface:implmentsArtificialIntelligenceCompositeInterface)))
               (do
                 (: (GameNotificationEventHandler.getInstance) "fireEvent" self.roadCollisionGameNotificationEvent)))
-            (set jf_ret_38 true) (set jf_val_38 false))))
-      (if jf_ret_38 jf_val_38
+            (set jf_ret_42 true) (set jf_val_42 false))))
+      (if jf_ret_42 jf_val_42
         (do
         (var cost (layerInterface:getCost))
         (var capital (rtsPlayerLayerInterface:getCapital))
@@ -463,8 +467,9 @@
               (do
                 (: (GameNotificationEventHandler.getInstance) "fireEvent" self.noMoneyGameNotificationEvent)))
             false)))))))
-(java_overload BuildingRTSFormInput "attemptBuild" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer"))) (= (type java_a4) "number"))))
+(do
+  (java_overload BuildingRTSFormInput "attemptBuild" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer"))) (= (type java_a4) "number")))))
 (fn BuildingRTSFormInput.isBuildAttemptValid [self rtsPlayerLayerInterface layerInterface]
   (var geographicMapCellPositionArea layerInterface.geographicMapCellPositionAreaBase)
   (var occupyList (geographicMapCellPositionArea:getOccupyingGeographicMapCellPositionList))
@@ -493,8 +498,9 @@
               false)
             (do
               true)))))))
-(java_overload BuildingRTSFormInput "isBuildAttemptValid" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "RTSLayer")))))
+(do
+  (java_overload BuildingRTSFormInput "isBuildAttemptValid" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "RTSLayer"))))))
 (fn BuildingRTSFormInput.add [self rtsPlayerLayerInterface layerManager layerInterface]
   (var geographicMapCellPositionArea layerInterface.geographicMapCellPositionAreaBase)
   (var occupyList (geographicMapCellPositionArea:getOccupyingGeographicMapCellPositionList))
@@ -506,8 +512,9 @@
   (if (not (pick-values 1 (rtsPlayerLayerInterface:implmentsArtificialIntelligenceCompositeInterface)))
     (do
       (: (GameNotificationEventHandler.getInstance) "fireEvent" self.buildingGameNotificationEvent))))
-(java_overload BuildingRTSFormInput "add" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer")))))
+(do
+  (java_overload BuildingRTSFormInput "add" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer"))))))
 (fn BuildingRTSFormInput.isSurroundingCellsOffMap [self layerInterface]
   (var geographicMapCellPositionArea layerInterface.geographicMapCellPositionAreaBase)
   (var occupyList (geographicMapCellPositionArea:getOccupyingGeographicMapCellPositionList))
@@ -533,7 +540,8 @@
       true)
     (do
       false)))
-(java_overload BuildingRTSFormInput "isSurroundingCellsOffMap" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer")))))
+(do
+  (java_overload BuildingRTSFormInput "isSurroundingCellsOffMap" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer"))))))
 BuildingRTSFormInput
 

@@ -58,8 +58,9 @@
 (set CategoryRequestHelperFactory.className "CategoryRequestHelperFactory")
 (set CategoryRequestHelperFactory.javaClassName "admin.taghelpers.CategoryRequestHelperFactory")
 (set CategoryRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set CategoryRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set CategoryRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn CategoryRequestHelperFactory._jinit [self]
   self)
 (fn CategoryRequestHelperFactory.new [...]

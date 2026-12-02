@@ -54,8 +54,9 @@
 (set InputAutomationModuleService.className "InputAutomationModuleService")
 (set InputAutomationModuleService.javaClassName "bundle.input.automation.module.InputAutomationModuleService")
 (set InputAutomationModuleService.java_implements " InputAutomationModuleServiceInterface ")
-(set InputAutomationModuleService.java_interfaces (fn []
-      [InputAutomationModuleServiceInterface]))
+(do
+  (set InputAutomationModuleService.java_interfaces (fn []
+      [InputAutomationModuleServiceInterface])))
 (fn InputAutomationModuleService._init_fields [self]
   (if (= self.inputAutomationModuleInterfaceArray nil)
     (do

@@ -55,8 +55,9 @@
 (set ViewPositionFactory.className "ViewPositionFactory")
 (set ViewPositionFactory.javaClassName "org.allbinary.view.ViewPositionFactory")
 (set ViewPositionFactory.java_implements " ViewPositionFactoryInterface ")
-(set ViewPositionFactory.java_interfaces (fn []
-      [ViewPositionFactoryInterface]))
+(do
+  (set ViewPositionFactory.java_interfaces (fn []
+      [ViewPositionFactoryInterface])))
 (fn ViewPositionFactory._jinit [self]
   self)
 (fn ViewPositionFactory.new []

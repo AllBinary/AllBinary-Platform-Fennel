@@ -63,8 +63,9 @@
 (set DemoRunnable.className "DemoRunnable")
 (set DemoRunnable.javaClassName "org.allbinary.game.midlet.DemoRunnable")
 (set DemoRunnable.java_implements " Runnable ")
-(set DemoRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set DemoRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn DemoRunnable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

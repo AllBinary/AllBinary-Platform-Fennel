@@ -64,8 +64,9 @@
 (set SaveMotionRectanglesResultsWorker.className "SaveMotionRectanglesResultsWorker")
 (set SaveMotionRectanglesResultsWorker.javaClassName "org.allbinary.media.image.comparison.motion.SaveMotionRectanglesResultsWorker")
 (set SaveMotionRectanglesResultsWorker.java_implements " MotionRectanglesResultsListener ")
-(set SaveMotionRectanglesResultsWorker.java_interfaces (fn []
-      [MotionRectanglesResultsListener]))
+(do
+  (set SaveMotionRectanglesResultsWorker.java_interfaces (fn []
+      [MotionRectanglesResultsListener])))
 (fn SaveMotionRectanglesResultsWorker._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

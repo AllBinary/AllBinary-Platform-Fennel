@@ -57,8 +57,9 @@
 (set BasicTextEmailHelperFactory.className "BasicTextEmailHelperFactory")
 (set BasicTextEmailHelperFactory.javaClassName "admin.taghelpers.BasicTextEmailHelperFactory")
 (set BasicTextEmailHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set BasicTextEmailHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set BasicTextEmailHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn BasicTextEmailHelperFactory._jinit [self]
   self)
 (fn BasicTextEmailHelperFactory.new [...]

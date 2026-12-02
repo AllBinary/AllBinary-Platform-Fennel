@@ -239,8 +239,9 @@
   (set self.x (point:getX))
   (set self.y (point:getY))
   (set self.formType formType))
-(java_overload PaintableForm "init" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))) (or (= java_a2 nil) (java_is java_a2 "FormType")))))
+(do
+  (java_overload PaintableForm "init" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))) (or (= java_a2 nil) (java_is java_a2 "FormType"))))))
 (fn PaintableForm.getWidth [self]
   (self.rectangle:getWidth))
 (java_overload PaintableForm "getWidth" 0)

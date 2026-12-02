@@ -201,8 +201,9 @@
 (set Email.className "Email")
 (set Email.javaClassName "org.allbinary.logic.communication.smtp.Email")
 (set Email.java_implements " EmailInterface ")
-(set Email.java_interfaces (fn []
-      [EmailInterface]))
+(do
+  (set Email.java_interfaces (fn []
+      [EmailInterface])))
 (fn Email._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

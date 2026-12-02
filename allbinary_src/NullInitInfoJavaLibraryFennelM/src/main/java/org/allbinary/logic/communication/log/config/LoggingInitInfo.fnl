@@ -160,8 +160,9 @@
         (do
           try_value)
         (values)))))
-(set LoggingInitInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set LoggingInitInfo.__tostring (fn [self]
+      (self:toString))))
 (set LoggingInitInfo.logConfigInfoList nil)
 (set LoggingInitInfo.hasRead false)
 LoggingInitInfo

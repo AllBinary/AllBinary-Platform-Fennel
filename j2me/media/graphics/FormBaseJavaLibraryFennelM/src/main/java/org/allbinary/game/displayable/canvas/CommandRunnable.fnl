@@ -59,8 +59,9 @@
 (set CommandRunnable.className "CommandRunnable")
 (set CommandRunnable.javaClassName "org.allbinary.game.displayable.canvas.CommandRunnable")
 (set CommandRunnable.java_implements " Runnable ")
-(set CommandRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set CommandRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn CommandRunnable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

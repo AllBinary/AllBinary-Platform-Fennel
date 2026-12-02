@@ -213,7 +213,8 @@
     (do
       (self.logUtil:putF "Processing" self self.commonStrings.PROCESS)))
   input)
-(java_overload BasicGenerator "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BasicGenerator "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 BasicGenerator
 

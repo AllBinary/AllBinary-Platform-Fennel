@@ -198,8 +198,9 @@
 (set NoGyroSensor.javaClassName "org.allbinary.input.gyro.NoGyroSensor")
 (setmetatable NoGyroSensor {"__index" AllBinaryOrientationSensor})
 (set NoGyroSensor.java_implements " AllBinarySensorListener ")
-(set NoGyroSensor.java_interfaces (fn []
-      [AllBinarySensorListener]))
+(do
+  (set NoGyroSensor.java_interfaces (fn []
+      [AllBinarySensorListener])))
 (fn NoGyroSensor._jinit [self]
   (java_super_init AllBinaryOrientationSensor self)
   (self.logUtil:putF self.commonStrings.START self self.commonStrings.CONSTRUCTOR)

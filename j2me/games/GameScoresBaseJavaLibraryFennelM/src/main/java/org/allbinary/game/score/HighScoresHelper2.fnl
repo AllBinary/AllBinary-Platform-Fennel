@@ -237,8 +237,9 @@
   (HighScoresHelper2._jinit (setmetatable {} HighScoresHelper2)))
 (fn HighScoresHelper2.setSelectedHighScores [self selectedHighScores]
   (set self.selectedHighScores selectedHighScores))
-(java_overload HighScoresHelper2 "setSelectedHighScores" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HighScores")))))
+(do
+  (java_overload HighScoresHelper2 "setSelectedHighScores" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HighScores"))))))
 (fn HighScoresHelper2.getSelectedHighScores [self]
   self.selectedHighScores)
 (java_overload HighScoresHelper2 "getSelectedHighScores" 0)
@@ -247,8 +248,9 @@
   (self.circularIndexUtil:setSize (or self.highScoresArrayP.n (length self.highScoresArrayP)))
   (self:selectHighScores)
   (values))
-(java_overload HighScoresHelper2 "setHighScoresArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload HighScoresHelper2 "setHighScoresArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn HighScoresHelper2.selectHighScores [self]
   (if (rawequal (or self.highScoresArrayP.n (length self.highScoresArrayP)) 0)
     (do

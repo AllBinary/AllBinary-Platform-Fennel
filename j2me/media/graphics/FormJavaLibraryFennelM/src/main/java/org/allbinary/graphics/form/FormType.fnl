@@ -65,7 +65,8 @@
   self)
 (fn FormType.toString [self]
   self.name_f)
-(set FormType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set FormType.__tostring (fn [self]
+      (self:toString))))
 FormType
 

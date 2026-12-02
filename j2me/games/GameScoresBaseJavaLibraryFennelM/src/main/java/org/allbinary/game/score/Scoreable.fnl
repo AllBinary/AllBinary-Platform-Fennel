@@ -54,8 +54,9 @@
 (set Scoreable.className "Scoreable")
 (set Scoreable.javaClassName "org.allbinary.game.score.Scoreable")
 (set Scoreable.java_implements " ScoreableInterface ")
-(set Scoreable.java_interfaces (fn []
-      [ScoreableInterface]))
+(do
+  (set Scoreable.java_interfaces (fn []
+      [ScoreableInterface])))
 (fn Scoreable._init_fields [self]
   (if (= self.points nil)
     (do

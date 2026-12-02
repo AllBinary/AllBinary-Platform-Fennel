@@ -57,8 +57,9 @@
 (set LogUserEmailEventListenerModule.className "LogUserEmailEventListenerModule")
 (set LogUserEmailEventListenerModule.javaClassName "org.allbinary.logic.communication.smtp.event.modules.log.LogUserEmailEventListenerModule")
 (set LogUserEmailEventListenerModule.java_implements " UserEmailEventListenerInterface ")
-(set LogUserEmailEventListenerModule.java_interfaces (fn []
-      [UserEmailEventListenerInterface]))
+(do
+  (set LogUserEmailEventListenerModule.java_interfaces (fn []
+      [UserEmailEventListenerInterface])))
 (fn LogUserEmailEventListenerModule._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn LogUserEmailEventListenerModule._jinit [self]

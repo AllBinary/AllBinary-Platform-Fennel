@@ -56,8 +56,9 @@
 (set CollidableInterface.className "CollidableInterface")
 (set CollidableInterface.javaClassName "org.allbinary.game.collision.CollidableInterface")
 (setmetatable CollidableInterface {"__index" NamedInterface})
-(set CollidableInterface.java_interfaces (fn []
-      [NamedInterface]))
+(do
+  (set CollidableInterface.java_interfaces (fn []
+      [NamedInterface])))
 (fn CollidableInterface.isCollidable [self ownerLayer]
   (error "abstract method isCollidable")
   (values))

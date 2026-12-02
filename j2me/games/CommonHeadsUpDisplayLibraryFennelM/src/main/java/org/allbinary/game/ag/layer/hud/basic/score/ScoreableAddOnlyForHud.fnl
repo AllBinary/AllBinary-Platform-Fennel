@@ -239,14 +239,16 @@
   (ScoreableAddOnlyForHud._jinit self ...)
   self)
 (fn ScoreableAddOnlyForHud.removePoints [self points] nil)
-(java_overload ScoreableAddOnlyForHud "removePoints" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScoreableAddOnlyForHud "removePoints" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScoreableAddOnlyForHud.addPoints [self points]
   ((java_super Scoreable "addPoints" 1) self points)
   (: (self:getScoreHudWidget) "add" points)
   (values))
-(java_overload ScoreableAddOnlyForHud "addPoints" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScoreableAddOnlyForHud "addPoints" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScoreableAddOnlyForHud.getScoreHudWidget [self]
   self.scoreHudWidget)
 (java_overload ScoreableAddOnlyForHud "getScoreHudWidget" 0)

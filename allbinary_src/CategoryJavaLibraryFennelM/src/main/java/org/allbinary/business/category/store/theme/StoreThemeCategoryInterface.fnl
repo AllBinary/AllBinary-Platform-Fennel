@@ -59,8 +59,9 @@
 (set StoreThemeCategoryInterface.className "StoreThemeCategoryInterface")
 (set StoreThemeCategoryInterface.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategoryInterface")
 (setmetatable StoreThemeCategoryInterface {"__index" CategoryInterface})
-(set StoreThemeCategoryInterface.java_interfaces (fn []
-      [CategoryInterface TableMappingInterface ValidationInterface CompositeTransformInfoInterface]))
+(do
+  (set StoreThemeCategoryInterface.java_interfaces (fn []
+      [CategoryInterface TableMappingInterface ValidationInterface CompositeTransformInfoInterface])))
 (fn StoreThemeCategoryInterface.addTheme [self themeValidation]
   (error "abstract method addTheme")
   (values))

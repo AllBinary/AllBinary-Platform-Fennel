@@ -53,8 +53,9 @@
 (set StoreWorkFlowInterface.className "StoreWorkFlowInterface")
 (set StoreWorkFlowInterface.javaClassName "org.allbinary.logic.control.workflow.StoreWorkFlowInterface")
 (setmetatable StoreWorkFlowInterface {"__index" WorkFlowInterface})
-(set StoreWorkFlowInterface.java_interfaces (fn []
-      [WorkFlowInterface]))
+(do
+  (set StoreWorkFlowInterface.java_interfaces (fn []
+      [WorkFlowInterface])))
 (fn StoreWorkFlowInterface.getStoreName [self]
   (error "abstract method getStoreName")
   (values))

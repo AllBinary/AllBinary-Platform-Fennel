@@ -290,8 +290,9 @@
   (var userEmailEventHandler (: (UserEmailEventHandlerSingletons.getInstance) "getInstance" self.abeClientInformation UserEmailEventNameData.QUOTEREQUEST user))
   (userEmailEventHandler:receiveEmailInfo UserEmailEventNameData.QUOTEREQUEST emailInfo)
   (values))
-(java_overload QuoteHelper "emailUser" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "QuoteRequest")))))
+(do
+  (java_overload QuoteHelper "emailUser" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "QuoteRequest"))))))
 (fn QuoteHelper.emailAdmins [self quoteRequest]
   (var adminEmailSubject "Quote Request")
   (var stringBuffer (StringMaker.new))
@@ -315,8 +316,9 @@
   (storeAdminUserEmailEventHandler:receiveEmailInfo UserEmailEventNameData.QUOTEREQUEST emailInfo)
   (adminUserEmailEventHandler:receiveEmailInfo UserEmailEventNameData.QUOTEREQUEST emailInfo)
   (values))
-(java_overload QuoteHelper "emailAdmins" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "QuoteRequest")))))
+(do
+  (java_overload QuoteHelper "emailAdmins" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "QuoteRequest"))))))
 (fn QuoteHelper.email [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var quoteRequestEntity (: (QuoteRequestEntityFactory.getInstance) "getQuoteRequestEntityInstance"))

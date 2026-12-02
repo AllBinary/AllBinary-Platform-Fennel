@@ -123,8 +123,9 @@
 (fn AbFileInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set AbFileInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AbFileInterface.__tostring (fn [self]
+      (self:toString))))
 (fn AbFileInterface.toURI [self]
   (error "abstract method toURI")
   (values))

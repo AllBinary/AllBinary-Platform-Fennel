@@ -294,70 +294,81 @@
   (set self.name_f value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "NAME") self.name_f)
   (values))
-(java_overload TransformInfoTag "setName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setStoreName [self value]
   (set self.storeName value)
   (: (self:getPropertiesHashMap) "put" (. (StoreFrontData.getInstance) "NAME") self.storeName)
   (values))
-(java_overload TransformInfoTag "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setObjectFile [self value]
   (set self.objectFile value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "OBJECTFILENAME") self.objectFile)
   (values))
-(java_overload TransformInfoTag "setObjectFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setObjectFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setObject [self value]
   (set self.anyType value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "OBJECT") self.anyType)
   (values))
-(java_overload TransformInfoTag "setObject" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setObject" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setTemplateFile [self value]
   (set self.templateFile value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "TEMPLATEFILENAME") self.templateFile)
   (values))
-(java_overload TransformInfoTag "setTemplateFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setTemplateFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setTemplate [self value]
   (set self.template value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "TEMPLATE") self.template)
   (values))
-(java_overload TransformInfoTag "setTemplate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setTemplate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setDataFile [self value]
   (set self.dataFile value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "DATAFILENAME") self.dataFile)
   (values))
-(java_overload TransformInfoTag "setDataFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setDataFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setData [self value]
   (set self.data value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "DATA") self.data)
   (values))
-(java_overload TransformInfoTag "setData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setObjectConfigFile [self value]
   (set self.objectConfigFile value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "OBJECTCONFIGFILENAME") self.objectConfigFile)
   (values))
-(java_overload TransformInfoTag "setObjectConfigFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setObjectConfigFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setObjectConfig [self value]
   (set self.objectConfig value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "OBJECTCONFIG") self.objectConfig)
   (values))
-(java_overload TransformInfoTag "setObjectConfig" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setObjectConfig" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.setType [self value]
   (set self.type value)
   (: (self:getPropertiesHashMap) "put" (. (OutputTypeData.getInstance) "NAME") self.type)
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAG"))
     (do
       (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "TransformInfoTag type set: ") ((. (require "allbinary_java") "to_string") self.type)) self "setType"))))
-(java_overload TransformInfoTag "setType" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoTag "setType" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoTag.getName [self]
   self.name_f)
 (java_overload TransformInfoTag "getName" 0)

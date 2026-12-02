@@ -58,8 +58,9 @@
 (set BasicCrypt.className "BasicCrypt")
 (set BasicCrypt.javaClassName "org.allbinary.logic.system.security.crypt.jcehelper.BasicCrypt")
 (set BasicCrypt.java_implements " CryptInterface ")
-(set BasicCrypt.java_interfaces (fn []
-      [CryptInterface]))
+(do
+  (set BasicCrypt.java_interfaces (fn []
+      [CryptInterface])))
 (fn BasicCrypt._init_fields [self]
   (set self.byteUtil (ByteUtil.getInstance))
   (if (= self.key nil)

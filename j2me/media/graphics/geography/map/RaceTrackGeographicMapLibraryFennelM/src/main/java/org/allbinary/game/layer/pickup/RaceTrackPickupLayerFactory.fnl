@@ -55,8 +55,9 @@
 (set RaceTrackPickupLayerFactory.className "RaceTrackPickupLayerFactory")
 (set RaceTrackPickupLayerFactory.javaClassName "org.allbinary.game.layer.pickup.RaceTrackPickupLayerFactory")
 (set RaceTrackPickupLayerFactory.java_implements " AllBinaryLayerFactoryInterface ")
-(set RaceTrackPickupLayerFactory.java_interfaces (fn []
-      [AllBinaryLayerFactoryInterface]))
+(do
+  (set RaceTrackPickupLayerFactory.java_interfaces (fn []
+      [AllBinaryLayerFactoryInterface])))
 (fn RaceTrackPickupLayerFactory._jinit [self]
   self)
 (fn RaceTrackPickupLayerFactory.new []

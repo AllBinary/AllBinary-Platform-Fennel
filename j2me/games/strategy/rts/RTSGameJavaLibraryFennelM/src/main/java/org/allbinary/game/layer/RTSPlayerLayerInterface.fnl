@@ -62,8 +62,9 @@
 (set RTSPlayerLayerInterface.className "RTSPlayerLayerInterface")
 (set RTSPlayerLayerInterface.javaClassName "org.allbinary.game.layer.RTSPlayerLayerInterface")
 (setmetatable RTSPlayerLayerInterface {"__index" GameNotificationHudCompositeInterface})
-(set RTSPlayerLayerInterface.java_interfaces (fn []
-      [GameNotificationHudCompositeInterface BuildMenuCompositeInterface PlayerGameInputCompositeInterface DestroyedEventListenerInterface TickableInterface PathFindingLayerInterface]))
+(do
+  (set RTSPlayerLayerInterface.java_interfaces (fn []
+      [GameNotificationHudCompositeInterface BuildMenuCompositeInterface PlayerGameInputCompositeInterface DestroyedEventListenerInterface TickableInterface PathFindingLayerInterface])))
 (fn RTSPlayerLayerInterface.getCapital [self]
   (error "abstract method getCapital")
   (values))

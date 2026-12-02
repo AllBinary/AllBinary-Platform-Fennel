@@ -232,8 +232,9 @@
 (set RTSLayerHudPaintable.javaClassName "org.allbinary.game.layer.RTSLayerHudPaintable")
 (setmetatable RTSLayerHudPaintable {"__index" SelectionHudPaintable})
 (set RTSLayerHudPaintable.java_implements " UpdateMyFontInterface ")
-(set RTSLayerHudPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set RTSLayerHudPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn RTSLayerHudPaintable._init_fields [self]
   (set self.weaponProperties (: (StringUtil.getInstance) "getArrayInstance"))
   (set self.rtsLayer (CollidableDestroyableDamageableLayer.getNullInstance))
@@ -266,8 +267,9 @@
       (set self.costY self.costY1))
     (do
       (set self.costY (+ self.y (* (+ (or self.weaponProperties.n (length self.weaponProperties)) 2) self.fontHeight))))))
-(java_overload RTSLayerHudPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload RTSLayerHudPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn RTSLayerHudPaintable.updateSelectionInfo [self]
   (self:setName (: (self:getRtsLayer) "getName"))
   (var partInterface (. (: (self:getRtsLayer) "getPartInterfaceArray") 1))
@@ -279,12 +281,14 @@
   (var size (or self.weaponProperties.n (length self.weaponProperties)))
   (for [index 0 (- size 1)]
     (graphics:drawString (. self.weaponProperties (+ index 1)) self.textX (+ self.y (* (+ index 1) self.fontHeight)) 0)))
-(java_overload RTSLayerHudPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload RTSLayerHudPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn RTSLayerHudPaintable.setRtsLayer [self rtsLayer]
   (set self.rtsLayer rtsLayer))
-(java_overload RTSLayerHudPaintable "setRtsLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer")))))
+(do
+  (java_overload RTSLayerHudPaintable "setRtsLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer"))))))
 (fn RTSLayerHudPaintable.getRtsLayer [self]
   self.rtsLayer)
 (java_overload RTSLayerHudPaintable "getRtsLayer" 0)

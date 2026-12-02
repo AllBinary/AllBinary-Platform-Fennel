@@ -232,8 +232,9 @@
 (set WorkflowsValidationView.javaClassName "views.admin.workflow.WorkflowsValidationView")
 (setmetatable WorkflowsValidationView {"__index" WorkFlowsView})
 (set WorkflowsValidationView.java_implements " ValidationComponentInterface ")
-(set WorkflowsValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set WorkflowsValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn WorkflowsValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn WorkflowsValidationView._jinit [self transformInfoInterface]
@@ -291,8 +292,9 @@
 (java_overload WorkflowsValidationView "toValidationInfoDoc" 0)
 (fn WorkflowsValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload WorkflowsValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload WorkflowsValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn WorkflowsValidationView.getTransformInfoInterface [self]
   ((java_super WorkFlowsView "getTransformInfoInterface" 0) self))
 (java_overload WorkflowsValidationView "getTransformInfoInterface" 0)

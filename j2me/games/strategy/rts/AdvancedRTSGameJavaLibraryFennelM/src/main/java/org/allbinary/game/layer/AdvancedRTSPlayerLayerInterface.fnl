@@ -56,8 +56,9 @@
 (set AdvancedRTSPlayerLayerInterface.className "AdvancedRTSPlayerLayerInterface")
 (set AdvancedRTSPlayerLayerInterface.javaClassName "org.allbinary.game.layer.AdvancedRTSPlayerLayerInterface")
 (setmetatable AdvancedRTSPlayerLayerInterface {"__index" RTSPlayerLayerInterface})
-(set AdvancedRTSPlayerLayerInterface.java_interfaces (fn []
-      [RTSPlayerLayerInterface]))
+(do
+  (set AdvancedRTSPlayerLayerInterface.java_interfaces (fn []
+      [RTSPlayerLayerInterface])))
 (fn AdvancedRTSPlayerLayerInterface.getAdvancedPlayerOwnedRTSLayers [self]
   (error "abstract method getAdvancedPlayerOwnedRTSLayers")
   (values))

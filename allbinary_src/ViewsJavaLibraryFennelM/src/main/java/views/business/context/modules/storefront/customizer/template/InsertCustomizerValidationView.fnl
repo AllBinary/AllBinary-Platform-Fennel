@@ -248,8 +248,9 @@
 (set InsertCustomizerValidationView.javaClassName "views.business.context.modules.storefront.customizer.template.InsertCustomizerValidationView")
 (setmetatable InsertCustomizerValidationView {"__index" HttpStoreComponentView})
 (set InsertCustomizerValidationView.java_implements " ValidationComponentInterface ")
-(set InsertCustomizerValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set InsertCustomizerValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn InsertCustomizerValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.viewName nil)
@@ -383,8 +384,9 @@
 (java_overload InsertCustomizerValidationView "toValidationInfoDoc" 0)
 (fn InsertCustomizerValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload InsertCustomizerValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload InsertCustomizerValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn InsertCustomizerValidationView.view [self]
   (: (ValidationOnlyTempUtil.getInstance) "view" self))
 (java_overload InsertCustomizerValidationView "view" 0)

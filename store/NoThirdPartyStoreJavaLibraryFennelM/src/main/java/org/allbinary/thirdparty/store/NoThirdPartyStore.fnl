@@ -207,7 +207,8 @@
 (fn NoThirdPartyStore.authorize [self clientInformationInterface]
   (self:setAuthorized true)
   (values))
-(java_overload NoThirdPartyStore "authorize" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload NoThirdPartyStore "authorize" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 NoThirdPartyStore
 

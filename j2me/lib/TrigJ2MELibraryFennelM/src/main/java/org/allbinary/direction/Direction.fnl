@@ -108,8 +108,9 @@
   (stringBuffer:append " Value: ")
   (stringBuffer:appendint self.value)
   (tostring stringBuffer))
-(set Direction.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Direction.__tostring (fn [self]
+      (self:toString))))
 (set Direction.directionArray (java_new_array nil 13))
 Direction
 

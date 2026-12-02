@@ -54,8 +54,9 @@
 (set OrderItemInterface.className "OrderItemInterface")
 (set OrderItemInterface.javaClassName "org.allbinary.business.user.commerce.inventory.item.OrderItemInterface")
 (setmetatable OrderItemInterface {"__index" ItemInterface})
-(set OrderItemInterface.java_interfaces (fn []
-      [ItemInterface]))
+(do
+  (set OrderItemInterface.java_interfaces (fn []
+      [ItemInterface])))
 (fn OrderItemInterface.setGroup [self value]
   (error "abstract method setGroup")
   (values))

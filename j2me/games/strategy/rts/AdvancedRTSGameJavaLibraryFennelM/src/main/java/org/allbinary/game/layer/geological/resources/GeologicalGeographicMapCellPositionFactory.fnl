@@ -59,8 +59,9 @@
 (set GeologicalGeographicMapCellPositionFactory.className "GeologicalGeographicMapCellPositionFactory")
 (set GeologicalGeographicMapCellPositionFactory.javaClassName "org.allbinary.game.layer.geological.resources.GeologicalGeographicMapCellPositionFactory")
 (set GeologicalGeographicMapCellPositionFactory.java_implements " GeographicMapCellPositionFactoryInterface ")
-(set GeologicalGeographicMapCellPositionFactory.java_interfaces (fn []
-      [GeographicMapCellPositionFactoryInterface]))
+(do
+  (set GeologicalGeographicMapCellPositionFactory.java_interfaces (fn []
+      [GeographicMapCellPositionFactoryInterface])))
 (fn GeologicalGeographicMapCellPositionFactory._init_fields [self]
   (if (= self.resourcePerMapCellType nil)
     (do

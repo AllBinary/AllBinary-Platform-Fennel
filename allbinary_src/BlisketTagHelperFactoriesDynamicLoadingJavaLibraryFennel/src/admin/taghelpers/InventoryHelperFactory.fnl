@@ -57,8 +57,9 @@
 (set InventoryHelperFactory.className "InventoryHelperFactory")
 (set InventoryHelperFactory.javaClassName "admin.taghelpers.InventoryHelperFactory")
 (set InventoryHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set InventoryHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set InventoryHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn InventoryHelperFactory._jinit [self]
   self)
 (fn InventoryHelperFactory.new [...]

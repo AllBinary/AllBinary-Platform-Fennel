@@ -255,8 +255,9 @@
 (fn DemoGameMidlet.createGameCanvasRunnable [self allBinaryGameLayerManager]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload DemoGameMidlet "createGameCanvasRunnable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload DemoGameMidlet "createGameCanvasRunnable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn DemoGameMidlet.createGameCanvasRunnableInterface [self]
   (self:createGameCanvasRunnable (self:createGameLayerManager)))
 (java_overload DemoGameMidlet "createGameCanvasRunnableInterface" 0)

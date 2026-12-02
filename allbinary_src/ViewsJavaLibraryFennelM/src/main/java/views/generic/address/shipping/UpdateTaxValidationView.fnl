@@ -236,8 +236,9 @@
 (set UpdateTaxValidationView.javaClassName "views.generic.address.shipping.UpdateTaxValidationView")
 (setmetatable UpdateTaxValidationView {"__index" ShippingAddressView})
 (set UpdateTaxValidationView.java_implements " ValidationComponentInterface ")
-(set UpdateTaxValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set UpdateTaxValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn UpdateTaxValidationView._jinit [self transformInfoInterface]
   (java_super_init ShippingAddressView self transformInfoInterface)
   self)
@@ -279,8 +280,9 @@
 (java_overload UpdateTaxValidationView "toValidationInfoDoc" 0)
 (fn UpdateTaxValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload UpdateTaxValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload UpdateTaxValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn UpdateTaxValidationView.getTransformInfoInterface [self]
   ((java_super ShippingAddressView "getTransformInfoInterface" 0) self))
 (java_overload UpdateTaxValidationView "getTransformInfoInterface" 0)

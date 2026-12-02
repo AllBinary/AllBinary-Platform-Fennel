@@ -208,8 +208,9 @@
 (fn ChangeColorProcessor.updateColor [self imageModifierUtil originalImage imageToShow index basicColor]
   (imageModifierUtil:changeColor originalImage imageToShow index basicColor)
   (values))
-(java_overload ChangeColorProcessor "updateColor" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "ImageModifierUtil"))) (or (= java_a2 nil) (java_is java_a2 "Image"))) (or (= java_a3 nil) (java_is java_a3 "Image"))) (= (type java_a4) "number")) (or (= java_a5 nil) (java_is java_a5 "BasicColor")))))
+(do
+  (java_overload ChangeColorProcessor "updateColor" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "ImageModifierUtil"))) (or (= java_a2 nil) (java_is java_a2 "Image"))) (or (= java_a3 nil) (java_is java_a3 "Image"))) (= (type java_a4) "number")) (or (= java_a5 nil) (java_is java_a5 "BasicColor"))))))
 (set ChangeColorProcessor.instanceC (ChangeColorProcessor.new))
 ChangeColorProcessor
 

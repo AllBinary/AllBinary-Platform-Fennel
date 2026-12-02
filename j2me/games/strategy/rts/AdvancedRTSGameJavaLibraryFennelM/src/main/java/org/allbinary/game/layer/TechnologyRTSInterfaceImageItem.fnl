@@ -235,8 +235,9 @@
 (set TechnologyRTSInterfaceImageItem.javaClassName "org.allbinary.game.layer.TechnologyRTSInterfaceImageItem")
 (setmetatable TechnologyRTSInterfaceImageItem {"__index" ABCustomImageItem})
 (set TechnologyRTSInterfaceImageItem.java_implements " UpdateMyFontInterface ")
-(set TechnologyRTSInterfaceImageItem.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set TechnologyRTSInterfaceImageItem.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn TechnologyRTSInterfaceImageItem._init_fields [self]
   (if (= self.rtsInterface nil)
     (do
@@ -293,8 +294,9 @@
   (set self.adjustedLevelY (- (+ (- self.yOffset) imageHeight) fontHeight))
   (set self.adjustedLevelX (+ 2 (* (length self.LEVEL) (- fontHeight 1))))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload TechnologyRTSInterfaceImageItem "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload TechnologyRTSInterfaceImageItem "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn TechnologyRTSInterfaceImageItem.getRtsInterface [self]
   self.rtsInterface)
 (java_overload TechnologyRTSInterfaceImageItem "getRtsInterface" 0)
@@ -312,7 +314,8 @@
   (graphics:drawString self.LEVEL xa (+ y self.adjustedLevelY) 0)
   (graphics:drawChars self.levelString 0 self.levelLength (+ x self.adjustedLevelX) (+ y self.adjustedLevelY) 0)
   (values))
-(java_overload TechnologyRTSInterfaceImageItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload TechnologyRTSInterfaceImageItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 TechnologyRTSInterfaceImageItem
 

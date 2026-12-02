@@ -230,12 +230,14 @@
   self)
 (fn OrderTag.setCommand [self command]
   (set self.command command))
-(java_overload OrderTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderTag "setCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderTag.setStoreName [self value]
   (set self.storeName value))
-(java_overload OrderTag "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderTag "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderTag.process [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (OrderHelperFactory.new) "getInstance" self.propertiesHashMap self.pageContext))
@@ -278,8 +280,8 @@
 (java_overload OrderTag "setPaymentGateway" 0)
 (fn OrderTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_31 false)
-      (var jf_pack_31 nil)
+      (var jf_ret_33 false)
+      (var jf_pack_33 nil)
       (if (not (rawequal self.command nil))
         (do
           (set self.propertiesHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -291,8 +293,8 @@
               (if (rawequal (self:setPaymentGateway) true)
                 (do
                   (do
-                    (set jf_ret_31 true) (set jf_pack_31 (table.pack "__jreturn" TagSupport.EVAL_BODY_INCLUDE)))))))))
-      (if jf_ret_31 (if jf_pack_31 (table.unpack jf_pack_31 1 jf_pack_31.n))
+                    (set jf_ret_33 true) (set jf_pack_33 (table.pack "__jreturn" TagSupport.EVAL_BODY_INCLUDE)))))))))
+      (if jf_ret_33 (if jf_pack_33 (table.unpack jf_pack_33 1 jf_pack_33.n))
         (do
         (do
           (values "__jreturn" TagSupport.SKIP_BODY)))))))

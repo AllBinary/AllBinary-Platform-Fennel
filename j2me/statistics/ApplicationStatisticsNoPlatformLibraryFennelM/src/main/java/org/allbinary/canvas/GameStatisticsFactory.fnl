@@ -227,14 +227,16 @@
 (fn GameStatisticsFactory.getInstance []
   GameStatisticsFactory.instance_f)
 (fn GameStatisticsFactory.add [self string_] nil)
-(java_overload GameStatisticsFactory "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload GameStatisticsFactory "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn GameStatisticsFactory.toString [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
 (java_overload GameStatisticsFactory "toString" 0)
-(set GameStatisticsFactory.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameStatisticsFactory.__tostring (fn [self]
+      (self:toString))))
 (set GameStatisticsFactory.instance_f (GameStatisticsFactory.new))
 GameStatisticsFactory
 

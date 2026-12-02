@@ -241,8 +241,9 @@
   (: (. self.animationInterfaceArray (+ i 1)) "setFrame" 0)
   (self.circularIndexUtil:next)
   (values))
-(java_overload AnimationDamageFloaters "add" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AnimationDamageFloaters "add" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AnimationDamageFloaters.paint [self graphics]
   (var (try_ok try_error try_value) (pcall (fn []
       (var viewPosition (self.layerInterface:getViewPosition))
@@ -264,7 +265,8 @@
       (var commonStrings (CommonStrings.getInstance))
       (var canvasStrings (CanvasStrings.getInstance))
       (self.logUtil:put commonStrings.EXCEPTION self canvasStrings.PAINT e))))
-(java_overload AnimationDamageFloaters "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AnimationDamageFloaters "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 AnimationDamageFloaters
 

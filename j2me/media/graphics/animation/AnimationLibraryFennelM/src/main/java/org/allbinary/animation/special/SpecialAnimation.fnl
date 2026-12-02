@@ -199,8 +199,9 @@
 (set SpecialAnimation.javaClassName "org.allbinary.animation.special.SpecialAnimation")
 (setmetatable SpecialAnimation {"__index" IndexedAnimation})
 (set SpecialAnimation.java_implements " SpecialAnimationInterface ")
-(set SpecialAnimation.java_interfaces (fn []
-      [SpecialAnimationInterface]))
+(do
+  (set SpecialAnimation.java_interfaces (fn []
+      [SpecialAnimationInterface])))
 (fn SpecialAnimation.getInstance []
   SpecialAnimation.NULL_SPECIAL_ANIMATION)
 (fn SpecialAnimation._jinit [self animationBehavior]

@@ -66,8 +66,9 @@
 (set BasicComponentView.className "BasicComponentView")
 (set BasicComponentView.javaClassName "views.BasicComponentView")
 (set BasicComponentView.java_implements " TransformInterface ")
-(set BasicComponentView.java_interfaces (fn []
-      [TransformInterface]))
+(do
+  (set BasicComponentView.java_interfaces (fn []
+      [TransformInterface])))
 (fn BasicComponentView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

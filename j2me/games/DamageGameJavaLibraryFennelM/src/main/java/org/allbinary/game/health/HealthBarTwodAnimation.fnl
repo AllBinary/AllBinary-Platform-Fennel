@@ -209,7 +209,8 @@
   (self.basicSetColorUtil:setBasicColorP3 graphics self.basicColor self.colorP)
   (graphics:fillRect ax (- (self:getY) 1) self.x2 self.thickness)
   (values))
-(java_overload HealthBarTwodAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload HealthBarTwodAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 HealthBarTwodAnimation
 

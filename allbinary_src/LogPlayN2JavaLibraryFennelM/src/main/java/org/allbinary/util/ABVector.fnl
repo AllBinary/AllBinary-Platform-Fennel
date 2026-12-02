@@ -232,8 +232,9 @@
 (fn ABVector.ensureCapacity [self minCapacity]
   ((java_super Vector "ensureCapacity" 1) self minCapacity)
   (values))
-(java_overload ABVector "ensureCapacity" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ABVector "ensureCapacity" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ABVector.capacity [self]
   ((java_super Vector "capacity" 0) self))
 (java_overload ABVector "capacity" 0)
@@ -254,8 +255,9 @@
 (java_overload ABVector "lastIndexOf" 1)
 (fn ABVector.elementAt [self index]
   ((java_super Vector "elementAt" 1) self index))
-(java_overload ABVector "elementAt" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ABVector "elementAt" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ABVector.firstElement [self]
   ((java_super Vector "firstElement" 0) self))
 (java_overload ABVector "firstElement" 0)
@@ -265,23 +267,27 @@
 (fn ABVector.setElementAt [self obj index]
   ((java_super Vector "setElementAt" 2) self obj index)
   (values))
-(java_overload ABVector "setElementAt" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "E"))) (= (type java_a2) "number"))))
+(do
+  (java_overload ABVector "setElementAt" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "E"))) (= (type java_a2) "number")))))
 (fn ABVector.removeElementAt [self index]
   ((java_super Vector "removeElementAt" 1) self index)
   (values))
-(java_overload ABVector "removeElementAt" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ABVector "removeElementAt" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ABVector.addElement [self obj]
   ((java_super Vector "addElement" 1) self obj)
   (values))
-(java_overload ABVector "addElement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "E")))))
+(do
+  (java_overload ABVector "addElement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "E"))))))
 (fn ABVector.insertElementAt [self obj index]
   ((java_super Vector "insertElementAt" 2) self obj index)
   (values))
-(java_overload ABVector "insertElementAt" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "E"))) (= (type java_a2) "number"))))
+(do
+  (java_overload ABVector "insertElementAt" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "E"))) (= (type java_a2) "number")))))
 (fn ABVector.removeElement [self obj]
   ((java_super Vector "removeElement" 1) self obj))
 (java_overload ABVector "removeElement" 1)
@@ -297,8 +303,9 @@
 (java_overload ABVector "toArray" 0)
 (tset ABVector "set" (fn [self index element]
   ((java_super Vector "set" 2) self index element)))
-(java_overload ABVector "set" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "E")))))
+(do
+  (java_overload ABVector "set" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "E"))))))
 (fn ABVector.add_j1 [self element]
   ((java_super Vector "add" 1) self element))
 (fn ABVector.remove_j1_1 [self obj]
@@ -354,20 +361,23 @@
 (fn ABVector.equals [self obj]
   ((java_super Vector "equals" 1) self obj))
 (java_overload ABVector "equals" 1)
-(set ABVector.__eq (fn [self other]
-      (self:equals other)))
+(do
+  (set ABVector.__eq (fn [self other]
+      (self:equals other))))
 (fn ABVector.hashCode [self]
   ((java_super Vector "hashCode" 0) self))
 (java_overload ABVector "hashCode" 0)
 (fn ABVector.toString [self]
   (tostring Vector))
 (java_overload ABVector "toString" 0)
-(set ABVector.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ABVector.__tostring (fn [self]
+      (self:toString))))
 (fn ABVector.removeRange [self fromIndex toIndex]
   ((java_super Vector "removeRange" 2) self fromIndex toIndex)
   (values))
-(java_overload ABVector "removeRange" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload ABVector "removeRange" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 ABVector
 

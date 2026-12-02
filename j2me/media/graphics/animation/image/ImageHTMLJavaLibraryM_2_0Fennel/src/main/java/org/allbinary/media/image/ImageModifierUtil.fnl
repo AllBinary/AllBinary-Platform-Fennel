@@ -82,8 +82,9 @@
 (set ImageCopyCallback.className "ImageCopyCallback")
 (set ImageCopyCallback.javaClassName "org.allbinary.media.image.ImageModifierUtil$ImageCopyCallback")
 (set ImageCopyCallback.java_implements " Callback ")
-(set ImageCopyCallback.java_interfaces (fn []
-      [Callback]))
+(do
+  (set ImageCopyCallback.java_interfaces (fn []
+      [Callback])))
 (set ImageModifierUtil.ImageCopyCallback ImageCopyCallback)
 (fn ImageCopyCallback._init_fields [self]
   (if (= self.imageModifierUtil nil)

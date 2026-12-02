@@ -75,8 +75,9 @@
 (set NullKeyInputViewComposite.className "NullKeyInputViewComposite")
 (set NullKeyInputViewComposite.javaClassName "org.allbinary.android.activity.NullKeyInputViewComposite")
 (set NullKeyInputViewComposite.java_implements " KeyInputViewCompositeInterface ")
-(set NullKeyInputViewComposite.java_interfaces (fn []
-      [KeyInputViewCompositeInterface]))
+(do
+  (set NullKeyInputViewComposite.java_interfaces (fn []
+      [KeyInputViewCompositeInterface])))
 (fn NullKeyInputViewComposite._jinit [self]
   self)
 (fn NullKeyInputViewComposite.new []

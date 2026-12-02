@@ -213,11 +213,13 @@
   (CompositeShaderUpdater._jinit self ...)
   self)
 (fn CompositeShaderUpdater.onSurfaceCreated [self gl eglConfig programHandle] nil)
-(java_overload CompositeShaderUpdater "onSurfaceCreated" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (java_is java_a2 "EGLConfig"))) (= (type java_a3) "number"))))
+(do
+  (java_overload CompositeShaderUpdater "onSurfaceCreated" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (java_is java_a2 "EGLConfig"))) (= (type java_a3) "number")))))
 (fn CompositeShaderUpdater.onSurfaceDestroyed [self gl] nil)
-(java_overload CompositeShaderUpdater "onSurfaceDestroyed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload CompositeShaderUpdater "onSurfaceDestroyed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 (set CompositeShaderUpdater.instanceC (CompositeShaderUpdater.new (: (StringUtil.getInstance) "getArrayInstance") (: (StringUtil.getInstance) "getArrayInstance") (: (StringUtil.getInstance) "getArrayInstance") (. (NullUtil.getInstance) "NULL_INT_ARRAY")))
 CompositeShaderUpdater
 

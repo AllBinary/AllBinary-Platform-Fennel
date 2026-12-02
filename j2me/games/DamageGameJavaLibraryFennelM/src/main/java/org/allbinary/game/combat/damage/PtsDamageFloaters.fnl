@@ -255,8 +255,9 @@
   (tset self.lastDamageStringSizeArray (+ index 1) (self.primitiveLongUtil:getCurrentTotalDigits))
   (self.circularIndexUtil:next)
   (values))
-(java_overload PtsDamageFloaters "add" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload PtsDamageFloaters "add" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn PtsDamageFloaters.paint [self graphics]
   (var viewPosition (self.layerInterface:getViewPosition))
   (var x (viewPosition:getX))
@@ -269,8 +270,9 @@
         (graphics:drawChars (. self.lastDamageString (+ index 1)) 0 (. self.lastDamageStringSizeArray (+ index 1)) (- x (self.myRandomFactory:getNextInt delta)) (- y delta) 0)
         (PtsDamageFloaters.basicColorArrayIndexer:next)))
     (tset self.lastDamage (+ index 1) 0)))
-(java_overload PtsDamageFloaters "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PtsDamageFloaters "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (set PtsDamageFloaters.basicColorArrayIndexer (BasicColorArrayIndexer.new [(. (BasicColorFactory.getInstance) "WHITE") (. (BasicColorFactory.getInstance) "RED") (. (BasicColorFactory.getInstance) "YELLOW") (. (BasicColorFactory.getInstance) "BLUE")]))
 PtsDamageFloaters
 

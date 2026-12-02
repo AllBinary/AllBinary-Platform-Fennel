@@ -238,7 +238,8 @@
 (fn ImageHealthGraphic.paint [self graphics]
   (graphics:drawImage (. self.image (+ self.max 1)) self.x self.y Anchor.TOP_LEFT)
   (values))
-(java_overload ImageHealthGraphic "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ImageHealthGraphic "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 ImageHealthGraphic
 

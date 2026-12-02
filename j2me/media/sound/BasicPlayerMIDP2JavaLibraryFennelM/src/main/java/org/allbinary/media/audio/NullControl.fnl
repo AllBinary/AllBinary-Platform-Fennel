@@ -53,8 +53,9 @@
 (set NullControl.className "NullControl")
 (set NullControl.javaClassName "org.allbinary.media.audio.NullControl")
 (set NullControl.java_implements " Control ")
-(set NullControl.java_interfaces (fn []
-      [Control]))
+(do
+  (set NullControl.java_interfaces (fn []
+      [Control])))
 (fn NullControl._jinit [self]
   self)
 (fn NullControl.new []

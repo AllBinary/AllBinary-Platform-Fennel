@@ -238,8 +238,9 @@
 (set PathFindingNodeCost.javaClassName "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCost")
 (setmetatable PathFindingNodeCost {"__index" PathFindingNode})
 (set PathFindingNodeCost.java_implements " Comparable ")
-(set PathFindingNodeCost.java_interfaces (fn []
-      [Comparable]))
+(do
+  (set PathFindingNodeCost.java_interfaces (fn []
+      [Comparable])))
 (fn PathFindingNodeCost._init_fields [self]
   (set self.commonSeps (CommonSeps.getInstance))
   (if (= self.pathFindingNodeCostInfoP nil)
@@ -265,12 +266,14 @@
 (java_overload PathFindingNodeCost "getPathFindingNodeCostInfo" 0)
 (fn PathFindingNodeCost.setPathFindingNodeCostInfo [self pathFindingNodeCostInfo]
   (set self.pathFindingNodeCostInfoP pathFindingNodeCostInfo))
-(java_overload PathFindingNodeCost "setPathFindingNodeCostInfo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingNodeCostInfo")))))
+(do
+  (java_overload PathFindingNodeCost "setPathFindingNodeCostInfo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingNodeCostInfo"))))))
 (fn PathFindingNodeCost.compareTo [self pathFindingNodeCost]
   (self.pathFindingNodeCostInfoP:compareTo pathFindingNodeCost.pathFindingNodeCostInfoP))
-(java_overload PathFindingNodeCost "compareTo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingNodeCost")))))
+(do
+  (java_overload PathFindingNodeCost "compareTo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingNodeCost"))))))
 (fn PathFindingNodeCost.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (or (. (getmetatable self) "javaClassName") (. (getmetatable self) "className")))
@@ -285,8 +288,9 @@
     (set pathFindingNode pathFindingNode.parent))
   (tostring stringBuffer))
 (java_overload PathFindingNodeCost "toString" 0)
-(set PathFindingNodeCost.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PathFindingNodeCost.__tostring (fn [self]
+      (self:toString))))
 (set PathFindingNodeCost.NULL_PATH_FINDING_NODE_COST_ARRAY_ARRAY (java_new_array nil 0 0))
 PathFindingNodeCost
 

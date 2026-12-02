@@ -367,8 +367,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "saveJButtonActionPerformed" e))))
-(java_overload GenericProfileActionsJPanel "saveJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericProfileActionsJPanel "saveJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericProfileActionsJPanel.updateProfileActionUI [self profileActionNameString]
   (self.blankGenericProfileActionJPanel:removeAll)
   (if (not (rawequal profileActionNameString nil))
@@ -381,8 +382,9 @@
       (layout:setHorizontalGroup (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addGap" 0 395 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" (self:getGenericProfileActionJPanel) GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE))
       (layout:setVerticalGroup (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addGap" 0 256 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" (self:getGenericProfileActionJPanel) GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE))
       (self.logUtil:putF "Setting Configuration Profile Actions JPanel" self "genericProfileActionsJListValueChanged"))))
-(java_overload GenericProfileActionsJPanel "updateProfileActionUI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload GenericProfileActionsJPanel "updateProfileActionUI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn GenericProfileActionsJPanel.genericProfileActionsJListValueChanged [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var profileActionNameString (self.genericProfileActionsJList:getSelectedValue))
@@ -395,8 +397,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "genericProfileActionsJListValueChanged" e))))
-(java_overload GenericProfileActionsJPanel "genericProfileActionsJListValueChanged" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ListSelectionEvent")))))
+(do
+  (java_overload GenericProfileActionsJPanel "genericProfileActionsJListValueChanged" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ListSelectionEvent"))))))
 (fn GenericProfileActionsJPanel.okNewProfileActionJButtonActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var newActionName (self.newProfileActionJTextField:getText))
@@ -413,8 +416,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "okNewProfileActionJButtonActionPerformed" e))))
-(java_overload GenericProfileActionsJPanel "okNewProfileActionJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericProfileActionsJPanel "okNewProfileActionJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericProfileActionsJPanel.deleteActionJButtonActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (self.genericProfileActionsJList:getSelectedValues))
@@ -430,8 +434,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "deleteActionJButtonActionPerformed" e))))
-(java_overload GenericProfileActionsJPanel "deleteActionJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericProfileActionsJPanel "deleteActionJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericProfileActionsJPanel.selectFirstElement [self]
   (self:setModel)
   (if (> (: (self.genericProfileActionsJList:getModel) "getSize") 0)
@@ -447,19 +452,22 @@
 (java_overload GenericProfileActionsJPanel "getGenericProfileActionJPanel" 0)
 (fn GenericProfileActionsJPanel.setGenericProfileActionJPanel [self genericProfileActionJPanel]
   (set self.genericProfileActionJPanel genericProfileActionJPanel))
-(java_overload GenericProfileActionsJPanel "setGenericProfileActionJPanel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActionJPanel")))))
+(do
+  (java_overload GenericProfileActionsJPanel "setGenericProfileActionJPanel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActionJPanel"))))))
 (fn GenericProfileActionsJPanel.getGenericProfileActions [self]
   self.genericProfileActions)
 (java_overload GenericProfileActionsJPanel "getGenericProfileActions" 0)
 (fn GenericProfileActionsJPanel.setGenericProfileActions [self genericProfileActions]
   (set self.genericProfileActions genericProfileActions))
-(java_overload GenericProfileActionsJPanel "setGenericProfileActions" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActions")))))
+(do
+  (java_overload GenericProfileActionsJPanel "setGenericProfileActions" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActions"))))))
 (fn GenericProfileActionsJPanel.newActionJButtonActionPerformed [self evt]
   (self.newProfileActionJDialog:setVisible true)
   (values))
-(java_overload GenericProfileActionsJPanel "newActionJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericProfileActionsJPanel "newActionJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 GenericProfileActionsJPanel
 

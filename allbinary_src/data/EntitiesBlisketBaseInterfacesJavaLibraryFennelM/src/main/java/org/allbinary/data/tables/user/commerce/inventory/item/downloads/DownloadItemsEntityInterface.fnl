@@ -56,8 +56,9 @@
 (set DownloadItemsEntityInterface.className "DownloadItemsEntityInterface")
 (set DownloadItemsEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.inventory.item.downloads.DownloadItemsEntityInterface")
 (setmetatable DownloadItemsEntityInterface {"__index" BasicDataTableInterface})
-(set DownloadItemsEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set DownloadItemsEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn DownloadItemsEntityInterface.delete [self value]
   (error "abstract method delete")
   (values))

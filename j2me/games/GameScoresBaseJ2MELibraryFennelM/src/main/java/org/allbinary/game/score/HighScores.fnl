@@ -59,8 +59,9 @@
 (set HighScores.className "HighScores")
 (set HighScores.javaClassName "org.allbinary.game.score.HighScores")
 (set HighScores.java_implements " HighScoresInterface ")
-(set HighScores.java_interfaces (fn []
-      [HighScoresInterface]))
+(do
+  (set HighScores.java_interfaces (fn []
+      [HighScoresInterface])))
 (fn HighScores._init_fields [self]
   (set self.orderedHighScoresList (BasicArrayListD.new))
   (if (= self.name_f nil)
@@ -110,7 +111,8 @@
   (stringBuffer:append (. (CommonLabels.getInstance) "TOTAL_LABEL"))
   (stringBuffer:appendint (self.orderedHighScoresList:size))
   (tostring stringBuffer))
-(set HighScores.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HighScores.__tostring (fn [self]
+      (self:toString))))
 HighScores
 

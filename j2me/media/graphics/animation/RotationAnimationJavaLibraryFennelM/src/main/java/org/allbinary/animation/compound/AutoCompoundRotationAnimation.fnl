@@ -207,8 +207,9 @@
 (set AutoCompoundRotationAnimation.javaClassName "org.allbinary.animation.compound.AutoCompoundRotationAnimation")
 (setmetatable AutoCompoundRotationAnimation {"__index" RotationAnimation})
 (set AutoCompoundRotationAnimation.java_implements " CompoundAnimationInterface ")
-(set AutoCompoundRotationAnimation.java_interfaces (fn []
-      [CompoundAnimationInterface]))
+(do
+  (set AutoCompoundRotationAnimation.java_interfaces (fn []
+      [CompoundAnimationInterface])))
 (fn AutoCompoundRotationAnimation._init_fields [self]
   (if (= self.animationInterfaceArray nil)
     (do
@@ -226,8 +227,9 @@
 (fn AutoCompoundRotationAnimation.setFrame [self index]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "setFrame" index)
   (values))
-(java_overload AutoCompoundRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AutoCompoundRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AutoCompoundRotationAnimation.getFrame [self]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "getFrame"))
 (java_overload AutoCompoundRotationAnimation "getFrame" 0)
@@ -256,21 +258,24 @@
   (values))
 (java_overload AutoCompoundRotationAnimation "nextRotation" 0)
 (fn AutoCompoundRotationAnimation.setSequence [self sequence_jf] nil)
-(java_overload AutoCompoundRotationAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload AutoCompoundRotationAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn AutoCompoundRotationAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload AutoCompoundRotationAnimation "getSequence" 0)
 (fn AutoCompoundRotationAnimation.paintXY [self graphics x y]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "paintXY" graphics x y)
   (values))
-(java_overload AutoCompoundRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AutoCompoundRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AutoCompoundRotationAnimation.paintThreedXYZ [self graphics x y z]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "paintThreedXYZ" graphics x y z)
   (values))
-(java_overload AutoCompoundRotationAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload AutoCompoundRotationAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn AutoCompoundRotationAnimation.getCurrentAnimation [self]
   (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)))
 (java_overload AutoCompoundRotationAnimation "getCurrentAnimation" 0)
@@ -291,28 +296,33 @@
   (self.circularIndexUtil:setIndex index)
   (self:setFrame frame)
   (values))
-(java_overload AutoCompoundRotationAnimation "setAnimation" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AutoCompoundRotationAnimation "setAnimation" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AutoCompoundRotationAnimation.setFrameByDirection [self direction]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "setFrameByDirection" direction)
   (values))
-(java_overload AutoCompoundRotationAnimation "setFrameByDirection" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Direction")))))
+(do
+  (java_overload AutoCompoundRotationAnimation "setFrameByDirection" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Direction"))))))
 (fn AutoCompoundRotationAnimation.setFrameToAngle [self angle]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "setFrameToAngle" angle)
   (values))
-(java_overload AutoCompoundRotationAnimation "setFrameToAngle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Angle")))))
+(do
+  (java_overload AutoCompoundRotationAnimation "setFrameToAngle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Angle"))))))
 (fn AutoCompoundRotationAnimation.adjustFrameToAngle [self newAngle]
   (self:adjustFrame (newAngle:getValue))
   (values))
-(java_overload AutoCompoundRotationAnimation "adjustFrameToAngle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Angle")))))
+(do
+  (java_overload AutoCompoundRotationAnimation "adjustFrameToAngle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Angle"))))))
 (fn AutoCompoundRotationAnimation.adjustFrame [self angle]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "adjustFrame" angle)
   (values))
-(java_overload AutoCompoundRotationAnimation "adjustFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AutoCompoundRotationAnimation "adjustFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AutoCompoundRotationAnimation.getAngleInfoP [self]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "getAngleInfoP"))
 (java_overload AutoCompoundRotationAnimation "getAngleInfoP" 0)
@@ -321,8 +331,9 @@
 (java_overload AutoCompoundRotationAnimation "getAnimationInterfaceArray" 0)
 (fn AutoCompoundRotationAnimation.setAnimationInterfaceArray [self animationInterfaceArray]
   (set self.animationInterfaceArray animationInterfaceArray))
-(java_overload AutoCompoundRotationAnimation "setAnimationInterfaceArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload AutoCompoundRotationAnimation "setAnimationInterfaceArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (tset AutoCompoundRotationAnimation "set" (fn [self gl]
   (do
     (var index (or self.animationInterfaceArray.n (length self.animationInterfaceArray)))
@@ -330,7 +341,8 @@
       (set index (- index 1))
       index)) 0)
       (: (. self.animationInterfaceArray (+ index 1)) "set" gl)))))
-(java_overload AutoCompoundRotationAnimation "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload AutoCompoundRotationAnimation "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 AutoCompoundRotationAnimation
 

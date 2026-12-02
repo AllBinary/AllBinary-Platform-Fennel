@@ -302,8 +302,9 @@
     (do
       (set self.setColorProcessor (SetColorProcessor.getInstance))
       (self:updateImage))))
-(java_overload AllBinaryJ2SEImageRotationAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload AllBinaryJ2SEImageRotationAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn AllBinaryJ2SEImageRotationAnimation.changeBasicColor [self basicColor]
   (var changed false)
   (if (or (rawequal (self:getChangeBasicColor) nil) (not (rawequal ((. (require "allbinary_java") "number_value") (self:getChangeBasicColor) "intValue") ((. (require "allbinary_java") "number_value") basicColor "intValue"))))
@@ -314,8 +315,9 @@
     (do
       (set self.changeColorProcessor (ChangeColorProcessor.getInstance))
       (self:updateImage))))
-(java_overload AllBinaryJ2SEImageRotationAnimation "changeBasicColor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload AllBinaryJ2SEImageRotationAnimation "changeBasicColor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn AllBinaryJ2SEImageRotationAnimation.setAlpha [self alpha]
   (var changed false)
   (if (not (rawequal self.alphaP alpha))
@@ -326,8 +328,9 @@
     (do
       (set self.alphaProcessor (AlphaProcessor.getInstance))
       (self:updateImage))))
-(java_overload AllBinaryJ2SEImageRotationAnimation "setAlpha" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryJ2SEImageRotationAnimation "setAlpha" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryJ2SEImageRotationAnimation.setScale [self scaleX scaleY]
   (set self.scaleX scaleX)
   (set self.scaleY scaleY)
@@ -337,16 +340,18 @@
       (self:updateImage)))
   (set self.lastScaleX self.scaleX)
   (set self.lastScaleY self.scaleY))
-(java_overload AllBinaryJ2SEImageRotationAnimation "setScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinaryJ2SEImageRotationAnimation "setScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinaryJ2SEImageRotationAnimation.setMaxScale [self maxScaleX maxScaleY]
   (set self.maxScaleX maxScaleX)
   (set self.maxScaleY maxScaleY)
   (self.scaleProcessor:update self.realOriginalImage self.originalImageArray self.twoImages self.bufferedImageIndex self.scaleX self.scaleY self.maxScaleX self.maxScaleY)
   (self:updateImage)
   (values))
-(java_overload AllBinaryJ2SEImageRotationAnimation "setMaxScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinaryJ2SEImageRotationAnimation "setMaxScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinaryJ2SEImageRotationAnimation.nextRotation [self]
   ((java_super ImageBaseRotationAnimation "nextRotation" 0) self)
   (self:updateImage)
@@ -369,8 +374,9 @@
   ((java_super ImageBaseRotationAnimation "setFrame" 1) self index)
   (self:updateImage)
   (values))
-(java_overload AllBinaryJ2SEImageRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryJ2SEImageRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryJ2SEImageRotationAnimation.swap [self]
   (set self.imageToShow (. self.twoImages (+ self.bufferedImageIndex 1)))
   (if (rawequal self.bufferedImageIndex 0)
@@ -382,8 +388,9 @@
 (fn AllBinaryJ2SEImageRotationAnimation.paintXY [self graphics x y]
   (graphics:drawImage self.imageToShow x y self.anchor)
   (values))
-(java_overload AllBinaryJ2SEImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryJ2SEImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AllBinaryJ2SEImageRotationAnimation.close [self]
   ((java_super ImageBaseRotationAnimation "close" 0) self)
   (var disposalUtil (DisposalUtil.getInstance))

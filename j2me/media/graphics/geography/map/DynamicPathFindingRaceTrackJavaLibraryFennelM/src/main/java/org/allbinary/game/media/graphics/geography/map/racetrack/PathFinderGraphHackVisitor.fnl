@@ -223,8 +223,9 @@
   (self:fixEnd graph endPathFindingNodeList)
   (self:fixOverPassEdges graph)
   (values))
-(java_overload PathFinderGraphHackVisitor "visit" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "visit" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.fixStart [self graph startPathFindingNodeList]
   (var geographicMapCellPositionFactory (self.geographicMapInterface:getGeographicMapCellPositionFactory))
   (var tiledLayer (self.geographicMapInterface:getAllBinaryTiledLayer))
@@ -238,8 +239,9 @@
       (do
         (var geographicMapCellPositionNeighbor (geographicMapCellPositionFactory:getAt column nextRow))
         (graph:removeEdge geographicMapCellPosition geographicMapCellPositionNeighbor)))))
-(java_overload PathFinderGraphHackVisitor "fixStart" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "fixStart" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.fixEnd [self graph endPathFindingNodeList]
   (var geographicMapCellPositionFactory (self.geographicMapInterface:getGeographicMapCellPositionFactory))
   (var tiledLayer (self.geographicMapInterface:getAllBinaryTiledLayer))
@@ -254,8 +256,9 @@
       (do
         (var geographicMapCellPositionNeighbor (geographicMapCellPositionFactory:getAt column nextRow))
         (graph:addEdge geographicMapCellPosition geographicMapCellPositionNeighbor)))))
-(java_overload PathFinderGraphHackVisitor "fixEnd" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "fixEnd" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.fixOverPassEdges [self graph]
   (var geographicMapCellPositionFactory (self.geographicMapInterface:getGeographicMapCellPositionFactory))
   (var raceTrackGeographicMap self.geographicMapInterface)
@@ -271,8 +274,9 @@
     (graph:addVertex overPassGeographicMapCellPosition)
     (graph:addEdge overPassGeographicMapCellPosition rightUnderPassGeographicMapCellPosition)
     (graph:addEdge overPassGeographicMapCellPosition leftUnderPassGeographicMapCellPosition)))
-(java_overload PathFinderGraphHackVisitor "fixOverPassEdges" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "fixOverPassEdges" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "SimpleWeightedGraph"))))))
 (fn PathFinderGraphHackVisitor.fixPath [self startPathFindingNodeList endPathFindingNodeList pathList]
   (for [index (- (startPathFindingNodeList:size) 1) 0 (- 1)]
     (var endPathFindingNode (endPathFindingNodeList:get index))
@@ -285,8 +289,9 @@
             (pathList:addAt 0 startPathFindingNode.geographicMapCellPosition))))))
   (self:removeOverPassEdges pathList)
   (values))
-(java_overload PathFinderGraphHackVisitor "fixPath" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "fixPath" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.removeOverPassEdges [self pathList]
   (var geographicMapCellPositionFactory (self.geographicMapInterface:getGeographicMapCellPositionFactory))
   (var raceTrackGeographicMap self.geographicMapInterface)
@@ -298,15 +303,17 @@
     (if (not (rawequal indexOf (- 1)))
       (do
         (: pathList "set" indexOf underPassGeographicMapCellPosition)))))
-(java_overload PathFinderGraphHackVisitor "removeOverPassEdges" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "removeOverPassEdges" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.isValid [self graphPath]
   (if (and (and (> (: (graphPath:getEdgeList) "size") self.edgeMinimum) (< (graphPath:getWeight) self.maxPathWeight)) (> (graphPath:getWeight) self.minPathWeight))
     (do
       true)
     (do
       false)))
-(java_overload PathFinderGraphHackVisitor "isValid" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GraphPath")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "isValid" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GraphPath"))))))
 PathFinderGraphHackVisitor
 

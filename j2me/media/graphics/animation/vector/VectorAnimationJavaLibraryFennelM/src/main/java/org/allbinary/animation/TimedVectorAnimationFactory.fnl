@@ -57,8 +57,9 @@
 (set TimedVectorAnimationFactory.className "TimedVectorAnimationFactory")
 (set TimedVectorAnimationFactory.javaClassName "org.allbinary.animation.TimedVectorAnimationFactory")
 (set TimedVectorAnimationFactory.java_implements " VectorAnimationFactoryInterface ")
-(set TimedVectorAnimationFactory.java_interfaces (fn []
-      [VectorAnimationFactoryInterface]))
+(do
+  (set TimedVectorAnimationFactory.java_interfaces (fn []
+      [VectorAnimationFactoryInterface])))
 (fn TimedVectorAnimationFactory._jinit [self]
   self)
 (fn TimedVectorAnimationFactory.new []

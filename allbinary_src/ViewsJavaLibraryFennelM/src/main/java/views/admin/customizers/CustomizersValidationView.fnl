@@ -231,8 +231,9 @@
 (set CustomizersValidationView.javaClassName "views.admin.customizers.CustomizersValidationView")
 (setmetatable CustomizersValidationView {"__index" CustomizersView})
 (set CustomizersValidationView.java_implements " ValidationComponentInterface ")
-(set CustomizersValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set CustomizersValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn CustomizersValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn CustomizersValidationView._jinit [self transformInfoInterface]
@@ -293,8 +294,9 @@
 (java_overload CustomizersValidationView "toValidationInfoDoc" 0)
 (fn CustomizersValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload CustomizersValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload CustomizersValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn CustomizersValidationView.getTransformInfoInterface [self]
   ((java_super CustomizersView "getTransformInfoInterface" 0) self))
 (java_overload CustomizersValidationView "getTransformInfoInterface" 0)

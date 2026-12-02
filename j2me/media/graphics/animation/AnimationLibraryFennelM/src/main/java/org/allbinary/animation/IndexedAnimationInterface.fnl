@@ -53,8 +53,9 @@
 (set IndexedAnimationInterface.className "IndexedAnimationInterface")
 (set IndexedAnimationInterface.javaClassName "org.allbinary.animation.IndexedAnimationInterface")
 (setmetatable IndexedAnimationInterface {"__index" SequentialAnimationInterface})
-(set IndexedAnimationInterface.java_interfaces (fn []
-      [SequentialAnimationInterface]))
+(do
+  (set IndexedAnimationInterface.java_interfaces (fn []
+      [SequentialAnimationInterface])))
 (fn IndexedAnimationInterface.reset [self]
   (error "abstract method reset")
   (values))

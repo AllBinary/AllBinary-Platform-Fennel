@@ -54,8 +54,9 @@
 (set TrackingEventListenerInterface.className "TrackingEventListenerInterface")
 (set TrackingEventListenerInterface.javaClassName "org.allbinary.game.tracking.TrackingEventListenerInterface")
 (setmetatable TrackingEventListenerInterface {"__index" EventListenerInterface})
-(set TrackingEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set TrackingEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn TrackingEventListenerInterface.onMovement [self trackingEvent]
   (error "abstract method onMovement")
   (values))

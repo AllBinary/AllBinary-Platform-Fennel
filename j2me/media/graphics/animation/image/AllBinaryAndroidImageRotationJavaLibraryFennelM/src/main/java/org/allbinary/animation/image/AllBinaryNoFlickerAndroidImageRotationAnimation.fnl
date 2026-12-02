@@ -293,13 +293,15 @@
     (do
       (self.matrix:setRotate 0.0 (+ self.halfWidth 0.0) (+ self.halfHeight 0.0))
       (self:updateImage))))
-(java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn AllBinaryNoFlickerAndroidImageRotationAnimation.changeBasicColor [self basicColor]
   (self:setBasicColorP basicColor)
   (values))
-(java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "changeBasicColor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "changeBasicColor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn AllBinaryNoFlickerAndroidImageRotationAnimation.setAlpha [self alpha]
   (var changed false)
   (if (not (rawequal self.alphaP alpha))
@@ -311,8 +313,9 @@
     (do
       (self.matrix:setRotate 0.0 (+ self.halfWidth 0.0) (+ self.halfHeight 0.0))
       (self:updateImage))))
-(java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "setAlpha" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "setAlpha" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryNoFlickerAndroidImageRotationAnimation.nextRotation [self]
   ((java_super ImageBaseRotationAnimation "nextRotation" 0) self)
   (self.matrix:setRotate (+ self.increment 0.0) (+ self.halfWidth 0.0) (+ self.halfHeight 0.0))
@@ -338,8 +341,9 @@
   (self.matrix:setRotate (* (+ (- newFrame currentFrame) 0.0) (+ self.increment 0.0)) (+ self.halfWidth 0.0) (+ self.halfHeight 0.0))
   (self:updateImage)
   (values))
-(java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryNoFlickerAndroidImageRotationAnimation.swap [self]
   (set self.imageToShow (. self.twoImages (+ self.bufferedImageIndex 1)))
   (if (rawequal self.bufferedImageIndex 0)
@@ -351,7 +355,8 @@
 (fn AllBinaryNoFlickerAndroidImageRotationAnimation.paintXY [self graphics x y]
   (graphics:drawImage self.imageToShow x y self.anchor)
   (values))
-(java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryNoFlickerAndroidImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 AllBinaryNoFlickerAndroidImageRotationAnimation
 

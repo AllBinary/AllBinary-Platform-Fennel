@@ -227,8 +227,9 @@
 (set GenericModuleConfigurationJPanel.javaClassName "org.allbinary.input.automation.module.generic.configuration.GenericModuleConfigurationJPanel")
 (setmetatable GenericModuleConfigurationJPanel {"__index" JPanel})
 (set GenericModuleConfigurationJPanel.java_implements " GenericModuleConfigurationInterface ")
-(set GenericModuleConfigurationJPanel.java_interfaces (fn []
-      [GenericModuleConfigurationInterface]))
+(do
+  (set GenericModuleConfigurationJPanel.java_interfaces (fn []
+      [GenericModuleConfigurationInterface])))
 (fn GenericModuleConfigurationJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.stringUtil (StringUtil.getInstance))
@@ -477,8 +478,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "savedCaptureJRadioButtonActionPerformed" e))))
-(java_overload GenericModuleConfigurationJPanel "savedCaptureJRadioButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "savedCaptureJRadioButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericModuleConfigurationJPanel.screenCaptureJRadioButtonActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (self.screenCaptureJRadioButton:isSelected)
@@ -495,8 +497,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "screenCaptureJRadioButtonActionPerformed" e))))
-(java_overload GenericModuleConfigurationJPanel "screenCaptureJRadioButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "screenCaptureJRadioButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericModuleConfigurationJPanel.captureMotionAnalysisJCheckBoxActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (self.captureMotionAnalysisJCheckBox:isSelected)
@@ -513,8 +516,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "captureComparisonJCheckBoxActionPerformed" e))))
-(java_overload GenericModuleConfigurationJPanel "captureMotionAnalysisJCheckBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "captureMotionAnalysisJCheckBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericModuleConfigurationJPanel.captureComparisonJCheckBoxActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (self.captureComparisonJCheckBox:isSelected)
@@ -531,8 +535,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "captureComparisonJCheckBoxActionPerformed" e))))
-(java_overload GenericModuleConfigurationJPanel "captureComparisonJCheckBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "captureComparisonJCheckBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericModuleConfigurationJPanel.updateProfileUI [self profileNameString]
   (: (self:getBlankGenericProfileActionsJPanel) "removeAll")
   (if (not (rawequal profileNameString nil))
@@ -549,8 +554,9 @@
       (self.logUtil:putF "Setting Configuration Profile JPanel" self "updateProfileUI"))
     (do
       (self.logUtil:putF "Null Configuration Profile" self "updateProfileUI"))))
-(java_overload GenericModuleConfigurationJPanel "updateProfileUI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "updateProfileUI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn GenericModuleConfigurationJPanel.selectFirstElement [self]
   (self.genericProfilesJList:setModel (: (: (self:getGenericProfiles) "getDefaultListModelHelper") "getListModel"))
   (if (> (: (self.genericProfilesJList:getModel) "getSize") 0)
@@ -595,22 +601,25 @@
 (java_overload GenericModuleConfigurationJPanel "getBlankGenericProfileActionsJPanel" 0)
 (fn GenericModuleConfigurationJPanel.setBlankGenericProfileActionsJPanel [self blankGenericProfileActionsJPanel]
   (set self.blankGenericProfileActionsJPanel blankGenericProfileActionsJPanel))
-(java_overload GenericModuleConfigurationJPanel "setBlankGenericProfileActionsJPanel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JPanel")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "setBlankGenericProfileActionsJPanel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JPanel"))))))
 (fn GenericModuleConfigurationJPanel.getGenericProfiles [self]
   self.genericProfiles)
 (java_overload GenericModuleConfigurationJPanel "getGenericProfiles" 0)
 (fn GenericModuleConfigurationJPanel.setGenericProfiles [self genericProfiles]
   (set self.genericProfiles genericProfiles))
-(java_overload GenericModuleConfigurationJPanel "setGenericProfiles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfiles")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "setGenericProfiles" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfiles"))))))
 (fn GenericModuleConfigurationJPanel.getSelectedGenericProfile [self]
   self.selectedGenericProfile)
 (java_overload GenericModuleConfigurationJPanel "getSelectedGenericProfile" 0)
 (fn GenericModuleConfigurationJPanel.setSelectedGenericProfile [self selectedGenericProfile]
   (set self.selectedGenericProfile selectedGenericProfile))
-(java_overload GenericModuleConfigurationJPanel "setSelectedGenericProfile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfile")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "setSelectedGenericProfile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfile"))))))
 (fn GenericModuleConfigurationJPanel.genericProfilesJListValueChanged [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var profileNameString (self.genericProfilesJList:getSelectedValue))
@@ -623,8 +632,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "genericProfilesJListValueChanged" e))))
-(java_overload GenericModuleConfigurationJPanel "genericProfilesJListValueChanged" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ListSelectionEvent")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "genericProfilesJListValueChanged" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ListSelectionEvent"))))))
 (fn GenericModuleConfigurationJPanel.deleteProfileJButtonActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (self.genericProfilesJList:getSelectedValues))
@@ -640,8 +650,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "deleteProfileJButtonActionPerformed" e))))
-(java_overload GenericModuleConfigurationJPanel "deleteProfileJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "deleteProfileJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericModuleConfigurationJPanel.okNewProfileJButtonActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var newProfileName (self.newProfileNameJTextField:getText))
@@ -658,12 +669,14 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "okNewProfileJButtonActionPerformed" e))))
-(java_overload GenericModuleConfigurationJPanel "okNewProfileJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "okNewProfileJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericModuleConfigurationJPanel.newProfileJButtonActionPerformed [self evt]
   (self.newProfileJDialog:setVisible true)
   (values))
-(java_overload GenericModuleConfigurationJPanel "newProfileJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericModuleConfigurationJPanel "newProfileJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 GenericModuleConfigurationJPanel
 

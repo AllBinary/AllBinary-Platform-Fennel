@@ -208,11 +208,13 @@
   self)
 (fn NoImageComparatorConstraints.isColorAllowed [self frame point color]
   true)
-(java_overload NoImageComparatorConstraints "isColorAllowed" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "GPoint"))) (or (= java_a3 nil) (java_is java_a3 "Color")))))
+(do
+  (java_overload NoImageComparatorConstraints "isColorAllowed" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "GPoint"))) (or (= java_a3 nil) (java_is java_a3 "Color"))))))
 (fn NoImageComparatorConstraints.isImageValid [self bufferedImage]
   true)
-(java_overload NoImageComparatorConstraints "isImageValid" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage")))))
+(do
+  (java_overload NoImageComparatorConstraints "isImageValid" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage"))))))
 NoImageComparatorConstraints
 

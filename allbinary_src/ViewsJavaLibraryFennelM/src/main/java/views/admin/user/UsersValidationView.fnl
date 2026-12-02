@@ -236,8 +236,9 @@
 (set UsersValidationView.javaClassName "views.admin.user.UsersValidationView")
 (setmetatable UsersValidationView {"__index" UsersView})
 (set UsersValidationView.java_implements " ValidationComponentInterface ")
-(set UsersValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set UsersValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn UsersValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn UsersValidationView._jinit [self transformInfoInterface]
@@ -302,8 +303,9 @@
 (java_overload UsersValidationView "toValidationInfoDoc" 0)
 (fn UsersValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload UsersValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload UsersValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn UsersValidationView.getTransformInfoInterface [self]
   ((java_super UsersView "getTransformInfoInterface" 0) self))
 (java_overload UsersValidationView "getTransformInfoInterface" 0)

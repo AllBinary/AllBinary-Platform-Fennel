@@ -57,8 +57,9 @@
 (set StoreFrontHelperFactory.className "StoreFrontHelperFactory")
 (set StoreFrontHelperFactory.javaClassName "admin.taghelpers.StoreFrontHelperFactory")
 (set StoreFrontHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set StoreFrontHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set StoreFrontHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn StoreFrontHelperFactory._jinit [self]
   self)
 (fn StoreFrontHelperFactory.new [...]

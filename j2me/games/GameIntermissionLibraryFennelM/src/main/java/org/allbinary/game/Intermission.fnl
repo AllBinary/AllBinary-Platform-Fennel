@@ -56,8 +56,9 @@
 (set Intermission.className "Intermission")
 (set Intermission.javaClassName "org.allbinary.game.Intermission")
 (set Intermission.java_implements " IntermissionInterface ")
-(set Intermission.java_interfaces (fn []
-      [IntermissionInterface]))
+(do
+  (set Intermission.java_interfaces (fn []
+      [IntermissionInterface])))
 (fn Intermission._init_fields [self]
   (if (= self.enabled nil)
     (do

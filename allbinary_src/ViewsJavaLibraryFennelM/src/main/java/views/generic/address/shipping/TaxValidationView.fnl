@@ -234,8 +234,9 @@
 (set TaxValidationView.javaClassName "views.generic.address.shipping.TaxValidationView")
 (setmetatable TaxValidationView {"__index" ShippingAddressView})
 (set TaxValidationView.java_implements " ValidationComponentInterface ")
-(set TaxValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set TaxValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn TaxValidationView._jinit [self transformInfoInterface]
   (java_super_init ShippingAddressView self transformInfoInterface)
   self)
@@ -244,8 +245,8 @@
   (TaxValidationView._jinit self ...)
   self)
 (fn TaxValidationView.isValid [self]
-  (var jf_ret_24 false)
-  (var jf_val_24 nil)
+  (var jf_ret_25 false)
+  (var jf_val_25 nil)
   (var billingAddressesEntity (ShippingAddressesEntity.new (: (self:getWeblisketSession) "getUserName")))
   (var streetAddressList (billingAddressesEntity:get))
   (if (rawequal streetAddressList nil)
@@ -253,13 +254,13 @@
       false)
     (do
       (var size (streetAddressList:size))
-      (for [index 0 (- size 1) &until jf_ret_24]
+      (for [index 0 (- size 1) &until jf_ret_25]
         (var aStreetAddress (streetAddressList:get index))
         (if (rawequal (: (aStreetAddress:getName) "compareTo" ShippingAddressData.TAX) 0)
           (do
             (set self.streetAddress aStreetAddress)
-            (set jf_ret_24 true) (set jf_val_24 true))))
-      (if jf_ret_24 jf_val_24
+            (set jf_ret_25 true) (set jf_val_25 true))))
+      (if jf_ret_25 jf_val_25
         (do
         false)))))
 (java_overload TaxValidationView "isValid" 0)
@@ -271,8 +272,9 @@
 (java_overload TaxValidationView "toValidationInfoDoc" 0)
 (fn TaxValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload TaxValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TaxValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn TaxValidationView.getTransformInfoInterface [self]
   ((java_super ShippingAddressView "getTransformInfoInterface" 0) self))
 (java_overload TaxValidationView "getTransformInfoInterface" 0)

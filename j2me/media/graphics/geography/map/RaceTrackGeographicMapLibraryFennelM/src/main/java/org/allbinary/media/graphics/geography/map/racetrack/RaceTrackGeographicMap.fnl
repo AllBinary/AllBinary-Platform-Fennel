@@ -251,7 +251,8 @@
           false)))
     (do
       true)))
-(java_overload RaceTrackGeographicMap "isValid" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload RaceTrackGeographicMap "isValid" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 RaceTrackGeographicMap
 

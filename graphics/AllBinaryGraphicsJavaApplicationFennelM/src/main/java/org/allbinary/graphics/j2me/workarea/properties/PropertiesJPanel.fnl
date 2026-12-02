@@ -253,8 +253,9 @@
   (self.workAreaPropertiesJPanel:add panel)
   (self:repaint)
   (values)))
-(java_overload PropertiesJPanel "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JPanel")))))
+(do
+  (java_overload PropertiesJPanel "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JPanel"))))))
 (fn PropertiesJPanel.initComponents [self]
   (set self.workAreaPropertiesJPanel (JPanel.new))
   (set self.modifierJPanel (JPanel.new))

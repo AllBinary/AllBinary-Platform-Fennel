@@ -226,22 +226,25 @@
 (java_overload MotionGestureEvent "getMotionGesture" 0)
 (fn MotionGestureEvent.setMotionGesture [self motionGesture]
   (set self.motionGesture motionGesture))
-(java_overload MotionGestureEvent "setMotionGesture" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureInput")))))
+(do
+  (java_overload MotionGestureEvent "setMotionGesture" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureInput"))))))
 (fn MotionGestureEvent.getPreviousPoint [self]
   self.previousPoint)
 (java_overload MotionGestureEvent "getPreviousPoint" 0)
 (fn MotionGestureEvent.setPreviousPoint [self previousPoint]
   (set self.previousPoint previousPoint))
-(java_overload MotionGestureEvent "setPreviousPoint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GPoint")))))
+(do
+  (java_overload MotionGestureEvent "setPreviousPoint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GPoint"))))))
 (fn MotionGestureEvent.getCurrentPoint [self]
   self.currentPoint)
 (java_overload MotionGestureEvent "getCurrentPoint" 0)
 (fn MotionGestureEvent.setCurrentPoint [self currentPoint]
   (set self.currentPoint currentPoint))
-(java_overload MotionGestureEvent "setCurrentPoint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GPoint")))))
+(do
+  (java_overload MotionGestureEvent "setCurrentPoint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GPoint"))))))
 (fn MotionGestureEvent.toString [self]
   (var stringBuffer (StringMaker.new))
   (var stringUtil (StringUtil.getInstance))
@@ -254,8 +257,9 @@
   (stringBuffer:appendint (java_int (: (TsUtil.getInstance) "hashCode" self)))
   (tostring stringBuffer))
 (java_overload MotionGestureEvent "toString" 0)
-(set MotionGestureEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set MotionGestureEvent.__tostring (fn [self]
+      (self:toString))))
 (fn MotionGestureEvent.getId [self]
   self.id)
 (java_overload MotionGestureEvent "getId" 0)

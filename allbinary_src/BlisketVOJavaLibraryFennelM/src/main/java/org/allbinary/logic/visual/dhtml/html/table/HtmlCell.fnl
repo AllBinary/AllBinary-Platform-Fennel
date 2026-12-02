@@ -233,8 +233,9 @@
   self)
 (fn HtmlCell.addText [self body]
   (set self.body body))
-(java_overload HtmlCell "addText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload HtmlCell "addText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn HtmlCell.toString [self]
   (var stringUtil (StringUtil.getInstance))
   (var result stringUtil.EMPTY_STRING)
@@ -258,7 +259,8 @@
   (set result (.. result (tostring self.after)))
   result)
 (java_overload HtmlCell "toString" 0)
-(set HtmlCell.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HtmlCell.__tostring (fn [self]
+      (self:toString))))
 HtmlCell
 

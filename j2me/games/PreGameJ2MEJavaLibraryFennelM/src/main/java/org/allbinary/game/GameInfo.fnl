@@ -160,8 +160,9 @@
   (stringBuffer:append commonSeps.EQUALS)
   (stringBuffer:appendint self.currentLevel)
   (tostring stringBuffer))
-(set GameInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameInfo.__tostring (fn [self]
+      (self:toString))))
 (set GameInfo.NONE (GameInfo.new (. (GameTypeFactory.getInstance) "NONE") GameMode.NONE (. (PlayerTypesFactory.getInstance) "PLAYER_TYPE_ONE") (- 1) (- 1)))
 (set GameInfo.LEVEL_NAME "LEVEL")
 GameInfo

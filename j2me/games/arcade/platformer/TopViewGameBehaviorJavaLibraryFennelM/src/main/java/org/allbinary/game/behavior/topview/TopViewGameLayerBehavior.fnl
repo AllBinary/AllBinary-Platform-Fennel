@@ -225,8 +225,9 @@
   (: (velocityProperties:getVelocityYBasicDecimalP) "setint" 0)
   (self:landReset)
   (values))
-(java_overload TopViewGameLayerBehavior "land" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "VelocityProperties")))))
+(do
+  (java_overload TopViewGameLayerBehavior "land" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "VelocityProperties"))))))
 (fn TopViewGameLayerBehavior.landReset [self]
   (set self.gravityActionIndex 0)
   (set self.isFallingWithoutJumpAttempt false)
@@ -246,13 +247,15 @@
     (do
       (jumpBehavior:process)
       (set self.isJumpAction false))))
-(java_overload TopViewGameLayerBehavior "up" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "VelocityProperties"))) (or (= java_a2 nil) (java_is java_a2 "BasicAccelerationProperties"))) (or (= java_a3 nil) (java_is java_a3 "InitialJumpBehavior"))) (= (type java_a4) "number"))))
+(do
+  (java_overload TopViewGameLayerBehavior "up" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "VelocityProperties"))) (or (= java_a2 nil) (java_is java_a2 "BasicAccelerationProperties"))) (or (= java_a3 nil) (java_is java_a3 "InitialJumpBehavior"))) (= (type java_a4) "number")))))
 (fn TopViewGameLayerBehavior.inputFrames [self velocityProperties]
   (if (and (> self.gravityActionIndex 0) (> (: (velocityProperties:getVelocityYBasicDecimalP) "getUnscaled") 0))
     (do
       (set self.isJumpOver true))))
-(java_overload TopViewGameLayerBehavior "inputFrames" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "VelocityProperties")))))
+(do
+  (java_overload TopViewGameLayerBehavior "inputFrames" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "VelocityProperties"))))))
 TopViewGameLayerBehavior
 

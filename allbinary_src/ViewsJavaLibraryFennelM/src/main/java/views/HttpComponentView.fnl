@@ -241,8 +241,9 @@
 (set HttpComponentView.javaClassName "views.HttpComponentView")
 (setmetatable HttpComponentView {"__index" TransformInfoHttpComposite})
 (set HttpComponentView.java_implements " TransformInterface ")
-(set HttpComponentView.java_interfaces (fn []
-      [TransformInterface]))
+(do
+  (set HttpComponentView.java_interfaces (fn []
+      [TransformInterface])))
 (fn HttpComponentView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.abeClientInformation (ServiceClientInformationInterfaceFactory.getInstance))
@@ -274,13 +275,15 @@
 (java_overload HttpComponentView "getTransformDocumentInterface" 0)
 (fn HttpComponentView.setTransformDocumentInterface [self transformDocumentInterface]
   (set self.transformDocumentInterface transformDocumentInterface))
-(java_overload HttpComponentView "setTransformDocumentInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TransformDocumentInterface")))))
+(do
+  (java_overload HttpComponentView "setTransformDocumentInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TransformDocumentInterface"))))))
 (fn HttpComponentView.addDomNodeInterface [self domNodeInterface]
   (self.domNodeInterfaceVector:add domNodeInterface)
   (values))
-(java_overload HttpComponentView "addDomNodeInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DomNodeInterface")))))
+(do
+  (java_overload HttpComponentView "addDomNodeInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DomNodeInterface"))))))
 (fn HttpComponentView.toXmlDoc [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var size (self.domNodeInterfaceVector:size))

@@ -219,7 +219,8 @@
   (if (self:isDestroyed)
     (do
       (: (DestroyedLayerProcessor.getInstance) "add" self.ownerLayer))))
-(java_overload DestroyableSimpleBehavior "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload DestroyableSimpleBehavior "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 DestroyableSimpleBehavior
 

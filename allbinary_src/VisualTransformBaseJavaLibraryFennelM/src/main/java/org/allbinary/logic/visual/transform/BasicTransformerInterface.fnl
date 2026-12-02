@@ -56,8 +56,9 @@
 (set BasicTransformerInterface.className "BasicTransformerInterface")
 (set BasicTransformerInterface.javaClassName "org.allbinary.logic.visual.transform.BasicTransformerInterface")
 (setmetatable BasicTransformerInterface {"__index" CompositeTransformInfoInterface})
-(set BasicTransformerInterface.java_interfaces (fn []
-      [CompositeTransformInfoInterface]))
+(do
+  (set BasicTransformerInterface.java_interfaces (fn []
+      [CompositeTransformInfoInterface])))
 (fn BasicTransformerInterface.setInputStream [self inputStream]
   (error "abstract method setInputStream")
   (values))

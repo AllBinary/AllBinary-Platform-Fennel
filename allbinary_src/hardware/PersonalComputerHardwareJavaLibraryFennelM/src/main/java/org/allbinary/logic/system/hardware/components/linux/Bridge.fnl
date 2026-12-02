@@ -54,8 +54,9 @@
 (set Bridge.className "Bridge")
 (set Bridge.javaClassName "org.allbinary.logic.system.hardware.components.linux.Bridge")
 (set Bridge.java_implements " HardwareComponentInterface BridgeInterface ")
-(set Bridge.java_interfaces (fn []
-      [HardwareComponentInterface BridgeInterface]))
+(do
+  (set Bridge.java_interfaces (fn []
+      [HardwareComponentInterface BridgeInterface])))
 (fn Bridge._init_fields [self]
   (if (= self.data nil)
     (do
@@ -72,7 +73,8 @@
   true)
 (fn Bridge.toString [self]
   self.data)
-(set Bridge.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Bridge.__tostring (fn [self]
+      (self:toString))))
 Bridge
 

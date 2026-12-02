@@ -251,8 +251,9 @@
 (set HighScoresCanvas.javaClassName "org.allbinary.game.score.displayable.HighScoresCanvas")
 (setmetatable HighScoresCanvas {"__index" GameCommandCanvas})
 (set HighScoresCanvas.java_implements " HighScoresResultsListener ")
-(set HighScoresCanvas.java_interfaces (fn []
-      [HighScoresResultsListener]))
+(do
+  (set HighScoresCanvas.java_interfaces (fn []
+      [HighScoresResultsListener])))
 (fn HighScoresCanvas._init_fields [self]
   (set self.paintable (NullPaintable.getInstance))
   (set self.highScoreCommandsFactory (HighScoreCommandsFactory.getInstance))
@@ -304,8 +305,9 @@
   (self:addCommand (. (GameCommandsFactory.getInstance) "CLOSE_AND_SHOW_GAME_CANVAS"))
   (self:setCommandListener cmdListener)
   (values))
-(java_overload HighScoresCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload HighScoresCanvas "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn HighScoresCanvas.open [self]
   ((java_super GameCommandCanvas "open" 0) self)
   (self.highScoresCanvasInputProcessor:open)
@@ -324,8 +326,9 @@
       (self.highScoresCanvasInputProcessor:paint graphics)))
   ((java_super GameCommandCanvas "paint" 1) self graphics)
   (set self.hasPainted true))
-(java_overload HighScoresCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HighScoresCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HighScoresCanvas.executeUpdate [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.highScoresFactoryInterface:fetchHighScores (self:getGameInfo) self)
@@ -359,8 +362,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.UPDATE e))))
-(java_overload HighScoresCanvas "setHighScoresArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload HighScoresCanvas "setHighScoresArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn HighScoresCanvas.updateCommand [self command]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" self.commonStrings.START) "append" (self.stringUtil:toString command))) self self.commonStrings.UPDATE)
   (var gameCommandsFactory (GameCommandsFactory.getInstance))
@@ -388,8 +392,9 @@
   (self:open)
   (self.repaintBehavior:onChangeRepaint self)
   (values))
-(java_overload HighScoresCanvas "updateCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Command")))))
+(do
+  (java_overload HighScoresCanvas "updateCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Command"))))))
 (fn HighScoresCanvas.getGameInfo [self]
   self.gameInfo)
 (java_overload HighScoresCanvas "getGameInfo" 0)
@@ -397,8 +402,9 @@
   (set self.paintable paintable)
   (self.repaintBehavior:onChangeRepaint self)
   (values))
-(java_overload HighScoresCanvas "setPaintable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Paintable")))))
+(do
+  (java_overload HighScoresCanvas "setPaintable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Paintable"))))))
 (set HighScoresCanvas.NAME "HighScoresCanvas")
 HighScoresCanvas
 

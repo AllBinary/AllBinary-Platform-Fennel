@@ -57,8 +57,9 @@
 (set AdminConfigurationRequestHelperFactory.className "AdminConfigurationRequestHelperFactory")
 (set AdminConfigurationRequestHelperFactory.javaClassName "admin.taghelpers.AdminConfigurationRequestHelperFactory")
 (set AdminConfigurationRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set AdminConfigurationRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set AdminConfigurationRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn AdminConfigurationRequestHelperFactory._jinit [self]
   self)
 (fn AdminConfigurationRequestHelperFactory.new [...]

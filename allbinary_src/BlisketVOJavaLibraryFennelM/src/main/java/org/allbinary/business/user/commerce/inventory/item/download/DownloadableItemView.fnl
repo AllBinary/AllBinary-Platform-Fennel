@@ -66,8 +66,9 @@
 (set DownloadableItemView.className "DownloadableItemView")
 (set DownloadableItemView.javaClassName "org.allbinary.business.user.commerce.inventory.item.download.DownloadableItemView")
 (set DownloadableItemView.java_implements " DomNodeInterface ")
-(set DownloadableItemView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set DownloadableItemView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn DownloadableItemView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

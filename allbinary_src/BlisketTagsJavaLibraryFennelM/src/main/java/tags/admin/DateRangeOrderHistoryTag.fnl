@@ -265,8 +265,9 @@
   self)
 (fn DateRangeOrderHistoryTag.setStatus [self value]
   (set self.status value))
-(java_overload DateRangeOrderHistoryTag "setStatus" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload DateRangeOrderHistoryTag "setStatus" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn DateRangeOrderHistoryTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAG"))

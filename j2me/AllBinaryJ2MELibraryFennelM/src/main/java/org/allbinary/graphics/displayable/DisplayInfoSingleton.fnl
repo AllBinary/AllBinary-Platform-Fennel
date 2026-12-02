@@ -335,8 +335,9 @@
 (fn DisplayInfoSingleton.toString [self]
   (var stringBuffer (StringMaker.new))
   (self:toStringAppend stringBuffer))
-(set DisplayInfoSingleton.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set DisplayInfoSingleton.__tostring (fn [self]
+      (self:toString))))
 (fn DisplayInfoSingleton.toStringAppend [self stringBuffer]
   (stringBuffer:append self.DISPLAY_INFO)
   (stringBuffer:append self.FULL)

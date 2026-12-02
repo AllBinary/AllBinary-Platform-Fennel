@@ -210,15 +210,17 @@
   (var gameInputInterface layerInterface)
   (gameInputInterface:processInput allBinaryLayerManager)
   (values))
-(java_overload OptimizedGameInputLayerProcessorForCollidableLayer "processAt" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "number"))))
+(do
+  (java_overload OptimizedGameInputLayerProcessorForCollidableLayer "processAt" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "number")))))
 (fn OptimizedGameInputLayerProcessorForCollidableLayer.isProcessorLayer [self layerInterface]
   (if (layerInterface:implmentsGameInputInterface)
     (do
       true)
     (do
       false)))
-(java_overload OptimizedGameInputLayerProcessorForCollidableLayer "isProcessorLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload OptimizedGameInputLayerProcessorForCollidableLayer "isProcessorLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 OptimizedGameInputLayerProcessorForCollidableLayer
 

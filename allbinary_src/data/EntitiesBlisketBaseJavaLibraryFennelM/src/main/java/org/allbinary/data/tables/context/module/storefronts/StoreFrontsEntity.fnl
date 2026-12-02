@@ -237,8 +237,9 @@
 (set StoreFrontsEntity.javaClassName "org.allbinary.data.tables.context.module.storefronts.StoreFrontsEntity")
 (setmetatable StoreFrontsEntity {"__index" AbSqlBean})
 (set StoreFrontsEntity.java_implements " StoreFrontsEntityInterface ")
-(set StoreFrontsEntity.java_interfaces (fn []
-      [StoreFrontsEntityInterface]))
+(do
+  (set StoreFrontsEntity.java_interfaces (fn []
+      [StoreFrontsEntityInterface])))
 (fn StoreFrontsEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "storefronts"))
@@ -266,8 +267,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload StoreFrontsEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload StoreFrontsEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn StoreFrontsEntity.delete [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "deleteWhere" 2) self (. (StoreFrontData.getInstance) "NAME") value)
@@ -283,8 +285,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload StoreFrontsEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StoreFrontsEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StoreFrontsEntity.getStoreFrontInterface [self name]
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
   (keysAndValues:put (. (StoreFrontData.getInstance) "NAME") name)
@@ -294,8 +297,9 @@
       (StoreFront.new storeHashMap))
     (do
       (StoreFront.new))))
-(java_overload StoreFrontsEntity "getStoreFrontInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StoreFrontsEntity "getStoreFrontInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StoreFrontsEntity.getStoreFrontNames [self]
   (var storeFrontNames ((java_super AbSqlBean "getColumn" 1) self (. (StoreFrontData.getInstance) "NAME")))
   storeFrontNames)
@@ -303,8 +307,9 @@
 (fn StoreFrontsEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self (. (StoreFrontData.getInstance) "NAME") (updatedValues:get (. (StoreFrontData.getInstance) "NAME")) updatedValues)
   (values))
-(java_overload StoreFrontsEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload StoreFrontsEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn StoreFrontsEntity.createTableStatement [self]
   (var storeFrontData (StoreFrontData.getInstance))
   (var stringBuffer (StringMaker.new))

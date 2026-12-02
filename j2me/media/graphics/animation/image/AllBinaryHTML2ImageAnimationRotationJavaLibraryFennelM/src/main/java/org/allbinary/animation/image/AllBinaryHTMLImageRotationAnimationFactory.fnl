@@ -227,8 +227,9 @@
   (set self.animationFactoryInitializationVisitor.dy dy)
   (set self.animationFactoryInitializationVisitor.originalDx dx)
   (set self.animationFactoryInitializationVisitor.originalDy dy))
-(java_overload AllBinaryHTMLImageRotationAnimationFactory "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinaryHTMLImageRotationAnimationFactory "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinaryHTMLImageRotationAnimationFactory.getInstance [self instanceId]
   (var scaledImage (self.animationFactoryImageScaleUtil:createImage (self:getImage) self.animationFactoryInitializationVisitor.width self.animationFactoryInitializationVisitor.height self.scaleProperties.scaleWidth self.scaleProperties.scaleHeight))
   (var copyOfScaledImage (: (ImageCopyUtil.getInstance) "createImage" scaledImage))
@@ -238,8 +239,9 @@
       (AllBinaryAdjustedHTMLImageRotationAnimation.new scaledImage copyOfScaledImage (AngleInfo.getInstance (self:getAngleIncrement)) (. (AngleFactory.getInstance) "TOTAL_ANGLE") self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (AllBinaryHTMLImageRotationAnimation.new scaledImage copyOfScaledImage (AngleInfo.getInstance self.angleIncrement) (. (AngleFactory.getInstance) "TOTAL_ANGLE") (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload AllBinaryHTMLImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryHTMLImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryHTMLImageRotationAnimationFactory.getAngleIncrement [self]
   self.angleIncrement)
 (java_overload AllBinaryHTMLImageRotationAnimationFactory "getAngleIncrement" 0)

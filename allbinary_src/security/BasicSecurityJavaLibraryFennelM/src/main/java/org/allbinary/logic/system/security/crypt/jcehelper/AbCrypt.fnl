@@ -66,8 +66,9 @@
 (set AbCrypt.className "AbCrypt")
 (set AbCrypt.javaClassName "org.allbinary.logic.system.security.crypt.jcehelper.AbCrypt")
 (set AbCrypt.java_implements " CryptInterface ")
-(set AbCrypt.java_interfaces (fn []
-      [CryptInterface]))
+(do
+  (set AbCrypt.java_interfaces (fn []
+      [CryptInterface])))
 (fn AbCrypt._init_fields [self]
   (set self.tsUtil (TsUtil.getInstance))
   (set self.secretComposite BaseSecretComposite.NULL_SECRET_COMPOSITE)

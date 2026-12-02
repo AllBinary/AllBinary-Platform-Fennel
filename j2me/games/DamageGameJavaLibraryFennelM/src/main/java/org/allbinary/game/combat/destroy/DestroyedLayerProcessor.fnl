@@ -234,8 +234,9 @@
         (var commonStrings (CommonStrings.getInstance)))))
   (list_jf:clear)
   (values))
-(java_overload DestroyedLayerProcessor "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload DestroyedLayerProcessor "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (set DestroyedLayerProcessor.DESTROYED_LAYER_PROCESSOR BasicLayerProcessor.NULL_LAYER_PROCESSOR)
 DestroyedLayerProcessor
 

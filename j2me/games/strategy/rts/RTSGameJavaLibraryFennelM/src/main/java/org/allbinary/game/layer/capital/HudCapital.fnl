@@ -241,8 +241,9 @@
   ((java_super Capital "removeMoney" 1) self points)
   (self.capitalGraphic:reduce points)
   (values))
-(java_overload HudCapital "removeMoney" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload HudCapital "removeMoney" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn HudCapital.getTotalMoney [self]
   (self.capitalGraphic:get))
 (java_overload HudCapital "getTotalMoney" 0)
@@ -250,7 +251,8 @@
   ((java_super Capital "addMoney" 1) self points)
   (self.capitalGraphic:add points)
   (values))
-(java_overload HudCapital "addMoney" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload HudCapital "addMoney" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 HudCapital
 

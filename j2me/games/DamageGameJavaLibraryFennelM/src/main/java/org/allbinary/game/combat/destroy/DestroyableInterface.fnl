@@ -53,8 +53,9 @@
 (set DestroyableInterface.className "DestroyableInterface")
 (set DestroyableInterface.javaClassName "org.allbinary.game.combat.destroy.DestroyableInterface")
 (setmetatable DestroyableInterface {"__index" NamedInterface})
-(set DestroyableInterface.java_interfaces (fn []
-      [NamedInterface]))
+(do
+  (set DestroyableInterface.java_interfaces (fn []
+      [NamedInterface])))
 (fn DestroyableInterface.isDestroyed [self]
   (error "abstract method isDestroyed")
   (values))

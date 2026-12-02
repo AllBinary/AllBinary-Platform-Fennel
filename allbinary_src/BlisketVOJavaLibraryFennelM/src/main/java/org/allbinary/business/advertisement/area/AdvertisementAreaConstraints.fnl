@@ -148,8 +148,9 @@
 (set AdvertisementAreaConstraints.className "AdvertisementAreaConstraints")
 (set AdvertisementAreaConstraints.javaClassName "org.allbinary.business.advertisement.area.AdvertisementAreaConstraints")
 (set AdvertisementAreaConstraints.java_implements " AdvertisementAreaConstraintsInterface ")
-(set AdvertisementAreaConstraints.java_interfaces (fn []
-      [AdvertisementAreaConstraintsInterface]))
+(do
+  (set AdvertisementAreaConstraints.java_interfaces (fn []
+      [AdvertisementAreaConstraintsInterface])))
 (fn AdvertisementAreaConstraints._init_fields [self]
   (if (= self.displayInBrowserContraintsInterface nil)
     (do

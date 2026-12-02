@@ -55,8 +55,9 @@
 (set PaymentTransactionInterface.className "PaymentTransactionInterface")
 (set PaymentTransactionInterface.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.transaction.PaymentTransactionInterface")
 (setmetatable PaymentTransactionInterface {"__index" TableMappingInterface})
-(set PaymentTransactionInterface.java_interfaces (fn []
-      [TableMappingInterface DomNodeInterface]))
+(do
+  (set PaymentTransactionInterface.java_interfaces (fn []
+      [TableMappingInterface DomNodeInterface])))
 (fn PaymentTransactionInterface.getOrderHistory [self]
   (error "abstract method getOrderHistory")
   (values))

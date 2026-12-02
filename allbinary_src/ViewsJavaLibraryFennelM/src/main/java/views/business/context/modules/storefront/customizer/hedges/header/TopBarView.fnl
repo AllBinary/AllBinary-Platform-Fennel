@@ -232,8 +232,9 @@
 (set TopBarView.javaClassName "views.business.context.modules.storefront.customizer.hedges.header.TopBarView")
 (setmetatable TopBarView {"__index" HttpStoreComponentView})
 (set TopBarView.java_implements " DomNodeInterface ")
-(set TopBarView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set TopBarView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn TopBarView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.heading nil)
@@ -269,8 +270,9 @@
     (do
       try_value)
     (values)))
-(java_overload TopBarView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TopBarView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn TopBarView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:addDomNodeInterfaces)

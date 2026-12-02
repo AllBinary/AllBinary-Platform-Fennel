@@ -142,8 +142,9 @@
 (set PathFindingNodeCostInfoFactoryInterface.className "PathFindingNodeCostInfoFactoryInterface")
 (set PathFindingNodeCostInfoFactoryInterface.javaClassName "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactoryInterface")
 (setmetatable PathFindingNodeCostInfoFactoryInterface {"__index" PathFindingNodeCostInfoFactoryBaseInterface})
-(set PathFindingNodeCostInfoFactoryInterface.java_interfaces (fn []
-      [PathFindingNodeCostInfoFactoryBaseInterface]))
+(do
+  (set PathFindingNodeCostInfoFactoryInterface.java_interfaces (fn []
+      [PathFindingNodeCostInfoFactoryBaseInterface])))
 (fn PathFindingNodeCostInfoFactoryInterface.getInstance_j4 [self comingFromGeographicMapCellPosition geographicMapCellPosition costFromStart costToEnd]
   (error "abstract method getInstance")
   (values))

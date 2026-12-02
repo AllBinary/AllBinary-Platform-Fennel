@@ -56,8 +56,9 @@
 (set FallingPickupLayerFactory.className "FallingPickupLayerFactory")
 (set FallingPickupLayerFactory.javaClassName "org.allbinary.game.ag.layer.pickup.FallingPickupLayerFactory")
 (set FallingPickupLayerFactory.java_implements " AllBinaryLayerFactoryInterface ")
-(set FallingPickupLayerFactory.java_interfaces (fn []
-      [AllBinaryLayerFactoryInterface]))
+(do
+  (set FallingPickupLayerFactory.java_interfaces (fn []
+      [AllBinaryLayerFactoryInterface])))
 (fn FallingPickupLayerFactory._jinit [self]
   self)
 (fn FallingPickupLayerFactory.new []

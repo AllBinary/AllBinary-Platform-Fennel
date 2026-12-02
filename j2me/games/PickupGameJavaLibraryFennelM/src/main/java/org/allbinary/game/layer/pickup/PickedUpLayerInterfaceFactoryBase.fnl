@@ -77,8 +77,9 @@
 (set PickedUpLayerInterfaceFactoryBase.className "PickedUpLayerInterfaceFactoryBase")
 (set PickedUpLayerInterfaceFactoryBase.javaClassName "org.allbinary.game.layer.pickup.PickedUpLayerInterfaceFactoryBase")
 (set PickedUpLayerInterfaceFactoryBase.java_implements " PickedUpLayerInterfaceFactoryInterface ")
-(set PickedUpLayerInterfaceFactoryBase.java_interfaces (fn []
-      [PickedUpLayerInterfaceFactoryInterface]))
+(do
+  (set PickedUpLayerInterfaceFactoryBase.java_interfaces (fn []
+      [PickedUpLayerInterfaceFactoryInterface])))
 (fn PickedUpLayerInterfaceFactoryBase._jinit [self]
   self)
 (fn PickedUpLayerInterfaceFactoryBase.new []

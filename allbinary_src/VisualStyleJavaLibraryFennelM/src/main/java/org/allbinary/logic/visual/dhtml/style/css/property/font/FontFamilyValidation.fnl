@@ -203,8 +203,9 @@
 (set FontFamilyValidation.javaClassName "org.allbinary.logic.visual.dhtml.style.css.property.font.FontFamilyValidation")
 (setmetatable FontFamilyValidation {"__index" FontFamilyView})
 (set FontFamilyValidation.java_implements " ValidationInterface ")
-(set FontFamilyValidation.java_interfaces (fn []
-      [ValidationInterface]))
+(do
+  (set FontFamilyValidation.java_interfaces (fn []
+      [ValidationInterface])))
 (fn FontFamilyValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn FontFamilyValidation._jinit [self ...]
@@ -283,7 +284,8 @@
 (java_overload FontFamilyValidation "toValidationInfoDoc" 0)
 (fn FontFamilyValidation.toValidationInfoNode [self document]
   nil)
-(java_overload FontFamilyValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload FontFamilyValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 FontFamilyValidation
 

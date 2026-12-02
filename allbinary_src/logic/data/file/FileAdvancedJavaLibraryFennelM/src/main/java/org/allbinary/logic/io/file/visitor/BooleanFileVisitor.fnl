@@ -12,9 +12,6 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.logic.io.file.visitor
-(var jf_ret_1 false)
-(var jf_val_1 nil)
-(var jf_pack_1 nil)
 (var BooleanFileVisitor {})
 (tset package.loaded "org.allbinary.logic.io.file.visitor.BooleanFileVisitor" BooleanFileVisitor)
 (require "java.lang.String")
@@ -147,8 +144,9 @@
 (set BooleanFileVisitor.className "BooleanFileVisitor")
 (set BooleanFileVisitor.javaClassName "org.allbinary.logic.io.file.visitor.BooleanFileVisitor")
 (set BooleanFileVisitor.java_implements " VisitorInterface ")
-(set BooleanFileVisitor.java_interfaces (fn []
-      [VisitorInterface]))
+(do
+  (set BooleanFileVisitor.java_interfaces (fn []
+      [VisitorInterface])))
 (fn BooleanFileVisitor._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (if (= self.filterStringBasicArrayList nil)
@@ -166,17 +164,17 @@
 (fn BooleanFileVisitor.visit_j1_1 [self anyType]
   (self:visit anyType))
 (fn BooleanFileVisitor.visit_j1_2 [self file]
-  (var jf_ret_19 false)
-  (var jf_val_19 nil)
+  (var jf_ret_20 false)
+  (var jf_val_20 nil)
   (var list_jf (self:getFilterStringBasicArrayList))
   (var size (list_jf:size))
   (var nextFileFilterString nil)
-  (for [index 0 (- size 1) &until jf_ret_19]
+  (for [index 0 (- size 1) &until jf_ret_20]
     (set nextFileFilterString (list_jf:get index))
     (if (self:visit file nextFileFilterString)
       (do
-        (set jf_ret_19 true) (set jf_val_19 true))))
-  (if jf_ret_19 jf_val_19
+        (set jf_ret_20 true) (set jf_val_20 true))))
+  (if jf_ret_20 jf_val_20
     (do
     false)))
 (fn BooleanFileVisitor.getFilterStringBasicArrayList [self]

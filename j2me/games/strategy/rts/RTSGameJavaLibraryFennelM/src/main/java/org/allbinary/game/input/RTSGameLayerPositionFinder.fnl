@@ -56,8 +56,9 @@
 (set RTSGameLayerPositionFinder.className "RTSGameLayerPositionFinder")
 (set RTSGameLayerPositionFinder.javaClassName "org.allbinary.game.input.RTSGameLayerPositionFinder")
 (set RTSGameLayerPositionFinder.java_implements " LayerPositionFinderInterface ")
-(set RTSGameLayerPositionFinder.java_interfaces (fn []
-      [LayerPositionFinderInterface]))
+(do
+  (set RTSGameLayerPositionFinder.java_interfaces (fn []
+      [LayerPositionFinderInterface])))
 (fn RTSGameLayerPositionFinder.getInstance []
   RTSGameLayerPositionFinder.instance_f)
 (fn RTSGameLayerPositionFinder._jinit [self]

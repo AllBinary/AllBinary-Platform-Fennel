@@ -232,8 +232,9 @@
 (set RotationSpriteImageJPanel.javaClassName "org.allbinary.image.gui.RotationSpriteImageJPanel")
 (setmetatable RotationSpriteImageJPanel {"__index" JPanel})
 (set RotationSpriteImageJPanel.java_implements " ImageProcessorInputCompositeInterface ")
-(set RotationSpriteImageJPanel.java_interfaces (fn []
-      [ImageProcessorInputCompositeInterface]))
+(do
+  (set RotationSpriteImageJPanel.java_interfaces (fn []
+      [ImageProcessorInputCompositeInterface])))
 (fn RotationSpriteImageJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -387,17 +388,20 @@
 (fn RotationSpriteImageJPanel.generateJButtonActionPerformed [self evt]
   (self:process)
   (values))
-(java_overload RotationSpriteImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload RotationSpriteImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn RotationSpriteImageJPanel.totalAngleJComboBoxActionPerformed [self evt] nil)
-(java_overload RotationSpriteImageJPanel "totalAngleJComboBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload RotationSpriteImageJPanel "totalAngleJComboBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn RotationSpriteImageJPanel.getImageProcessorInput [self]
   self.imageProcessorInput)
 (java_overload RotationSpriteImageJPanel "getImageProcessorInput" 0)
 (fn RotationSpriteImageJPanel.setImageProcessorInput [self imageProcessorInput]
   (set self.imageProcessorInput imageProcessorInput))
-(java_overload RotationSpriteImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload RotationSpriteImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 RotationSpriteImageJPanel
 

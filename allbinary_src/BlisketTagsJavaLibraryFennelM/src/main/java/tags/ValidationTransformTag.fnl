@@ -254,12 +254,14 @@
   (set self.xslFile value)
   (self:setTemplateFile self.xslFile)
   (values))
-(java_overload ValidationTransformTag "setXsl" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload ValidationTransformTag "setXsl" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn ValidationTransformTag.setLogic [self logic]
   (set self.logic logic))
-(java_overload ValidationTransformTag "setLogic" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload ValidationTransformTag "setLogic" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn ValidationTransformTag.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var helperClass (getmetatable (self:getHelper)))

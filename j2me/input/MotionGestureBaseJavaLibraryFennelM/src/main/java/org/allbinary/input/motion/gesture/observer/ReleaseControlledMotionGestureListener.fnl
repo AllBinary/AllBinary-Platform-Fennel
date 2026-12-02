@@ -65,8 +65,9 @@
 (set ReleaseControlledMotionGestureListener.className "ReleaseControlledMotionGestureListener")
 (set ReleaseControlledMotionGestureListener.javaClassName "org.allbinary.input.motion.gesture.observer.ReleaseControlledMotionGestureListener")
 (set ReleaseControlledMotionGestureListener.java_implements " MotionGestureEventListener ")
-(set ReleaseControlledMotionGestureListener.java_interfaces (fn []
-      [MotionGestureEventListener]))
+(do
+  (set ReleaseControlledMotionGestureListener.java_interfaces (fn []
+      [MotionGestureEventListener])))
 (fn ReleaseControlledMotionGestureListener._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

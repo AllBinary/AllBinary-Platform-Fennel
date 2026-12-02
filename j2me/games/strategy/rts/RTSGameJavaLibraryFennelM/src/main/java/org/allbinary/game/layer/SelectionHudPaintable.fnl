@@ -210,8 +210,9 @@
 (set SelectionHudPaintable.javaClassName "org.allbinary.game.layer.SelectionHudPaintable")
 (setmetatable SelectionHudPaintable {"__index" InitUpdatePaintable})
 (set SelectionHudPaintable.java_implements " UpdateMyFontInterface ")
-(set SelectionHudPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set SelectionHudPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn SelectionHudPaintable._init_fields [self]
   (set self.y (+ (. (CommonButtons.getInstance) "STANDARD_BUTTON_SIZE") 17))
   (if (= self.primitiveLongUtil nil)
@@ -256,8 +257,9 @@
   (var font (graphics:getFont))
   (self:setHeight (+ commonButtons.STANDARD_BUTTON_SIZE (font:getHeight)))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload SelectionHudPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload SelectionHudPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn SelectionHudPaintable.update [self]
   (var commonButtons (CommonButtons.getInstance))
   (var touchButtonLocationHelper (TouchButtonLocationHelper.new))
@@ -277,15 +279,17 @@
 (java_overload SelectionHudPaintable "getPrimitiveLongUtil" 0)
 (fn SelectionHudPaintable.setAnimationInterface [self animationInterface]
   (set self.animationInterface animationInterface))
-(java_overload SelectionHudPaintable "setAnimationInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Animation")))))
+(do
+  (java_overload SelectionHudPaintable "setAnimationInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Animation"))))))
 (fn SelectionHudPaintable.getAnimationInterface [self]
   self.animationInterface)
 (java_overload SelectionHudPaintable "getAnimationInterface" 0)
 (fn SelectionHudPaintable.setName [self name]
   (set self.name_f name))
-(java_overload SelectionHudPaintable "setName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload SelectionHudPaintable "setName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn SelectionHudPaintable.getName [self]
   self.name_f)
 (java_overload SelectionHudPaintable "getName" 0)
@@ -293,15 +297,17 @@
   (set self.basicColor basicColor)
   (self:setColor ((. (require "allbinary_java") "number_value") basicColor "intValue"))
   (values))
-(java_overload SelectionHudPaintable "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload SelectionHudPaintable "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn SelectionHudPaintable.getBasicColorP [self]
   self.basicColor)
 (java_overload SelectionHudPaintable "getBasicColorP" 0)
 (fn SelectionHudPaintable.setColor [self color]
   (set self.color color))
-(java_overload SelectionHudPaintable "setColor" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload SelectionHudPaintable "setColor" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn SelectionHudPaintable.getColor [self]
   self.color)
 (java_overload SelectionHudPaintable "getColor" 0)
@@ -310,8 +316,9 @@
 (java_overload SelectionHudPaintable "getWidth" 0)
 (fn SelectionHudPaintable.setHeight [self height]
   (set self.height height))
-(java_overload SelectionHudPaintable "setHeight" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload SelectionHudPaintable "setHeight" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn SelectionHudPaintable.getHeight [self]
   self.height)
 (java_overload SelectionHudPaintable "getHeight" 0)
@@ -325,7 +332,8 @@
   (graphics:setColor (self:getColor))
   (graphics:drawString (self:getName) self.textX self.y 0)
   (values))
-(java_overload SelectionHudPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload SelectionHudPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 SelectionHudPaintable
 

@@ -213,8 +213,9 @@
     (do
       (set AllBinaryVibration.VIBRATION (AllBinaryVibration.new)))))
 (fn AllBinaryVibration.vibrate [self duration type volume] nil)
-(java_overload AllBinaryVibration "vibrate" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryVibration "vibrate" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (set AllBinaryVibration.VIBRATION AllBinaryNoVibration.NO_VIBRATION)
 AllBinaryVibration
 

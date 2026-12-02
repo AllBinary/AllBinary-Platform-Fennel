@@ -157,8 +157,9 @@
 (set Cpu.className "Cpu")
 (set Cpu.javaClassName "org.allbinary.logic.system.hardware.components.linux.Cpu")
 (set Cpu.java_implements " CpuInterface HardwareComponentInterface ")
-(set Cpu.java_interfaces (fn []
-      [CpuInterface HardwareComponentInterface]))
+(do
+  (set Cpu.java_interfaces (fn []
+      [CpuInterface HardwareComponentInterface])))
 (fn Cpu._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -330,7 +331,8 @@
   (stringMaker:append commonSeps.NEW_LINE)
   (: (: (stringMaker:append (tostring CpuInfo.CACHESIZE)) "append" commonLabels.COLON_SEP) "append" (self:getCacheSize))
   (tostring stringMaker))
-(set Cpu.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Cpu.__tostring (fn [self]
+      (self:toString))))
 Cpu
 

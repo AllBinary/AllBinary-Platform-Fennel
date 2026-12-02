@@ -215,8 +215,9 @@
   (if (not (or (or (= "\\" "") (= (string.sub self.path (- (length "\\"))) "\\")) (or (= "/" "") (= (string.sub self.path (- (length "/"))) "/"))))
     (do
       (set self.path (.. ((. (require "allbinary_java") "to_string") self.path) ((. (require "allbinary_java") "to_string") "\\"))))))
-(java_overload AppUrlGlobals "setWebappPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AppUrlGlobals "setWebappPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AppUrlGlobals.getTestHtmlPath [self]
   (. (StringUtil.getInstance) "EMPTY_STRING"))
 (java_overload AppUrlGlobals "getTestHtmlPath" 0)

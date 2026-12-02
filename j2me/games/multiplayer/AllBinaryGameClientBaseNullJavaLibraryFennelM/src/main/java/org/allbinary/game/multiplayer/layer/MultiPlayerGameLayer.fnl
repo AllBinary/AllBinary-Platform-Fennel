@@ -202,8 +202,9 @@
 (set MultiPlayerGameLayer.javaClassName "org.allbinary.game.multiplayer.layer.MultiPlayerGameLayer")
 (setmetatable MultiPlayerGameLayer {"__index" CollidableDestroyableDamageableLayer})
 (set MultiPlayerGameLayer.java_implements " MultiPlayerGameLayerInterface ")
-(set MultiPlayerGameLayer.java_interfaces (fn []
-      [MultiPlayerGameLayerInterface]))
+(do
+  (set MultiPlayerGameLayer.java_interfaces (fn []
+      [MultiPlayerGameLayerInterface])))
 (fn MultiPlayerGameLayer._jinit [self remoteInfo groupInterface name layerInfo viewPosition]
   (java_super_init CollidableDestroyableDamageableLayer self groupInterface name layerInfo viewPosition)
   self)
@@ -215,11 +216,13 @@
   MultiplayerBehavior.NULL_MULTIPLAYER_BEHAVIOR)
 (java_overload MultiPlayerGameLayer "getMultiplayerBehavior" 0)
 (fn MultiPlayerGameLayer.setPingInfo [self show] nil)
-(java_overload MultiPlayerGameLayer "setPingInfo" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload MultiPlayerGameLayer "setPingInfo" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn MultiPlayerGameLayer.setFiring [self firing] nil)
-(java_overload MultiPlayerGameLayer "setFiring" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload MultiPlayerGameLayer "setFiring" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn MultiPlayerGameLayer.getFiring [self]
   0)
 (java_overload MultiPlayerGameLayer "getFiring" 0)

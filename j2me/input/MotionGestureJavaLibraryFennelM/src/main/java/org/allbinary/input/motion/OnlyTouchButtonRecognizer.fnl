@@ -214,8 +214,9 @@
   (if (self.touchButtonRecognizer:pressTouchButtonInput x y deviceId)
     (do
       (set self.touchButtonProcessing true))))
-(java_overload OnlyTouchButtonRecognizer "processStartMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload OnlyTouchButtonRecognizer "processStartMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn OnlyTouchButtonRecognizer.processEndMotionEvent [self x y deviceId modifiers]
   (if self.touchButtonProcessing
     (do
@@ -224,13 +225,15 @@
     (do
       (values))
     (values)))
-(java_overload OnlyTouchButtonRecognizer "processEndMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload OnlyTouchButtonRecognizer "processEndMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn OnlyTouchButtonRecognizer.processDraggedMotionEvent [self x y deviceId modifiers]
   (if self.touchButtonProcessing
     (do
       (self.touchButtonRecognizer:pressTouchButtonInput x y deviceId))))
-(java_overload OnlyTouchButtonRecognizer "processDraggedMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload OnlyTouchButtonRecognizer "processDraggedMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 OnlyTouchButtonRecognizer
 

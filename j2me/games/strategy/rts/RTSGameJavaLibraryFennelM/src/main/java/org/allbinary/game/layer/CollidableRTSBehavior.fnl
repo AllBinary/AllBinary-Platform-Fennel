@@ -247,8 +247,9 @@
           false)
         (do
           true)))))
-(java_overload CollidableRTSBehavior "isCollision" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableRTSBehavior "isCollision" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableRTSBehavior.collide [self ownerLayer collidableInterfaceCompositeInterface]
   (var collisionTypeFactory (CollisionTypeFactory.getInstance))
   (var collisionType (: (collidableInterfaceCompositeInterface:getCollidableInferface) "getCollisionTypeWith" ownerLayer))
@@ -258,10 +259,12 @@
       ((java_super CollidableDestroyableDamageableBehavior "collide" 2) self ownerLayer collidableInterfaceCompositeInterface))
     (do
       (self:collideNone ownerLayer collidableInterfaceCompositeInterface))))
-(java_overload CollidableRTSBehavior "collide" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableRTSBehavior "collide" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableRTSBehavior.collideNone [self ownerLayer collidableInterface] nil)
-(java_overload CollidableRTSBehavior "collideNone" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableRTSBehavior "collideNone" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 CollidableRTSBehavior
 

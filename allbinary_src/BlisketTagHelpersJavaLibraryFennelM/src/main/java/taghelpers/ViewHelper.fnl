@@ -86,8 +86,9 @@
 (set ViewHelper.className "ViewHelper")
 (set ViewHelper.javaClassName "taghelpers.ViewHelper")
 (set ViewHelper.java_implements " TransformInterface ")
-(set ViewHelper.java_interfaces (fn []
-      [TransformInterface]))
+(do
+  (set ViewHelper.java_interfaces (fn []
+      [TransformInterface])))
 (fn ViewHelper._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

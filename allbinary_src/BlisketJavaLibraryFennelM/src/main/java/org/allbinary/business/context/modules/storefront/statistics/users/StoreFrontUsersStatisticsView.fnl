@@ -59,8 +59,9 @@
 (set StoreFrontUsersStatisticsView.className "StoreFrontUsersStatisticsView")
 (set StoreFrontUsersStatisticsView.javaClassName "org.allbinary.business.context.modules.storefront.statistics.users.StoreFrontUsersStatisticsView")
 (set StoreFrontUsersStatisticsView.java_implements " DomNodeInterface ")
-(set StoreFrontUsersStatisticsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StoreFrontUsersStatisticsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StoreFrontUsersStatisticsView._init_fields [self]
   (if (= self.storeFrontUsersStatisticsInterface nil)
     (do

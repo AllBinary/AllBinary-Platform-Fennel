@@ -54,8 +54,9 @@
 (set VirtualKeyboardEventListenerInterface.className "VirtualKeyboardEventListenerInterface")
 (set VirtualKeyboardEventListenerInterface.javaClassName "org.allbinary.input.event.VirtualKeyboardEventListenerInterface")
 (setmetatable VirtualKeyboardEventListenerInterface {"__index" EventListenerInterface})
-(set VirtualKeyboardEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set VirtualKeyboardEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn VirtualKeyboardEventListenerInterface.onVirtualKeyboardEvent [self virtualKeyboardEvent]
   (error "abstract method onVirtualKeyboardEvent")
   (values))

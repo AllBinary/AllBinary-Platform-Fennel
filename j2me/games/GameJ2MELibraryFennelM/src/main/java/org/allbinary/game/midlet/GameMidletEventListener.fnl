@@ -54,8 +54,9 @@
 (set GameMidletEventListener.className "GameMidletEventListener")
 (set GameMidletEventListener.javaClassName "org.allbinary.game.midlet.GameMidletEventListener")
 (setmetatable GameMidletEventListener {"__index" EventListenerInterface})
-(set GameMidletEventListener.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set GameMidletEventListener.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn GameMidletEventListener.onGameEnd [self eventObject]
   (error "abstract method onGameEnd")
   (values))

@@ -154,8 +154,9 @@
 (set TransformHttpRequestDocument.className "TransformHttpRequestDocument")
 (set TransformHttpRequestDocument.javaClassName "org.allbinary.logic.visual.transform.data.TransformHttpRequestDocument")
 (set TransformHttpRequestDocument.java_implements " TransformDocumentInterface ")
-(set TransformHttpRequestDocument.java_interfaces (fn []
-      [TransformDocumentInterface]))
+(do
+  (set TransformHttpRequestDocument.java_interfaces (fn []
+      [TransformDocumentInterface])))
 (fn TransformHttpRequestDocument._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

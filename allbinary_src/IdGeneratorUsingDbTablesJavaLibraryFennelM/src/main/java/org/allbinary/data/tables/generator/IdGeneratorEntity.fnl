@@ -253,8 +253,9 @@
 (set IdGeneratorEntity.javaClassName "org.allbinary.data.tables.generator.IdGeneratorEntity")
 (setmetatable IdGeneratorEntity {"__index" AbSqlBean})
 (set IdGeneratorEntity.java_implements " IdGeneratorEntityInterface ")
-(set IdGeneratorEntity.java_interfaces (fn []
-      [IdGeneratorEntityInterface]))
+(do
+  (set IdGeneratorEntity.java_interfaces (fn []
+      [IdGeneratorEntityInterface])))
 (fn IdGeneratorEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "idgenerator")
@@ -282,8 +283,9 @@
       (error ((. (require "java.lang.Exception") "new") "results do not match") 0)))
   (var value (hashMap:get self.VALUE))
   (math.tointeger (tonumber value)))
-(java_overload IdGeneratorEntity "get" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload IdGeneratorEntity "get" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn IdGeneratorEntity.insert [self values_jf]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "insert" 1) self values_jf)
@@ -296,8 +298,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))
-(java_overload IdGeneratorEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload IdGeneratorEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn IdGeneratorEntity.delete [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "deleteWhere" 2) self self.NAME value)
@@ -310,8 +313,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))
-(java_overload IdGeneratorEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload IdGeneratorEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn IdGeneratorEntity.update_j2 [self name value]
   (var map (: (StdUtil.getInstance) "createHashMap"))
   (map:put self.NAME name)
@@ -349,7 +353,8 @@
 (fn IdGeneratorEntity.deleteWhere [self key value]
   ((java_super AbSqlBean "deleteWhere" 2) self key value)
   (values))
-(java_overload IdGeneratorEntity "deleteWhere" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload IdGeneratorEntity "deleteWhere" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 IdGeneratorEntity
 

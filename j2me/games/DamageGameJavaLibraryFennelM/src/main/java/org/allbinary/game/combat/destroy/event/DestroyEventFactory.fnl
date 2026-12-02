@@ -56,8 +56,9 @@
 (set DestroyEventFactory.className "DestroyEventFactory")
 (set DestroyEventFactory.javaClassName "org.allbinary.game.combat.destroy.event.DestroyEventFactory")
 (set DestroyEventFactory.java_implements " AllBinaryEventObjectFactoryInterface ")
-(set DestroyEventFactory.java_interfaces (fn []
-      [AllBinaryEventObjectFactoryInterface]))
+(do
+  (set DestroyEventFactory.java_interfaces (fn []
+      [AllBinaryEventObjectFactoryInterface])))
 (fn DestroyEventFactory._init_fields [self]
   (if (= self.combatGameCanvas nil)
     (do

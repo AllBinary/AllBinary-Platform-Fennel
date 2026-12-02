@@ -65,7 +65,8 @@
   self)
 (fn CanvasTreeLabel.toString [self]
   self.label)
-(set CanvasTreeLabel.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CanvasTreeLabel.__tostring (fn [self]
+      (self:toString))))
 CanvasTreeLabel
 

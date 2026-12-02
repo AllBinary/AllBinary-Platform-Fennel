@@ -53,8 +53,9 @@
 (set MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface.className "MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface")
 (set MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface.javaClassName "org.allbinary.media.graphics.geography.map.racetrack.MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface")
 (setmetatable MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface {"__index" RaceTrackGeographicMapInterfaceFactoryInterface})
-(set MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface.java_interfaces (fn []
-      [RaceTrackGeographicMapInterfaceFactoryInterface]))
+(do
+  (set MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface.java_interfaces (fn []
+      [RaceTrackGeographicMapInterfaceFactoryInterface])))
 (fn MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface.getFirstWaveWithTrack [self track]
   (error "abstract method getFirstWaveWithTrack")
   (values))

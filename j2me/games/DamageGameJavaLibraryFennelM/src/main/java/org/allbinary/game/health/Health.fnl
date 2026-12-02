@@ -58,8 +58,9 @@
 (set Health.className "Health")
 (set Health.javaClassName "org.allbinary.game.health.Health")
 (set Health.java_implements " HealthInterface ")
-(set Health.java_interfaces (fn []
-      [HealthInterface]))
+(do
+  (set Health.java_interfaces (fn []
+      [HealthInterface])))
 (fn Health._init_fields [self]
   (if (= self.health nil)
     (do
@@ -139,8 +140,9 @@
   (stringBuffer:append Health.MAX_HEALTH_LABEL)
   (stringBuffer:appendint self.maxHealth)
   (tostring stringBuffer))
-(set Health.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Health.__tostring (fn [self]
+      (self:toString))))
 (set Health.NULL_HEALTH (Health.new 0))
 (set Health.NAME "Health Resource")
 (set Health.HEALTH_LABEL "Health: ")

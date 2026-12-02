@@ -54,8 +54,9 @@
 (set Media.className "Media")
 (set Media.javaClassName "org.allbinary.logic.system.hardware.components.linux.Media")
 (set Media.java_implements " HardwareComponentInterface MediaInterface ")
-(set Media.java_interfaces (fn []
-      [HardwareComponentInterface MediaInterface]))
+(do
+  (set Media.java_interfaces (fn []
+      [HardwareComponentInterface MediaInterface])))
 (fn Media._init_fields [self]
   (if (= self.data nil)
     (do
@@ -72,7 +73,8 @@
   true)
 (fn Media.toString [self]
   self.data)
-(set Media.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Media.__tostring (fn [self]
+      (self:toString))))
 Media
 

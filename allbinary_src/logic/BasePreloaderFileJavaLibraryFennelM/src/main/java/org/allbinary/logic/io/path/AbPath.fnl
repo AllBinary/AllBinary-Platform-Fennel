@@ -171,8 +171,9 @@
   (stringBuffer:append (self:getPath))
   (stringBuffer:append self.nameP)
   (tostring stringBuffer))
-(set AbPath.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AbPath.__tostring (fn [self]
+      (self:toString))))
 (fn AbPath.toFileSystemString [self]
   (if (self:hasSchema)
     (do

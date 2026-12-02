@@ -59,8 +59,9 @@
 (set InputAutomationModuleServiceFactory.className "InputAutomationModuleServiceFactory")
 (set InputAutomationModuleServiceFactory.javaClassName "org.allbinary.input.automation.module.osgi.InputAutomationModuleServiceFactory")
 (set InputAutomationModuleServiceFactory.java_implements " ServiceFactory ")
-(set InputAutomationModuleServiceFactory.java_interfaces (fn []
-      [ServiceFactory]))
+(do
+  (set InputAutomationModuleServiceFactory.java_interfaces (fn []
+      [ServiceFactory])))
 (fn InputAutomationModuleServiceFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

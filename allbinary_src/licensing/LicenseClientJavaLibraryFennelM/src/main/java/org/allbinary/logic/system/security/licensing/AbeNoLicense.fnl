@@ -58,8 +58,9 @@
 (set AbeNoLicense.className "AbeNoLicense")
 (set AbeNoLicense.javaClassName "org.allbinary.logic.system.security.licensing.AbeNoLicense")
 (set AbeNoLicense.java_implements " AbeLicenseInterface ")
-(set AbeNoLicense.java_interfaces (fn []
-      [AbeLicenseInterface]))
+(do
+  (set AbeNoLicense.java_interfaces (fn []
+      [AbeLicenseInterface])))
 (fn AbeNoLicense._init_fields [self]
   (set self.serverVector (BasicArrayListD.new)))
 (fn AbeNoLicense._jinit [self]

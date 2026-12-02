@@ -281,8 +281,9 @@
       (: (. self.resourceInitializationArray (+ self.GAME_RESOURCES 1)) "init")))
   ((java_super BaseGameInitialization "resourceInitialization" 1) self level)
   (values))
-(java_overload CommonGameInitialization "init" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (or (= java_a2 nil) (java_is java_a2 "CommandListener"))) (= (type java_a3) "number"))))
+(do
+  (java_overload CommonGameInitialization "init" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (or (= java_a2 nil) (java_is java_a2 "CommandListener"))) (= (type java_a3) "number")))))
 (fn CommonGameInitialization.initGame [self]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))

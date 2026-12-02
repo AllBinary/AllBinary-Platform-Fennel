@@ -235,8 +235,9 @@
 (set NewGlobalsValidationView.javaClassName "views.business.context.modules.storefront.customizer.includes.globals.NewGlobalsValidationView")
 (setmetatable NewGlobalsValidationView {"__index" GlobalsView})
 (set NewGlobalsValidationView.java_implements " ValidationComponentInterface ")
-(set NewGlobalsValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set NewGlobalsValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn NewGlobalsValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn NewGlobalsValidationView._jinit [self transformInfoInterface]
@@ -298,8 +299,9 @@
 (java_overload NewGlobalsValidationView "toValidationInfoDoc" 0)
 (fn NewGlobalsValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload NewGlobalsValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload NewGlobalsValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn NewGlobalsValidationView.view [self]
   (: (ValidationOnlyTempUtil.getInstance) "view" self))
 (java_overload NewGlobalsValidationView "view" 0)

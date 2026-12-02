@@ -244,14 +244,16 @@
   (self.timeDelayHelper:setStartTimeTNT)
   (self:waitForATime image name self.timeDelayHelper)
   (values))
-(java_overload ImageWaitCompleteUtil "waitForImage" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload ImageWaitCompleteUtil "waitForImage" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn ImageWaitCompleteUtil.handleTimeout [self name]
   (if (self.timeDelayHelper:isTimeTNT)
     (do
       (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "isReady: Timeout Waiting or GameHtmlHasLoadedResourcesProcessor does not have this Image: ") ((. (require "allbinary_java") "to_string") name))) 0))))
-(java_overload ImageWaitCompleteUtil "handleTimeout" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload ImageWaitCompleteUtil "handleTimeout" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn ImageWaitCompleteUtil.waitForATime [self image name timeDelayHelper]
   (var playnImage image)
   (var playnCoreImage (playnImage:getImage))
@@ -262,8 +264,9 @@
   (if (not (pick-values 1 (image:isReady)))
     (do
       (image:init (image:getImage)))))
-(java_overload ImageWaitCompleteUtil "waitForATime" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "TimeDelayHelper")))))
+(do
+  (java_overload ImageWaitCompleteUtil "waitForATime" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "TimeDelayHelper"))))))
 (fn ImageWaitCompleteUtil.waitForAll [self]
   (self.allTimeDelayHelper:setStartTimeTNT)
   (var hashtable (: (GameFeatureImageCacheFactory.getInstance) "getHashtableP"))

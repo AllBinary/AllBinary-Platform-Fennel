@@ -55,8 +55,9 @@
 (set Movement.className "Movement")
 (set Movement.javaClassName "org.allbinary.physics.movement.Movement")
 (set Movement.java_implements " MovementInterface ")
-(set Movement.java_interfaces (fn []
-      [MovementInterface]))
+(do
+  (set Movement.java_interfaces (fn []
+      [MovementInterface])))
 (fn Movement._jinit [self]
   self)
 (fn Movement.new [...]

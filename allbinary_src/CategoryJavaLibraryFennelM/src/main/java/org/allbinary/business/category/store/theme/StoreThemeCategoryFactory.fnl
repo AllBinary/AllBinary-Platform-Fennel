@@ -155,8 +155,9 @@
 (set StoreThemeCategoryFactory.className "StoreThemeCategoryFactory")
 (set StoreThemeCategoryFactory.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategoryFactory")
 (set StoreThemeCategoryFactory.java_implements " CategoryFactoryInterface ")
-(set StoreThemeCategoryFactory.java_interfaces (fn []
-      [CategoryFactoryInterface]))
+(do
+  (set StoreThemeCategoryFactory.java_interfaces (fn []
+      [CategoryFactoryInterface])))
 (fn StoreThemeCategoryFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

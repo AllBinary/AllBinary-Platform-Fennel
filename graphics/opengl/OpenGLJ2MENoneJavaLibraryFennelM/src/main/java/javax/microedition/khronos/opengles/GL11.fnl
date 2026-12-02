@@ -41,7 +41,8 @@
 (set GL11.className "GL11")
 (set GL11.javaClassName "javax.microedition.khronos.opengles.GL11")
 (setmetatable GL11 {"__index" GL10})
-(set GL11.java_interfaces (fn []
-      [GL10]))
+(do
+  (set GL11.java_interfaces (fn []
+      [GL10])))
 GL11
 

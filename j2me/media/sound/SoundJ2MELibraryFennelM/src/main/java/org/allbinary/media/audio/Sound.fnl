@@ -58,8 +58,9 @@
 (set Sound.className "Sound")
 (set Sound.javaClassName "org.allbinary.media.audio.Sound")
 (set Sound.java_implements " SoundInterface Runnable ")
-(set Sound.java_interfaces (fn []
-      [SoundInterface Runnable]))
+(do
+  (set Sound.java_interfaces (fn []
+      [SoundInterface Runnable])))
 (fn Sound._init_fields [self]
   (if (= self.resource nil)
     (do

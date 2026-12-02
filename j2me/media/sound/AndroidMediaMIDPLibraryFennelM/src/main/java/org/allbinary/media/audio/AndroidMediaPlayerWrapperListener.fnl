@@ -193,8 +193,9 @@
 (set MediaPlayerOnBufferingUpdateListener.className "MediaPlayerOnBufferingUpdateListener")
 (set MediaPlayerOnBufferingUpdateListener.javaClassName "org.allbinary.media.audio.AndroidMediaPlayerWrapperListener$MediaPlayerOnBufferingUpdateListener")
 (set MediaPlayerOnBufferingUpdateListener.java_implements " OnBufferingUpdateListener ")
-(set MediaPlayerOnBufferingUpdateListener.java_interfaces (fn []
-      [OnBufferingUpdateListener]))
+(do
+  (set MediaPlayerOnBufferingUpdateListener.java_interfaces (fn []
+      [OnBufferingUpdateListener])))
 (set AndroidMediaPlayerWrapperListener.MediaPlayerOnBufferingUpdateListener MediaPlayerOnBufferingUpdateListener)
 (fn MediaPlayerOnBufferingUpdateListener._jinit [self]
   self)
@@ -208,8 +209,9 @@
 (set MediaPlayerOnPreparedListener.className "MediaPlayerOnPreparedListener")
 (set MediaPlayerOnPreparedListener.javaClassName "org.allbinary.media.audio.AndroidMediaPlayerWrapperListener$MediaPlayerOnPreparedListener")
 (set MediaPlayerOnPreparedListener.java_implements " OnPreparedListener ")
-(set MediaPlayerOnPreparedListener.java_interfaces (fn []
-      [OnPreparedListener]))
+(do
+  (set MediaPlayerOnPreparedListener.java_interfaces (fn []
+      [OnPreparedListener])))
 (set AndroidMediaPlayerWrapperListener.MediaPlayerOnPreparedListener MediaPlayerOnPreparedListener)
 (fn MediaPlayerOnPreparedListener._jinit [self]
   self)
@@ -223,8 +225,9 @@
 (set MediaPlayerOnErrorListener.className "MediaPlayerOnErrorListener")
 (set MediaPlayerOnErrorListener.javaClassName "org.allbinary.media.audio.AndroidMediaPlayerWrapperListener$MediaPlayerOnErrorListener")
 (set MediaPlayerOnErrorListener.java_implements " OnErrorListener ")
-(set MediaPlayerOnErrorListener.java_interfaces (fn []
-      [OnErrorListener]))
+(do
+  (set MediaPlayerOnErrorListener.java_interfaces (fn []
+      [OnErrorListener])))
 (set AndroidMediaPlayerWrapperListener.MediaPlayerOnErrorListener MediaPlayerOnErrorListener)
 (fn MediaPlayerOnErrorListener._jinit [self]
   self)
@@ -239,8 +242,9 @@
 (set MediaPlayerOnCompletionListener.className "MediaPlayerOnCompletionListener")
 (set MediaPlayerOnCompletionListener.javaClassName "org.allbinary.media.audio.AndroidMediaPlayerWrapperListener$MediaPlayerOnCompletionListener")
 (set MediaPlayerOnCompletionListener.java_implements " OnCompletionListener ")
-(set MediaPlayerOnCompletionListener.java_interfaces (fn []
-      [OnCompletionListener]))
+(do
+  (set MediaPlayerOnCompletionListener.java_interfaces (fn []
+      [OnCompletionListener])))
 (set AndroidMediaPlayerWrapperListener.MediaPlayerOnCompletionListener MediaPlayerOnCompletionListener)
 (fn MediaPlayerOnCompletionListener._jinit [self]
   self)
@@ -278,8 +282,9 @@
   (logUtil:putF (tostring (: (: (: (StringMaker.new) "append" "Update buffer: ") "appendint" i) "append" "%")) self self.ON_BUFFERING_UPDATE)
   (self.androidMediaPlayerWrapperListener.androidMediaPlayerWrapper:update PlayerListener.DEVICE_UNAVAILABLE)
   (values))
-(java_overload AndroidMediaPlayerOnBufferingUpdateListener "onBufferingUpdate" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "MediaPlayer"))) (= (type java_a2) "number"))))
+(do
+  (java_overload AndroidMediaPlayerOnBufferingUpdateListener "onBufferingUpdate" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "MediaPlayer"))) (= (type java_a2) "number")))))
 (var AndroidMediaPlayerOnPreparedListener {})
 (set AndroidMediaPlayerOnPreparedListener.__index AndroidMediaPlayerOnPreparedListener)
 (set AndroidMediaPlayerOnPreparedListener.className "AndroidMediaPlayerOnPreparedListener")
@@ -310,8 +315,9 @@
   (logUtil:putF commonStrings.START self self.ON_PREPARE)
   (self.androidMediaPlayerWrapperListener.androidMediaPlayerWrapper:update PlayerListener.DEVICE_AVAILABLE)
   (values))
-(java_overload AndroidMediaPlayerOnPreparedListener "onPrepared" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MediaPlayer")))))
+(do
+  (java_overload AndroidMediaPlayerOnPreparedListener "onPrepared" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MediaPlayer"))))))
 (var AndroidMediaPlayerOnErrorListener {})
 (set AndroidMediaPlayerOnErrorListener.__index AndroidMediaPlayerOnErrorListener)
 (set AndroidMediaPlayerOnErrorListener.className "AndroidMediaPlayerOnErrorListener")
@@ -341,8 +347,9 @@
   (logUtil:putF (tostring (: (: (: (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" "What: ") "appendint" what) "append" " Extra: ") "appendint" extra)) self self.ON_ERROR)
   (self.androidMediaPlayerWrapperListener.androidMediaPlayerWrapper:update PlayerListener.ERROR)
   true)
-(java_overload AndroidMediaPlayerOnErrorListener "onError" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "MediaPlayer"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AndroidMediaPlayerOnErrorListener "onError" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "MediaPlayer"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (var AndroidMediaPlayerOnCompletionListener {})
 (set AndroidMediaPlayerOnCompletionListener.__index AndroidMediaPlayerOnCompletionListener)
 (set AndroidMediaPlayerOnCompletionListener.className "AndroidMediaPlayerOnCompletionListener")
@@ -373,8 +380,9 @@
   (logUtil:putF commonStrings.START self self.ON_COMPLETE)
   (self.androidMediaPlayerWrapperListener.androidMediaPlayerWrapper:update PlayerListener.END_OF_MEDIA)
   (values))
-(java_overload AndroidMediaPlayerOnCompletionListener "onCompletion" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MediaPlayer")))))
+(do
+  (java_overload AndroidMediaPlayerOnCompletionListener "onCompletion" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MediaPlayer"))))))
 (fn AndroidMediaPlayerWrapperListener._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

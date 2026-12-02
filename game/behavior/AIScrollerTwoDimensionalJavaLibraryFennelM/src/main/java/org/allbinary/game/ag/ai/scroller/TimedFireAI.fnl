@@ -251,8 +251,9 @@
     (do
       ((java_super BasicAI "processKeyAI" 1) self Canvas.KEY_NUM1)
       (set self.maxFireDelayTimeHelper.delay self.delay))))
-(java_overload TimedFireAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload TimedFireAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (set TimedFireAI.TIME (: (SmallIntegerSingletonFactory.getInstance) "getAt" 1))
 TimedFireAI
 

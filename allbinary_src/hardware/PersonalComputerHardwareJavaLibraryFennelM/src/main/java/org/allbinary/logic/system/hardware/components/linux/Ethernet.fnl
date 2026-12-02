@@ -54,8 +54,9 @@
 (set Ethernet.className "Ethernet")
 (set Ethernet.javaClassName "org.allbinary.logic.system.hardware.components.linux.Ethernet")
 (set Ethernet.java_implements " HardwareComponentInterface EthernetInterface ")
-(set Ethernet.java_interfaces (fn []
-      [HardwareComponentInterface EthernetInterface]))
+(do
+  (set Ethernet.java_interfaces (fn []
+      [HardwareComponentInterface EthernetInterface])))
 (fn Ethernet._init_fields [self]
   (if (= self.data nil)
     (do
@@ -72,7 +73,8 @@
   true)
 (fn Ethernet.toString [self]
   self.data)
-(set Ethernet.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Ethernet.__tostring (fn [self]
+      (self:toString))))
 Ethernet
 

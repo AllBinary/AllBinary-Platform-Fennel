@@ -222,11 +222,13 @@
     (do
       (var thread ((. (require "java.lang.Thread") "new") (RepaintRunnable.new canvas) self.NAME))
       (thread:start))))
-(java_overload AlwaysRepaintBehavior "repaint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Canvas")))))
+(do
+  (java_overload AlwaysRepaintBehavior "repaint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))))))
 (fn AlwaysRepaintBehavior.onChangeRepaint [self canvas] nil)
-(java_overload AlwaysRepaintBehavior "onChangeRepaint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Canvas")))))
+(do
+  (java_overload AlwaysRepaintBehavior "onChangeRepaint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))))))
 (set AlwaysRepaintBehavior.instanceC (AlwaysRepaintBehavior.new))
 AlwaysRepaintBehavior
 

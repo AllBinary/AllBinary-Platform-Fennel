@@ -146,8 +146,9 @@
 (set OrderHistoryEntityInterface.className "OrderHistoryEntityInterface")
 (set OrderHistoryEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.inventory.order.OrderHistoryEntityInterface")
 (setmetatable OrderHistoryEntityInterface {"__index" BasicDataTableInterface})
-(set OrderHistoryEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set OrderHistoryEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn OrderHistoryEntityInterface.insert [self userName order]
   (error "abstract method insert")
   (values))

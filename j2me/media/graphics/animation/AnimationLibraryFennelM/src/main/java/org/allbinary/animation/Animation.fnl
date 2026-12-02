@@ -59,8 +59,9 @@
 (set Animation.className "Animation")
 (set Animation.javaClassName "org.allbinary.animation.Animation")
 (set Animation.java_implements " AnimationInterface OpenGLSurfaceChangedInterface ")
-(set Animation.java_interfaces (fn []
-      [AnimationInterface OpenGLSurfaceChangedInterface]))
+(do
+  (set Animation.java_interfaces (fn []
+      [AnimationInterface OpenGLSurfaceChangedInterface])))
 (fn Animation._init_fields [self]
   (set self.basicSetColorUtil (BasicColorSetUtil.getInstance))
   (set self.basicColor (. (BasicColorFactory.getInstance) "WHITE"))

@@ -233,12 +233,14 @@
   (self:setObjectConfigFileName value)
   (self:setObjectConfigInterface (: (TransformInfoObjectConfigNoManipulationFactory.getInstance) "getInstance" self (self:getObjectConfigFilePath)))
   (values))
-(java_overload TransformInfoHttpStoreNoManipulation "setObjectConfigFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoHttpStoreNoManipulation "setObjectConfigFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoHttpStoreNoManipulation.setObjectConfig [self value]
   (error ((. (require "java.lang.Exception") "new") "Should not set from config") 0)
   (values))
-(java_overload TransformInfoHttpStoreNoManipulation "setObjectConfig" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoHttpStoreNoManipulation "setObjectConfig" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 TransformInfoHttpStoreNoManipulation
 

@@ -246,8 +246,9 @@
 (fn SequenceAI.processAI [self allBinaryLayerManager]
   (: (. (self:getArtificialIntelligenceInterface) (+ self.index 1)) "processAI" allBinaryLayerManager)
   (values))
-(java_overload SequenceAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload SequenceAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn SequenceAI.next [self]
   (set self.index (+ self.index 1))
   (var artificialIntelligenceInterface (self:getSelectedArtificialIntelligenceInterface))
@@ -261,8 +262,9 @@
 (java_overload SequenceAI "getIndex" 0)
 (fn SequenceAI.setIndex [self index]
   (set self.index index))
-(java_overload SequenceAI "setIndex" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload SequenceAI "setIndex" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn SequenceAI.getSelectedArtificialIntelligenceInterface [self]
   (. (self:getArtificialIntelligenceInterface) (+ self.index 1)))
 (java_overload SequenceAI "getSelectedArtificialIntelligenceInterface" 0)
@@ -276,8 +278,9 @@
   (stringBuffer:append (: (StringUtil.getInstance) "toString" (self:getSelectedArtificialIntelligenceInterface)))
   (tostring stringBuffer))
 (java_overload SequenceAI "toString" 0)
-(set SequenceAI.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set SequenceAI.__tostring (fn [self]
+      (self:toString))))
 (set SequenceAI.SEQUENCE_AI "Sequence AI")
 SequenceAI
 

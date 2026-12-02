@@ -65,7 +65,8 @@
   self.name_f)
 (fn ImageCacheable.toString [self]
   self.name_f)
-(set ImageCacheable.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ImageCacheable.__tostring (fn [self]
+      (self:toString))))
 ImageCacheable
 

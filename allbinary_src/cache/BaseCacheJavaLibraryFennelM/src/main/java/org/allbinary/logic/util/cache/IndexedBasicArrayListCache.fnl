@@ -227,8 +227,9 @@
 (set IndexedBasicArrayListCache.javaClassName "org.allbinary.logic.util.cache.IndexedBasicArrayListCache")
 (setmetatable IndexedBasicArrayListCache {"__index" BaseBasicArrayListCache})
 (set IndexedBasicArrayListCache.java_implements " CacheInterface ")
-(set IndexedBasicArrayListCache.java_interfaces (fn []
-      [CacheInterface]))
+(do
+  (set IndexedBasicArrayListCache.java_interfaces (fn []
+      [CacheInterface])))
 (fn IndexedBasicArrayListCache._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.size_f 0)
@@ -252,12 +253,14 @@
       (for [index (- size 1) self.size_f (- 1)]
         (self:addDefault))
       (set self.size_f size))))
-(java_overload IndexedBasicArrayListCache "init" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload IndexedBasicArrayListCache "init" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn IndexedBasicArrayListCache.getAt [self index]
   (. (. (. self "list") "objectArray") (+ index 1)))
-(java_overload IndexedBasicArrayListCache "getAt" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload IndexedBasicArrayListCache "getAt" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn IndexedBasicArrayListCache.addDefault [self] nil)
 (java_overload IndexedBasicArrayListCache "addDefault" 0)
 (fn IndexedBasicArrayListCache.addObject [self anyType]
@@ -267,13 +270,15 @@
 (fn IndexedBasicArrayListCache.add [self cacheableInterface]
   (: (. self "list") "add" cacheableInterface)
   (values))
-(java_overload IndexedBasicArrayListCache "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CacheableInterface")))))
+(do
+  (java_overload IndexedBasicArrayListCache "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CacheableInterface"))))))
 (fn IndexedBasicArrayListCache.addArray [self cacheableInterfaces]
   (error ((. (require "java.lang.Exception") "new") "No Imple") 0)
   (values))
-(java_overload IndexedBasicArrayListCache "addArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload IndexedBasicArrayListCache "addArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn IndexedBasicArrayListCache.clear [self]
   (set self.index 0))
 (java_overload IndexedBasicArrayListCache "clear" 0)

@@ -226,7 +226,8 @@
   (var size (self.circularIndexUtil:getSize))
   (for [index 0 (- size 1)]
     (tset self.OBJECT_ARRAY (+ index 1) (allBinaryEventObjectFactoryInterface:getInstance))))
-(java_overload AllBinaryEventCircularPool "initAllBinaryEventCircularPool" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObjectFactoryInterface")))))
+(do
+  (java_overload AllBinaryEventCircularPool "initAllBinaryEventCircularPool" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObjectFactoryInterface"))))))
 AllBinaryEventCircularPool
 

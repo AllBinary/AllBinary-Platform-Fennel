@@ -206,17 +206,21 @@
   self)
 (fn CollidableNeverCollideBehavior.isCollision [self ownerLayer allbinaryCollidableLayer]
   false)
-(java_overload CollidableNeverCollideBehavior "isCollision" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableNeverCollideBehavior "isCollision" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableNeverCollideBehavior.collide [self ownerLayer allbinaryCollidableLayer] nil)
-(java_overload CollidableNeverCollideBehavior "collide" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableNeverCollideBehavior "collide" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableNeverCollideBehavior.collideInterface [self ownerLayer collidableInterfaceCompositeInterface] nil)
-(java_overload CollidableNeverCollideBehavior "collideInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableNeverCollideBehavior "collideInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 (fn CollidableNeverCollideBehavior.isCollisionInterface [self ownerLayer collidableInterfaceCompositeInterface]
   false)
-(java_overload CollidableNeverCollideBehavior "isCollisionInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableNeverCollideBehavior "isCollisionInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 CollidableNeverCollideBehavior
 

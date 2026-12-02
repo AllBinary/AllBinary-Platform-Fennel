@@ -205,7 +205,8 @@
   (UniformTextureOpenGLProcessor._jinit self ...)
   self)
 (fn UniformTextureOpenGLProcessor.process [self gl unused index] nil)
-(java_overload UniformTextureOpenGLProcessor "process" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a3) "number"))))
+(do
+  (java_overload UniformTextureOpenGLProcessor "process" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a3) "number")))))
 UniformTextureOpenGLProcessor
 

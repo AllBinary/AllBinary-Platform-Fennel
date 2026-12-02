@@ -56,8 +56,9 @@
 (set PickUpShippingModule.className "PickUpShippingModule")
 (set PickUpShippingModule.javaClassName "org.allbinary.business.user.commerce.shipping.modules.PickUpShippingModule")
 (set PickUpShippingModule.java_implements " ShippingInterface ")
-(set PickUpShippingModule.java_interfaces (fn []
-      [ShippingInterface]))
+(do
+  (set PickUpShippingModule.java_interfaces (fn []
+      [ShippingInterface])))
 (fn PickUpShippingModule._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.name_f "No Shipping (For Pickup Orders Only)")

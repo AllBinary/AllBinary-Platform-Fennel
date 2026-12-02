@@ -203,8 +203,9 @@
 (set TransformInfoDomNodeView.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoDomNodeView")
 (setmetatable TransformInfoDomNodeView {"__index" TransformInfoDomNode})
 (set TransformInfoDomNodeView.java_implements " DomNodeInterface ")
-(set TransformInfoDomNodeView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set TransformInfoDomNodeView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn TransformInfoDomNodeView._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -258,7 +259,8 @@
       (mappedNameAttr:setValue (self:getMappedName))
       (componentNodeAttributes:setNamedItem mappedNameAttr)))
   subViewNode)
-(java_overload TransformInfoDomNodeView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TransformInfoDomNodeView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 TransformInfoDomNodeView
 

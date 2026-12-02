@@ -206,8 +206,9 @@
 (set PlayerGameInputGameLayer.javaClassName "org.allbinary.game.layer.PlayerGameInputGameLayer")
 (setmetatable PlayerGameInputGameLayer {"__index" AllBinaryGameLayer})
 (set PlayerGameInputGameLayer.java_implements " PlayerGameInputCompositeInterface ")
-(set PlayerGameInputGameLayer.java_interfaces (fn []
-      [PlayerGameInputCompositeInterface]))
+(do
+  (set PlayerGameInputGameLayer.java_interfaces (fn []
+      [PlayerGameInputCompositeInterface])))
 (fn PlayerGameInputGameLayer._init_fields [self]
   (if (= self.playerGameInput nil)
     (do
@@ -229,10 +230,12 @@
 (fn PlayerGameInputGameLayer.initInputProcessors [self] nil)
 (java_overload PlayerGameInputGameLayer "initInputProcessors" 0)
 (fn PlayerGameInputGameLayer.processInput [self myManager] nil)
-(java_overload PlayerGameInputGameLayer "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload PlayerGameInputGameLayer "processInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn PlayerGameInputGameLayer.paint [self graphics] nil)
-(java_overload PlayerGameInputGameLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PlayerGameInputGameLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 PlayerGameInputGameLayer
 

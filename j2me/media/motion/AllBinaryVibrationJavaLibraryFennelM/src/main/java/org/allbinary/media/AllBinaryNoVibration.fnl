@@ -201,8 +201,9 @@
 (fn AllBinaryNoVibration.new []
   (AllBinaryNoVibration._jinit (setmetatable {} AllBinaryNoVibration)))
 (fn AllBinaryNoVibration.vibrate [self duration type volume] nil)
-(java_overload AllBinaryNoVibration "vibrate" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryNoVibration "vibrate" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (set AllBinaryNoVibration.NO_VIBRATION (AllBinaryNoVibration.new))
 AllBinaryNoVibration
 

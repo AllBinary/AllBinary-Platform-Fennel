@@ -53,8 +53,9 @@
 (set ResizableEmptyListener.className "ResizableEmptyListener")
 (set ResizableEmptyListener.javaClassName "org.allbinary.graphics.ResizableEmptyListener")
 (set ResizableEmptyListener.java_implements " ResizableListenerInterface ")
-(set ResizableEmptyListener.java_interfaces (fn []
-      [ResizableListenerInterface]))
+(do
+  (set ResizableEmptyListener.java_interfaces (fn []
+      [ResizableListenerInterface])))
 (fn ResizableEmptyListener._jinit [self]
   self)
 (fn ResizableEmptyListener.new []

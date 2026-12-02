@@ -54,8 +54,9 @@
 (set InputAutomationRobotService.className "InputAutomationRobotService")
 (set InputAutomationRobotService.javaClassName "bundle.input.automation.robot.InputAutomationRobotService")
 (set InputAutomationRobotService.java_implements " InputAutomationRobotServiceInterface ")
-(set InputAutomationRobotService.java_interfaces (fn []
-      [InputAutomationRobotServiceInterface]))
+(do
+  (set InputAutomationRobotService.java_interfaces (fn []
+      [InputAutomationRobotServiceInterface])))
 (fn InputAutomationRobotService._init_fields [self]
   (if (= self.inputRobotInterfaceArray nil)
     (do

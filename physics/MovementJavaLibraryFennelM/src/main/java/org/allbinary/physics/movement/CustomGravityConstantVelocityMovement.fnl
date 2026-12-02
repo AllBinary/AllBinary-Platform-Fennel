@@ -247,7 +247,8 @@
   (var velocityProperties (self:getVelocityProperties))
   (velocityProperties:limitMaxYForwardVelocity)
   (values))
-(java_overload CustomGravityConstantVelocityMovement "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer")))))
+(do
+  (java_overload CustomGravityConstantVelocityMovement "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer"))))))
 CustomGravityConstantVelocityMovement
 

@@ -245,12 +245,14 @@
 (fn AdjustedLeftToRightImageAnimation.init [self dx dy]
   (set self.dx dx)
   (set self.dy dy))
-(java_overload AdjustedLeftToRightImageAnimation "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AdjustedLeftToRightImageAnimation "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AdjustedLeftToRightImageAnimation.paintXY [self graphics x y]
   ((java_super LeftToRightImageAnimation "paintXY" 3) self graphics (+ x self.dx) (+ y self.dy))
   (values))
-(java_overload AdjustedLeftToRightImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AdjustedLeftToRightImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 AdjustedLeftToRightImageAnimation
 

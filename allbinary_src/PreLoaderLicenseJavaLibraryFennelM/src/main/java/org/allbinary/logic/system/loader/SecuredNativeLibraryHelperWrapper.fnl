@@ -214,7 +214,8 @@
   self)
 (fn SecuredNativeLibraryHelperWrapper.unlock [self abeClientInformation]
   (self.securedNativeLibraryInterface:unlock (: (AbKeys.getInstance) "getKey" abeClientInformation (self.securedNativeLibraryInterface:getName))))
-(java_overload SecuredNativeLibraryHelperWrapper "unlock" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload SecuredNativeLibraryHelperWrapper "unlock" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 SecuredNativeLibraryHelperWrapper
 

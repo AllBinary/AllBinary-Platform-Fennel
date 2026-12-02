@@ -211,7 +211,8 @@
   (for [index (- (analogLocationInputList:size) 1) 0 (- 1)]
     (set analogLocationInput (analogLocationInputList:get index))
     (analogLocationInputProcessor:process allbinaryLayerManager analogLocationInput)))
-(java_overload AllAnalogControllerVisitor "process" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AnalogLocationInputProcessor")))))
+(do
+  (java_overload AllAnalogControllerVisitor "process" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AnalogLocationInputProcessor"))))))
 AllAnalogControllerVisitor
 

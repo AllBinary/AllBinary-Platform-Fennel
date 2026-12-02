@@ -144,8 +144,9 @@
 (set CategoryHierarchy.className "CategoryHierarchy")
 (set CategoryHierarchy.javaClassName "org.allbinary.business.category.hierarchy.CategoryHierarchy")
 (set CategoryHierarchy.java_implements " CategoryHierarchyInterface ")
-(set CategoryHierarchy.java_interfaces (fn []
-      [CategoryHierarchyInterface]))
+(do
+  (set CategoryHierarchy.java_interfaces (fn []
+      [CategoryHierarchyInterface])))
 (fn CategoryHierarchy._init_fields [self]
   (if (= self.rootCategoryInterface nil)
     (do

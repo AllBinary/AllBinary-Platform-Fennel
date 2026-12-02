@@ -54,8 +54,9 @@
 (set SequentialAnimationInterface.className "SequentialAnimationInterface")
 (set SequentialAnimationInterface.javaClassName "org.allbinary.animation.SequentialAnimationInterface")
 (setmetatable SequentialAnimationInterface {"__index" AnimationInterface})
-(set SequentialAnimationInterface.java_interfaces (fn []
-      [AnimationInterface SequenceInterface]))
+(do
+  (set SequentialAnimationInterface.java_interfaces (fn []
+      [AnimationInterface SequenceInterface])))
 (fn SequentialAnimationInterface.getSize [self]
   (error "abstract method getSize")
   (values))

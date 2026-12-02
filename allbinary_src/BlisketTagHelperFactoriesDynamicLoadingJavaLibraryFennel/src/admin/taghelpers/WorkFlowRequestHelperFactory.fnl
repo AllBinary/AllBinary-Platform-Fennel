@@ -57,8 +57,9 @@
 (set WorkFlowRequestHelperFactory.className "WorkFlowRequestHelperFactory")
 (set WorkFlowRequestHelperFactory.javaClassName "admin.taghelpers.WorkFlowRequestHelperFactory")
 (set WorkFlowRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set WorkFlowRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set WorkFlowRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn WorkFlowRequestHelperFactory._jinit [self]
   self)
 (fn WorkFlowRequestHelperFactory.new [...]

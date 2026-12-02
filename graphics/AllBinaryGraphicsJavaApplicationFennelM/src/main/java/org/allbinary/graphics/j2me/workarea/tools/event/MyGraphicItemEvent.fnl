@@ -238,8 +238,9 @@
 (fn MyGraphicItemEvent.toString [self]
   (tostring EventObject))
 (java_overload MyGraphicItemEvent "toString" 0)
-(set MyGraphicItemEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set MyGraphicItemEvent.__tostring (fn [self]
+      (self:toString))))
 (fn MyGraphicItemEvent.getCommand [self]
   (var myEventSource (self:getSource))
   (myEventSource:getCommand))

@@ -57,8 +57,9 @@
 (set BasketRequestHelperFactory.className "BasketRequestHelperFactory")
 (set BasketRequestHelperFactory.javaClassName "admin.taghelpers.BasketRequestHelperFactory")
 (set BasketRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set BasketRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set BasketRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn BasketRequestHelperFactory._jinit [self]
   self)
 (fn BasketRequestHelperFactory.new [...]

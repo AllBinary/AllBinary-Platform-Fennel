@@ -53,8 +53,9 @@
 (set HitPointGameObjectInterface.className "HitPointGameObjectInterface")
 (set HitPointGameObjectInterface.javaClassName "org.allbinary.input.automation.module.game.HitPointGameObjectInterface")
 (setmetatable HitPointGameObjectInterface {"__index" MeteredGameObjectInterface})
-(set HitPointGameObjectInterface.java_interfaces (fn []
-      [MeteredGameObjectInterface]))
+(do
+  (set HitPointGameObjectInterface.java_interfaces (fn []
+      [MeteredGameObjectInterface])))
 (fn HitPointGameObjectInterface.isMoreThan [self aFloat]
   (error "abstract method isMoreThan")
   (values))

@@ -285,8 +285,9 @@
 (java_overload AlwaysActionScriptConditionJPanel "getAlwaysActionJDialog" 0)
 (fn AlwaysActionScriptConditionJPanel.setAlwaysActionJDialog [self alwaysActionJDialog]
   (set self.alwaysActionJDialog alwaysActionJDialog))
-(java_overload AlwaysActionScriptConditionJPanel "setAlwaysActionJDialog" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog")))))
+(do
+  (java_overload AlwaysActionScriptConditionJPanel "setAlwaysActionJDialog" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog"))))))
 (fn AlwaysActionScriptConditionJPanel.initComponents [self]
   (set self.alwaysActionJDialog (JDialog.new))
   (set self.titleJLabel (JLabel.new))
@@ -335,12 +336,14 @@
   (self:update)
   (: (self:getAlwaysActionJDialog) "setVisible" false)
   (values))
-(java_overload AlwaysActionScriptConditionJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload AlwaysActionScriptConditionJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn AlwaysActionScriptConditionJPanel.alwaysActionJButtonActionPerformed [self evt]
   (: (self:getAlwaysActionJDialog) "setVisible" true)
   (values))
-(java_overload AlwaysActionScriptConditionJPanel "alwaysActionJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload AlwaysActionScriptConditionJPanel "alwaysActionJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 AlwaysActionScriptConditionJPanel
 

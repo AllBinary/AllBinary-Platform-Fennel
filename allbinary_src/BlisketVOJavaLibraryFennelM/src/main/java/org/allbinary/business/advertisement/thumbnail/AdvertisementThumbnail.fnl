@@ -54,8 +54,9 @@
 (set AdvertisementThumbnail.className "AdvertisementThumbnail")
 (set AdvertisementThumbnail.javaClassName "org.allbinary.business.advertisement.thumbnail.AdvertisementThumbnail")
 (set AdvertisementThumbnail.java_implements " AdvertisementThumbnailInterface ")
-(set AdvertisementThumbnail.java_interfaces (fn []
-      [AdvertisementThumbnailInterface]))
+(do
+  (set AdvertisementThumbnail.java_interfaces (fn []
+      [AdvertisementThumbnailInterface])))
 (fn AdvertisementThumbnail._init_fields [self]
   (if (= self.imageFileName nil)
     (do

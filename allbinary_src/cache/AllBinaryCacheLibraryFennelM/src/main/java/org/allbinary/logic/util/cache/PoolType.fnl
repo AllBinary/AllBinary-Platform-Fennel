@@ -69,7 +69,8 @@
 (fn PoolType.toString [self]
   (var POOL_TYPE "PoolType: ")
   (.. ((. (require "allbinary_java") "to_string") POOL_TYPE) ((. (require "allbinary_java") "to_string") (tostring (self:getCacheType)))))
-(set PoolType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PoolType.__tostring (fn [self]
+      (self:toString))))
 PoolType
 

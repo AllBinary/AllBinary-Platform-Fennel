@@ -198,8 +198,9 @@
 (set NoMagneticFieldSensor.javaClassName "org.allbinary.input.magnetic.field.NoMagneticFieldSensor")
 (setmetatable NoMagneticFieldSensor {"__index" AllBinaryMagneticFieldSensor})
 (set NoMagneticFieldSensor.java_implements " AllBinarySensorListener ")
-(set NoMagneticFieldSensor.java_interfaces (fn []
-      [AllBinarySensorListener]))
+(do
+  (set NoMagneticFieldSensor.java_interfaces (fn []
+      [AllBinarySensorListener])))
 (fn NoMagneticFieldSensor._jinit [self]
   (java_super_init AllBinaryMagneticFieldSensor self)
   self)

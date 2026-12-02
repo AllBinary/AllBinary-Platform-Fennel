@@ -353,8 +353,9 @@
 (set GameMidlet.javaClassName "org.allbinary.game.midlet.GameMidlet")
 (setmetatable GameMidlet {"__index" ProgressMidlet})
 (set GameMidlet.java_implements " CommandListener ")
-(set GameMidlet.java_interfaces (fn []
-      [CommandListener]))
+(do
+  (set GameMidlet.java_interfaces (fn []
+      [CommandListener])))
 (fn GameMidlet._init_fields [self]
   (set self.enumerationUtil (EnumerationUtil.getInstance))
   (set self.basicColorFactory (BasicColorFactory.getInstance))
@@ -439,8 +440,9 @@
       (self.logUtil:putF "<<<<<< Null" self self.PAUSE_APP_BACKGROUND)))
   (: (AllBinarySensorManager.getInstance) "shutdown")
   (values))
-(java_overload GameMidlet "pauseAppBackground" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload GameMidlet "pauseAppBackground" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn GameMidlet.unPauseApp [self]
   (self:unPauseAppBackground true)
   (var gameAdState (self.gameAdStateFactory:getCurrentInstance))
@@ -456,8 +458,9 @@
       (gameCanvasRunnableInterface:unPause))
     (do
       (self.logUtil:putF "<<<<<< Null" self self.UN_PAUSE_APP_BACKGROUND))))
-(java_overload GameMidlet "unPauseAppBackground" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload GameMidlet "unPauseAppBackground" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn GameMidlet.destroyAppInRunnable [self unconditional isProgress]
   (var progressCanvas (ProgressCanvasFactory.getInstance))
   (if isProgress
@@ -468,8 +471,9 @@
   (if isProgress
     (do
       (progressCanvas:end_))))
-(java_overload GameMidlet "destroyAppInRunnable" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "boolean")) (= (type java_a2) "boolean"))))
+(do
+  (java_overload GameMidlet "destroyAppInRunnable" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "boolean")) (= (type java_a2) "boolean")))))
 (fn GameMidlet.destroyApp [self unconditional]
   (var METHOD_NAME "GameMidlet::destroyApp")
   (var (try_ok try_error try_value) (pcall (fn []
@@ -495,8 +499,9 @@
       (self.logUtil:put self.commonStrings.EXCEPTION self METHOD_NAME e)))
   (self.logUtil:putF self.commonStrings.END self METHOD_NAME)
   (values))
-(java_overload GameMidlet "destroyApp" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload GameMidlet "destroyApp" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn GameMidlet.startApp [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameAdState (self.gameAdStateFactory:getCurrentInstance))
@@ -759,8 +764,9 @@
       (if (not (rawequal command (. (GameCommandsFactory.getInstance) "EXIT_COMMAND")))
         (do
           (self:exitProgress false))))))
-(java_overload GameMidlet "commandAction" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Command"))) (or (= java_a2 nil) (java_is java_a2 "Displayable")))))
+(do
+  (java_overload GameMidlet "commandAction" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Command"))) (or (= java_a2 nil) (java_is java_a2 "Displayable"))))))
 (fn GameMidlet.updateFullScreen [self]
   (var mainFeatureFactory (MainFeatureFactory.getInstance))
   (var isFullScreen (self.features:isFeature mainFeatureFactory.FULL_SCREEN))
@@ -773,8 +779,9 @@
 (fn GameMidlet.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload GameMidlet "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload GameMidlet "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn GameMidlet.getInputMappingInstructionsCanvas [self]
   (GameInputMappingInstructionsCanvas.new self (self:createGameLayerManager)))
 (java_overload GameMidlet "getInputMappingInstructionsCanvas" 0)
@@ -827,8 +834,9 @@
 (java_overload GameMidlet "getGameCanvasRunnableInterface" 0)
 (fn GameMidlet.setGameCanvasRunnableInterface [self gameCanvasRunnableInterface]
   (set self.allbinaryGameCanvasRunnableInterface gameCanvasRunnableInterface))
-(java_overload GameMidlet "setGameCanvasRunnableInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameCanvasRunnableInterface")))))
+(do
+  (java_overload GameMidlet "setGameCanvasRunnableInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameCanvasRunnableInterface"))))))
 (fn GameMidlet.createGameLayerManager [self]
   (var gameInfo (GameInfo.new (. (GameTypeFactory.getInstance) "SINGLE_PLAYER") GameMode.SERVER (. (PlayerTypesFactory.getInstance) "PLAYER_TYPE_ONE") 1 1))
   (AllBinaryGameLayerManager.new self.basicColorFactory.BLACK self.basicColorFactory.WHITE gameInfo))
@@ -858,21 +866,23 @@
 (java_overload GameMidlet "getCurrentStateHashtable" 0)
 (fn GameMidlet.setLoadGameForm [self loadGameForm]
   (set self.loadGameForm loadGameForm))
-(java_overload GameMidlet "setLoadGameForm" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LoadGameForm")))))
+(do
+  (java_overload GameMidlet "setLoadGameForm" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LoadGameForm"))))))
 (fn GameMidlet.getLoadGameForm [self]
   self.loadGameForm)
 (java_overload GameMidlet "getLoadGameForm" 0)
 (fn GameMidlet.setResized [self resized]
   (set self.resized resized))
-(java_overload GameMidlet "setResized" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload GameMidlet "setResized" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn GameMidlet.isResized [self]
   self.resized)
 (java_overload GameMidlet "isResized" 0)
 (fn GameMidlet.isDemoLoading [self]
-  (var jf_ret_77 false)
-  (var jf_val_77 nil)
+  (var jf_ret_87 false)
+  (var jf_val_87 nil)
   (if self.startedBefore
     (do
       false)
@@ -883,8 +893,8 @@
           (var demoCanvas displayable)
           (if (demoCanvas:isDemoLoading)
             (do
-              (set jf_ret_77 true) (set jf_val_77 true)))))
-      (if jf_ret_77 jf_val_77
+              (set jf_ret_87 true) (set jf_val_87 true)))))
+      (if jf_ret_87 jf_val_87
         (do
         false)))))
 (java_overload GameMidlet "isDemoLoading" 0)

@@ -75,8 +75,9 @@
   self)
 (fn InputImageType.toString [self]
   (.. ((. (require "allbinary_java") "to_string") "ImageType: ") ((. (require "allbinary_java") "to_string") (self:getName))))
-(set InputImageType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set InputImageType.__tostring (fn [self]
+      (self:toString))))
 (fn InputImageType.getName [self]
   self.name_f)
 (fn InputImageType.getInstance [imageTypeString]

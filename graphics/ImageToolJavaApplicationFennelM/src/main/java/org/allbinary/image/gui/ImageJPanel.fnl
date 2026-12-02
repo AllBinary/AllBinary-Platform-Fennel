@@ -226,8 +226,9 @@
       (self.logUtil:putF self.commonStrings.START self self.canvasStrings.PAINT)
       (graphics:drawImage self.bufferedImage 0 0 (self.bufferedImage:getWidth nil) (self.bufferedImage:getHeight nil) nil)
       (set self.isDrawn true))))
-(java_overload ImageJPanel "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ImageJPanel "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn ImageJPanel.initComponents [self]
   (var layout (GroupLayout.new self))
   (self:setLayout layout)

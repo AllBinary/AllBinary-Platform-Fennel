@@ -237,8 +237,9 @@
 (set DeleteValidationUserView.javaClassName "views.generic.user.DeleteValidationUserView")
 (setmetatable DeleteValidationUserView {"__index" UserView})
 (set DeleteValidationUserView.java_implements " ValidationComponentInterface ")
-(set DeleteValidationUserView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set DeleteValidationUserView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn DeleteValidationUserView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.userName nil)
@@ -323,8 +324,9 @@
 (java_overload DeleteValidationUserView "toValidationInfoDoc" 0)
 (fn DeleteValidationUserView.toValidationInfoNode [self document]
   nil)
-(java_overload DeleteValidationUserView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload DeleteValidationUserView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn DeleteValidationUserView.getTransformInfoInterface [self]
   ((java_super UserView "getTransformInfoInterface" 0) self))
 (java_overload DeleteValidationUserView "getTransformInfoInterface" 0)

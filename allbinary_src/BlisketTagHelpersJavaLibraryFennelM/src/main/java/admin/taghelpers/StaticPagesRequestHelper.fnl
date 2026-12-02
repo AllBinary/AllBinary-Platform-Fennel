@@ -226,8 +226,9 @@
 (set StaticPagesRequestHelper.javaClassName "admin.taghelpers.StaticPagesRequestHelper")
 (setmetatable StaticPagesRequestHelper {"__index" AbContext})
 (set StaticPagesRequestHelper.java_implements " TagHelperInterface ")
-(set StaticPagesRequestHelper.java_interfaces (fn []
-      [TagHelperInterface]))
+(do
+  (set StaticPagesRequestHelper.java_interfaces (fn []
+      [TagHelperInterface])))
 (fn StaticPagesRequestHelper._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.abeClientInformation (ServiceClientInformationInterfaceFactory.getInstance))

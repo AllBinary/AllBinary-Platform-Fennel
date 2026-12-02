@@ -53,8 +53,9 @@
 (set VelocityInterface.className "VelocityInterface")
 (set VelocityInterface.javaClassName "org.allbinary.game.physics.velocity.VelocityInterface")
 (setmetatable VelocityInterface {"__index" BasicVelocityInterface})
-(set VelocityInterface.java_interfaces (fn []
-      [BasicVelocityInterface]))
+(do
+  (set VelocityInterface.java_interfaces (fn []
+      [BasicVelocityInterface])))
 (fn VelocityInterface.getMaxForwardVelocity [self]
   (error "abstract method getMaxForwardVelocity")
   (values))

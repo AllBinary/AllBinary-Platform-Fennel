@@ -231,8 +231,9 @@
   (var angle (hashtable:get (self.smallIntegerSingletonFactory:getAt 1)))
   (var scoreableInterface sourceLayerInterface)
   (self.weaponLayerCircularStaticPool:getInstanceWeaponLayer sourceLayerInterface x y z (java_int ((. (require "allbinary_java") "number_value") angle "intValue")) 0 self.weaponProperties scoreableInterface))
-(java_overload MineCountedPickedUpLayerInterfaceFactory "getNextInstance" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload MineCountedPickedUpLayerInterfaceFactory "getNextInstance" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (set MineCountedPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY)
 MineCountedPickedUpLayerInterfaceFactory
 

@@ -75,8 +75,9 @@
 (set InputAutomationNewBundleRunnable.className "InputAutomationNewBundleRunnable")
 (set InputAutomationNewBundleRunnable.javaClassName "org.allbinary.input.automation.module.osgi.InputAutomationNewBundleRunnable")
 (set InputAutomationNewBundleRunnable.java_implements " RunnableInterface ")
-(set InputAutomationNewBundleRunnable.java_interfaces (fn []
-      [RunnableInterface]))
+(do
+  (set InputAutomationNewBundleRunnable.java_interfaces (fn []
+      [RunnableInterface])))
 (fn InputAutomationNewBundleRunnable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -160,18 +161,18 @@
         (vector:add (bundle:getSymbolicName)))))
   vector)
 (fn InputAutomationNewBundleRunnable.isInstalled [self symbolicName]
-  (var jf_ret_22 false)
-  (var jf_val_22 nil)
+  (var jf_ret_23 false)
+  (var jf_val_23 nil)
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "START")) ((. (require "allbinary_java") "to_string") symbolicName)) self "isInstalled")
   (var list_jf (self:getInstalledJarSymbolicNameBasicArrayList))
   (var size (list_jf:size))
   (var nextSymbolicName nil)
-  (for [index 0 (- size 1) &until jf_ret_22]
+  (for [index 0 (- size 1) &until jf_ret_23]
     (set nextSymbolicName (list_jf:get index))
     (if (rawequal (or (or (and (< nextSymbolicName symbolicName) (- 1)) (and (> nextSymbolicName symbolicName) 1)) 0) 0)
       (do
-        (set jf_ret_22 true) (set jf_val_22 true))))
-  (if jf_ret_22 jf_val_22
+        (set jf_ret_23 true) (set jf_val_23 true))))
+  (if jf_ret_23 jf_val_23
     (do
     false)))
 (fn InputAutomationNewBundleRunnable.findNewModules [self]
@@ -197,12 +198,12 @@
       (self.logUtil:putF self.commonStrings.START self self.commonStrings.RUN)
       (self:setRunning true)
       (var timeHelper (TimeDelayHelper.new 1000))
-      (var jf_brk_29 false)
-      (while (and (not jf_brk_29) (self:isRunning))
+      (var jf_brk_30 false)
+      (while (and (not jf_brk_30) (self:isRunning))
         (timeHelper:setStartTimeTNT)
         (self.logUtil:putF (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT)) self self.commonStrings.RUN)
         (self:updateModules)
-        (set jf_brk_29 true))
+        (set jf_brk_30 true))
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)
       (values))))
   (if (not try_ok)

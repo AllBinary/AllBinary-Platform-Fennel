@@ -75,7 +75,8 @@
 (fn EmailServerConfigurationInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set EmailServerConfigurationInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set EmailServerConfigurationInterface.__tostring (fn [self]
+      (self:toString))))
 EmailServerConfigurationInterface
 

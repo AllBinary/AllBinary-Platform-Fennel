@@ -75,8 +75,9 @@
 (set CollidableBaseBehaviorFactory.className "CollidableBaseBehaviorFactory")
 (set CollidableBaseBehaviorFactory.javaClassName "org.allbinary.game.collision.CollidableBaseBehaviorFactory")
 (set CollidableBaseBehaviorFactory.java_implements " CollidableBaseBehaviorFactoryInterface ")
-(set CollidableBaseBehaviorFactory.java_interfaces (fn []
-      [CollidableBaseBehaviorFactoryInterface]))
+(do
+  (set CollidableBaseBehaviorFactory.java_interfaces (fn []
+      [CollidableBaseBehaviorFactoryInterface])))
 (fn CollidableBaseBehaviorFactory._jinit [self]
   self)
 (fn CollidableBaseBehaviorFactory.new []

@@ -55,8 +55,9 @@
 (set RotationAnimationInterface.className "RotationAnimationInterface")
 (set RotationAnimationInterface.javaClassName "org.allbinary.animation.RotationAnimationInterface")
 (setmetatable RotationAnimationInterface {"__index" IndexedAnimationInterface})
-(set RotationAnimationInterface.java_interfaces (fn []
-      [IndexedAnimationInterface DirectionalInterface]))
+(do
+  (set RotationAnimationInterface.java_interfaces (fn []
+      [IndexedAnimationInterface DirectionalInterface])))
 (fn RotationAnimationInterface.getAngleInfoP [self]
   (error "abstract method getAngleInfoP")
   (values))

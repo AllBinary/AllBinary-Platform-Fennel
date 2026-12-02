@@ -232,8 +232,9 @@
 (set GlobalsView.javaClassName "views.business.context.modules.storefront.customizer.includes.globals.GlobalsView")
 (setmetatable GlobalsView {"__index" HttpStoreComponentView})
 (set GlobalsView.java_implements " DomNodeInterface ")
-(set GlobalsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set GlobalsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn GlobalsView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.globalsValidation nil)
@@ -270,8 +271,9 @@
     (do
       try_value)
     (values)))
-(java_overload GlobalsView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GlobalsView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn GlobalsView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:addDomNodeInterfaces)

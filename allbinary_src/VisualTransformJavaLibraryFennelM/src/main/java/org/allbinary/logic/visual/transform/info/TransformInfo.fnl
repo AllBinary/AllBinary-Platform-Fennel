@@ -175,8 +175,9 @@
 (set TransformInfo.className "TransformInfo")
 (set TransformInfo.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfo")
 (set TransformInfo.java_implements " TransformInfoInterface ")
-(set TransformInfo.java_interfaces (fn []
-      [TransformInfoInterface]))
+(do
+  (set TransformInfo.java_interfaces (fn []
+      [TransformInfoInterface])))
 (fn TransformInfo._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

@@ -226,8 +226,9 @@
 (set TestingInputSingleton.javaClassName "org.allbinary.game.input.TestingInputSingleton")
 (setmetatable TestingInputSingleton {"__index" AllBinaryGameLayer})
 (set TestingInputSingleton.java_implements " GameInputInterface ")
-(set TestingInputSingleton.java_interfaces (fn []
-      [GameInputInterface]))
+(do
+  (set TestingInputSingleton.java_interfaces (fn []
+      [GameInputInterface])))
 (fn TestingInputSingleton._init_fields [self]
   (set self.inputProcessorArray (java_new_array nil (. (InputFactory.getInstance) "MAX")))
   (set self.testInputPaintable (NullPaintable.getInstance)))
@@ -297,8 +298,9 @@
       o)))
   (GameInputProcessorUtil.init self.inputProcessorArray)
   (values))
-(java_overload TestingInputSingleton "initInputProcessorsForTestInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TestInputInterface")))))
+(do
+  (java_overload TestingInputSingleton "initInputProcessorsForTestInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TestInputInterface"))))))
 (fn TestingInputSingleton.processInputList [self allbinaryLayerManager list_jf]
   (var key 0)
   (var gameKeyEvent nil)
@@ -307,19 +309,22 @@
     (set gameKeyEvent (. list_jf.objectArray (+ index 1)))
     (set key (gameKeyEvent:getKey))
     (: (. self.inputProcessorArray (+ key 1)) "processEvent" allbinaryLayerManager GameKeyEvent.NONE)))
-(java_overload TestingInputSingleton "processInputList" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload TestingInputSingleton "processInputList" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn TestingInputSingleton.processInput [self allbinaryLayerManager]
   (self:processInputList allbinaryLayerManager (self:getGameKeyEventList))
   (: (self:getGameKeyEventList) "clear")
   (values))
-(java_overload TestingInputSingleton "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload TestingInputSingleton "processInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn TestingInputSingleton.paint [self graphics]
   (self.testInputPaintable:paint graphics)
   (values))
-(java_overload TestingInputSingleton "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload TestingInputSingleton "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn TestingInputSingleton.implmentsGameInputInterface [self]
   true)
 (java_overload TestingInputSingleton "implmentsGameInputInterface" 0)

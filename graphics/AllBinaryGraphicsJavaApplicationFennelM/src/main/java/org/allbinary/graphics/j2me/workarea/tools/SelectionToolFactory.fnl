@@ -56,8 +56,9 @@
 (set SelectionToolFactory.className "SelectionToolFactory")
 (set SelectionToolFactory.javaClassName "org.allbinary.graphics.j2me.workarea.tools.SelectionToolFactory")
 (set SelectionToolFactory.java_implements " GraphicsItemInterfaceFactoryInterface ")
-(set SelectionToolFactory.java_interfaces (fn []
-      [GraphicsItemInterfaceFactoryInterface]))
+(do
+  (set SelectionToolFactory.java_interfaces (fn []
+      [GraphicsItemInterfaceFactoryInterface])))
 (fn SelectionToolFactory._jinit [self]
   self)
 (fn SelectionToolFactory.new []

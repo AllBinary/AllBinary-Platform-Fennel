@@ -267,8 +267,9 @@
       (set self.numberOfColumns (htmlRow:getNumberOfColumns))))
   (self.htmlRowsVector:add htmlRow)
   (values))
-(java_overload HtmlTable "addRow" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HtmlRow")))))
+(do
+  (java_overload HtmlTable "addRow" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HtmlRow"))))))
 (fn HtmlTable.toString [self]
   (var stringUtil (StringUtil.getInstance))
   (var result stringUtil.EMPTY_STRING)
@@ -294,7 +295,8 @@
   (set result (.. result (tostring self.after)))
   result)
 (java_overload HtmlTable "toString" 0)
-(set HtmlTable.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HtmlTable.__tostring (fn [self]
+      (self:toString))))
 HtmlTable
 

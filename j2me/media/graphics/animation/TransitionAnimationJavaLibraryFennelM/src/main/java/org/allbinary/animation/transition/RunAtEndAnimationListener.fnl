@@ -53,8 +53,9 @@
 (set RunAtEndAnimationListener.className "RunAtEndAnimationListener")
 (set RunAtEndAnimationListener.javaClassName "org.allbinary.animation.transition.RunAtEndAnimationListener")
 (set RunAtEndAnimationListener.java_implements " AnimationListenerInterface ")
-(set RunAtEndAnimationListener.java_interfaces (fn []
-      [AnimationListenerInterface]))
+(do
+  (set RunAtEndAnimationListener.java_interfaces (fn []
+      [AnimationListenerInterface])))
 (fn RunAtEndAnimationListener._init_fields [self]
   (if (= self.runnable nil)
     (do

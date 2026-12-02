@@ -275,7 +275,8 @@
   self.units)
 (fn Money.toString [self]
   (tostring (self:convertUnitsTo self.DEFAULT_CURRENCY)))
-(set Money.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Money.__tostring (fn [self]
+      (self:toString))))
 Money
 

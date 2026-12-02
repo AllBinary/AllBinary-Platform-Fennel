@@ -67,8 +67,9 @@
 (set HighScoreUtil.className "HighScoreUtil")
 (set HighScoreUtil.javaClassName "org.allbinary.game.score.displayable.HighScoreUtil")
 (set HighScoreUtil.java_implements " HighScoresResultsListener ")
-(set HighScoreUtil.java_interfaces (fn []
-      [HighScoresResultsListener]))
+(do
+  (set HighScoreUtil.java_interfaces (fn []
+      [HighScoresResultsListener])))
 (fn HighScoreUtil._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

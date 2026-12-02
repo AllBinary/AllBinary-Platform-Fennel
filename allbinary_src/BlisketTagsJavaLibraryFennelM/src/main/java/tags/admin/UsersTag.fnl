@@ -262,8 +262,9 @@
   self)
 (fn UsersTag.setRole [self value]
   (set self.role value))
-(java_overload UsersTag "setRole" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload UsersTag "setRole" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn UsersTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:setName "Admin Users View")

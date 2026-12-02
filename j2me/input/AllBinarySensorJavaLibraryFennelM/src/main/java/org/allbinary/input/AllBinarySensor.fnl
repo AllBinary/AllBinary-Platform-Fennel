@@ -56,8 +56,9 @@
 (set AllBinarySensor.className "AllBinarySensor")
 (set AllBinarySensor.javaClassName "org.allbinary.input.AllBinarySensor")
 (set AllBinarySensor.java_implements " AllBinarySensorListener ")
-(set AllBinarySensor.java_interfaces (fn []
-      [AllBinarySensorListener]))
+(do
+  (set AllBinarySensor.java_interfaces (fn []
+      [AllBinarySensorListener])))
 (fn AllBinarySensor._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance)))

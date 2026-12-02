@@ -90,7 +90,8 @@
   (stringBuffer:append VERSION)
   (stringBuffer:append (self:getVersion))
   (tostring stringBuffer))
-(set SoftwareInformation.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set SoftwareInformation.__tostring (fn [self]
+      (self:toString))))
 SoftwareInformation
 

@@ -207,11 +207,13 @@
   (NoPlayerGameInput._jinit self ...)
   self)
 (fn NoPlayerGameInput.onDownGameKeyEvent [self gameKeyEvent] nil)
-(java_overload NoPlayerGameInput "onDownGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload NoPlayerGameInput "onDownGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn NoPlayerGameInput.onUpGameKeyEvent [self gameKeyEvent] nil)
-(java_overload NoPlayerGameInput "onUpGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload NoPlayerGameInput "onUpGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (set NoPlayerGameInput.SINGLETON (NoPlayerGameInput.new))
 NoPlayerGameInput
 

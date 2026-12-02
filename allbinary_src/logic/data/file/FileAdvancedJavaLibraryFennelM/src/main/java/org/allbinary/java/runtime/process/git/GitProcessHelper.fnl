@@ -203,7 +203,11 @@
   (for [index 0 (- (or output.n (length output)) 1)]
     (if (rawequal (. output (+ index 1)) 0)
       (do
-        (set relativePath (string.char (table.unpack output start (- index start) StandardCharsets.UTF_8)))
+        (set relativePath ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) output start (- index start) StandardCharsets.UTF_8))
         (if (or (= suffix "") (= (string.sub relativePath (- (length suffix))) suffix))
           (do
             (files:add relativePath)))

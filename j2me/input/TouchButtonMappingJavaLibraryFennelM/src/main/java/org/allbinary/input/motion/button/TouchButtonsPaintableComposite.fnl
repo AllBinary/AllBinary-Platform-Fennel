@@ -214,8 +214,9 @@
 (set TouchButtonsPaintableComposite.javaClassName "org.allbinary.input.motion.button.TouchButtonsPaintableComposite")
 (setmetatable TouchButtonsPaintableComposite {"__index" ProcessPaintable})
 (set TouchButtonsPaintableComposite.java_implements " CompleteMotionGestureInputEventListenerInterface ")
-(set TouchButtonsPaintableComposite.java_interfaces (fn []
-      [CompleteMotionGestureInputEventListenerInterface]))
+(do
+  (set TouchButtonsPaintableComposite.java_interfaces (fn []
+      [CompleteMotionGestureInputEventListenerInterface])))
 (fn TouchButtonsPaintableComposite._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -245,8 +246,9 @@
 (fn TouchButtonsPaintableComposite.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload TouchButtonsPaintableComposite "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload TouchButtonsPaintableComposite "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn TouchButtonsPaintableComposite.onCompleteMotionGestureInputEvent [self completeMotionGestureInputEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self "onCompleteMotionGestureInputEvent")
@@ -288,8 +290,9 @@
     (do
       try_value)
     (values)))
-(java_overload TouchButtonsPaintableComposite "onCompleteMotionGestureInputEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEvent")))))
+(do
+  (java_overload TouchButtonsPaintableComposite "onCompleteMotionGestureInputEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEvent"))))))
 (fn TouchButtonsPaintableComposite.process [self]
   (: (CompleteMotionGestureInputEventHandler.getInstance) "removeListener" self)
   (values))

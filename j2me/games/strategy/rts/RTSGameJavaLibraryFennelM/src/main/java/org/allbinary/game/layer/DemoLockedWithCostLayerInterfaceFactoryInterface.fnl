@@ -53,8 +53,9 @@
 (set DemoLockedWithCostLayerInterfaceFactoryInterface.className "DemoLockedWithCostLayerInterfaceFactoryInterface")
 (set DemoLockedWithCostLayerInterfaceFactoryInterface.javaClassName "org.allbinary.game.layer.DemoLockedWithCostLayerInterfaceFactoryInterface")
 (setmetatable DemoLockedWithCostLayerInterfaceFactoryInterface {"__index" CostLayerInterfaceFactoryInterface})
-(set DemoLockedWithCostLayerInterfaceFactoryInterface.java_interfaces (fn []
-      [CostLayerInterfaceFactoryInterface]))
+(do
+  (set DemoLockedWithCostLayerInterfaceFactoryInterface.java_interfaces (fn []
+      [CostLayerInterfaceFactoryInterface])))
 (fn DemoLockedWithCostLayerInterfaceFactoryInterface.isDemoLocked [self]
   (error "abstract method isDemoLocked")
   (values))

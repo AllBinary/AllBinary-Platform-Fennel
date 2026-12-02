@@ -53,8 +53,9 @@
 (set PriorityRunnable.className "PriorityRunnable")
 (set PriorityRunnable.javaClassName "org.allbinary.thread.PriorityRunnable")
 (setmetatable PriorityRunnable {"__index" Runnable})
-(set PriorityRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set PriorityRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn PriorityRunnable.getPriority [self]
   (error "abstract method getPriority")
   (values))

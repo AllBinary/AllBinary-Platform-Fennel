@@ -241,8 +241,9 @@
 (set AddTaxValidationView.javaClassName "views.generic.address.shipping.AddTaxValidationView")
 (setmetatable AddTaxValidationView {"__index" ShippingAddressView})
 (set AddTaxValidationView.java_implements " ValidationComponentInterface ")
-(set AddTaxValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set AddTaxValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn AddTaxValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn AddTaxValidationView._jinit [self transformInfoInterface]
@@ -255,8 +256,8 @@
   self)
 (fn AddTaxValidationView.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_26 false)
-      (var jf_pack_26 nil)
+      (var jf_ret_27 false)
+      (var jf_pack_27 nil)
       (set self.streetAddress (StreetAddress.new (self:getRequest)))
       (var storeFrontInterface (StoreFrontFactory.getInstance (: (self:getTransformInfoInterface) "getStoreName")))
       (var taxInterface (: (TaxFactory.getInstance) "getInstance" self.abeClientInformation storeFrontInterface))
@@ -278,13 +279,13 @@
                     (values "__jreturn" false)))
                 (do
                   (var size (streetAddressList:size))
-                  (for [index 0 (- size 1) &until jf_ret_26]
+                  (for [index 0 (- size 1) &until jf_ret_27]
                     (var aStreetAddress (streetAddressList:get index))
                     (if (rawequal (: (aStreetAddress:getName) "compareTo" ShippingAddressData.TAX) 0)
                       (do
                         (do
-                          (set jf_ret_26 true) (set jf_pack_26 (table.pack "__jreturn" false))))))
-                  (if jf_ret_26 (if jf_pack_26 (table.unpack jf_pack_26 1 jf_pack_26.n))
+                          (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" false))))))
+                  (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
                     (do
                     (do
                       (values "__jreturn" true)))))))))))))
@@ -347,8 +348,9 @@
 (java_overload AddTaxValidationView "toValidationInfoDoc" 0)
 (fn AddTaxValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload AddTaxValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload AddTaxValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn AddTaxValidationView.getTransformInfoInterface [self]
   ((java_super ShippingAddressView "getTransformInfoInterface" 0) self))
 (java_overload AddTaxValidationView "getTransformInfoInterface" 0)

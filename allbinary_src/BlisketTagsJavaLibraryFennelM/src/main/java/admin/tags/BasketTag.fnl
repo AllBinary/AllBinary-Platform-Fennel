@@ -229,12 +229,14 @@
   self)
 (fn BasketTag.setCommand [self command]
   (set self.command command))
-(java_overload BasketTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BasketTag "setCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn BasketTag.setStoreName [self value]
   (set self.storeName value))
-(java_overload BasketTag "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BasketTag "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn BasketTag.isBasketEmpty [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (BasketHelperFactory.new) "getInstance" self.propertiesHashMap self.pageContext))
@@ -313,8 +315,8 @@
 (java_overload BasketTag "adjustBasket" 0)
 (fn BasketTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_35 false)
-      (var jf_pack_35 nil)
+      (var jf_ret_37 false)
+      (var jf_pack_37 nil)
       (if (not (rawequal self.command nil))
         (do
           (set self.propertiesHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -332,11 +334,11 @@
               (if (self:isBasketEmpty)
                 (do
                   (do
-                    (set jf_ret_35 true) (set jf_pack_35 (table.pack "__jreturn" self.EVAL_BODY_INCLUDE))))
+                    (set jf_ret_37 true) (set jf_pack_37 (table.pack "__jreturn" self.EVAL_BODY_INCLUDE))))
                 (do
                   (do
-                    (set jf_ret_35 true) (set jf_pack_35 (table.pack "__jreturn" self.SKIP_BODY)))))))))
-      (if jf_ret_35 (if jf_pack_35 (table.unpack jf_pack_35 1 jf_pack_35.n))
+                    (set jf_ret_37 true) (set jf_pack_37 (table.pack "__jreturn" self.SKIP_BODY)))))))))
+      (if jf_ret_37 (if jf_pack_37 (table.unpack jf_pack_37 1 jf_pack_37.n))
         (do
         (do
           (values "__jreturn" self.SKIP_BODY)))))))

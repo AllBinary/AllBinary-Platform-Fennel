@@ -215,8 +215,9 @@
 (set MirrorImageJPanel.javaClassName "org.allbinary.image.gui.MirrorImageJPanel")
 (setmetatable MirrorImageJPanel {"__index" JPanel})
 (set MirrorImageJPanel.java_implements " ImageProcessorInputCompositeInterface ")
-(set MirrorImageJPanel.java_interfaces (fn []
-      [ImageProcessorInputCompositeInterface]))
+(do
+  (set MirrorImageJPanel.java_interfaces (fn []
+      [ImageProcessorInputCompositeInterface])))
 (fn MirrorImageJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -374,17 +375,20 @@
 (fn MirrorImageJPanel.generateJButtonActionPerformed [self evt]
   (self:process)
   (values))
-(java_overload MirrorImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MirrorImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MirrorImageJPanel.renameJRadioButtonActionPerformed [self evt] nil)
-(java_overload MirrorImageJPanel "renameJRadioButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MirrorImageJPanel "renameJRadioButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MirrorImageJPanel.getImageProcessorInput [self]
   self.imageProcessorInput)
 (java_overload MirrorImageJPanel "getImageProcessorInput" 0)
 (fn MirrorImageJPanel.setImageProcessorInput [self imageProcessorInput]
   (set self.imageProcessorInput imageProcessorInput))
-(java_overload MirrorImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload MirrorImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 MirrorImageJPanel
 

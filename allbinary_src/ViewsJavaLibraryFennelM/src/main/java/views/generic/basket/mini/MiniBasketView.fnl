@@ -234,8 +234,9 @@
 (set MiniBasketView.javaClassName "views.generic.basket.mini.MiniBasketView")
 (setmetatable MiniBasketView {"__index" HttpStoreComponentView})
 (set MiniBasketView.java_implements " DomNodeInterface ")
-(set MiniBasketView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set MiniBasketView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn MiniBasketView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn MiniBasketView._jinit [self transformInfoInterface]
@@ -278,8 +279,9 @@
     (do
       try_value)
     (values)))
-(java_overload MiniBasketView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload MiniBasketView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn MiniBasketView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

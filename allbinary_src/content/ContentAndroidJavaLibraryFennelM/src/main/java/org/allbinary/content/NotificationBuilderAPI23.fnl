@@ -209,7 +209,8 @@
 (fn NotificationBuilderAPI23.build [self context command message integer pendingIntent]
   (var notification (: (: (: (: (: (: (: (Builder.new context) "setSmallIcon" ((. (require "allbinary_java") "number_value") integer "intValue")) "setTicker" message) "setWhen" ((. (require "java.lang.System") "currentTimeMillis"))) "setContentTitle" (command:getLabel)) "setContentText" message) "setContentIntent" pendingIntent) "build"))
   notification)
-(java_overload NotificationBuilderAPI23 "build" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Context"))) (or (= java_a2 nil) (java_is java_a2 "Command"))) (or (= java_a3 nil) (= (type java_a3) "string"))) (or (= java_a4 nil) (= (math.type java_a4) "integer"))) (or (= java_a5 nil) (java_is java_a5 "PendingIntent")))))
+(do
+  (java_overload NotificationBuilderAPI23 "build" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Context"))) (or (= java_a2 nil) (java_is java_a2 "Command"))) (or (= java_a3 nil) (= (type java_a3) "string"))) (or (= java_a4 nil) (= (math.type java_a4) "integer"))) (or (= java_a5 nil) (java_is java_a5 "PendingIntent"))))))
 NotificationBuilderAPI23
 

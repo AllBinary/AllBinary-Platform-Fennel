@@ -204,8 +204,9 @@
 (set TouchButtonInput.javaClassName "org.allbinary.input.motion.button.TouchButtonInput")
 (setmetatable TouchButtonInput {"__index" Input})
 (set TouchButtonInput.java_implements " GameKeyEventSourceInterface ")
-(set TouchButtonInput.java_interfaces (fn []
-      [GameKeyEventSourceInterface]))
+(do
+  (set TouchButtonInput.java_interfaces (fn []
+      [GameKeyEventSourceInterface])))
 (fn TouchButtonInput._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.gameKeyEventFactory (GameKeyEventFactory.getInstance))
@@ -233,8 +234,9 @@
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (var commonStrings (CommonStrings.getInstance))
       (self.logUtil:put commonStrings.EXCEPTION self commonStrings.UPDATE e))))
-(java_overload TouchButtonInput "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "InputToGameKeyMapping")))))
+(do
+  (java_overload TouchButtonInput "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "InputToGameKeyMapping"))))))
 (fn TouchButtonInput.getSourceId [self]
   self.TOUCH_BUTTON_SOURCE_ID)
 (java_overload TouchButtonInput "getSourceId" 0)

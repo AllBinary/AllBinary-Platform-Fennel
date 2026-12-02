@@ -112,7 +112,11 @@
       (set self.fileName fileName)
       (set self.idFile (AbFileInputStream.new fileName))
       (self.idFile:read bytes)
-      (set self.string_ (string.char (table.unpack bytes))))))
+      (set self.string_ ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) bytes)))))
   (if (not try_ok)
     (do
       (var e try_error)

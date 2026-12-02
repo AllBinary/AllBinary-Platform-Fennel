@@ -63,8 +63,9 @@
 (set CreateGameRunnable.className "CreateGameRunnable")
 (set CreateGameRunnable.javaClassName "org.allbinary.game.midlet.CreateGameRunnable")
 (set CreateGameRunnable.java_implements " Runnable ")
-(set CreateGameRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set CreateGameRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn CreateGameRunnable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

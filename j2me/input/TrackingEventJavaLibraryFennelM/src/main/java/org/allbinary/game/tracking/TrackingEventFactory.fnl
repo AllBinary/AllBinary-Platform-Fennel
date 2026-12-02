@@ -56,8 +56,9 @@
 (set TrackingEventFactory.className "TrackingEventFactory")
 (set TrackingEventFactory.javaClassName "org.allbinary.game.tracking.TrackingEventFactory")
 (set TrackingEventFactory.java_implements " AllBinaryEventObjectFactoryInterface ")
-(set TrackingEventFactory.java_interfaces (fn []
-      [AllBinaryEventObjectFactoryInterface]))
+(do
+  (set TrackingEventFactory.java_interfaces (fn []
+      [AllBinaryEventObjectFactoryInterface])))
 (fn TrackingEventFactory._jinit [self]
   self)
 (fn TrackingEventFactory.new [...]

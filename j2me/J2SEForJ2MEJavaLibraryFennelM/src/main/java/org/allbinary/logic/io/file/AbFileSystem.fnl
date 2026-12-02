@@ -194,7 +194,11 @@
       (if (> size 0)
         (do
           (do
-            (values "__jreturn" (string.char (table.unpack bytes 0 size)))))
+            (values "__jreturn" ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) bytes 0 size))))
         (values)))))
   (if (not try_ok)
     (do

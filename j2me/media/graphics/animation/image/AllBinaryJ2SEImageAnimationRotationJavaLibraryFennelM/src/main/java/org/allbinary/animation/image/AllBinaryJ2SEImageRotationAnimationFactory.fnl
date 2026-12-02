@@ -252,8 +252,9 @@
       (AllBinaryAdjustedJ2SEImageRotationAnimation.new scaledImage copyOfScaledImage (AngleInfo.getInstance self.angleIncrementP) (. (AngleFactory.getInstance) "TOTAL_ANGLE") self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (AllBinaryJ2SEImageRotationAnimation.new scaledImage copyOfScaledImage (AngleInfo.getInstance self.angleIncrementP) (. (AngleFactory.getInstance) "TOTAL_ANGLE") (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload AllBinaryJ2SEImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryJ2SEImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryJ2SEImageRotationAnimationFactory.getAngleIncrement [self]
   self.angleIncrementP)
 (java_overload AllBinaryJ2SEImageRotationAnimationFactory "getAngleIncrement" 0)

@@ -203,8 +203,9 @@
 (set BasicConstantVelocityMovement.javaClassName "org.allbinary.physics.movement.BasicConstantVelocityMovement")
 (setmetatable BasicConstantVelocityMovement {"__index" Movement})
 (set BasicConstantVelocityMovement.java_implements " VelocityInterfaceCompositeInterface ")
-(set BasicConstantVelocityMovement.java_interfaces (fn []
-      [VelocityInterfaceCompositeInterface]))
+(do
+  (set BasicConstantVelocityMovement.java_interfaces (fn []
+      [VelocityInterfaceCompositeInterface])))
 (fn BasicConstantVelocityMovement._init_fields [self]
   (if (= self.velocityProperties nil)
     (do
@@ -226,8 +227,9 @@
   (var angleFactory (AngleFactory.getInstance))
   (self.velocityProperties:setVelocityWithBigDecimal speedBasicDecimal (angleFactory:getAt angle) (angleFactory:getAt otherAngle))
   (values))
-(java_overload BasicConstantVelocityMovement "init" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload BasicConstantVelocityMovement "init" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn BasicConstantVelocityMovement.moveOutsideRadius [self layer radius angle otherAngle]
   (var scaleFactorValue (self.speedBasicDecimal:getScaledFactorValue))
   (var xVector (java_int (/ (self.axisMathVectorUtil:calculateX radius angle) scaleFactorValue)))
@@ -235,18 +237,21 @@
   (var zVector (java_int (/ (self.axisMathVectorUtil:calculateZ radius otherAngle) scaleFactorValue)))
   (layer:moveDXYZ xVector yVector zVector)
   (values))
-(java_overload BasicConstantVelocityMovement "moveOutsideRadius" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload BasicConstantVelocityMovement "moveOutsideRadius" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn BasicConstantVelocityMovement.process [self layer]
   (layer:moveDXYZ (: (self.velocityProperties:getVelocityXBasicDecimalP) "getScaled") (: (self.velocityProperties:getVelocityYBasicDecimalP) "getScaled") (: (self.velocityProperties:getVelocityZBasicDecimalP) "getScaled"))
   (values))
-(java_overload BasicConstantVelocityMovement "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer")))))
+(do
+  (java_overload BasicConstantVelocityMovement "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer"))))))
 (fn BasicConstantVelocityMovement.toString [self]
   (tostring self.velocityProperties))
 (java_overload BasicConstantVelocityMovement "toString" 0)
-(set BasicConstantVelocityMovement.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicConstantVelocityMovement.__tostring (fn [self]
+      (self:toString))))
 (fn BasicConstantVelocityMovement.stop [self]
   (self.velocityProperties:zero)
   (values))
@@ -256,12 +261,14 @@
 (java_overload BasicConstantVelocityMovement "getVelocityProperties" 0)
 (fn BasicConstantVelocityMovement.setVelocityProperties [self velocityProperties]
   (set self.velocityProperties velocityProperties))
-(java_overload BasicConstantVelocityMovement "setVelocityProperties" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicVelocityProperties")))))
+(do
+  (java_overload BasicConstantVelocityMovement "setVelocityProperties" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicVelocityProperties"))))))
 (fn BasicConstantVelocityMovement.setSpeedBasicDecimal [self speedBasicDecimal]
   (set self.speedBasicDecimal speedBasicDecimal))
-(java_overload BasicConstantVelocityMovement "setSpeedBasicDecimal" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal")))))
+(do
+  (java_overload BasicConstantVelocityMovement "setSpeedBasicDecimal" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))))))
 (fn BasicConstantVelocityMovement.getSpeedBasicDecimal [self]
   self.speedBasicDecimal)
 (java_overload BasicConstantVelocityMovement "getSpeedBasicDecimal" 0)

@@ -230,8 +230,9 @@
   (set self.surroundingGeographicMapCellPositionList (self.cellPositionsUtil:getAllSurrounding geographicMapInterface self.occupyingGeographicMapCellPositionList self.reusableSurroundingGeographicMapCellPositionList))
   (self.surroundingCircularIndexUtil:setSize (self.surroundingGeographicMapCellPositionList:size))
   (values))
-(java_overload GeographicMapCellPositionArea "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap")))))
+(do
+  (java_overload GeographicMapCellPositionArea "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))))))
 (fn GeographicMapCellPositionArea.getOccupyingGeographicMapCellPositionList [self]
   self.occupyingGeographicMapCellPositionList)
 (java_overload GeographicMapCellPositionArea "getOccupyingGeographicMapCellPositionList" 0)

@@ -62,8 +62,9 @@
 (set CustomTextAnimationFactory.className "CustomTextAnimationFactory")
 (set CustomTextAnimationFactory.javaClassName "org.allbinary.animation.text.CustomTextAnimationFactory")
 (set CustomTextAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set CustomTextAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set CustomTextAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn CustomTextAnimationFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.animationBehaviorFactory nil)

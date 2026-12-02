@@ -56,8 +56,9 @@
 (set BufferedImageCacheable.className "BufferedImageCacheable")
 (set BufferedImageCacheable.javaClassName "org.allbinary.media.image.cache.BufferedImageCacheable")
 (set BufferedImageCacheable.java_implements " CacheableInterface ")
-(set BufferedImageCacheable.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set BufferedImageCacheable.java_interfaces (fn []
+      [CacheableInterface])))
 (fn BufferedImageCacheable._init_fields [self]
   (if (= self.key nil)
     (do
@@ -86,7 +87,8 @@
   (stringBuffer:append " ")
   (stringBuffer:append (tostring (self:getKey)))
   (tostring stringBuffer))
-(set BufferedImageCacheable.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BufferedImageCacheable.__tostring (fn [self]
+      (self:toString))))
 BufferedImageCacheable
 

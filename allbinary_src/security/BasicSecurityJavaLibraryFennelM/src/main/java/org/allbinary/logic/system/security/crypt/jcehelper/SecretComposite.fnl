@@ -225,13 +225,15 @@
   (set array (self:mutilate array))
   (self.cipher:init Cipher.ENCRYPT_MODE self.secretKey)
   (self.cipher:doFinal array))
-(java_overload SecretComposite "encrypt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload SecretComposite "encrypt" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn SecretComposite.decrypt [self array]
   (self.cipher:init Cipher.DECRYPT_MODE self.secretKey)
   (self:mutilate (self.cipher:doFinal array)))
-(java_overload SecretComposite "decrypt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload SecretComposite "decrypt" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn SecretComposite.mutilate [self array]
   (var array array)
   (for [index 0 (- (or self.key.n (length self.key)) 1)]
@@ -240,7 +242,8 @@
       (do
         (set array (self.byteUtil:xorByte array value)))))
   array)
-(java_overload SecretComposite "mutilate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload SecretComposite "mutilate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 SecretComposite
 

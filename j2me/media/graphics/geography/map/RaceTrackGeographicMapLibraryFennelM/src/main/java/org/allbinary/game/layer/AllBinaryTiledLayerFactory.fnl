@@ -61,8 +61,9 @@
 (set AllBinaryTiledLayerFactory.className "AllBinaryTiledLayerFactory")
 (set AllBinaryTiledLayerFactory.javaClassName "org.allbinary.game.layer.AllBinaryTiledLayerFactory")
 (set AllBinaryTiledLayerFactory.java_implements " AllBinaryTiledLayerFactoryInterface ")
-(set AllBinaryTiledLayerFactory.java_interfaces (fn []
-      [AllBinaryTiledLayerFactoryInterface]))
+(do
+  (set AllBinaryTiledLayerFactory.java_interfaces (fn []
+      [AllBinaryTiledLayerFactoryInterface])))
 (fn AllBinaryTiledLayerFactory._jinit [self]
   self)
 (fn AllBinaryTiledLayerFactory.new []

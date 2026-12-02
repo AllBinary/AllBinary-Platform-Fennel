@@ -141,8 +141,9 @@
 (set DirectoryBooleanFileVisitor.className "DirectoryBooleanFileVisitor")
 (set DirectoryBooleanFileVisitor.javaClassName "org.allbinary.logic.io.file.directory.DirectoryBooleanFileVisitor")
 (set DirectoryBooleanFileVisitor.java_implements " VisitorInterface ")
-(set DirectoryBooleanFileVisitor.java_interfaces (fn []
-      [VisitorInterface]))
+(do
+  (set DirectoryBooleanFileVisitor.java_interfaces (fn []
+      [VisitorInterface])))
 (fn DirectoryBooleanFileVisitor._jinit [self]
   self)
 (fn DirectoryBooleanFileVisitor.new [...]

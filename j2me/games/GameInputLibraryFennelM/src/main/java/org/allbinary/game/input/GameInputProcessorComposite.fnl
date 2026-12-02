@@ -262,7 +262,8 @@
 (fn GameInputProcessorComposite.toString [self]
   (tostring (: (: (: (StringMaker.new) "append" (tostring PlayerGameInput)) "append" self.NAME_LABEL) "append" self.name_f)))
 (java_overload GameInputProcessorComposite "toString" 0)
-(set GameInputProcessorComposite.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameInputProcessorComposite.__tostring (fn [self]
+      (self:toString))))
 GameInputProcessorComposite
 

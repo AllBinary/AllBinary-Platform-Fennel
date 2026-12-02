@@ -58,8 +58,9 @@
 (set AdvertisementCampaigns.className "AdvertisementCampaigns")
 (set AdvertisementCampaigns.javaClassName "org.allbinary.business.advertisement.campaign.AdvertisementCampaigns")
 (set AdvertisementCampaigns.java_implements " AdvertisementCampaignsInterface ")
-(set AdvertisementCampaigns.java_interfaces (fn []
-      [AdvertisementCampaignsInterface]))
+(do
+  (set AdvertisementCampaigns.java_interfaces (fn []
+      [AdvertisementCampaignsInterface])))
 (fn AdvertisementCampaigns._init_fields [self]
   (if (= self.advertisementsVector nil)
     (do

@@ -267,8 +267,9 @@
       true)
     (do
       false)))
-(java_overload RaceTrackDropCellPositionGenerator "isDropAllowedAt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload RaceTrackDropCellPositionGenerator "isDropAllowedAt" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn RaceTrackDropCellPositionGenerator.update [self allBinaryGameLayerManager geographicMapInterface]
   (self:init)
   (var baseRaceTrackGeographicMap geographicMapInterface)
@@ -284,34 +285,37 @@
     (set geographicMapCellPosition (trackedList:get index))
     (set total 0)
     (set ahead index)
-    (var jf_brk_32 false)
-    (while (and (not jf_brk_32) (self:isDropAllowedAt (trackedList:get ahead)))
+    (var jf_brk_33 false)
+    (while (and (not jf_brk_33) (self:isDropAllowedAt (trackedList:get ahead)))
       (set total (+ total 1))
       (if (> total self.STRAIGHTAWAY)
         (do
           (: (. self "list") "add" geographicMapCellPosition)
-          (set jf_brk_32 true)))
-      (when (not jf_brk_32)
+          (set jf_brk_33 true)))
+      (when (not jf_brk_33)
         (set ahead (+ ahead 1))
         (if (> ahead lastIndex)
           (do
-            (set jf_brk_32 true))))))
+            (set jf_brk_33 true))))))
   (var size (: (. self "list") "size"))
   (for [index (- size 1) 0 (- 1)]
     (self:drop allBinaryGameLayerManager index)))
-(java_overload RaceTrackDropCellPositionGenerator "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicGeographicMap")))))
+(do
+  (java_overload RaceTrackDropCellPositionGenerator "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicGeographicMap"))))))
 (fn RaceTrackDropCellPositionGenerator.processTick [self allBinaryLayerManager]
   (if (self.timeDelayHelper:isTime (. (GameTickTimeDelayHelperFactory.getInstance) "startTime"))
     (do
       (var index (self.basicArrayListUtil:getRandomIndex (. self "list")))
       (self:drop allBinaryLayerManager index))))
-(java_overload RaceTrackDropCellPositionGenerator "processTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload RaceTrackDropCellPositionGenerator "processTick" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn RaceTrackDropCellPositionGenerator.drop [self allBinaryLayerManager index]
   (error ((. (require "java.lang.Exception") "new") (. (CommonStrings.getInstance) "NOT_IMPLEMENTED")) 0)
   (values))
-(java_overload RaceTrackDropCellPositionGenerator "drop" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number"))))
+(do
+  (java_overload RaceTrackDropCellPositionGenerator "drop" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number")))))
 RaceTrackDropCellPositionGenerator
 

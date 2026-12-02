@@ -55,8 +55,9 @@
 (set HealLayerFactory.className "HealLayerFactory")
 (set HealLayerFactory.javaClassName "org.allbinary.game.ag.layer.pickup.health.HealLayerFactory")
 (set HealLayerFactory.java_implements " AllBinaryLayerFactoryInterface ")
-(set HealLayerFactory.java_interfaces (fn []
-      [AllBinaryLayerFactoryInterface]))
+(do
+  (set HealLayerFactory.java_interfaces (fn []
+      [AllBinaryLayerFactoryInterface])))
 (fn HealLayerFactory._jinit [self]
   self)
 (fn HealLayerFactory.new []

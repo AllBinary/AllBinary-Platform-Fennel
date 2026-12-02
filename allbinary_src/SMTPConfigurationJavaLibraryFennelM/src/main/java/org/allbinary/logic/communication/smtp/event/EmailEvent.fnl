@@ -226,8 +226,9 @@
 (java_overload EmailEvent "getAttempts" 0)
 (fn EmailEvent.setAttempts [self attempts]
   (set self.attempts attempts))
-(java_overload EmailEvent "setAttempts" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload EmailEvent "setAttempts" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn EmailEvent.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "EmailEvent Log: \n")
@@ -238,7 +239,8 @@
   (stringBuffer:appendint (self:getAttempts))
   (tostring stringBuffer))
 (java_overload EmailEvent "toString" 0)
-(set EmailEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set EmailEvent.__tostring (fn [self]
+      (self:toString))))
 EmailEvent
 

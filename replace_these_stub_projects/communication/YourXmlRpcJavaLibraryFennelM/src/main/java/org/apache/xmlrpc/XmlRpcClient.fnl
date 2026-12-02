@@ -49,8 +49,9 @@
 (set XmlRpcClient.className "XmlRpcClient")
 (set XmlRpcClient.javaClassName "org.apache.xmlrpc.XmlRpcClient")
 (set XmlRpcClient.java_implements " XmlRpcHandler ")
-(set XmlRpcClient.java_interfaces (fn []
-      [XmlRpcHandler]))
+(do
+  (set XmlRpcClient.java_interfaces (fn []
+      [XmlRpcHandler])))
 (fn XmlRpcClient._init_fields [self]
   (if (= self.url nil)
     (do

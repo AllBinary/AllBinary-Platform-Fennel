@@ -148,8 +148,9 @@
 (set CategoryPropertiesFactory.className "CategoryPropertiesFactory")
 (set CategoryPropertiesFactory.javaClassName "org.allbinary.business.category.properties.CategoryPropertiesFactory")
 (set CategoryPropertiesFactory.java_implements " CategoryPropertiesFactoryInterface ")
-(set CategoryPropertiesFactory.java_interfaces (fn []
-      [CategoryPropertiesFactoryInterface]))
+(do
+  (set CategoryPropertiesFactory.java_interfaces (fn []
+      [CategoryPropertiesFactoryInterface])))
 (fn CategoryPropertiesFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.categoryPropertiesInterface nil)

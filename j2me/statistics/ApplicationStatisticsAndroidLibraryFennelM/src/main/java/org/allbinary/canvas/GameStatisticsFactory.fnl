@@ -241,13 +241,15 @@
       (self.stringBuffer:append "Old Stats Cleared")))
   (self.stringBuffer:append string_)
   (values))
-(java_overload GameStatisticsFactory "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload GameStatisticsFactory "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn GameStatisticsFactory.toString [self]
   (tostring (: (: (StringMaker.new) "append" (tostring AndroidGameStatistics)) "append" (tostring self.stringBuffer))))
 (java_overload GameStatisticsFactory "toString" 0)
-(set GameStatisticsFactory.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameStatisticsFactory.__tostring (fn [self]
+      (self:toString))))
 (set GameStatisticsFactory.SINGLETON (GameStatisticsFactory.new))
 GameStatisticsFactory
 

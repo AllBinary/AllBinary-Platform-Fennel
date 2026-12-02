@@ -202,8 +202,9 @@
 (set JvmStatisticsMapping.javaClassName "org.allbinary.logic.communication.java.vm.stats.JvmStatisticsMapping")
 (setmetatable JvmStatisticsMapping {"__index" JvmStatistics})
 (set JvmStatisticsMapping.java_implements " TableMappingInterface ")
-(set JvmStatisticsMapping.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set JvmStatisticsMapping.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn JvmStatisticsMapping._jinit [self]
   (java_super_init JvmStatistics self)
   self)

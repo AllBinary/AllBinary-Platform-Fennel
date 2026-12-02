@@ -61,8 +61,9 @@
 (set BasicEmail.className "BasicEmail")
 (set BasicEmail.javaClassName "org.allbinary.logic.communication.smtp.BasicEmail")
 (set BasicEmail.java_implements " EmailInterface ")
-(set BasicEmail.java_interfaces (fn []
-      [EmailInterface]))
+(do
+  (set BasicEmail.java_interfaces (fn []
+      [EmailInterface])))
 (fn BasicEmail._init_fields [self]
   (if (= self.email nil)
     (do

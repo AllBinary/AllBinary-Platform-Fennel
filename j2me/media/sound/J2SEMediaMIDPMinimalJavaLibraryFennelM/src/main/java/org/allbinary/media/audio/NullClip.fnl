@@ -166,8 +166,9 @@
 (set NullClip.className "NullClip")
 (set NullClip.javaClassName "org.allbinary.media.audio.NullClip")
 (set NullClip.java_implements " Clip ")
-(set NullClip.java_interfaces (fn []
-      [Clip]))
+(do
+  (set NullClip.java_interfaces (fn []
+      [Clip])))
 (fn NullClip._jinit [self]
   self)
 (fn NullClip.new []

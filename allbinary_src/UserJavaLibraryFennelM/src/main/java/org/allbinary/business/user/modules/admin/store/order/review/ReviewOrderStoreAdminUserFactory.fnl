@@ -143,8 +143,9 @@
 (set ReviewOrderStoreAdminUserFactory.className "ReviewOrderStoreAdminUserFactory")
 (set ReviewOrderStoreAdminUserFactory.javaClassName "org.allbinary.business.user.modules.admin.store.order.review.ReviewOrderStoreAdminUserFactory")
 (set ReviewOrderStoreAdminUserFactory.java_implements " UserFactoryInterface ")
-(set ReviewOrderStoreAdminUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set ReviewOrderStoreAdminUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn ReviewOrderStoreAdminUserFactory._jinit [self]
   self)
 (fn ReviewOrderStoreAdminUserFactory.new [...]

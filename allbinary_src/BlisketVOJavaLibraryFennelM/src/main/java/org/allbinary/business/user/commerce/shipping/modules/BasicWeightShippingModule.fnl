@@ -57,8 +57,9 @@
 (set BasicWeightShippingModule.className "BasicWeightShippingModule")
 (set BasicWeightShippingModule.javaClassName "org.allbinary.business.user.commerce.shipping.modules.BasicWeightShippingModule")
 (set BasicWeightShippingModule.java_implements " ShippingInterface ")
-(set BasicWeightShippingModule.java_interfaces (fn []
-      [ShippingInterface]))
+(do
+  (set BasicWeightShippingModule.java_interfaces (fn []
+      [ShippingInterface])))
 (fn BasicWeightShippingModule._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.name_f "Basic Shipping (5 to 7 working days)")

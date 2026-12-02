@@ -55,8 +55,9 @@
 (set HighScoresCanvasNoInputProcessorFactory.className "HighScoresCanvasNoInputProcessorFactory")
 (set HighScoresCanvasNoInputProcessorFactory.javaClassName "org.allbinary.game.score.HighScoresCanvasNoInputProcessorFactory")
 (set HighScoresCanvasNoInputProcessorFactory.java_implements " HighScoresCanvasInputProcessorFactoryInterface ")
-(set HighScoresCanvasNoInputProcessorFactory.java_interfaces (fn []
-      [HighScoresCanvasInputProcessorFactoryInterface]))
+(do
+  (set HighScoresCanvasNoInputProcessorFactory.java_interfaces (fn []
+      [HighScoresCanvasInputProcessorFactoryInterface])))
 (fn HighScoresCanvasNoInputProcessorFactory._jinit [self]
   self)
 (fn HighScoresCanvasNoInputProcessorFactory.new []

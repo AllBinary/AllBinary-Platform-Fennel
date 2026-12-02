@@ -67,8 +67,9 @@
 (set BasicItemView.className "BasicItemView")
 (set BasicItemView.javaClassName "org.allbinary.business.user.commerce.inventory.item.BasicItemView")
 (set BasicItemView.java_implements " DomNodeInterface ")
-(set BasicItemView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set BasicItemView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn BasicItemView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

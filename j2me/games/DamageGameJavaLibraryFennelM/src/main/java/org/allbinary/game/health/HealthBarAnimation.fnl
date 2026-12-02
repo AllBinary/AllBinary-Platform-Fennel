@@ -273,8 +273,9 @@
     (do
       (set self.basicColor self.basicColorFactory.RED)
       (set self.colorP ((. (require "allbinary_java") "number_value") self.basicColor "intValue")))))
-(java_overload HealthBarAnimation "onHealthChange" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload HealthBarAnimation "onHealthChange" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn HealthBarAnimation.getY [self]
   (var basicHudFactory (BasicHudFactory.getInstance))
   (if (rawequal self.location basicHudFactory.TOPLEFT)

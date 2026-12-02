@@ -112,7 +112,8 @@
     (set result (.. result (tostring " "))))
   (set result (.. result (tostring self.FORMEND)))
   result)
-(set HtmlForm.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HtmlForm.__tostring (fn [self]
+      (self:toString))))
 HtmlForm
 

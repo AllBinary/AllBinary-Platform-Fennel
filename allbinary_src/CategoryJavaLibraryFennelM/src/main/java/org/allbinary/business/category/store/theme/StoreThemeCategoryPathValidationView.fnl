@@ -200,8 +200,9 @@
 (set StoreThemeCategoryPathValidationView.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategoryPathValidationView")
 (setmetatable StoreThemeCategoryPathValidationView {"__index" StoreThemeCategoryPathView})
 (set StoreThemeCategoryPathValidationView.java_implements " ValidationInterface ")
-(set StoreThemeCategoryPathValidationView.java_interfaces (fn []
-      [ValidationInterface]))
+(do
+  (set StoreThemeCategoryPathValidationView.java_interfaces (fn []
+      [ValidationInterface])))
 (fn StoreThemeCategoryPathValidationView._jinit [self categoryInterface]
   (java_super_init StoreThemeCategoryPathView self categoryInterface)
   self)
@@ -217,8 +218,9 @@
 (java_overload StoreThemeCategoryPathValidationView "toValidationInfoDoc" 0)
 (fn StoreThemeCategoryPathValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload StoreThemeCategoryPathValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload StoreThemeCategoryPathValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn StoreThemeCategoryPathValidationView.validationInfo [self]
   "Error")
 (java_overload StoreThemeCategoryPathValidationView "validationInfo" 0)

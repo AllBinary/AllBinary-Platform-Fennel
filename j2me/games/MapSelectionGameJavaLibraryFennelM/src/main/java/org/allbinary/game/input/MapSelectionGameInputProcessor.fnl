@@ -217,8 +217,9 @@
 (set MapSelectionGameInputProcessor.javaClassName "org.allbinary.game.input.MapSelectionGameInputProcessor")
 (setmetatable MapSelectionGameInputProcessor {"__index" Processor})
 (set MapSelectionGameInputProcessor.java_implements " GameInputProcessorInterface PlayerGameInputCompositeInterface ")
-(set MapSelectionGameInputProcessor.java_interfaces (fn []
-      [GameInputProcessorInterface PlayerGameInputCompositeInterface]))
+(do
+  (set MapSelectionGameInputProcessor.java_interfaces (fn []
+      [GameInputProcessorInterface PlayerGameInputCompositeInterface])))
 (var MapSelectionRunnable {})
 (set MapSelectionRunnable.__index MapSelectionRunnable)
 (set MapSelectionRunnable.className "MapSelectionRunnable")
@@ -302,8 +303,8 @@
 (java_overload MapSelectionGameInputProcessor "process" 0)
 (fn MapSelectionGameInputProcessor.onInput [self list_jf]
   (var size (list_jf:size))
-  (var jf_brk_31 false)
-  (for [index 0 (- size 1) &until jf_brk_31]
+  (var jf_brk_32 false)
+  (for [index 0 (- size 1) &until jf_brk_32]
     (var anyType (list_jf:get index))
     (var key (GameKeyEventUtil.getKey anyType))
     (if (or (or (or (rawequal key Canvas.LEFT) (rawequal key Canvas.RIGHT)) (rawequal key Canvas.UP)) (rawequal key Canvas.DOWN))
@@ -312,7 +313,7 @@
           (do
             (: (SecondaryPlayerQueueFactory.getInstance) "add" (SelectSound.getInstance))
             (: (self.preGameSelectorPaintable:getPreGameSelectionForm) "processInputKey" key)
-            (set jf_brk_31 true)))) (rawequal key Canvas.KEY_NUM0)
+            (set jf_brk_32 true)))) (rawequal key Canvas.KEY_NUM0)
       (do
         (var selectedIndex (: (self.preGameSelectorPaintable:getPreGameSelectionForm) "getSelectedIndex"))
         (if (or (< selectedIndex self.lockedIndex) (not (pick-values 1 (: (LockedUtil.getInstance) "isLocked"))))
@@ -321,16 +322,18 @@
               (do
                 (self.abRunnable:setRunning true)
                 (: (ThreadObjectUtil.getInstance) "processThread" self.abRunnable)))
-            (set jf_brk_31 true))
+            (set jf_brk_32 true))
           (do
             (: (LockedFeatureNotificationUtil.getInstance) "fire")))))
-    (when (not jf_brk_31)
+    (when (not jf_brk_32)
       (list_jf:clear))))
-(java_overload MapSelectionGameInputProcessor "onInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload MapSelectionGameInputProcessor "onInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn MapSelectionGameInputProcessor.processInput [self layerManager] nil)
-(java_overload MapSelectionGameInputProcessor "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload MapSelectionGameInputProcessor "processInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn MapSelectionGameInputProcessor.initInputProcessors [self] nil)
 (java_overload MapSelectionGameInputProcessor "initInputProcessors" 0)
 (fn MapSelectionGameInputProcessor.getName [self]

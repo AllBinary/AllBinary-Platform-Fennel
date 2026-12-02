@@ -262,7 +262,8 @@
       (objectConfigNode:appendChild parentComponentsNode)
       (var transformInfoDomNodeView (TransformInfoDomNodeView.new aParentViewName))
       (parentComponentsNode:appendChild (transformInfoDomNodeView:toXmlNode document))))))
-(java_overload InsertTemplateCustomizerTransformInfoObjectConfig "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload InsertTemplateCustomizerTransformInfoObjectConfig "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 InsertTemplateCustomizerTransformInfoObjectConfig
 

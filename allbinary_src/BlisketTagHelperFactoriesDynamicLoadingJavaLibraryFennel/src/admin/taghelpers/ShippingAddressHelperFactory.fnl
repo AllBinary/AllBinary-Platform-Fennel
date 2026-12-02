@@ -57,8 +57,9 @@
 (set ShippingAddressHelperFactory.className "ShippingAddressHelperFactory")
 (set ShippingAddressHelperFactory.javaClassName "admin.taghelpers.ShippingAddressHelperFactory")
 (set ShippingAddressHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set ShippingAddressHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set ShippingAddressHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn ShippingAddressHelperFactory._jinit [self]
   self)
 (fn ShippingAddressHelperFactory.new [...]

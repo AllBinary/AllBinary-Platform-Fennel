@@ -53,8 +53,9 @@
 (set NullPriorityRunnable.className "NullPriorityRunnable")
 (set NullPriorityRunnable.javaClassName "org.allbinary.thread.NullPriorityRunnable")
 (set NullPriorityRunnable.java_implements " PriorityRunnable ")
-(set NullPriorityRunnable.java_interfaces (fn []
-      [PriorityRunnable]))
+(do
+  (set NullPriorityRunnable.java_interfaces (fn []
+      [PriorityRunnable])))
 (fn NullPriorityRunnable._jinit [self]
   self)
 (fn NullPriorityRunnable.new []

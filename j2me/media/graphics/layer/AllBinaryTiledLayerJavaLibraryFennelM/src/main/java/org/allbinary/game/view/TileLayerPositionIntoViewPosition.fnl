@@ -247,7 +247,8 @@
 (java_overload TileLayerPositionIntoViewPosition "getZ" 0)
 (fn TileLayerPositionIntoViewPosition.setTiledLayer [self tiledLayer]
   (set self.tiledLayer tiledLayer))
-(java_overload TileLayerPositionIntoViewPosition "setTiledLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryTiledLayer")))))
+(do
+  (java_overload TileLayerPositionIntoViewPosition "setTiledLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryTiledLayer"))))))
 TileLayerPositionIntoViewPosition
 

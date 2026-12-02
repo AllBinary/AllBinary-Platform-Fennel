@@ -210,7 +210,8 @@
   (var layerManager (self:getLayerManager))
   (self:processAt allBinaryLayerManager (layerManager:getLayerAt 0) 0)
   (values))
-(java_overload SingleLayerLayerProcessor "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload SingleLayerLayerProcessor "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 SingleLayerLayerProcessor
 

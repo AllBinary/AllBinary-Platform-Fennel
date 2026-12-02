@@ -71,8 +71,9 @@
   (LOGGING.logging:contains (tostring logType)))
 (fn LOGGING.toString [self]
   self.name_f)
-(set LOGGING.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set LOGGING.__tostring (fn [self]
+      (self:toString))))
 (set LOGGING.logging (BasicArrayListD.new))
 (set LOGGING.GRAPHICSPAINT (LOGGING.new "Graphics Paint"))
 (set LOGGING.GRAPHICSCREATION (LOGGING.new "Graphics Creation"))

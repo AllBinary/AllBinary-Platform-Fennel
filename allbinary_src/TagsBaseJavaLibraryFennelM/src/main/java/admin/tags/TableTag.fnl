@@ -242,45 +242,50 @@
   self)
 (fn TableTag.setIsSelected [self enabled]
   (set self.enabled enabled))
-(java_overload TableTag "setIsSelected" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TableTag "setIsSelected" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TableTag.isEnabled [self]
-  (var jf_ret_24 false)
-  (var jf_val_24 nil)
+  (var jf_ret_25 false)
+  (var jf_val_25 nil)
   (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" self.enabled)))
     (do
       (if (or (: (BooleanUtil.getInstance) "getFromString" self.enabled) (rawequal (or (or (and (< self.enabled "on") (- 1)) (and (> self.enabled "on") 1)) 0) 0))
         (do
-          (set jf_ret_24 true) (set jf_val_24 true)))))
-  (if jf_ret_24 jf_val_24
+          (set jf_ret_25 true) (set jf_val_25 true)))))
+  (if jf_ret_25 jf_val_25
     (do
     false)))
 (java_overload TableTag "isEnabled" 0)
 (fn TableTag.setTagHelperFactory [self tagHelperFactoryInterface]
   (set self.tagHelperFactoryInterface tagHelperFactoryInterface))
-(java_overload TableTag "setTagHelperFactory" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TagHelperFactoryInterface")))))
+(do
+  (java_overload TableTag "setTagHelperFactory" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TagHelperFactoryInterface"))))))
 (fn TableTag.getTagHelperFactoryInterface [self]
   self.tagHelperFactoryInterface)
 (java_overload TableTag "getTagHelperFactoryInterface" 0)
 (fn TableTag.setTagRequestHelperFactory [self tagHelperFactoryInterface]
   (set self.tagRequestHelperFactoryInterface tagHelperFactoryInterface))
-(java_overload TableTag "setTagRequestHelperFactory" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TagHelperFactoryInterface")))))
+(do
+  (java_overload TableTag "setTagRequestHelperFactory" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TagHelperFactoryInterface"))))))
 (fn TableTag.getTagRequestHelperFactoryInterface [self]
   self.tagRequestHelperFactoryInterface)
 (java_overload TableTag "getTagRequestHelperFactoryInterface" 0)
 (fn TableTag.setCurrent [self current]
   (set self.current current))
-(java_overload TableTag "setCurrent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload TableTag "setCurrent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn TableTag.getCurrent [self]
   self.current)
 (java_overload TableTag "getCurrent" 0)
 (fn TableTag.setTotal [self total]
   (set self.total total))
-(java_overload TableTag "setTotal" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload TableTag "setTotal" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn TableTag.getTotal [self]
   self.total)
 (java_overload TableTag "getTotal" 0)
@@ -458,8 +463,8 @@
 (java_overload TableTag "update" 0)
 (fn TableTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_52 false)
-      (var jf_pack_52 nil)
+      (var jf_ret_57 false)
+      (var jf_pack_57 nil)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAG"))
         (do
           (var request (self.pageContext:getRequest))
@@ -502,7 +507,7 @@
                     (do
                       (: (self.pageContext:getOut) "print" (.. ((. (require "allbinary_java") "to_string") output) ((. (require "allbinary_java") "to_string") "<br />")))))
                   (do
-                    (set jf_ret_52 true) (set jf_pack_52 (table.pack "__jreturn" self.SKIP_BODY)))) (rawequal (: (self:getCommand) "compareTo" GLOBALS2.RESTORE) 0)
+                    (set jf_ret_57 true) (set jf_pack_57 (table.pack "__jreturn" self.SKIP_BODY)))) (rawequal (: (self:getCommand) "compareTo" GLOBALS2.RESTORE) 0)
                 (do
                   (: (self:getPropertiesHashMap) "put" "current" (self:getCurrent))
                   (: (self:getPropertiesHashMap) "put" "total" (self:getTotal))
@@ -511,21 +516,21 @@
                     (do
                       (: (self.pageContext:getOut) "print" (.. ((. (require "allbinary_java") "to_string") output) ((. (require "allbinary_java") "to_string") "<br />")))))
                   (do
-                    (set jf_ret_52 true) (set jf_pack_52 (table.pack "__jreturn" self.SKIP_BODY)))) (rawequal (: (self:getCommand) "compareTo" self.commonStrings.DROP) 0)
+                    (set jf_ret_57 true) (set jf_pack_57 (table.pack "__jreturn" self.SKIP_BODY)))) (rawequal (: (self:getCommand) "compareTo" self.commonStrings.DROP) 0)
                 (do
                   (var output (self:drop))
                   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGEXTRAOUTPUT"))
                     (do
                       (: (self.pageContext:getOut) "print" (.. ((. (require "allbinary_java") "to_string") output) ((. (require "allbinary_java") "to_string") "<br />")))))
                   (do
-                    (set jf_ret_52 true) (set jf_pack_52 (table.pack "__jreturn" self.SKIP_BODY)))) (rawequal (: (self:getCommand) "compareTo" self.commonStrings.CREATE) 0)
+                    (set jf_ret_57 true) (set jf_pack_57 (table.pack "__jreturn" self.SKIP_BODY)))) (rawequal (: (self:getCommand) "compareTo" self.commonStrings.CREATE) 0)
                 (do
                   (var output (self:create))
                   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGEXTRAOUTPUT"))
                     (do
                       (: (self.pageContext:getOut) "print" (.. ((. (require "allbinary_java") "to_string") output) ((. (require "allbinary_java") "to_string") "<br />")))))
                   (do
-                    (set jf_ret_52 true) (set jf_pack_52 (table.pack "__jreturn" self.SKIP_BODY)))) (rawequal (: (self:getCommand) "compareTo" self.commonStrings.INSERT) 0)
+                    (set jf_ret_57 true) (set jf_pack_57 (table.pack "__jreturn" self.SKIP_BODY)))) (rawequal (: (self:getCommand) "compareTo" self.commonStrings.INSERT) 0)
                 (do
                   (var output (self:insert))
                   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGEXTRAOUTPUT"))
@@ -541,7 +546,7 @@
                   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGEXTRAOUTPUT"))
                     (do
                       (: (self.pageContext:getOut) "print" (.. ((. (require "allbinary_java") "to_string") output) ((. (require "allbinary_java") "to_string") "<br />")))))))))))
-      (if jf_ret_52 (if jf_pack_52 (table.unpack jf_pack_52 1 jf_pack_52.n))
+      (if jf_ret_57 (if jf_pack_57 (table.unpack jf_pack_57 1 jf_pack_57.n))
         (do
         (do
           (values "__jreturn" self.EVAL_BODY_INCLUDE)))))))

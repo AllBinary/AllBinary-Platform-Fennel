@@ -206,8 +206,9 @@
 (set HealPickedUpLayerInterfaceFactory.javaClassName "org.allbinary.game.ag.layer.pickup.health.HealPickedUpLayerInterfaceFactory")
 (setmetatable HealPickedUpLayerInterfaceFactory {"__index" PickedUpLayerInterfaceFactory})
 (set HealPickedUpLayerInterfaceFactory.java_implements " PickupProcessorInterface ")
-(set HealPickedUpLayerInterfaceFactory.java_interfaces (fn []
-      [PickupProcessorInterface]))
+(do
+  (set HealPickedUpLayerInterfaceFactory.java_interfaces (fn []
+      [PickupProcessorInterface])))
 (fn HealPickedUpLayerInterfaceFactory._init_fields [self]
   (set self.pool (HealLayerCircularStaticPool.new (HealLayerFactory.new) 1)))
 (fn HealPickedUpLayerInterfaceFactory.init []
@@ -228,8 +229,9 @@
 (fn HealPickedUpLayerInterfaceFactory.process [self sourceLayerInterface]
   (self.pool:visit sourceLayerInterface)
   (values))
-(java_overload HealPickedUpLayerInterfaceFactory "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload HealPickedUpLayerInterfaceFactory "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (set HealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY)
 HealPickedUpLayerInterfaceFactory
 

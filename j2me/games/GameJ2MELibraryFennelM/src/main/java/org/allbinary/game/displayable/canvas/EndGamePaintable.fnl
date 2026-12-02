@@ -213,7 +213,8 @@
 (fn EndGamePaintable.paint [self graphics]
   (self.gameCanvas:paintGameOver graphics)
   (values))
-(java_overload EndGamePaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload EndGamePaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 EndGamePaintable
 

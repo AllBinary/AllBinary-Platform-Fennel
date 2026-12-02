@@ -54,8 +54,9 @@
 (set LockedUtil.className "LockedUtil")
 (set LockedUtil.javaClassName "org.allbinary.logic.system.security.licensing.LockedUtil")
 (set LockedUtil.java_implements " LockedUtilInterface ")
-(set LockedUtil.java_interfaces (fn []
-      [LockedUtilInterface]))
+(do
+  (set LockedUtil.java_interfaces (fn []
+      [LockedUtilInterface])))
 (fn LockedUtil._jinit [self]
   self)
 (fn LockedUtil.new []

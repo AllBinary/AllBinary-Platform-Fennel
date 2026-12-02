@@ -213,7 +213,8 @@
 (fn ProgressPaintable.paint [self graphics]
   (self.progressCanvas:paint2 graphics)
   (values))
-(java_overload ProgressPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ProgressPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 ProgressPaintable
 

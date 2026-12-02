@@ -212,22 +212,25 @@
   self)
 (fn ScrollMapEvent.setDx [self dx]
   (set self.dx dx))
-(java_overload ScrollMapEvent "setDx" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScrollMapEvent "setDx" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScrollMapEvent.getDx [self]
   self.dx)
 (java_overload ScrollMapEvent "getDx" 0)
 (fn ScrollMapEvent.setDy [self dy]
   (set self.dy dy))
-(java_overload ScrollMapEvent "setDy" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScrollMapEvent "setDy" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScrollMapEvent.getDy [self]
   self.dy)
 (java_overload ScrollMapEvent "getDy" 0)
 (fn ScrollMapEvent.setDxDy [self dx dy]
   (set self.dx dx)
   (set self.dy dy))
-(java_overload ScrollMapEvent "setDxDy" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload ScrollMapEvent "setDxDy" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 ScrollMapEvent
 

@@ -54,8 +54,9 @@
 (set AnimationInterface.className "AnimationInterface")
 (set AnimationInterface.javaClassName "org.allbinary.animation.AnimationInterface")
 (setmetatable AnimationInterface {"__index" LocationPaintableInterface})
-(set AnimationInterface.java_interfaces (fn []
-      [LocationPaintableInterface]))
+(do
+  (set AnimationInterface.java_interfaces (fn []
+      [LocationPaintableInterface])))
 (fn AnimationInterface.nextFrame [self]
   (error "abstract method nextFrame")
   (values))

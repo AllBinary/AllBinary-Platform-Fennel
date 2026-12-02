@@ -74,8 +74,9 @@
 (set BaseServiceReference.className "BaseServiceReference")
 (set BaseServiceReference.javaClassName "org.osgi.framework.BaseServiceReference")
 (set BaseServiceReference.java_implements " ServiceReference ")
-(set BaseServiceReference.java_interfaces (fn []
-      [ServiceReference]))
+(do
+  (set BaseServiceReference.java_interfaces (fn []
+      [ServiceReference])))
 (fn BaseServiceReference._jinit [self]
   self)
 (fn BaseServiceReference.new []

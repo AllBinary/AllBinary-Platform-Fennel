@@ -266,8 +266,9 @@
 (set MyFrame.javaClassName "org.allbinary.graphics.j2me.MyFrame")
 (setmetatable MyFrame {"__index" JFrame})
 (set MyFrame.java_implements " FileJDialogListenerInterface HashMapJDialogListenerInterface KeyListener ")
-(set MyFrame.java_interfaces (fn []
-      [FileJDialogListenerInterface HashMapJDialogListenerInterface KeyListener]))
+(do
+  (set MyFrame.java_interfaces (fn []
+      [FileJDialogListenerInterface HashMapJDialogListenerInterface KeyListener])))
 (fn MyFrame._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -787,8 +788,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "explodeAllJMenuItemMousePressed" e))))
-(java_overload MyFrame "explodeAllJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload MyFrame "explodeAllJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn MyFrame.autoExplodeJMenuItemMousePressed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (MyCanvasEventService.fire (MyCanvasEvent.new (MyCanvasEventSource.new MyCanvasEventService.AUTOEXPLODE nil)))
@@ -800,84 +802,101 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "autoExplodeJMenuItemMousePressed" e))))
-(java_overload MyFrame "autoExplodeJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload MyFrame "autoExplodeJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn MyFrame.stopJjButtonMousePressed [self evt]
   (: (self:getSelectedWorkArea) "stop")
   (values))
-(java_overload MyFrame "stopJjButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload MyFrame "stopJjButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn MyFrame.playJButtonMousePressed [self evt]
   (: (self:getSelectedWorkArea) "play")
   (values))
-(java_overload MyFrame "playJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload MyFrame "playJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn MyFrame.autoRotateGenerationJMenuItemMousePressed [self evt]
   (self.rotateJDialog:setVisible true)
   (values))
-(java_overload MyFrame "autoRotateGenerationJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload MyFrame "autoRotateGenerationJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn MyFrame.zoomOutJMenuItemMousePressed [self evt]
   (: (self:getSelectedWorkArea) "changeZoom" (- 1))
   (values))
-(java_overload MyFrame "zoomOutJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload MyFrame "zoomOutJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn MyFrame.zoomInJMenuItemMousePressed [self evt]
   (: (self:getSelectedWorkArea) "changeZoom" 1)
   (values))
-(java_overload MyFrame "zoomInJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload MyFrame "zoomInJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn MyFrame.openJMenuItemActionPerformed [self evt]
   (self:openGraphics)
   (values))
-(java_overload MyFrame "openJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "openJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.exportJMenuItem1ActionPerformed [self evt]
   (self:export)
   (values))
-(java_overload MyFrame "exportJMenuItem1ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "exportJMenuItem1ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.saveJMenuItemMousePressed [self evt]
   (self:save)
   (values))
-(java_overload MyFrame "saveJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload MyFrame "saveJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn MyFrame.jTabbedPaneStateChanged [self evt]
   (self:updateSelectedWorkArea)
   (values))
-(java_overload MyFrame "jTabbedPaneStateChanged" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ChangeEvent")))))
+(do
+  (java_overload MyFrame "jTabbedPaneStateChanged" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ChangeEvent"))))))
 (fn MyFrame.frameJMenuActionPerformed [self evt] nil)
-(java_overload MyFrame "frameJMenuActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "frameJMenuActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.exitJMenuItemActionPerformed [self evt]
   (os.exit 0)
   (values))
-(java_overload MyFrame "exitJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "exitJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.newJMenuItemActionPerformed [self evt]
   (self:newGraphics)
   (values))
-(java_overload MyFrame "newJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "newJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.fileJMenuActionPerformed [self evt] nil)
-(java_overload MyFrame "fileJMenuActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "fileJMenuActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.exitForm [self evt]
   (os.exit 0)
   (values))
-(java_overload MyFrame "exitForm" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WindowEvent")))))
+(do
+  (java_overload MyFrame "exitForm" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WindowEvent"))))))
 (fn MyFrame.openJButtonActionPerformed [self evt]
   (self:openGraphics)
   (values))
-(java_overload MyFrame "openJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "openJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.jButton2ActionPerformed [self evt]
   (self:newGraphics)
   (values))
-(java_overload MyFrame "jButton2ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "jButton2ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.centerJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (MyCanvasEventService.fire (MyCanvasEvent.new (MyCanvasEventSource.new MyCanvasEventService.CENTER nil)))
@@ -889,18 +908,21 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "centerJMenuItemActionPerformed" e))))
-(java_overload MyFrame "centerJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "centerJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.saveJButtonActionPerformed [self evt]
   (self:save)
   (values))
-(java_overload MyFrame "saveJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "saveJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.jButton1ActionPerformed [self evt]
   (self:export)
   (values))
-(java_overload MyFrame "jButton1ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "jButton1ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.jMenuItem1ActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (: (self:getSelectedWorkArea) "autoMirror")
@@ -912,8 +934,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "centerJMenuItemActionPerformed" e))))
-(java_overload MyFrame "jMenuItem1ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MyFrame "jMenuItem1ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MyFrame.onFiles [self files]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Reading: ") ((. (require "allbinary_java") "to_string") files)) self "onFiles")
@@ -931,8 +954,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "onFiles" e))))
-(java_overload MyFrame "onFiles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload MyFrame "onFiles" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn MyFrame.newGraphics [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var newName (.. ((. (require "allbinary_java") "to_string") "graphic") ((. (require "allbinary_java") "to_string") MyFrame.numberOfWorkAreas)))
@@ -1001,8 +1025,9 @@
   (var totalRotationInteger (hashMap:get (tostring 1)))
   (: (self:getSelectedWorkArea) "autoRotate" ((. (require "allbinary_java") "number_value") angleIncrementInteger "intValue") ((. (require "allbinary_java") "number_value") totalRotationInteger "intValue"))
   (values))
-(java_overload MyFrame "onHashMap" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload MyFrame "onHashMap" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn MyFrame.getSelectedWorkArea [self]
   (self.jTabbedPane:getSelectedComponent))
 (java_overload MyFrame "getSelectedWorkArea" 0)
@@ -1037,19 +1062,23 @@
       (if (LOGGING.contains LOGGING.GRAPHICSCREATION)
         (do
           (self.guiLog:put self.commonStrings.EXCEPTION self "addNewCanvas" e))))))
-(java_overload MyFrame "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WorkAreaJPanelInterface")))))
+(do
+  (java_overload MyFrame "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WorkAreaJPanelInterface"))))))
 (fn MyFrame.keyPressed [self keyEvent]
   (: (self:getSelectedWorkArea) "keyPressed" keyEvent)
   (values))
-(java_overload MyFrame "keyPressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload MyFrame "keyPressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn MyFrame.keyReleased [self keyEvent] nil)
-(java_overload MyFrame "keyReleased" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload MyFrame "keyReleased" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn MyFrame.keyTyped [self keyEvent] nil)
-(java_overload MyFrame "keyTyped" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload MyFrame "keyTyped" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn MyFrame.main [args]
   (var (try_ok try_error try_value) (pcall (fn []
       (AngleFactory.getInstance)

@@ -233,8 +233,9 @@
 (set EditValidationStoreFrontView.javaClassName "views.admin.storefront.EditValidationStoreFrontView")
 (setmetatable EditValidationStoreFrontView {"__index" StoreFrontComponent})
 (set EditValidationStoreFrontView.java_implements " ValidationComponentInterface ")
-(set EditValidationStoreFrontView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditValidationStoreFrontView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditValidationStoreFrontView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn EditValidationStoreFrontView._jinit [self transformInfoInterface]
@@ -305,8 +306,9 @@
 (java_overload EditValidationStoreFrontView "toValidationInfoDoc" 0)
 (fn EditValidationStoreFrontView.toValidationInfoNode [self document]
   nil)
-(java_overload EditValidationStoreFrontView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditValidationStoreFrontView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditValidationStoreFrontView.getTransformInfoInterface [self]
   ((java_super StoreFrontComponent "getTransformInfoInterface" 0) self))
 (java_overload EditValidationStoreFrontView "getTransformInfoInterface" 0)

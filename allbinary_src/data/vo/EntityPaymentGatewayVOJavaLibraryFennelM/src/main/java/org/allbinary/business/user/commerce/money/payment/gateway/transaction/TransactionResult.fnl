@@ -150,8 +150,9 @@
 (set TransactionResult.className "TransactionResult")
 (set TransactionResult.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.transaction.TransactionResult")
 (set TransactionResult.java_implements " TransactionResultInterface ")
-(set TransactionResult.java_interfaces (fn []
-      [TransactionResultInterface]))
+(do
+  (set TransactionResult.java_interfaces (fn []
+      [TransactionResultInterface])))
 (fn TransactionResult._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -207,8 +208,9 @@
   self)
 (fn TransactionResult.toString [self]
   self.result)
-(set TransactionResult.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TransactionResult.__tostring (fn [self]
+      (self:toString))))
 (fn TransactionResult.toHashMap [self]
   self.keyValuePairs)
 (fn TransactionResult.getAllPossibleKeys [self]

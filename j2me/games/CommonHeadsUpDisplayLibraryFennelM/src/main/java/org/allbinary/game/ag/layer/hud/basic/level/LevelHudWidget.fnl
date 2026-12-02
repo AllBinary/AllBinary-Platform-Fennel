@@ -235,8 +235,9 @@
 (set LevelHudWidget.javaClassName "org.allbinary.game.ag.layer.hud.basic.level.LevelHudWidget")
 (setmetatable LevelHudWidget {"__index" BasicHud})
 (set LevelHudWidget.java_implements " PaintableInterface ")
-(set LevelHudWidget.java_interfaces (fn []
-      [PaintableInterface]))
+(do
+  (set LevelHudWidget.java_interfaces (fn []
+      [PaintableInterface])))
 (fn LevelHudWidget._init_fields [self]
   (if (= self.level nil)
     (do
@@ -280,8 +281,9 @@
   (set self.offset (+ (font:charsWidth self.levelString 0 (or self.levelString.n (length self.levelString))) (font:getSize)))
   ((java_super BasicHud "updateMeasurement" 1) self graphics)
   (values))
-(java_overload LevelHudWidget "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LevelHudWidget "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn LevelHudWidget.update [self]
   (set self.levelNumberCharArray (self.primitiveLongUtil:getCharArray self.level))
   (set self.levelNumberTotalDigits (self.primitiveLongUtil:getCurrentTotalDigits)))
@@ -290,8 +292,9 @@
   (set self.level level)
   (self:update)
   (values))
-(java_overload LevelHudWidget "setLevel" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload LevelHudWidget "setLevel" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn LevelHudWidget.nextLevel [self]
   (set self.level (+ self.level 1))
   (self:update)
@@ -315,10 +318,12 @@
 (fn LevelHudWidget.paint [self graphics]
   ((java_super BasicHud "paintDX" 8) self graphics self.levelString 0 (or self.levelString.n (length self.levelString)) self.levelNumberCharArray 0 self.levelNumberTotalDigits self.offset)
   (values))
-(java_overload LevelHudWidget "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LevelHudWidget "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn LevelHudWidget.paintThreed [self graphics] nil)
-(java_overload LevelHudWidget "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LevelHudWidget "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 LevelHudWidget
 

@@ -53,8 +53,9 @@
 (set ExitCloseListener.className "ExitCloseListener")
 (set ExitCloseListener.javaClassName "org.allbinary.gui.dialog.ExitCloseListener")
 (set ExitCloseListener.java_implements " CloseJDialogListenerInterface ")
-(set ExitCloseListener.java_interfaces (fn []
-      [CloseJDialogListenerInterface]))
+(do
+  (set ExitCloseListener.java_interfaces (fn []
+      [CloseJDialogListenerInterface])))
 (fn ExitCloseListener._jinit [self]
   self)
 (fn ExitCloseListener.new [...]

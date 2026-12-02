@@ -57,8 +57,9 @@
 (set OrderHistoryHelperFactory.className "OrderHistoryHelperFactory")
 (set OrderHistoryHelperFactory.javaClassName "admin.taghelpers.OrderHistoryHelperFactory")
 (set OrderHistoryHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set OrderHistoryHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set OrderHistoryHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn OrderHistoryHelperFactory._jinit [self]
   self)
 (fn OrderHistoryHelperFactory.new [...]

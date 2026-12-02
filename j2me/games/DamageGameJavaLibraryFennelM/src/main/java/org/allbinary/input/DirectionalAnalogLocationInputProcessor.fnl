@@ -206,8 +206,9 @@
 (set DirectionalAnalogLocationInputProcessor.javaClassName "org.allbinary.input.DirectionalAnalogLocationInputProcessor")
 (setmetatable DirectionalAnalogLocationInputProcessor {"__index" AnalogLocationInputProcessor})
 (set DirectionalAnalogLocationInputProcessor.java_implements " GameKeyEventSourceInterface ")
-(set DirectionalAnalogLocationInputProcessor.java_interfaces (fn []
-      [GameKeyEventSourceInterface]))
+(do
+  (set DirectionalAnalogLocationInputProcessor.java_interfaces (fn []
+      [GameKeyEventSourceInterface])))
 (fn DirectionalAnalogLocationInputProcessor._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.inputProcessorArray nil)
@@ -276,8 +277,9 @@
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (var commonStrings (CommonStrings.getInstance))
       (self.logUtil:put "Unable to process analog input" self commonStrings.PROCESS e))))
-(java_overload DirectionalAnalogLocationInputProcessor "process" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AnalogLocationInput")))))
+(do
+  (java_overload DirectionalAnalogLocationInputProcessor "process" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AnalogLocationInput"))))))
 (fn DirectionalAnalogLocationInputProcessor.getSourceId [self]
   0)
 (java_overload DirectionalAnalogLocationInputProcessor "getSourceId" 0)

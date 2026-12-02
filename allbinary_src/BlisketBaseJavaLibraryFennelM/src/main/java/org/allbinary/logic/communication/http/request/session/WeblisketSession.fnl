@@ -183,8 +183,9 @@
 (set WeblisketSession.className "WeblisketSession")
 (set WeblisketSession.javaClassName "org.allbinary.logic.communication.http.request.session.WeblisketSession")
 (set WeblisketSession.java_implements " WeblisketSessionInterface ")
-(set WeblisketSession.java_interfaces (fn []
-      [WeblisketSessionInterface]))
+(do
+  (set WeblisketSession.java_interfaces (fn []
+      [WeblisketSessionInterface])))
 (fn WeblisketSession._init_fields [self]
   (if (= self.session nil)
     (do

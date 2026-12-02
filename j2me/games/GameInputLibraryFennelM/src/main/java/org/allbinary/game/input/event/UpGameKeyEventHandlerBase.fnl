@@ -246,8 +246,9 @@
   (if (not (pick-values 1 (: (. self "list") "contains" playerGameInput)))
     (do
       (: (. self "list") "add" playerGameInput))))
-(java_overload UpGameKeyEventHandlerBase "addListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PlayerGameInput")))))
+(do
+  (java_overload UpGameKeyEventHandlerBase "addListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PlayerGameInput"))))))
 (fn UpGameKeyEventHandlerBase.removeAllListeners [self]
   (: (. self "list") "clear")
   ((java_super BasicEventHandler "removeAllListeners" 0) self)
@@ -257,14 +258,16 @@
   (: (. self "list") "remove" eventListenerInterface)
   ((java_super BasicEventHandler "removeListenerSingleThreaded" 1) self eventListenerInterface)
   (values))
-(java_overload UpGameKeyEventHandlerBase "removeListenerSingleThreaded" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload UpGameKeyEventHandlerBase "removeListenerSingleThreaded" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn UpGameKeyEventHandlerBase.removeListener [self eventListenerInterface]
   (: (. self "list") "remove" eventListenerInterface)
   ((java_super BasicEventHandler "removeListener" 1) self eventListenerInterface)
   (values))
-(java_overload UpGameKeyEventHandlerBase "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload UpGameKeyEventHandlerBase "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn UpGameKeyEventHandlerBase.fireEvent [self eventObject]
   (do
     (var index (: (. self "list") "size"))
@@ -284,14 +287,16 @@
           (self.logUtil:put self.commonStrings.EXCEPTION self (. (EventStrings.getInstance) "FIRE_EVENT") e)))))
   ((java_super BasicEventHandler "fireEvent" 1) self eventObject)
   (values))
-(java_overload UpGameKeyEventHandlerBase "fireEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload UpGameKeyEventHandlerBase "fireEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn UpGameKeyEventHandlerBase.process [self eventObject eventListenerInterface]
   (var upGameKeyEventListenerInterface eventListenerInterface)
   (upGameKeyEventListenerInterface:onUpGameKeyEvent eventObject)
   (values))
-(java_overload UpGameKeyEventHandlerBase "process" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface")))))
+(do
+  (java_overload UpGameKeyEventHandlerBase "process" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface"))))))
 (fn UpGameKeyEventHandlerBase.toString [self]
   (var stringBuffer (StringMaker.new))
   (var size (: (. self "list") "size"))
@@ -313,8 +318,9 @@
         (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.TOSTRING e))))
   (tostring stringBuffer))
 (java_overload UpGameKeyEventHandlerBase "toString" 0)
-(set UpGameKeyEventHandlerBase.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set UpGameKeyEventHandlerBase.__tostring (fn [self]
+      (self:toString))))
 (set UpGameKeyEventHandlerBase.TOTAL_LISTENERS " Total PlayerGameInput Listeners: ")
 (set UpGameKeyEventHandlerBase.LISTENER_LABEL " PlayerGameInput Listener: ")
 UpGameKeyEventHandlerBase

@@ -244,8 +244,9 @@
   (if (not (pick-values 1 (: (. self "list") "contains" gameLayer)))
     (do
       (: (. self "list") "add" gameLayer))))
-(java_overload GeographicMapEventHandler "addListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer")))))
+(do
+  (java_overload GeographicMapEventHandler "addListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer"))))))
 (fn GeographicMapEventHandler.removeAllListeners [self]
   (: (. self "list") "clear")
   ((java_super BasicEventHandler "removeAllListeners" 0) self)
@@ -255,8 +256,9 @@
   (: (. self "list") "remove" eventListenerInterface)
   ((java_super BasicEventHandler "removeListener" 1) self eventListenerInterface)
   (values))
-(java_overload GeographicMapEventHandler "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload GeographicMapEventHandler "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn GeographicMapEventHandler.fireEvent [self]
   (do
     (var index (: (. self "list") "size"))

@@ -53,8 +53,9 @@
 (set StoreFrontUsersStatisticsInterface.className "StoreFrontUsersStatisticsInterface")
 (set StoreFrontUsersStatisticsInterface.javaClassName "org.allbinary.business.context.modules.storefront.statistics.users.StoreFrontUsersStatisticsInterface")
 (setmetatable StoreFrontUsersStatisticsInterface {"__index" TableMappingInterface})
-(set StoreFrontUsersStatisticsInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set StoreFrontUsersStatisticsInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn StoreFrontUsersStatisticsInterface.getNumberOfUsers [self]
   (error "abstract method getNumberOfUsers")
   (values))

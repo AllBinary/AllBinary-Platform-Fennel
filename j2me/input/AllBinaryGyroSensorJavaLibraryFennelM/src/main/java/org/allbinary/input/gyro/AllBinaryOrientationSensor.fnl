@@ -228,8 +228,9 @@
   (set self.listener (NoCompleteMotionGestureInputEventListener.getInstance)))
 (fn AllBinaryOrientationSensor.setCompleteMotionGestureInputEventListener [self completeMotionGestureInputEventListenerInterface]
   (set self.listener completeMotionGestureInputEventListenerInterface))
-(java_overload AllBinaryOrientationSensor "setCompleteMotionGestureInputEventListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEventListenerInterface")))))
+(do
+  (java_overload AllBinaryOrientationSensor "setCompleteMotionGestureInputEventListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEventListenerInterface"))))))
 (fn AllBinaryOrientationSensor._jinit [self]
   (java_super_init AllBinarySensor self)
   (AllBinaryOrientationSensor._init_fields self)

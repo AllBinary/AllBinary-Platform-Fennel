@@ -236,8 +236,9 @@
 (set NewGenericBodyValidationView.javaClassName "views.business.context.modules.storefront.customizer.bodies.generic.NewGenericBodyValidationView")
 (setmetatable NewGenericBodyValidationView {"__index" GenericBodyCustomizerView})
 (set NewGenericBodyValidationView.java_implements " ValidationComponentInterface ")
-(set NewGenericBodyValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set NewGenericBodyValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn NewGenericBodyValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn NewGenericBodyValidationView._jinit [self transformInfoInterface]
@@ -301,8 +302,9 @@
 (java_overload NewGenericBodyValidationView "toValidationInfoDoc" 0)
 (fn NewGenericBodyValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload NewGenericBodyValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload NewGenericBodyValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn NewGenericBodyValidationView.view [self]
   (: (ValidationOnlyTempUtil.getInstance) "view" self))
 (java_overload NewGenericBodyValidationView "view" 0)

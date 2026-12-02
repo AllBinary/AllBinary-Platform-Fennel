@@ -251,19 +251,22 @@
   (self.sprite:setPosition (+ x self.dx) (+ y self.dy))
   ((java_super SpriteIndexedAnimation "paint" 1) self graphics)
   (values))
-(java_overload AdjustedSpriteIndexedAnimation "paintFrame" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload AdjustedSpriteIndexedAnimation "paintFrame" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn AdjustedSpriteIndexedAnimation.paintXY [self g x y]
   (self.sprite:setPosition (+ x self.dx) (+ y self.dy))
   ((java_super SpriteIndexedAnimation "paint" 1) self g)
   (values))
-(java_overload AdjustedSpriteIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AdjustedSpriteIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AdjustedSpriteIndexedAnimation.paint [self g]
   (self.sprite:setPosition self.dx self.dy)
   ((java_super SpriteIndexedAnimation "paint" 1) self g)
   (values))
-(java_overload AdjustedSpriteIndexedAnimation "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AdjustedSpriteIndexedAnimation "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 AdjustedSpriteIndexedAnimation
 

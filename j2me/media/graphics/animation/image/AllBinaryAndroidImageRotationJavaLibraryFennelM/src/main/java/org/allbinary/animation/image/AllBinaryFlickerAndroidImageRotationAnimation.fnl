@@ -269,13 +269,15 @@
     (do
       (self.matrix:setRotate 0.0 (+ self.halfWidth 0.0) (+ self.halfHeight 0.0))
       (self:updateImage))))
-(java_overload AllBinaryFlickerAndroidImageRotationAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload AllBinaryFlickerAndroidImageRotationAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn AllBinaryFlickerAndroidImageRotationAnimation.changeBasicColor [self basicColor]
   (self:setBasicColorP basicColor)
   (values))
-(java_overload AllBinaryFlickerAndroidImageRotationAnimation "changeBasicColor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload AllBinaryFlickerAndroidImageRotationAnimation "changeBasicColor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn AllBinaryFlickerAndroidImageRotationAnimation.setAlpha [self alpha]
   (var changed false)
   (if (not (rawequal self.alphaP alpha))
@@ -287,8 +289,9 @@
     (do
       (self.matrix:setRotate 0.0 (+ self.halfWidth 0.0) (+ self.halfHeight 0.0))
       (self:updateImage))))
-(java_overload AllBinaryFlickerAndroidImageRotationAnimation "setAlpha" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryFlickerAndroidImageRotationAnimation "setAlpha" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryFlickerAndroidImageRotationAnimation.nextRotation [self]
   ((java_super ImageBaseRotationAnimation "nextRotation" 0) self)
   (self.matrix:setRotate (+ self.increment 0.0) (+ self.halfWidth 0.0) (+ self.halfHeight 0.0))
@@ -313,7 +316,8 @@
   (self.matrix:setRotate (* (+ (- newFrame currentFrame) 0.0) (+ self.increment 0.0)) (+ self.halfWidth 0.0) (+ self.halfHeight 0.0))
   (self:updateImage)
   (values))
-(java_overload AllBinaryFlickerAndroidImageRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryFlickerAndroidImageRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 AllBinaryFlickerAndroidImageRotationAnimation
 

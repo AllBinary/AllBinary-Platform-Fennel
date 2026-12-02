@@ -77,8 +77,9 @@
 (set PathFindingNodeCostInfo.className "PathFindingNodeCostInfo")
 (set PathFindingNodeCostInfo.javaClassName "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfo")
 (set PathFindingNodeCostInfo.java_implements " Comparable ")
-(set PathFindingNodeCostInfo.java_interfaces (fn []
-      [Comparable]))
+(do
+  (set PathFindingNodeCostInfo.java_interfaces (fn []
+      [Comparable])))
 (fn PathFindingNodeCostInfo._init_fields [self]
   (set self.pathFindingNodeCostInfoData (PathFindingNodeCostInfoData.getInstance))
   (if (= self.costFromStartP nil)
@@ -132,7 +133,8 @@
   (stringBuffer:append " TotalCost: ")
   (stringBuffer:appendlong self.totalCostP)
   (tostring stringBuffer))
-(set PathFindingNodeCostInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PathFindingNodeCostInfo.__tostring (fn [self]
+      (self:toString))))
 PathFindingNodeCostInfo
 

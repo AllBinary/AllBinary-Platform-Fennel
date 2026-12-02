@@ -143,8 +143,9 @@
 (set ViewEditorWebStoreAdminUserFactory.className "ViewEditorWebStoreAdminUserFactory")
 (set ViewEditorWebStoreAdminUserFactory.javaClassName "org.allbinary.business.user.modules.admin.store.web.view.editor.ViewEditorWebStoreAdminUserFactory")
 (set ViewEditorWebStoreAdminUserFactory.java_implements " UserFactoryInterface ")
-(set ViewEditorWebStoreAdminUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set ViewEditorWebStoreAdminUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn ViewEditorWebStoreAdminUserFactory._jinit [self]
   self)
 (fn ViewEditorWebStoreAdminUserFactory.new [...]

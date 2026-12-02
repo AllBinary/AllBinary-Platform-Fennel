@@ -246,8 +246,9 @@
 (set DateRangeOrderHistoryView.javaClassName "views.admin.orderhistory.DateRangeOrderHistoryView")
 (setmetatable DateRangeOrderHistoryView {"__index" HttpStoreComponentView})
 (set DateRangeOrderHistoryView.java_implements " ValidationComponentInterface DomNodeInterface ")
-(set DateRangeOrderHistoryView.java_interfaces (fn []
-      [ValidationComponentInterface DomNodeInterface]))
+(do
+  (set DateRangeOrderHistoryView.java_interfaces (fn []
+      [ValidationComponentInterface DomNodeInterface])))
 (fn DateRangeOrderHistoryView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.VIEWALLORDERS "View All")
@@ -447,8 +448,9 @@
         (do
           try_value)
         (values)))))
-(java_overload DateRangeOrderHistoryView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload DateRangeOrderHistoryView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn DateRangeOrderHistoryView.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var isValid true)
@@ -525,8 +527,9 @@
 (java_overload DateRangeOrderHistoryView "toValidationInfoDoc" 0)
 (fn DateRangeOrderHistoryView.toValidationInfoNode [self document]
   nil)
-(java_overload DateRangeOrderHistoryView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload DateRangeOrderHistoryView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn DateRangeOrderHistoryView.validationInfo [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var result (StringMaker.new))

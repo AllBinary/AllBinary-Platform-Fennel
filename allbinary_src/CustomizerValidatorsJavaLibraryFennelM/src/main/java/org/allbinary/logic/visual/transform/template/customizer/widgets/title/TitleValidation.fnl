@@ -206,8 +206,9 @@
 (set TitleValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.widgets.title.TitleValidation")
 (setmetatable TitleValidation {"__index" TitleView})
 (set TitleValidation.java_implements " ValidationInterface ")
-(set TitleValidation.java_interfaces (fn []
-      [ValidationInterface]))
+(do
+  (set TitleValidation.java_interfaces (fn []
+      [ValidationInterface])))
 (fn TitleValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn TitleValidation._jinit [self ...]
@@ -300,7 +301,8 @@
 (java_overload TitleValidation "toValidationInfoDoc" 0)
 (fn TitleValidation.toValidationInfoNode [self document]
   nil)
-(java_overload TitleValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TitleValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 TitleValidation
 

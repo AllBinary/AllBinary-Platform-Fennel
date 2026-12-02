@@ -197,8 +197,9 @@
 (set StatePaintable.javaClassName "org.allbinary.graphics.paint.StatePaintable")
 (setmetatable StatePaintable {"__index" Paintable})
 (set StatePaintable.java_implements " StateControlledInterface ")
-(set StatePaintable.java_interfaces (fn []
-      [StateControlledInterface]))
+(do
+  (set StatePaintable.java_interfaces (fn []
+      [StateControlledInterface])))
 (fn StatePaintable._jinit [self]
   (java_super_init Paintable self)
   self)
@@ -207,7 +208,8 @@
   (StatePaintable._jinit self ...)
   self)
 (fn StatePaintable.setState [self state] nil)
-(java_overload StatePaintable "setState" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload StatePaintable "setState" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 StatePaintable
 

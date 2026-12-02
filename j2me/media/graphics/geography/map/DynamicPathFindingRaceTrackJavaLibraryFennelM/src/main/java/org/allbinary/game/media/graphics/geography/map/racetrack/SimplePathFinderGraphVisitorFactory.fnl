@@ -221,7 +221,8 @@
   self)
 (fn SimplePathFinderGraphVisitorFactory.getInstance [self geographicMapInterface]
   (BasePathFinderGraphVisitor.new geographicMapInterface self.edgeMinimum self.minPathWeight self.maxPathWeight))
-(java_overload SimplePathFinderGraphVisitorFactory "getInstance" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap")))))
+(do
+  (java_overload SimplePathFinderGraphVisitorFactory "getInstance" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))))))
 SimplePathFinderGraphVisitorFactory
 

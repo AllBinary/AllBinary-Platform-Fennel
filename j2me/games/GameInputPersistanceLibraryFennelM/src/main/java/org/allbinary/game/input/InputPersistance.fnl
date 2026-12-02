@@ -300,8 +300,9 @@
       (do
         (PreLogUtil.put self.persistanceStrings.CLOSING_RECORDSTORE self self.persistanceStrings.LOAD_ALL)
         (recordStore:closeRecordStore)))))
-(java_overload InputPersistance "loadAll" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload InputPersistance "loadAll" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 (fn InputPersistance.save [self abeClientInformation hashtable]
   (var recordStore NullRecordStore.NULL_RECORD_STORE)
   (var (try_ok try_error try_value) (pcall (fn []
@@ -343,7 +344,8 @@
       (do
         (PreLogUtil.put self.persistanceStrings.CLOSING_RECORDSTORE self self.commonStrings.SAVE)
         (recordStore:closeRecordStore)))))
-(java_overload InputPersistance "save" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (or (= java_a2 nil) (java_is java_a2 "ABHashtable")))))
+(do
+  (java_overload InputPersistance "save" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (or (= java_a2 nil) (java_is java_a2 "ABHashtable"))))))
 InputPersistance
 

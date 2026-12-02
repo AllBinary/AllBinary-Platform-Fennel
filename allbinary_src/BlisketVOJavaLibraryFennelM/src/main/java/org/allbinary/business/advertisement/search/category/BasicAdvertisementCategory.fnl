@@ -53,8 +53,9 @@
 (set BasicAdvertisementCategory.className "BasicAdvertisementCategory")
 (set BasicAdvertisementCategory.javaClassName "org.allbinary.business.advertisement.search.category.BasicAdvertisementCategory")
 (set BasicAdvertisementCategory.java_implements " AdvertisementCategoryInterface ")
-(set BasicAdvertisementCategory.java_interfaces (fn []
-      [AdvertisementCategoryInterface]))
+(do
+  (set BasicAdvertisementCategory.java_interfaces (fn []
+      [AdvertisementCategoryInterface])))
 (fn BasicAdvertisementCategory._init_fields [self]
   (if (= self.categoryId nil)
     (do
@@ -69,7 +70,8 @@
   self)
 (fn BasicAdvertisementCategory.toString [self]
   self.categoryId)
-(set BasicAdvertisementCategory.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicAdvertisementCategory.__tostring (fn [self]
+      (self:toString))))
 BasicAdvertisementCategory
 

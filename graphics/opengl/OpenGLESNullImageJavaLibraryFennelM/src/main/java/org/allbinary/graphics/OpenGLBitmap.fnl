@@ -197,11 +197,13 @@
   (OpenGLBitmap._jinit self ...)
   self)
 (fn OpenGLBitmap.getPixels [self pixels offset stride x y width height] nil)
-(java_overload OpenGLBitmap "getPixels" 7 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7]
-      (and (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number"))))
+(do
+  (java_overload OpenGLBitmap "getPixels" 7 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7]
+      (and (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number")))))
 (fn OpenGLBitmap.setPixels [self pixels offset stride x y width height] nil)
-(java_overload OpenGLBitmap "setPixels" 7 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7]
-      (and (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number"))))
+(do
+  (java_overload OpenGLBitmap "setPixels" 7 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7]
+      (and (and (and (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number")))))
 (fn OpenGLBitmap.recycle [self] nil)
 (java_overload OpenGLBitmap "recycle" 0)
 OpenGLBitmap

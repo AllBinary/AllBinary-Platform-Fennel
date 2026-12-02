@@ -54,8 +54,9 @@
 (set StoreFrontInventoryStatisticsInterface.className "StoreFrontInventoryStatisticsInterface")
 (set StoreFrontInventoryStatisticsInterface.javaClassName "org.allbinary.business.context.modules.storefront.statistics.inventory.StoreFrontInventoryStatisticsInterface")
 (setmetatable StoreFrontInventoryStatisticsInterface {"__index" TableMappingInterface})
-(set StoreFrontInventoryStatisticsInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set StoreFrontInventoryStatisticsInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn StoreFrontInventoryStatisticsInterface.getNumber [self]
   (error "abstract method getNumber")
   (values))

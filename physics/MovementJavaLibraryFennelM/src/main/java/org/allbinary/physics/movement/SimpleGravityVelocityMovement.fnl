@@ -241,7 +241,8 @@
   (self.gravityUtil:process (self:getVelocityProperties) self.gravityUtil.GAME_GRAVITY_VELOCITY)
   ((java_super BasicConstantVelocityMovement "process" 1) self layer)
   (values))
-(java_overload SimpleGravityVelocityMovement "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer")))))
+(do
+  (java_overload SimpleGravityVelocityMovement "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer"))))))
 SimpleGravityVelocityMovement
 

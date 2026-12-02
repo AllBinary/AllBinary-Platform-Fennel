@@ -193,8 +193,9 @@
 (set LinuxHardware.className "LinuxHardware")
 (set LinuxHardware.javaClassName "org.allbinary.logic.system.hardware.linux.LinuxHardware")
 (set LinuxHardware.java_implements " HardwareInterface ")
-(set LinuxHardware.java_interfaces (fn []
-      [HardwareInterface]))
+(do
+  (set LinuxHardware.java_interfaces (fn []
+      [HardwareInterface])))
 (fn LinuxHardware._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -317,12 +318,12 @@
             (do
               (self.logUtil:putF "PCI File Found" self self.commonStrings.CONSTRUCTOR)))
           (var nextLine (lineNumberReader:readLine))
-          (var jf_brk_29 false)
-          (while (and (not jf_brk_29) (not (rawequal nextLine nil)))
+          (var jf_brk_30 false)
+          (while (and (not jf_brk_30) (not (rawequal nextLine nil)))
             (if (self:isNextHardware nextLine)
               (do
-                (set jf_brk_29 true)))
-            (when (not jf_brk_29)
+                (set jf_brk_30 true)))
+            (when (not jf_brk_30)
               (set nextLine (lineNumberReader:readLine))))
           (while (self:isNextHardware nextLine)
             (var componentData (StringMaker.new))
@@ -333,14 +334,14 @@
             (componentData:append (. (CommonSeps.getInstance) "NEW_LINE"))
             (set nextLine (lineNumberReader:readLine))
             (var componentType (: (PCComponentFactory.getInstance) "getComponentType" nextLine))
-            (var jf_brk_31 false)
-            (while (and (not jf_brk_31) true)
+            (var jf_brk_32 false)
+            (while (and (not jf_brk_32) true)
               (componentData:append nextLine)
               (componentData:append (. (CommonSeps.getInstance) "NEW_LINE"))
               (set nextLine (lineNumberReader:readLine))
               (if (or (rawequal nextLine nil) (self:isNextHardware nextLine))
                 (do
-                  (set jf_brk_31 true))))
+                  (set jf_brk_32 true))))
             (var componentInterface (: (PCComponentFactory.getInstance) "getInstance" componentType (tostring componentData)))
             (if (not (rawequal componentInterface nil))
               (do
@@ -406,22 +407,23 @@
     (hardwareBuffer:append (tostring componentInterface))
     (hardwareBuffer:append (. (CommonSeps.getInstance) "NEW_LINE")))
   (tostring hardwareBuffer))
-(set LinuxHardware.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set LinuxHardware.__tostring (fn [self]
+      (self:toString))))
 (fn LinuxHardware.compareTo [self hardwareInterface]
   true)
 (fn LinuxHardware.difference [self hardwareInterface]
   (. (StdUtil.getInstance) "NULL_TABLE"))
 (fn LinuxHardware.isNextHardware [self nextLine]
-  (var jf_ret_50 false)
-  (var jf_val_50 nil)
+  (var jf_ret_52 false)
+  (var jf_val_52 nil)
   (if (not (rawequal nextLine nil))
     (do
       (var index (- (or (string.find nextLine "Bus" 1 true) 0) 1))
       (if (and (>= index 0) (< index 4))
         (do
-          (set jf_ret_50 true) (set jf_val_50 true)))))
-  (if jf_ret_50 jf_val_50
+          (set jf_ret_52 true) (set jf_val_52 true)))))
+  (if jf_ret_52 jf_val_52
     (do
     false)))
 (set LinuxHardware.PCIFILE "/proc/pci")

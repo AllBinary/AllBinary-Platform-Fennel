@@ -206,17 +206,21 @@
   self)
 (fn CollidableWaypointBehavior.isCollision [self ownerLayer collisionLayer]
   false)
-(java_overload CollidableWaypointBehavior "isCollision" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableWaypointBehavior "isCollision" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableWaypointBehavior.collide [self ownerLayer collisionLayer] nil)
-(java_overload CollidableWaypointBehavior "collide" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableWaypointBehavior "collide" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableWaypointBehavior.isCollisionInterface [self ownerLayer collidableInterface]
   false)
-(java_overload CollidableWaypointBehavior "isCollisionInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableWaypointBehavior "isCollisionInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 (fn CollidableWaypointBehavior.collideInterface [self ownerLayer collidableInterface] nil)
-(java_overload CollidableWaypointBehavior "collideInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableWaypointBehavior "collideInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 CollidableWaypointBehavior
 

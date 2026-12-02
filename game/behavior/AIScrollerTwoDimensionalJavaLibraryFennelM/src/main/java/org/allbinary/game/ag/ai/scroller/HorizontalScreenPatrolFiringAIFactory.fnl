@@ -58,8 +58,9 @@
 (set HorizontalScreenPatrolFiringAIFactory.className "HorizontalScreenPatrolFiringAIFactory")
 (set HorizontalScreenPatrolFiringAIFactory.javaClassName "org.allbinary.game.ag.ai.scroller.HorizontalScreenPatrolFiringAIFactory")
 (set HorizontalScreenPatrolFiringAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set HorizontalScreenPatrolFiringAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set HorizontalScreenPatrolFiringAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn HorizontalScreenPatrolFiringAIFactory._jinit [self]
   self)
 (fn HorizontalScreenPatrolFiringAIFactory.new []

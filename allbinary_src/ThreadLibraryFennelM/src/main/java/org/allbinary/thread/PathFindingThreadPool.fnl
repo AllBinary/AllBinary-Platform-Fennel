@@ -236,19 +236,23 @@
 (fn PathFindingThreadPool.runTaskWithPriority [self task]
   ((java_super ThreadPool "runTaskWithPriority" 1) self task)
   (values))
-(java_overload PathFindingThreadPool "runTaskWithPriority" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PriorityRunnable")))))
+(do
+  (java_overload PathFindingThreadPool "runTaskWithPriority" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PriorityRunnable"))))))
 (fn PathFindingThreadPool.runTask [self task]
   ((java_super ThreadPool "runTask" 1) self task)
   (values))
-(java_overload PathFindingThreadPool "runTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload PathFindingThreadPool "runTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (fn PathFindingThreadPool.startTask [self task] nil)
-(java_overload PathFindingThreadPool "startTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload PathFindingThreadPool "startTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (fn PathFindingThreadPool.completedTask [self task] nil)
-(java_overload PathFindingThreadPool "completedTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload PathFindingThreadPool "completedTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (set PathFindingThreadPool.instance_f (PathFindingThreadPool.new "PathFinding" 1 1))
 PathFindingThreadPool
 

@@ -73,11 +73,13 @@
       true)
     (do
       false)))
-(set HtmlMetaAttributeData.__eq (fn [self other]
-      (self:equals other)))
+(do
+  (set HtmlMetaAttributeData.__eq (fn [self other]
+      (self:equals other))))
 (fn HtmlMetaAttributeData.toString [self]
   self.name_f)
-(set HtmlMetaAttributeData.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HtmlMetaAttributeData.__tostring (fn [self]
+      (self:toString))))
 HtmlMetaAttributeData
 

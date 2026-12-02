@@ -200,8 +200,9 @@
 (set ColorFillBasePaintable.javaClassName "org.allbinary.game.paint.ColorFillBasePaintable")
 (setmetatable ColorFillBasePaintable {"__index" Paintable})
 (set ColorFillBasePaintable.java_implements " ColorCompositeInterface ")
-(set ColorFillBasePaintable.java_interfaces (fn []
-      [ColorCompositeInterface]))
+(do
+  (set ColorFillBasePaintable.java_interfaces (fn []
+      [ColorCompositeInterface])))
 (fn ColorFillBasePaintable._init_fields [self]
   (set self.basicColor (. (BasicColorFactory.getInstance) "WHITE"))
   (if (= self.colorP nil)
@@ -220,8 +221,9 @@
   (set self.basicColor basicColor)
   (self:setColor ((. (require "allbinary_java") "number_value") (self:getBasicColorP) "intValue"))
   (values))
-(java_overload ColorFillBasePaintable "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload ColorFillBasePaintable "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn ColorFillBasePaintable.getBasicColorP [self]
   self.basicColor)
 (java_overload ColorFillBasePaintable "getBasicColorP" 0)
@@ -230,10 +232,12 @@
 (java_overload ColorFillBasePaintable "getColor" 0)
 (fn ColorFillBasePaintable.setColor [self color]
   (set self.colorP color))
-(java_overload ColorFillBasePaintable "setColor" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ColorFillBasePaintable "setColor" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ColorFillBasePaintable.paint [self graphics] nil)
-(java_overload ColorFillBasePaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ColorFillBasePaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 ColorFillBasePaintable
 

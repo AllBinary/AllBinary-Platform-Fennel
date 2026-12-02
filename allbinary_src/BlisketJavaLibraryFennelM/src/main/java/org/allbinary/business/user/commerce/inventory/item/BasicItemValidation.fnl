@@ -444,7 +444,8 @@
 (java_overload BasicItemValidation "toValidationInfoDoc" 0)
 (fn BasicItemValidation.toValidationInfoNode [self document]
   nil)
-(java_overload BasicItemValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BasicItemValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 BasicItemValidation
 

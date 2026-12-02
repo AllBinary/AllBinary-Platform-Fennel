@@ -159,8 +159,9 @@
 (set UserEmailEventsConfigurationView.className "UserEmailEventsConfigurationView")
 (set UserEmailEventsConfigurationView.javaClassName "org.allbinary.logic.communication.smtp.configuration.user.event.UserEmailEventsConfigurationView")
 (set UserEmailEventsConfigurationView.java_implements " DomNodeInterface ")
-(set UserEmailEventsConfigurationView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set UserEmailEventsConfigurationView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn UserEmailEventsConfigurationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

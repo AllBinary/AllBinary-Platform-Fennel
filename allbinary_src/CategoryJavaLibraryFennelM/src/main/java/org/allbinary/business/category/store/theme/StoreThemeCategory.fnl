@@ -238,8 +238,9 @@
 (set StoreThemeCategory.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategory")
 (setmetatable StoreThemeCategory {"__index" Category})
 (set StoreThemeCategory.java_implements " StoreThemeCategoryInterface ")
-(set StoreThemeCategory.java_interfaces (fn []
-      [StoreThemeCategoryInterface]))
+(do
+  (set StoreThemeCategory.java_interfaces (fn []
+      [StoreThemeCategoryInterface])))
 (fn StoreThemeCategory._init_fields [self]
   (if (= self.transformInfoInterface nil)
     (do
@@ -307,13 +308,15 @@
     (if (rawequal (: (themeNode:getNodeName) "compareTo" (. (ThemeData.getInstance) "NAME")) 0)
       (do
         (self.themeVector:add (ThemeValidation.new self themeNode))))))
-(java_overload StoreThemeCategory "addThemes" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Node")))))
+(do
+  (java_overload StoreThemeCategory "addThemes" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Node"))))))
 (fn StoreThemeCategory.addTheme [self themeValidation]
   (self.themeVector:add themeValidation)
   (values))
-(java_overload StoreThemeCategory "addTheme" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ThemeValidation")))))
+(do
+  (java_overload StoreThemeCategory "addTheme" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ThemeValidation"))))))
 (fn StoreThemeCategory.getThemes [self]
   self.themeVector)
 (java_overload StoreThemeCategory "getThemes" 0)

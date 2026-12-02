@@ -214,7 +214,8 @@
 (java_overload ImageComparisonSearchResultsEvent "getImageComparisonSearch" 0)
 (fn ImageComparisonSearchResultsEvent.setImageComparisonSearch [self imageComparisonSearch]
   (set self.imageComparisonSearch imageComparisonSearch))
-(java_overload ImageComparisonSearchResultsEvent "setImageComparisonSearch" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageComparisonSearch")))))
+(do
+  (java_overload ImageComparisonSearchResultsEvent "setImageComparisonSearch" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageComparisonSearch"))))))
 ImageComparisonSearchResultsEvent
 

@@ -222,8 +222,9 @@
   (stringBuffer:append commonStrings.EQUALS)
   (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.MAX_LAYERS:getValue) "intValue")))
   (tostring stringBuffer))
-(set GameConfigurationCentral.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameConfigurationCentral.__tostring (fn [self]
+      (self:toString))))
 (set GameConfigurationCentral.SINGLETON (. (NullUtil.getInstance) "NULL_OBJECT"))
 GameConfigurationCentral
 

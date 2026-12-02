@@ -55,8 +55,9 @@
 (set ImageComparisonResultFrameCacheable.className "ImageComparisonResultFrameCacheable")
 (set ImageComparisonResultFrameCacheable.javaClassName "org.allbinary.media.image.comparison.ImageComparisonResultFrameCacheable")
 (set ImageComparisonResultFrameCacheable.java_implements " CacheableInterface ")
-(set ImageComparisonResultFrameCacheable.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set ImageComparisonResultFrameCacheable.java_interfaces (fn []
+      [CacheableInterface])))
 (fn ImageComparisonResultFrameCacheable._init_fields [self]
   (if (= self.frame nil)
     (do
@@ -89,7 +90,8 @@
   (stringBuffer:append " Frame: ")
   (stringBuffer:appendlong (self:getFrame))
   (tostring stringBuffer))
-(set ImageComparisonResultFrameCacheable.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ImageComparisonResultFrameCacheable.__tostring (fn [self]
+      (self:toString))))
 ImageComparisonResultFrameCacheable
 

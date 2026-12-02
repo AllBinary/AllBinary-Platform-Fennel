@@ -147,8 +147,9 @@
 (set UserEmailConfiguration.className "UserEmailConfiguration")
 (set UserEmailConfiguration.javaClassName "org.allbinary.logic.communication.smtp.configuration.user.UserEmailConfiguration")
 (set UserEmailConfiguration.java_implements " UserEmailConfigurationInterface ")
-(set UserEmailConfiguration.java_interfaces (fn []
-      [UserEmailConfigurationInterface]))
+(do
+  (set UserEmailConfiguration.java_interfaces (fn []
+      [UserEmailConfigurationInterface])))
 (fn UserEmailConfiguration._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

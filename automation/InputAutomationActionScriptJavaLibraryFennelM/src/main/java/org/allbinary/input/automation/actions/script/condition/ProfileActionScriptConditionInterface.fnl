@@ -56,8 +56,9 @@
 (set ProfileActionScriptConditionInterface.className "ProfileActionScriptConditionInterface")
 (set ProfileActionScriptConditionInterface.javaClassName "org.allbinary.input.automation.actions.script.condition.ProfileActionScriptConditionInterface")
 (setmetatable ProfileActionScriptConditionInterface {"__index" ProfileActionScriptNodeInterface})
-(set ProfileActionScriptConditionInterface.java_interfaces (fn []
-      [ProfileActionScriptNodeInterface CustomTreeNodeInterface ProfileActionScriptItemInterface]))
+(do
+  (set ProfileActionScriptConditionInterface.java_interfaces (fn []
+      [ProfileActionScriptNodeInterface CustomTreeNodeInterface ProfileActionScriptItemInterface])))
 (fn ProfileActionScriptConditionInterface.addProcessor [self profileActionProcessorInterface]
   (error "abstract method addProcessor")
   (values))

@@ -55,8 +55,9 @@
 (set UspsShippingModule.className "UspsShippingModule")
 (set UspsShippingModule.javaClassName "org.allbinary.business.user.commerce.shipping.modules.UspsShippingModule")
 (set UspsShippingModule.java_implements " ShippingInterface ")
-(set UspsShippingModule.java_interfaces (fn []
-      [ShippingInterface]))
+(do
+  (set UspsShippingModule.java_interfaces (fn []
+      [ShippingInterface])))
 (fn UspsShippingModule._init_fields [self]
   (set self.name_f "USPS")
   (set self.description "Snail Mail"))

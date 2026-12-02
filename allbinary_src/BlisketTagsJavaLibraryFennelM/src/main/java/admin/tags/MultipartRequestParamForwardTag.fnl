@@ -225,16 +225,19 @@
   (MultipartRequestParamForwardTag._jinit (setmetatable {} MultipartRequestParamForwardTag)))
 (fn MultipartRequestParamForwardTag.setPage [self page]
   (set self.page page))
-(java_overload MultipartRequestParamForwardTag "setPage" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload MultipartRequestParamForwardTag "setPage" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn MultipartRequestParamForwardTag.setCommand [self command]
   (set self.command command))
-(java_overload MultipartRequestParamForwardTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload MultipartRequestParamForwardTag "setCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn MultipartRequestParamForwardTag.setParamVector [self paramVector]
   (set self.paramVector paramVector))
-(java_overload MultipartRequestParamForwardTag "setParamVector" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload MultipartRequestParamForwardTag "setParamVector" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn MultipartRequestParamForwardTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var parentTag (self:getParent))

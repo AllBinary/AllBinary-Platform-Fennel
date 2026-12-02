@@ -267,8 +267,9 @@
 (set GameInputMappingCanvas.javaClassName "org.allbinary.game.displayable.canvas.GameInputMappingCanvas")
 (setmetatable GameInputMappingCanvas {"__index" GameCommandCanvas})
 (set GameInputMappingCanvas.java_implements " InputMappingInterface ")
-(set GameInputMappingCanvas.java_interfaces (fn []
-      [InputMappingInterface]))
+(do
+  (set GameInputMappingCanvas.java_interfaces (fn []
+      [InputMappingInterface])))
 (fn GameInputMappingCanvas._init_fields [self]
   (if (= self.paintable nil)
     (do
@@ -321,29 +322,34 @@
   (self:addCommand GameInputMappingInstructionsCanvas.DISPLAY)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload GameInputMappingCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload GameInputMappingCanvas "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn GameInputMappingCanvas.keyPressed [self keyCode]
   (self:keyPressedByDevice keyCode 0)
   (values))
-(java_overload GameInputMappingCanvas "keyPressed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameInputMappingCanvas "keyPressed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameInputMappingCanvas.keyReleased [self keyCode]
   (self:keyReleasedByDevice keyCode 0)
   (values))
-(java_overload GameInputMappingCanvas "keyReleased" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameInputMappingCanvas "keyReleased" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameInputMappingCanvas.keyRepeated [self keyCode]
   (self:keyRepeatedByDevice keyCode 0)
   (values))
-(java_overload GameInputMappingCanvas "keyRepeated" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameInputMappingCanvas "keyRepeated" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameInputMappingCanvas.keyPressedByDevice [self keyCode deviceId]
   (self:addGameKey keyCode false)
   ((java_super GameCommandCanvas "keyPressedByDevice" 2) self keyCode 0)
   (values))
-(java_overload GameInputMappingCanvas "keyPressedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload GameInputMappingCanvas "keyPressedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn GameInputMappingCanvas.addGameKey [self keyCode repeated]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Raw Device Key Code: ") "append" (string.format "%x" keyCode))) self self.gameInputStrings.ADD_KEY_EVENT)
@@ -358,8 +364,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put "Key Event Error" self self.gameInputStrings.ADD_KEY_EVENT e))))
-(java_overload GameInputMappingCanvas "addGameKey" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "boolean"))))
+(do
+  (java_overload GameInputMappingCanvas "addGameKey" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "boolean")))))
 (fn GameInputMappingCanvas.processInputMapping [self gameKey input]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "Start Passed GameKey: ")
@@ -372,8 +379,9 @@
       (self:gameActionCrud gameKey input))
     (do
       (self:setSelectedAction gameKey))))
-(java_overload GameInputMappingCanvas "processInputMapping" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))) (or (= java_a2 nil) (java_is java_a2 "Input")))))
+(do
+  (java_overload GameInputMappingCanvas "processInputMapping" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))) (or (= java_a2 nil) (java_is java_a2 "Input"))))))
 (fn GameInputMappingCanvas.setSelectedAction [self gameKey]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Selected GameKey: ") "append" (self.stringUtil:toString gameKey))) self "setSelectedAction")
   (set self.selectedGameKey gameKey)
@@ -381,8 +389,9 @@
   (self.helpPaintable:update self.selectedGameKey self.selectedInput)
   (self.repaintBehavior:onChangeRepaint self)
   (values))
-(java_overload GameInputMappingCanvas "setSelectedAction" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKey")))))
+(do
+  (java_overload GameInputMappingCanvas "setSelectedAction" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))))))
 (fn GameInputMappingCanvas.gameActionCrud [self gameKey input]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "Start GameKey: ")
@@ -406,8 +415,9 @@
       (self:deleteCurrentMapping))
     (do
       (self:setSelectedAction gameKey))))
-(java_overload GameInputMappingCanvas "gameActionCrud" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))) (or (= java_a2 nil) (java_is java_a2 "Input")))))
+(do
+  (java_overload GameInputMappingCanvas "gameActionCrud" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))) (or (= java_a2 nil) (java_is java_a2 "Input"))))))
 (fn GameInputMappingCanvas.addNewMapping [self gameKey input]
   (var METHOD_NAME "addNewMapping")
   (self.logUtil:putF self.commonStrings.START self METHOD_NAME)
@@ -426,8 +436,9 @@
     (do
       (self.logUtil:putF "Unable to add Mapping since one already exists or is MENU, HOME, or BACK key and setting selected action to what it is already mapped to" self METHOD_NAME)
       (self:setSelectedAction gameKey))))
-(java_overload GameInputMappingCanvas "addNewMapping" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))) (or (= java_a2 nil) (java_is java_a2 "Input")))))
+(do
+  (java_overload GameInputMappingCanvas "addNewMapping" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))) (or (= java_a2 nil) (java_is java_a2 "Input"))))))
 (fn GameInputMappingCanvas.deleteCurrentMapping [self]
   (var METHOD_NAME "deleteCurrentMapping")
   (var list_jf (: (self.inputMapping:getInputMapping) "getMappedInput" self.selectedGameKey))
@@ -464,8 +475,9 @@
   (self.paintable:paint graphics)
   ((java_super GameCommandCanvas "paint" 1) self graphics)
   (values))
-(java_overload GameInputMappingCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GameInputMappingCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (set GameInputMappingCanvas.NAME "GameInputMappingCanvas")
 (set GameInputMappingCanvas.DISPLAY (Command.new "Controls" (. (StringUtil.getInstance) "EMPTY_STRING") Command.SCREEN 2))
 (set GameInputMappingCanvas.DEFAULT (Command.new "Default" (. (StringUtil.getInstance) "EMPTY_STRING") Command.SCREEN 2))

@@ -57,8 +57,9 @@
 (set MotionRectangle.className "MotionRectangle")
 (set MotionRectangle.javaClassName "org.allbinary.media.image.comparison.motion.MotionRectangle")
 (set MotionRectangle.java_implements " Cloneable ")
-(set MotionRectangle.java_interfaces (fn []
-      [Cloneable]))
+(do
+  (set MotionRectangle.java_interfaces (fn []
+      [Cloneable])))
 (fn MotionRectangle._init_fields [self]
   (if (= self.rectangle nil)
     (do

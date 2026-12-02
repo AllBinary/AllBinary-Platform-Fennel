@@ -229,8 +229,9 @@
 (set TileLayerItem.javaClassName "org.allbinary.game.layer.TileLayerItem")
 (setmetatable TileLayerItem {"__index" ABCustomItem})
 (set TileLayerItem.java_implements " ABCustomItemInterface ")
-(set TileLayerItem.java_interfaces (fn []
-      [ABCustomItemInterface]))
+(do
+  (set TileLayerItem.java_interfaces (fn []
+      [ABCustomItemInterface])))
 (fn TileLayerItem._init_fields [self]
   (if (= self.tiledLayer nil)
     (do
@@ -245,8 +246,9 @@
   (TileLayerItem._jinit self ...)
   self)
 (fn TileLayerItem.setOwner [self owner] nil)
-(java_overload TileLayerItem "setOwner" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Screen")))))
+(do
+  (java_overload TileLayerItem "setOwner" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Screen"))))))
 (fn TileLayerItem.getMinimumWidth [self]
   (self.tiledLayer:getWidth))
 (java_overload TileLayerItem "getMinimumWidth" 0)
@@ -261,21 +263,25 @@
 (java_overload TileLayerItem "getMinContentWidth" 0)
 (fn TileLayerItem.getPrefContentHeight [self width]
   (self.tiledLayer:getHeight))
-(java_overload TileLayerItem "getPrefContentHeight" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TileLayerItem "getPrefContentHeight" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TileLayerItem.getPrefContentWidth [self height]
   (self.tiledLayer:getWidth))
-(java_overload TileLayerItem "getPrefContentWidth" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TileLayerItem "getPrefContentWidth" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TileLayerItem.paintXY [self graphics x y]
   (self.tiledLayer:setPosition x y (self.tiledLayer:getZP))
   (self.tiledLayer:paint graphics)
   (values))
-(java_overload TileLayerItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload TileLayerItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn TileLayerItem.paintUnselected [self graphics x y] nil)
-(java_overload TileLayerItem "paintUnselected" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload TileLayerItem "paintUnselected" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn TileLayerItem.getLabel [self]
   ((java_super ABCustomItem "getLabel" 0) self))
 (java_overload TileLayerItem "getLabel" 0)

@@ -144,8 +144,9 @@
 (set TransformInfoHttpStoreFactory.className "TransformInfoHttpStoreFactory")
 (set TransformInfoHttpStoreFactory.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoHttpStoreFactory")
 (set TransformInfoHttpStoreFactory.java_implements " TransformInfoFactoryInterface ")
-(set TransformInfoHttpStoreFactory.java_interfaces (fn []
-      [TransformInfoFactoryInterface]))
+(do
+  (set TransformInfoHttpStoreFactory.java_interfaces (fn []
+      [TransformInfoFactoryInterface])))
 (fn TransformInfoHttpStoreFactory.getInstance []
   TransformInfoHttpStoreFactory.instance_f)
 (set TransformInfoHttpStoreFactory.getInstance__static TransformInfoHttpStoreFactory.getInstance)

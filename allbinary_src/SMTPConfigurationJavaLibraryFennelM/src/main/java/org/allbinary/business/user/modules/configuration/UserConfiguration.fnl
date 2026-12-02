@@ -146,8 +146,9 @@
 (set UserConfiguration.className "UserConfiguration")
 (set UserConfiguration.javaClassName "org.allbinary.business.user.modules.configuration.UserConfiguration")
 (set UserConfiguration.java_implements " UserConfigurationInterface ")
-(set UserConfiguration.java_interfaces (fn []
-      [UserConfigurationInterface]))
+(do
+  (set UserConfiguration.java_interfaces (fn []
+      [UserConfigurationInterface])))
 (fn UserConfiguration._init_fields [self]
   (if (= self.userEmailConfigurationInterface nil)
     (do

@@ -57,8 +57,9 @@
 (set BillingAddressHelperFactory.className "BillingAddressHelperFactory")
 (set BillingAddressHelperFactory.javaClassName "admin.taghelpers.BillingAddressHelperFactory")
 (set BillingAddressHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set BillingAddressHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set BillingAddressHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn BillingAddressHelperFactory._jinit [self]
   self)
 (fn BillingAddressHelperFactory.new [...]

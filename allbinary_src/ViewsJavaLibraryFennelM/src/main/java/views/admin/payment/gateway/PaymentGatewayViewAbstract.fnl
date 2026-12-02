@@ -217,14 +217,16 @@
   (var gatewayName (request:getParameter (tostring PaymentGatewayData.NAME)))
   (self:setPaymentGatewayPrimaryKey (PaymentGatewayPrimaryKey.new storeName gatewayName))
   (values))
-(java_overload PaymentGatewayViewAbstract "getFormData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest")))))
+(do
+  (java_overload PaymentGatewayViewAbstract "getFormData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))))))
 (fn PaymentGatewayViewAbstract.getPaymentGatewayPrimaryKey [self]
   self.paymentGatewayPrimaryKey)
 (java_overload PaymentGatewayViewAbstract "getPaymentGatewayPrimaryKey" 0)
 (fn PaymentGatewayViewAbstract.setPaymentGatewayPrimaryKey [self paymentGatewayPrimaryKey]
   (set self.paymentGatewayPrimaryKey paymentGatewayPrimaryKey))
-(java_overload PaymentGatewayViewAbstract "setPaymentGatewayPrimaryKey" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PaymentGatewayPrimaryKey")))))
+(do
+  (java_overload PaymentGatewayViewAbstract "setPaymentGatewayPrimaryKey" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PaymentGatewayPrimaryKey"))))))
 PaymentGatewayViewAbstract
 

@@ -89,8 +89,9 @@
 (set LinuxHardware.className "LinuxHardware")
 (set LinuxHardware.javaClassName "org.allbinary.logic.system.hardware.linux.LinuxHardware")
 (set LinuxHardware.java_implements " HardwareInterface ")
-(set LinuxHardware.java_interfaces (fn []
-      [HardwareInterface]))
+(do
+  (set LinuxHardware.java_interfaces (fn []
+      [HardwareInterface])))
 (fn LinuxHardware._jinit [self]
   self)
 (fn LinuxHardware.new [...]
@@ -135,8 +136,9 @@
   (values))
 (fn LinuxHardware.toString [self]
   (. (StringUtil.getInstance) "EMPTY_STRING"))
-(set LinuxHardware.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set LinuxHardware.__tostring (fn [self]
+      (self:toString))))
 (fn LinuxHardware.compareTo [self hardwareInterface]
   true)
 (fn LinuxHardware.difference [self hardwareInterface]

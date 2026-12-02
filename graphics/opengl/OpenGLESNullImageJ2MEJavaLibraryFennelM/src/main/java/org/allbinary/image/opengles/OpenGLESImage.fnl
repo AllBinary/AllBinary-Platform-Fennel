@@ -85,8 +85,9 @@
 (set OpenGLESImage.className "OpenGLESImage")
 (set OpenGLESImage.javaClassName "org.allbinary.image.opengles.OpenGLESImage")
 (set OpenGLESImage.java_implements " OpenGLSurfaceChangedInterface ")
-(set OpenGLESImage.java_interfaces (fn []
-      [OpenGLSurfaceChangedInterface]))
+(do
+  (set OpenGLESImage.java_interfaces (fn []
+      [OpenGLSurfaceChangedInterface])))
 (fn OpenGLESImage._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (if (= self.textureFactory nil)

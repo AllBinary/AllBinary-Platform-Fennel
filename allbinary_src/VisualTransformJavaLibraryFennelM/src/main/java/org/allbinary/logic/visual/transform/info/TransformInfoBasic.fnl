@@ -255,8 +255,9 @@
 (set TransformInfoBasic.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoBasic")
 (setmetatable TransformInfoBasic {"__index" AbContext})
 (set TransformInfoBasic.java_implements " TransformInfoHttpInterface ")
-(set TransformInfoBasic.java_interfaces (fn []
-      [TransformInfoHttpInterface]))
+(do
+  (set TransformInfoBasic.java_interfaces (fn []
+      [TransformInfoHttpInterface])))
 (fn TransformInfoBasic._init_fields [self]
   (if (= self.storeFrontInterface nil)
     (do
@@ -277,8 +278,9 @@
   self.commonStrings.NOT_IMPLEMENTED)
 (java_overload TransformInfoBasic "log" 0)
 (fn TransformInfoBasic.override [self hashMap] nil)
-(java_overload TransformInfoBasic "override" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload TransformInfoBasic "override" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn TransformInfoBasic.getName [self]
   nil)
 (java_overload TransformInfoBasic "getName" 0)
@@ -292,8 +294,9 @@
   nil)
 (java_overload TransformInfoBasic "getObjectConfigInterface" 0)
 (fn TransformInfoBasic.setObjectConfigInterface [self transformInfoObjectConfigInterface] nil)
-(java_overload TransformInfoBasic "setObjectConfigInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TransformInfoObjectConfigInterface")))))
+(do
+  (java_overload TransformInfoBasic "setObjectConfigInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TransformInfoObjectConfigInterface"))))))
 (fn TransformInfoBasic.getTemplateFilePath [self]
   nil)
 (java_overload TransformInfoBasic "getTemplateFilePath" 0)
@@ -314,31 +317,39 @@
   (values))
 (java_overload TransformInfoBasic "getDataDocument" 0)
 (fn TransformInfoBasic.setName [self value] nil)
-(java_overload TransformInfoBasic "setName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.setStoreName [self value] nil)
-(java_overload TransformInfoBasic "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.setObjectFile [self value] nil)
-(java_overload TransformInfoBasic "setObjectFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setObjectFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.setObject [self anyType] nil)
 (java_overload TransformInfoBasic "setObject" 1)
 (fn TransformInfoBasic.setObjectConfigFile [self value] nil)
-(java_overload TransformInfoBasic "setObjectConfigFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setObjectConfigFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.setTemplateFile [self value] nil)
-(java_overload TransformInfoBasic "setTemplateFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setTemplateFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.setTemplate [self value] nil)
-(java_overload TransformInfoBasic "setTemplate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setTemplate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.setDataFile [self value] nil)
-(java_overload TransformInfoBasic "setDataFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setDataFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.setData [self value] nil)
-(java_overload TransformInfoBasic "setData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.setChild [self] nil)
 (java_overload TransformInfoBasic "setChild" 0)
 (fn TransformInfoBasic.isChild [self]
@@ -348,8 +359,9 @@
   nil)
 (java_overload TransformInfoBasic "getImportUriPath" 0)
 (fn TransformInfoBasic.setImportUriPath [self importUriPath] nil)
-(java_overload TransformInfoBasic "setImportUriPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoBasic "setImportUriPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoBasic.getKey [self]
   nil)
 (java_overload TransformInfoBasic "getKey" 0)

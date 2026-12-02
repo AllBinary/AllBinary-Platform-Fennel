@@ -65,7 +65,8 @@
   self)
 (fn GameType.toString [self]
   self.name_f)
-(set GameType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameType.__tostring (fn [self]
+      (self:toString))))
 GameType
 

@@ -239,8 +239,9 @@
 (fn PCGameKey.toString [self]
   (.. ((. (require "allbinary_java") "to_string") "PCGameKey: ") ((. (require "allbinary_java") "to_string") (tostring Input))))
 (java_overload PCGameKey "toString" 0)
-(set PCGameKey.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PCGameKey.__tostring (fn [self]
+      (self:toString))))
 (fn PCGameKey.getString [keyCode]
   (var input (: (InputFactory.getInstance) "getInstanceById" keyCode))
   (if (not (rawequal input nil))

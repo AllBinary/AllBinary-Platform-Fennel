@@ -53,7 +53,8 @@
 (set StoreFrontAdvertisementsStatisticsInterface.className "StoreFrontAdvertisementsStatisticsInterface")
 (set StoreFrontAdvertisementsStatisticsInterface.javaClassName "org.allbinary.business.context.modules.storefront.statistics.advertisements.StoreFrontAdvertisementsStatisticsInterface")
 (setmetatable StoreFrontAdvertisementsStatisticsInterface {"__index" TableMappingInterface})
-(set StoreFrontAdvertisementsStatisticsInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set StoreFrontAdvertisementsStatisticsInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 StoreFrontAdvertisementsStatisticsInterface
 

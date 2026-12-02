@@ -232,8 +232,9 @@
 (set UpdateView.javaClassName "views.admin.workflow.UpdateView")
 (setmetatable UpdateView {"__index" WorkFlowView})
 (set UpdateView.java_implements " ValidationComponentInterface ")
-(set UpdateView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set UpdateView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn UpdateView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn UpdateView._jinit [self transformInfoInterface]
@@ -290,8 +291,9 @@
 (java_overload UpdateView "toValidationInfoDoc" 0)
 (fn UpdateView.toValidationInfoNode [self document]
   nil)
-(java_overload UpdateView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload UpdateView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn UpdateView.getTransformInfoInterface [self]
   ((java_super WorkFlowView "getTransformInfoInterface" 0) self))
 (java_overload UpdateView "getTransformInfoInterface" 0)

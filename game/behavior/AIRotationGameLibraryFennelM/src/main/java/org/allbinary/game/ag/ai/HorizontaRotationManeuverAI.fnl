@@ -239,8 +239,9 @@
 (set HorizontaRotationManeuverAI.javaClassName "org.allbinary.game.ag.ai.HorizontaRotationManeuverAI")
 (setmetatable HorizontaRotationManeuverAI {"__index" BasicAI})
 (set HorizontaRotationManeuverAI.java_implements " ArtificialIntelligenceTransitionInterface ")
-(set HorizontaRotationManeuverAI.java_interfaces (fn []
-      [ArtificialIntelligenceTransitionInterface]))
+(do
+  (set HorizontaRotationManeuverAI.java_interfaces (fn []
+      [ArtificialIntelligenceTransitionInterface])))
 (fn HorizontaRotationManeuverAI._init_fields [self]
   (set self.circularIndexUtil (CircularIndexUtil.createInstanceAt 10 (. (require "java.lang.Integer") "MAX_VALUE")))
   (set self.currentSpeedDivisor 5)
@@ -304,8 +305,9 @@
       ((java_super BasicAI "processKeyAI" 1) self Canvas.KEY_NUM0)) (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue"))
     (do
       ((java_super BasicAI "processKeyAI" 1) self Canvas.KEY_POUND))))
-(java_overload HorizontaRotationManeuverAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload HorizontaRotationManeuverAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn HorizontaRotationManeuverAI.reverse [self]
   (var rotationAnimationInterface self.rotationAnimationInterface)
   (var angleIncrementInfo (: (rotationAnimationInterface:getAngleInfoP) "getAngleIncrementInfo"))

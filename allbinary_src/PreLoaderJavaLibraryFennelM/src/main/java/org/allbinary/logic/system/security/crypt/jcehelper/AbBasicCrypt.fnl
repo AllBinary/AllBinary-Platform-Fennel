@@ -75,8 +75,9 @@
 (set AbBasicCrypt.className "AbBasicCrypt")
 (set AbBasicCrypt.javaClassName "org.allbinary.logic.system.security.crypt.jcehelper.AbBasicCrypt")
 (set AbBasicCrypt.java_implements " CryptInterface ")
-(set AbBasicCrypt.java_interfaces (fn []
-      [CryptInterface]))
+(do
+  (set AbBasicCrypt.java_interfaces (fn []
+      [CryptInterface])))
 (fn AbBasicCrypt._init_fields [self]
   (if (= self.cipher nil)
     (do

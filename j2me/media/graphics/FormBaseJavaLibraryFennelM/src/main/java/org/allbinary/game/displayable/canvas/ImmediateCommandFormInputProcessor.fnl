@@ -257,8 +257,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.gameInputStrings.ON_PRESS_GAME_KEY e))))
-(java_overload ImmediateCommandFormInputProcessor "onPressGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload ImmediateCommandFormInputProcessor "onPressGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn ImmediateCommandFormInputProcessor.onDownGameKeyEvent [self gameKeyEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super CommandFormInputProcessor "onDownGameKeyEvent" 1) self gameKeyEvent)
@@ -273,8 +274,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.gameInputStrings.ON_DOWN_GAME_KEY e))))
-(java_overload ImmediateCommandFormInputProcessor "onDownGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload ImmediateCommandFormInputProcessor "onDownGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn ImmediateCommandFormInputProcessor.onUpGameKeyEvent [self gameKeyEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super CommandFormInputProcessor "onUpGameKeyEvent" 1) self gameKeyEvent)
@@ -289,8 +291,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.gameInputStrings.ON_UP_GAME_KEY e))))
-(java_overload ImmediateCommandFormInputProcessor "onUpGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload ImmediateCommandFormInputProcessor "onUpGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn ImmediateCommandFormInputProcessor.onMotionGestureEvent [self motionGestureEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super CommandFormInputProcessor "onMotionGestureEvent" 1) self motionGestureEvent)
@@ -305,7 +308,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "onMotionGestureEvent" e))))
-(java_overload ImmediateCommandFormInputProcessor "onMotionGestureEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent")))))
+(do
+  (java_overload ImmediateCommandFormInputProcessor "onMotionGestureEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent"))))))
 ImmediateCommandFormInputProcessor
 

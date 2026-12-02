@@ -54,8 +54,9 @@
 (set TransactionEntityInterface.className "TransactionEntityInterface")
 (set TransactionEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.money.payment.transaction.TransactionEntityInterface")
 (setmetatable TransactionEntityInterface {"__index" BasicDataTableInterface})
-(set TransactionEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set TransactionEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn TransactionEntityInterface.remove [self userName orderNumber]
   (error "abstract method remove")
   (values))

@@ -54,8 +54,9 @@
 (set CustomTreeNodeInterface.className "CustomTreeNodeInterface")
 (set CustomTreeNodeInterface.javaClassName "org.allbinary.input.automation.actions.script.condition.CustomTreeNodeInterface")
 (setmetatable CustomTreeNodeInterface {"__index" MutableTreeNode})
-(set CustomTreeNodeInterface.java_interfaces (fn []
-      [MutableTreeNode]))
+(do
+  (set CustomTreeNodeInterface.java_interfaces (fn []
+      [MutableTreeNode])))
 (fn CustomTreeNodeInterface.getJPopupMenu [self]
   (error "abstract method getJPopupMenu")
   (values))

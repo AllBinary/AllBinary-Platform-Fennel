@@ -255,8 +255,9 @@
   (self:addCommand GameInputMappingInstructionsCanvas.CLOSE)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload GameInputMappingInstructionsCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload GameInputMappingInstructionsCanvas "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn GameInputMappingInstructionsCanvas.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (self.colorFillPaintable:paint graphics)
@@ -267,8 +268,9 @@
   (self.drawStringUtil:drawCenterStrings graphics self.instructions (self.displayInfo:getLastWidth) self.fontHeight halfWidth (* 3 self.fontHeight))
   ((java_super GameCommandCanvas "paint" 1) self graphics)
   (values))
-(java_overload GameInputMappingInstructionsCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GameInputMappingInstructionsCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (set GameInputMappingInstructionsCanvas.DISPLAY (Command.new "Help" (. (StringUtil.getInstance) "EMPTY_STRING") Command.SCREEN 1))
 (set GameInputMappingInstructionsCanvas.CLOSE (Command.new "Close" (. (StringUtil.getInstance) "EMPTY_STRING") Command.SCREEN 1))
 (set GameInputMappingInstructionsCanvas.NAME "GameInputMappingInstructionsCanvas")

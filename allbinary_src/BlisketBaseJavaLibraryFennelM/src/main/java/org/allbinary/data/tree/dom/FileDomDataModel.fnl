@@ -60,8 +60,9 @@
 (set FileDomDataModel.className "FileDomDataModel")
 (set FileDomDataModel.javaClassName "org.allbinary.data.tree.dom.FileDomDataModel")
 (set FileDomDataModel.java_implements " DomNodeInterface ")
-(set FileDomDataModel.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set FileDomDataModel.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn FileDomDataModel._init_fields [self]
   (if (= self.file nil)
     (do

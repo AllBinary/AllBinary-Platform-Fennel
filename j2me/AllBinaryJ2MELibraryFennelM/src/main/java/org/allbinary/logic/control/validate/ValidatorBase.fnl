@@ -59,8 +59,9 @@
 (set ValidatorBase.className "ValidatorBase")
 (set ValidatorBase.javaClassName "org.allbinary.logic.control.validate.ValidatorBase")
 (set ValidatorBase.java_implements " ValidatorBaseInterface ")
-(set ValidatorBase.java_interfaces (fn []
-      [ValidatorBaseInterface]))
+(do
+  (set ValidatorBase.java_interfaces (fn []
+      [ValidatorBaseInterface])))
 (fn ValidatorBase.getInstance []
   ValidatorBase.instance_f)
 (fn ValidatorBase._jinit [self]

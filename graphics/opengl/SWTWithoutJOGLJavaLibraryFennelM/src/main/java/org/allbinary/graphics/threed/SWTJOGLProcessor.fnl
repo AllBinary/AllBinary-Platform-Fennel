@@ -208,8 +208,9 @@
 (set SWTJOGLProcessor.className "SWTJOGLProcessor")
 (set SWTJOGLProcessor.javaClassName "org.allbinary.graphics.threed.SWTJOGLProcessor")
 (set SWTJOGLProcessor.java_implements " Runnable ")
-(set SWTJOGLProcessor.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set SWTJOGLProcessor.java_interfaces (fn []
+      [Runnable])))
 (fn SWTJOGLProcessor._init_fields [self]
   (set self.glHolder ((fn []
       (var o (or (and GLHolder.new (GLHolder.new)) (setmetatable {} {"__index" GLHolder})))

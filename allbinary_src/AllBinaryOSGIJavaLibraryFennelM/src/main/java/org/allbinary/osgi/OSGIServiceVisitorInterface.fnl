@@ -54,8 +54,9 @@
 (set OSGIServiceVisitorInterface.className "OSGIServiceVisitorInterface")
 (set OSGIServiceVisitorInterface.javaClassName "org.allbinary.osgi.OSGIServiceVisitorInterface")
 (setmetatable OSGIServiceVisitorInterface {"__index" VisitorInterface})
-(set OSGIServiceVisitorInterface.java_interfaces (fn []
-      [VisitorInterface]))
+(do
+  (set OSGIServiceVisitorInterface.java_interfaces (fn []
+      [VisitorInterface])))
 (fn OSGIServiceVisitorInterface.visit [self osgiServiceInterface]
   (error "abstract method visit")
   (values))

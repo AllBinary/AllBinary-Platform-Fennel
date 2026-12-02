@@ -226,8 +226,9 @@
       (AdjustedImageBaseRotationAnimation.new (self:getImage) (AngleInfo.getInstance self.angleIncrement) (. (AngleFactory.getInstance) "TOTAL_ANGLE") self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (ImageBaseRotationAnimation.new (self:getImage) (AngleInfo.getInstance self.angleIncrement) (. (AngleFactory.getInstance) "TOTAL_ANGLE") (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload ImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ImageRotationAnimationFactory.getAngleIncrementP [self]
   self.angleIncrement)
 (java_overload ImageRotationAnimationFactory "getAngleIncrementP" 0)

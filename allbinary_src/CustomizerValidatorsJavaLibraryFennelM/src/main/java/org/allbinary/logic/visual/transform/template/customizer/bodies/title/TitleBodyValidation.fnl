@@ -215,8 +215,9 @@
 (set TitleBodyValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.bodies.title.TitleBodyValidation")
 (setmetatable TitleBodyValidation {"__index" Validation})
 (set TitleBodyValidation.java_implements " DomNodeInterface ")
-(set TitleBodyValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set TitleBodyValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn TitleBodyValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.body nil)
@@ -286,8 +287,9 @@
 (fn TitleBodyValidation.getFormData [self hashMap]
   (set self.body (hashMap:get (. (BodyData.getInstance) "NAME")))
   (set self.titleValidation (TitleNotRequiredValidation.new hashMap)))
-(java_overload TitleBodyValidation "getFormData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload TitleBodyValidation "getFormData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn TitleBodyValidation.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var isValid true)
@@ -352,8 +354,9 @@
 (java_overload TitleBodyValidation "toValidationInfoDoc" 0)
 (fn TitleBodyValidation.toValidationInfoNode [self document]
   nil)
-(java_overload TitleBodyValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TitleBodyValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn TitleBodyValidation.toXmlNode [self document]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
@@ -361,7 +364,8 @@
   (var node (ModDomHelper.createNameValueNodes document (. (BodyData.getInstance) "NAME") self.body))
   (node:appendChild (self.titleValidation:toXmlNode document))
   node)
-(java_overload TitleBodyValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TitleBodyValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 TitleBodyValidation
 

@@ -265,8 +265,9 @@
   (set self.role value)
   (: (self:getPropertiesHashMap) "put" UserRoleData.NAME self.role)
   (values))
-(java_overload UserTag "setRole" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload UserTag "setRole" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn UserTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (not (rawequal (self:getCommand) nil))

@@ -216,18 +216,21 @@
   (stringBuffer:append (tostring self.basicTerrainInfo))
   (tostring stringBuffer))
 (java_overload TerrainEvent "toString" 0)
-(set TerrainEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TerrainEvent.__tostring (fn [self]
+      (self:toString))))
 (fn TerrainEvent.getBasicTerrainInfo [self]
   self.basicTerrainInfo)
 (java_overload TerrainEvent "getBasicTerrainInfo" 0)
 (fn TerrainEvent.setBasicTerrainInfo [self basicTerrainInfo]
   (set self.basicTerrainInfo basicTerrainInfo))
-(java_overload TerrainEvent "setBasicTerrainInfo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicTerrainInfo")))))
+(do
+  (java_overload TerrainEvent "setBasicTerrainInfo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicTerrainInfo"))))))
 (fn TerrainEvent.setBasicTerrainInfoForCircularStaticPool [self basicTerrainInfo]
   (set self.basicTerrainInfo basicTerrainInfo))
-(java_overload TerrainEvent "setBasicTerrainInfoForCircularStaticPool" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicTerrainInfo")))))
+(do
+  (java_overload TerrainEvent "setBasicTerrainInfoForCircularStaticPool" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicTerrainInfo"))))))
 TerrainEvent
 

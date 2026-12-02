@@ -56,8 +56,9 @@
 (set PaymentGatewayInterface.className "PaymentGatewayInterface")
 (set PaymentGatewayInterface.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayInterface")
 (setmetatable PaymentGatewayInterface {"__index" TableMappingInterface})
-(set PaymentGatewayInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set PaymentGatewayInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn PaymentGatewayInterface.getEnable [self]
   (error "abstract method getEnable")
   (values))

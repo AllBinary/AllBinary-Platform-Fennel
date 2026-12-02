@@ -207,15 +207,17 @@
   (PathFindingNodeCostInfoFactory._jinit self ...)
   self)
 (fn PathFindingNodeCostInfoFactory.create [self geographicMapInterface goingToGeographicMapCellPosition geographicMapCellPosition costFromStart costToEnd] nil)
-(java_overload PathFindingNodeCostInfoFactory "create" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))) (= (type java_a4) "number")) (= (type java_a5) "number"))))
+(do
+  (java_overload PathFindingNodeCostInfoFactory "create" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))) (= (type java_a4) "number")) (= (type java_a5) "number")))))
 (fn PathFindingNodeCostInfoFactory.getTotalCost [self geographicMapInterface comingFromGeographicMapCellPosition geographicMapCellPosition]
   (var geographicMapCellType (geographicMapInterface:getCellTypeAt comingFromGeographicMapCellPosition))
   (var geographicMapCellType2 (geographicMapInterface:getCellTypeAt geographicMapCellPosition))
   (var raceTrackGeographicMapCellType geographicMapCellType)
   (var raceTrackGeographicMapCellType2 geographicMapCellType2)
   (+ (java_int (raceTrackGeographicMapCellType:getTravelCost)) (raceTrackGeographicMapCellType2:getTravelCost)))
-(java_overload PathFindingNodeCostInfoFactory "getTotalCost" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition")))))
+(do
+  (java_overload PathFindingNodeCostInfoFactory "getTotalCost" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))))))
 PathFindingNodeCostInfoFactory
 

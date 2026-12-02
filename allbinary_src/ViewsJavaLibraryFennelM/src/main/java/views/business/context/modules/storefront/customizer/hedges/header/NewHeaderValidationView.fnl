@@ -235,8 +235,9 @@
 (set NewHeaderValidationView.javaClassName "views.business.context.modules.storefront.customizer.hedges.header.NewHeaderValidationView")
 (setmetatable NewHeaderValidationView {"__index" TopBarView})
 (set NewHeaderValidationView.java_implements " ValidationComponentInterface ")
-(set NewHeaderValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set NewHeaderValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn NewHeaderValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn NewHeaderValidationView._jinit [self transformInfoInterface]
@@ -299,8 +300,9 @@
 (java_overload NewHeaderValidationView "toValidationInfoDoc" 0)
 (fn NewHeaderValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload NewHeaderValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload NewHeaderValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn NewHeaderValidationView.getTransformInfoInterface [self]
   ((java_super TopBarView "getTransformInfoInterface" 0) self))
 (java_overload NewHeaderValidationView "getTransformInfoInterface" 0)

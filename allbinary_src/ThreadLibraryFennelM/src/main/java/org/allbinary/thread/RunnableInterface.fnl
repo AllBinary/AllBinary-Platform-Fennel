@@ -53,8 +53,9 @@
 (set RunnableInterface.className "RunnableInterface")
 (set RunnableInterface.javaClassName "org.allbinary.thread.RunnableInterface")
 (setmetatable RunnableInterface {"__index" Runnable})
-(set RunnableInterface.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set RunnableInterface.java_interfaces (fn []
+      [Runnable])))
 (fn RunnableInterface.isRunning [self]
   (error "abstract method isRunning")
   (values))

@@ -62,8 +62,9 @@
 (fn GenericProfileDataWorkerTypeInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set GenericProfileDataWorkerTypeInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GenericProfileDataWorkerTypeInterface.__tostring (fn [self]
+      (self:toString))))
 (fn GenericProfileDataWorkerTypeInterface.toXmlNode [self document]
   (error "abstract method toXmlNode")
   (values))

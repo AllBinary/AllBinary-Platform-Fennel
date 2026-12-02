@@ -230,8 +230,9 @@
 (set LogTableEntity.javaClassName "org.allbinary.data.tables.log.LogTableEntity")
 (setmetatable LogTableEntity {"__index" AbSqlBean})
 (set LogTableEntity.java_implements " LogTableEntityInterface ")
-(set LogTableEntity.java_interfaces (fn []
-      [LogTableEntityInterface]))
+(do
+  (set LogTableEntity.java_interfaces (fn []
+      [LogTableEntityInterface])))
 (fn LogTableEntity._init_fields [self]
   (set self.tableName "log"))
 (fn LogTableEntity._jinit [self]
@@ -255,13 +256,15 @@
 (fn LogTableEntity.deleteWhere [self key value]
   ((java_super AbSqlBean "deleteWhere" 2) self key value)
   (values))
-(java_overload LogTableEntity "deleteWhere" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload LogTableEntity "deleteWhere" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn LogTableEntity.insert [self values_jf]
   ((java_super AbSqlBean "insert" 1) self values_jf)
   (values))
-(java_overload LogTableEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload LogTableEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn LogTableEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload LogTableEntity "dropTable" 0)

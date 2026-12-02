@@ -57,8 +57,9 @@
 (set TransformInfoRequestHelperFactory.className "TransformInfoRequestHelperFactory")
 (set TransformInfoRequestHelperFactory.javaClassName "taghelpers.transform.info.TransformInfoRequestHelperFactory")
 (set TransformInfoRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set TransformInfoRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set TransformInfoRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn TransformInfoRequestHelperFactory._jinit [self]
   self)
 (fn TransformInfoRequestHelperFactory.new [...]

@@ -243,8 +243,9 @@
   (var size (removeVector:size))
   (for [index 0 (- size 1)]
     (vector:remove (removeVector:get index))))
-(java_overload ConsolidateMotionRectangles "remove" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload ConsolidateMotionRectangles "remove" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (set ConsolidateMotionRectangles.NAME "consolidatedMotionRectangles_")
 ConsolidateMotionRectangles
 

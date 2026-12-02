@@ -244,24 +244,28 @@
       ((java_super CollidableBaseBehavior "isCollision" 2) self ownerLayer collisionLayer))
     (do
       false)))
-(java_overload CollidableDestroyableDamageableBehavior "isCollision" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableDestroyableDamageableBehavior "isCollision" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableDestroyableDamageableBehavior.collide [self ownerLayer collidableInterfaceCompositeInterface]
   (var ownerCollidableDestroyableDamageableLayer ownerLayer)
   (var collidableDestroyableDamageableLayer collidableInterfaceCompositeInterface)
   (ownerCollidableDestroyableDamageableLayer:damage (collidableDestroyableDamageableLayer:getDamage 0) 0)
   (values))
-(java_overload CollidableDestroyableDamageableBehavior "collide" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableDestroyableDamageableBehavior "collide" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableDestroyableDamageableBehavior.isCollisionInterface [self ownerLayer collidableInterfaceCompositeInterface]
   (ForcedLogUtil.log "No Longer Used" self)
   false)
-(java_overload CollidableDestroyableDamageableBehavior "isCollisionInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableDestroyableDamageableBehavior "isCollisionInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 (fn CollidableDestroyableDamageableBehavior.collideInterface [self ownerLayer collidableInterfaceCompositeInterface]
   (ForcedLogUtil.log "No Longer Used" self)
   (values))
-(java_overload CollidableDestroyableDamageableBehavior "collideInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableDestroyableDamageableBehavior "collideInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 CollidableDestroyableDamageableBehavior
 

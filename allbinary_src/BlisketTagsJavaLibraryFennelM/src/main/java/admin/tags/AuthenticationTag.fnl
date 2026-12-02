@@ -247,24 +247,29 @@
   self)
 (fn AuthenticationTag.setCommand [self command]
   (set self.command command))
-(java_overload AuthenticationTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AuthenticationTag "setCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AuthenticationTag.setUserName [self userName]
   (set self.userName userName))
-(java_overload AuthenticationTag "setUserName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AuthenticationTag "setUserName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AuthenticationTag.setPassword [self value]
   (set self.password value))
-(java_overload AuthenticationTag "setPassword" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AuthenticationTag "setPassword" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AuthenticationTag.setNewPassword [self value]
   (set self.newPassword_f value))
-(java_overload AuthenticationTag "setNewPassword" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AuthenticationTag "setNewPassword" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AuthenticationTag.setRoles [self values_jf]
   (set self.roles values_jf))
-(java_overload AuthenticationTag "setRoles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload AuthenticationTag "setRoles" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn AuthenticationTag.changePassword [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (AuthenticationRequestHelperFactory.new) "getInstance" self.propertiesHashMap self.pageContext))

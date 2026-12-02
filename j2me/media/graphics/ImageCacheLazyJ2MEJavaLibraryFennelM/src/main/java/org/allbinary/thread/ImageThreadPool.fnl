@@ -242,14 +242,17 @@
 (fn ImageThreadPool.runTask [self task]
   ((java_super ThreadPool "runTask" 1) self task)
   (values))
-(java_overload ImageThreadPool "runTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload ImageThreadPool "runTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (fn ImageThreadPool.startTask [self task] nil)
-(java_overload ImageThreadPool "startTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload ImageThreadPool "startTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (fn ImageThreadPool.completedTask [self task] nil)
-(java_overload ImageThreadPool "completedTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload ImageThreadPool "completedTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (set ImageThreadPool.instance_f (ImageThreadPool.new "ImageLoader" 1 ThreadPool.NORMAL_PRIORITY))
 ImageThreadPool
 

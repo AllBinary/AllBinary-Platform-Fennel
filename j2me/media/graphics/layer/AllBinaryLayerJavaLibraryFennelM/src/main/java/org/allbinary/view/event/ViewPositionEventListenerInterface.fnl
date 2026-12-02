@@ -54,8 +54,9 @@
 (set ViewPositionEventListenerInterface.className "ViewPositionEventListenerInterface")
 (set ViewPositionEventListenerInterface.javaClassName "org.allbinary.view.event.ViewPositionEventListenerInterface")
 (setmetatable ViewPositionEventListenerInterface {"__index" EventListenerInterface})
-(set ViewPositionEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set ViewPositionEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn ViewPositionEventListenerInterface.onChangeEvent [self layerManagerEvent]
   (error "abstract method onChangeEvent")
   (values))

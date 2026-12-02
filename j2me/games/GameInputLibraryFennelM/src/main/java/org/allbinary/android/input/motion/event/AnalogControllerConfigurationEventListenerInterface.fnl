@@ -54,8 +54,9 @@
 (set AnalogControllerConfigurationEventListenerInterface.className "AnalogControllerConfigurationEventListenerInterface")
 (set AnalogControllerConfigurationEventListenerInterface.javaClassName "org.allbinary.android.input.motion.event.AnalogControllerConfigurationEventListenerInterface")
 (setmetatable AnalogControllerConfigurationEventListenerInterface {"__index" EventListenerInterface})
-(set AnalogControllerConfigurationEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set AnalogControllerConfigurationEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn AnalogControllerConfigurationEventListenerInterface.onAnalogControllerConfigurationEvent [self analogControllerConfigurationEvent]
   (error "abstract method onAnalogControllerConfigurationEvent")
   (values))

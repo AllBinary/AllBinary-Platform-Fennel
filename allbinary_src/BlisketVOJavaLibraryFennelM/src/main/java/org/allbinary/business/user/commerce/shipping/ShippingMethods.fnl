@@ -87,8 +87,9 @@
 (set ShippingMethods.className "ShippingMethods")
 (set ShippingMethods.javaClassName "org.allbinary.business.user.commerce.shipping.ShippingMethods")
 (set ShippingMethods.java_implements " ShippingMethodsInterface ")
-(set ShippingMethods.java_interfaces (fn []
-      [ShippingMethodsInterface]))
+(do
+  (set ShippingMethods.java_interfaces (fn []
+      [ShippingMethodsInterface])))
 (fn ShippingMethods._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -110,16 +111,16 @@
 (fn ShippingMethods.get [self]
   self.shippingVector)
 (fn ShippingMethods.getShippingInterface [self name]
-  (var jf_ret_18 false)
-  (var jf_val_18 nil)
+  (var jf_ret_19 false)
+  (var jf_val_19 nil)
   (var shipping nil)
   (var size (self.shippingVector:size))
-  (for [index 0 (- size 1) &until jf_ret_18]
+  (for [index 0 (- size 1) &until jf_ret_19]
     (set shipping (self.shippingVector:get index))
     (if (rawequal (or (or (and (< name (shipping:getName)) (- 1)) (and (> name (shipping:getName)) 1)) 0) 0)
       (do
-        (set jf_ret_18 true) (set jf_val_18 shipping))))
-  (if jf_ret_18 jf_val_18
+        (set jf_ret_19 true) (set jf_val_19 shipping))))
+  (if jf_ret_19 jf_val_19
     (do
     (var error (.. ((. (require "allbinary_java") "to_string") "Error Finding Shipping: ") ((. (require "allbinary_java") "to_string") name)))
     (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SHIPPINGERROR"))

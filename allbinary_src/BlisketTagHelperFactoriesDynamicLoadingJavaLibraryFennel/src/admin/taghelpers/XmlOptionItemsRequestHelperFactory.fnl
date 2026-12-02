@@ -57,8 +57,9 @@
 (set XmlOptionItemsRequestHelperFactory.className "XmlOptionItemsRequestHelperFactory")
 (set XmlOptionItemsRequestHelperFactory.javaClassName "admin.taghelpers.XmlOptionItemsRequestHelperFactory")
 (set XmlOptionItemsRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set XmlOptionItemsRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set XmlOptionItemsRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn XmlOptionItemsRequestHelperFactory._jinit [self]
   self)
 (fn XmlOptionItemsRequestHelperFactory.new [...]

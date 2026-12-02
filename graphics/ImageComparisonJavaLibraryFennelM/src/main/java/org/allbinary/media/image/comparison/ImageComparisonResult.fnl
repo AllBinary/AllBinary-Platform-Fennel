@@ -162,8 +162,9 @@
   self.nonMatchingPixelVector)
 (fn ImageComparisonResult.toString [self]
   (tostring (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" "ImageComparisonInfo: ") "append" self.name_f) "append" " Number Of Matching Pixels: ") "appendint" self.pixelsThatMatch) "append" "\nNumber Of Non-Matching Pixels: ") "appendint" (: (self:getNonMatchingPixelVector) "size")) "append" "\nNumber Of Pixels Ignored: ") "appendint" self.pixelsIgnored) "append" "\nMatching Percentage: ") "appendfloat" (self:getMatchingPercent))))
-(set ImageComparisonResult.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ImageComparisonResult.__tostring (fn [self]
+      (self:toString))))
 (fn ImageComparisonResult.getBufferedImages [self]
   self.bufferedImages)
 (fn ImageComparisonResult.getTolerance [self]

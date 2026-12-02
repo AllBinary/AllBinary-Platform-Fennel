@@ -231,8 +231,9 @@
 (set BasicAI.javaClassName "org.allbinary.game.ai.BasicAI")
 (setmetatable BasicAI {"__index" ArtificialIntelligence})
 (set BasicAI.java_implements " GameKeyEventSourceInterface ")
-(set BasicAI.java_interfaces (fn []
-      [GameKeyEventSourceInterface]))
+(do
+  (set BasicAI.java_interfaces (fn []
+      [GameKeyEventSourceInterface])))
 (fn BasicAI._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -257,18 +258,21 @@
 (fn BasicAI.processAI [self allBinaryLayerManager]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload BasicAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload BasicAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn BasicAI.processKeyAI [self key]
   (if (not (rawequal key (- 1)))
     (do
       (self.gameInput:add (self.gameKeyEventFactory:getInstanceForKey self key)))))
-(java_overload BasicAI "processKeyAI" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BasicAI "processKeyAI" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BasicAI.setLastKey [self lastKey]
   (set self.lastKey lastKey))
-(java_overload BasicAI "setLastKey" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BasicAI "setLastKey" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BasicAI.getLastKey [self]
   self.lastKey)
 (java_overload BasicAI "getLastKey" 0)
@@ -289,8 +293,9 @@
   (stringBuffer:append (CanvasUtil.getKeyName (self:getLastKey)))
   (tostring stringBuffer))
 (java_overload BasicAI "toString" 0)
-(set BasicAI.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicAI.__tostring (fn [self]
+      (self:toString))))
 (fn BasicAI.getSourceId [self]
   1)
 (java_overload BasicAI "getSourceId" 0)

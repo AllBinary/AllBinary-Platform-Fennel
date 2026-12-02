@@ -216,8 +216,9 @@
 (set ABTextItem.javaClassName "org.allbinary.graphics.form.item.ABTextItem")
 (setmetatable ABTextItem {"__index" CustomCustomItem})
 (set ABTextItem.java_implements " ABCustomItemInterface ")
-(set ABTextItem.java_interfaces (fn []
-      [ABCustomItemInterface]))
+(do
+  (set ABTextItem.java_interfaces (fn []
+      [ABCustomItemInterface])))
 (fn ABTextItem._jinit [self label layout altText backgroundBasicColor foregroundBasicColor]
   (java_super_init CustomCustomItem self label backgroundBasicColor foregroundBasicColor)
   self)
@@ -226,11 +227,13 @@
   (ABTextItem._jinit self ...)
   self)
 (fn ABTextItem.keyPressed [self keyCode] nil)
-(java_overload ABTextItem "keyPressed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ABTextItem "keyPressed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ABTextItem.paintUnselected [self graphics x y] nil)
-(java_overload ABTextItem "paintUnselected" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ABTextItem "paintUnselected" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn ABTextItem.getLabelStringComponent [self]
   ABStringComponent.NULL_STRING_COMPONENT)
 (java_overload ABTextItem "getLabelStringComponent" 0)
@@ -246,7 +249,8 @@
 (fn ABTextItem.paintXY [self graphics x y]
   ((java_super CustomCustomItem "paintXY" 3) self graphics x y)
   (values))
-(java_overload ABTextItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ABTextItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 ABTextItem
 

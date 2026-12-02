@@ -234,8 +234,9 @@
 (set Item.javaClassName "org.allbinary.business.user.commerce.inventory.item.Item")
 (setmetatable Item {"__index" BasicItem})
 (set Item.java_implements " OrderItemInterface ")
-(set Item.java_interfaces (fn []
-      [OrderItemInterface]))
+(do
+  (set Item.java_interfaces (fn []
+      [OrderItemInterface])))
 (fn Item._init_fields [self]
   (if (= self.group nil)
     (do
@@ -300,32 +301,39 @@
   (itemHashMap:put StreetAddressData.CODE (itemHashMap:get ShippingAddressData.CODE))
   (itemHashMap:put StreetAddressData.COUNTRY (itemHashMap:get ShippingAddressData.COUNTRY))
   (set self.shippingAddress (StreetAddress.new itemHashMap)))
-(java_overload Item "setData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload Item "setData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn Item.setGroup [self value]
   (set self.group value))
-(java_overload Item "setGroup" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload Item "setGroup" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn Item.setTax [self value]
   (set self.tax value))
-(java_overload Item "setTax" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload Item "setTax" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn Item.setShippingType [self value]
   (set self.shippingType value))
-(java_overload Item "setShippingType" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload Item "setShippingType" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn Item.setShippingCost [self value]
   (set self.shippingCost value))
-(java_overload Item "setShippingCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload Item "setShippingCost" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn Item.setShippingAddress [self value]
   (set self.shippingAddress value))
-(java_overload Item "setShippingAddress" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress")))))
+(do
+  (java_overload Item "setShippingAddress" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress"))))))
 (fn Item.setSpecial [self value]
   (set self.special value))
-(java_overload Item "setSpecial" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload Item "setSpecial" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn Item.getGroup [self]
   self.group)
 (java_overload Item "getGroup" 0)

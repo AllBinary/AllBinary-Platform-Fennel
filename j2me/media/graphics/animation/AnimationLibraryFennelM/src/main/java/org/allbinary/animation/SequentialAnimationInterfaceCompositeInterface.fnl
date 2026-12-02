@@ -53,7 +53,8 @@
 (set SequentialAnimationInterfaceCompositeInterface.className "SequentialAnimationInterfaceCompositeInterface")
 (set SequentialAnimationInterfaceCompositeInterface.javaClassName "org.allbinary.animation.SequentialAnimationInterfaceCompositeInterface")
 (setmetatable SequentialAnimationInterfaceCompositeInterface {"__index" IndexedAnimationInterfaceCompositeInterface})
-(set SequentialAnimationInterfaceCompositeInterface.java_interfaces (fn []
-      [IndexedAnimationInterfaceCompositeInterface]))
+(do
+  (set SequentialAnimationInterfaceCompositeInterface.java_interfaces (fn []
+      [IndexedAnimationInterfaceCompositeInterface])))
 SequentialAnimationInterfaceCompositeInterface
 

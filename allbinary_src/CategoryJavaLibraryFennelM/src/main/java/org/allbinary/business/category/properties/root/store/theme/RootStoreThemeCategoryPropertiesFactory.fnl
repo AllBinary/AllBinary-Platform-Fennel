@@ -150,8 +150,9 @@
 (set RootStoreThemeCategoryPropertiesFactory.className "RootStoreThemeCategoryPropertiesFactory")
 (set RootStoreThemeCategoryPropertiesFactory.javaClassName "org.allbinary.business.category.properties.root.store.theme.RootStoreThemeCategoryPropertiesFactory")
 (set RootStoreThemeCategoryPropertiesFactory.java_implements " CategoryPropertiesFactoryInterface ")
-(set RootStoreThemeCategoryPropertiesFactory.java_interfaces (fn []
-      [CategoryPropertiesFactoryInterface]))
+(do
+  (set RootStoreThemeCategoryPropertiesFactory.java_interfaces (fn []
+      [CategoryPropertiesFactoryInterface])))
 (fn RootStoreThemeCategoryPropertiesFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.categoryPropertiesInterface nil)

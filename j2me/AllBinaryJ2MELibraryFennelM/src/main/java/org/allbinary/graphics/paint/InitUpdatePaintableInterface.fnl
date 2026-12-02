@@ -55,7 +55,8 @@
 (set InitUpdatePaintableInterface.className "InitUpdatePaintableInterface")
 (set InitUpdatePaintableInterface.javaClassName "org.allbinary.graphics.paint.InitUpdatePaintableInterface")
 (setmetatable InitUpdatePaintableInterface {"__index" InitInterface})
-(set InitUpdatePaintableInterface.java_interfaces (fn []
-      [InitInterface UpdateInterface PaintableInterface]))
+(do
+  (set InitUpdatePaintableInterface.java_interfaces (fn []
+      [InitInterface UpdateInterface PaintableInterface])))
 InitUpdatePaintableInterface
 

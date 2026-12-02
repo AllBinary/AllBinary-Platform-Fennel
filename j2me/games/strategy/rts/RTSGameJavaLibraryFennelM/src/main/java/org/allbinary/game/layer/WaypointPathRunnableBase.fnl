@@ -58,8 +58,9 @@
 (set WaypointPathRunnableBase.className "WaypointPathRunnableBase")
 (set WaypointPathRunnableBase.javaClassName "org.allbinary.game.layer.WaypointPathRunnableBase")
 (set WaypointPathRunnableBase.java_implements " RunnableInterface PriorityRunnable ")
-(set WaypointPathRunnableBase.java_interfaces (fn []
-      [RunnableInterface PriorityRunnable]))
+(do
+  (set WaypointPathRunnableBase.java_interfaces (fn []
+      [RunnableInterface PriorityRunnable])))
 (fn WaypointPathRunnableBase._init_fields [self]
   (set self.layerDistanceUtil (LayerDistanceUtil.getInstance))
   (set self.pathFindingLayer NullPathFindingLayer.NULL_PATH_FINDING_LAYER)

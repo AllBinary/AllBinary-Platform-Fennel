@@ -54,8 +54,9 @@
 (set UserEmailEventListenerInterface.className "UserEmailEventListenerInterface")
 (set UserEmailEventListenerInterface.javaClassName "org.allbinary.logic.communication.smtp.event.UserEmailEventListenerInterface")
 (setmetatable UserEmailEventListenerInterface {"__index" EventListener})
-(set UserEmailEventListenerInterface.java_interfaces (fn []
-      [EventListener]))
+(do
+  (set UserEmailEventListenerInterface.java_interfaces (fn []
+      [EventListener])))
 (fn UserEmailEventListenerInterface.onEmailSendRequest [self userEmailInfoEvent]
   (error "abstract method onEmailSendRequest")
   (values))

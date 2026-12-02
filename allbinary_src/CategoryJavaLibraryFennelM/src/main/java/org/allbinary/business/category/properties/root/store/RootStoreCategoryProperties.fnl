@@ -164,8 +164,9 @@
 (set RootStoreCategoryProperties.className "RootStoreCategoryProperties")
 (set RootStoreCategoryProperties.javaClassName "org.allbinary.business.category.properties.root.store.RootStoreCategoryProperties")
 (set RootStoreCategoryProperties.java_implements " RootCategoryPropertiesInterface CategoryPropertiesInterface ")
-(set RootStoreCategoryProperties.java_interfaces (fn []
-      [RootCategoryPropertiesInterface CategoryPropertiesInterface]))
+(do
+  (set RootStoreCategoryProperties.java_interfaces (fn []
+      [RootCategoryPropertiesInterface CategoryPropertiesInterface])))
 (fn RootStoreCategoryProperties._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.pathData (AbPathData.getInstance))

@@ -207,8 +207,9 @@
 (fn AlphaProcessor.updateAlpha [self imageModifierUtil originalImage imageToShow index alpha]
   (imageModifierUtil:setAlpha originalImage imageToShow index alpha)
   (values))
-(java_overload AlphaProcessor "updateAlpha" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "ImageModifierUtil"))) (or (= java_a2 nil) (java_is java_a2 "Image"))) (or (= java_a3 nil) (java_is java_a3 "Image"))) (= (type java_a4) "number")) (= (type java_a5) "number"))))
+(do
+  (java_overload AlphaProcessor "updateAlpha" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "ImageModifierUtil"))) (or (= java_a2 nil) (java_is java_a2 "Image"))) (or (= java_a3 nil) (java_is java_a3 "Image"))) (= (type java_a4) "number")) (= (type java_a5) "number")))))
 (set AlphaProcessor.instanceC (AlphaProcessor.new))
 AlphaProcessor
 

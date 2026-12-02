@@ -253,7 +253,8 @@
     (: (. self.paintableArray (+ index 1)) "paint" graphics))
   ((java_super GameCommandCanvas "paint" 1) self graphics)
   (values))
-(java_overload BasicPaintablesCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BasicPaintablesCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 BasicPaintablesCanvas
 

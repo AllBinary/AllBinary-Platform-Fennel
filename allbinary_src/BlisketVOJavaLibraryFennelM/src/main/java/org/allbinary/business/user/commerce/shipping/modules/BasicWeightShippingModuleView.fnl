@@ -205,8 +205,9 @@
 (set BasicWeightShippingModuleView.javaClassName "org.allbinary.business.user.commerce.shipping.modules.BasicWeightShippingModuleView")
 (setmetatable BasicWeightShippingModuleView {"__index" BasicWeightShippingModule})
 (set BasicWeightShippingModuleView.java_implements " DomNodeInterface ")
-(set BasicWeightShippingModuleView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set BasicWeightShippingModuleView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn BasicWeightShippingModuleView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn BasicWeightShippingModuleView._jinit [self]
@@ -225,8 +226,9 @@
 (java_overload BasicWeightShippingModuleView "toValidationInfoDoc" 0)
 (fn BasicWeightShippingModuleView.toValidationInfoNode [self document]
   nil)
-(java_overload BasicWeightShippingModuleView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BasicWeightShippingModuleView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn BasicWeightShippingModuleView.validationInfo [self]
   nil)
 (java_overload BasicWeightShippingModuleView "validationInfo" 0)
@@ -252,8 +254,9 @@
         (do
           try_value)
         (values)))))
-(java_overload BasicWeightShippingModuleView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BasicWeightShippingModuleView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn BasicWeightShippingModuleView.toXmlDoc [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var document (DomDocumentHelper.create))

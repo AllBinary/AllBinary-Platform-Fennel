@@ -212,7 +212,8 @@
   (graphics:setColor self.colorP)
   (graphics:fillRect 0 0 (self.displayInfoSingleton:getLastWidth) (self.displayInfoSingleton:getLastHeight))
   (values))
-(java_overload ColorFillPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ColorFillPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 ColorFillPaintable
 

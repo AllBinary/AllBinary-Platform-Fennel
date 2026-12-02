@@ -204,8 +204,9 @@
 (set PickUpShippingModuleView.javaClassName "org.allbinary.business.user.commerce.shipping.modules.PickUpShippingModuleView")
 (setmetatable PickUpShippingModuleView {"__index" PickUpShippingModule})
 (set PickUpShippingModuleView.java_implements " DomNodeInterface ")
-(set PickUpShippingModuleView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set PickUpShippingModuleView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn PickUpShippingModuleView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn PickUpShippingModuleView._jinit [self]
@@ -224,8 +225,9 @@
 (java_overload PickUpShippingModuleView "toValidationInfoDoc" 0)
 (fn PickUpShippingModuleView.toValidationInfoNode [self document]
   nil)
-(java_overload PickUpShippingModuleView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload PickUpShippingModuleView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn PickUpShippingModuleView.toXmlDoc [self]
   nil)
 (java_overload PickUpShippingModuleView "toXmlDoc" 0)
@@ -251,8 +253,9 @@
         (do
           try_value)
         (values)))))
-(java_overload PickUpShippingModuleView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload PickUpShippingModuleView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn PickUpShippingModuleView.validationInfo [self]
   nil)
 (java_overload PickUpShippingModuleView "validationInfo" 0)

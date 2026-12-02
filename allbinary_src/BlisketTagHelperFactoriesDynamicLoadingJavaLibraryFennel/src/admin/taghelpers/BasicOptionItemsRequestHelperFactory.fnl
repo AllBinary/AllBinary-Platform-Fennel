@@ -57,8 +57,9 @@
 (set BasicOptionItemsRequestHelperFactory.className "BasicOptionItemsRequestHelperFactory")
 (set BasicOptionItemsRequestHelperFactory.javaClassName "admin.taghelpers.BasicOptionItemsRequestHelperFactory")
 (set BasicOptionItemsRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set BasicOptionItemsRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set BasicOptionItemsRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn BasicOptionItemsRequestHelperFactory._jinit [self]
   self)
 (fn BasicOptionItemsRequestHelperFactory.new [...]

@@ -225,16 +225,18 @@
   (BasePathFinderGraphVisitor._jinit self ...)
   self)
 (fn BasePathFinderGraphVisitor.visit [self graph startPathFindingNodeList endPathFindingNodeList] nil)
-(java_overload BasePathFinderGraphVisitor "visit" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and true (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload BasePathFinderGraphVisitor "visit" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and true (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn BasePathFinderGraphVisitor.fixPath [self startPathFindingNodeList endPathFindingNodeList pathList]
   (var startPathFindingNode nil)
   (for [index (- (startPathFindingNodeList:size) 1) 0 (- 1)]
     (set startPathFindingNode (startPathFindingNodeList:get index))
     (pathList:remove startPathFindingNode.geographicMapCellPosition)
     (pathList:addAt 0 startPathFindingNode.geographicMapCellPosition)))
-(java_overload BasePathFinderGraphVisitor "fixPath" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload BasePathFinderGraphVisitor "fixPath" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn BasePathFinderGraphVisitor.isValid [self graphPath]
   false)
 (java_overload BasePathFinderGraphVisitor "isValid" 1)

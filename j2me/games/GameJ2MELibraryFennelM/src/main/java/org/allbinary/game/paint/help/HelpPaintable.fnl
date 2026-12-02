@@ -221,8 +221,9 @@
 (set HelpPaintable.javaClassName "org.allbinary.game.paint.help.HelpPaintable")
 (setmetatable HelpPaintable {"__index" Paintable})
 (set HelpPaintable.java_implements " UpdateMyFontInterface ")
-(set HelpPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set HelpPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn HelpPaintable._init_fields [self]
   (set self.displayInfo (DisplayInfoSingleton.getInstance))
   (set self.updateMyFontProcessor (UpdateMyFontProcessor.new self))
@@ -260,14 +261,16 @@
   (for [index 0 (- size 1)]
     (tset self.beginWidthArray (+ index 1) (// (pick-values 1 (font:stringWidth (. self.inputInfo (+ index 1)))) (lshift 1 1))))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload HelpPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HelpPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HelpPaintable.setInputInfoP [self inputInfo]
   (set self.inputInfo inputInfo)
   (set self.beginWidthArray (java_typed_array "I" (java_new_array 0 (or self.inputInfo.n (length self.inputInfo)))))
   (set self.myFontProcessor self.updateMyFontProcessor))
-(java_overload HelpPaintable "setInputInfoP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "string")))))))
+(do
+  (java_overload HelpPaintable "setInputInfoP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "string"))))))))
 (fn HelpPaintable.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (var halfWidth (self.displayInfo:getLastHalfWidth))
@@ -276,7 +279,8 @@
   (var size (or self.inputInfo.n (length self.inputInfo)))
   (for [index 0 (- size 1)]
     (graphics:drawString (. self.inputInfo (+ index 1)) (- halfWidth (. self.beginWidthArray (+ index 1))) (* (+ index 3) self.charHeight) self.anchor)))
-(java_overload HelpPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HelpPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 HelpPaintable
 

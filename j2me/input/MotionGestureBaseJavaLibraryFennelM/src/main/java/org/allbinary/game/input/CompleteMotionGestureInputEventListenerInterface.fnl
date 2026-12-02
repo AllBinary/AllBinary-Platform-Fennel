@@ -54,8 +54,9 @@
 (set CompleteMotionGestureInputEventListenerInterface.className "CompleteMotionGestureInputEventListenerInterface")
 (set CompleteMotionGestureInputEventListenerInterface.javaClassName "org.allbinary.game.input.CompleteMotionGestureInputEventListenerInterface")
 (setmetatable CompleteMotionGestureInputEventListenerInterface {"__index" EventListenerInterface})
-(set CompleteMotionGestureInputEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set CompleteMotionGestureInputEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn CompleteMotionGestureInputEventListenerInterface.onCompleteMotionGestureInputEvent [self completeMotionGestureInputEvent]
   (error "abstract method onCompleteMotionGestureInputEvent")
   (values))

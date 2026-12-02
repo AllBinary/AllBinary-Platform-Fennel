@@ -278,8 +278,9 @@
   (var pageName (: (TransformTemplateCustomizerUtil.getInstance) "getPageNameHack" (: (self:getTransformInfoInterface) "getName") storeName))
   (hashMap:put (+ transformInfoObjectConfigData.VARKEY (. (TransformInfoData.getInstance) "PARTIAL")) pageName)
   hashMap)
-(java_overload GenericStoreTransformInfoObjectConfig "createReplaceHashMap" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "TransformInfoHttp"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload GenericStoreTransformInfoObjectConfig "createReplaceHashMap" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "TransformInfoHttp"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn GenericStoreTransformInfoObjectConfig.createHashMap [self transformInfoHttpStoreInterface objectConfigDocumentString]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
   (var storeName (transformInfoHttpStoreInterface:getStoreName))
@@ -300,8 +301,9 @@
       (var selectedTemplate (templateInterface:getName))
       (hashMap:put templateNameKey selectedTemplate)))
   hashMap)
-(java_overload GenericStoreTransformInfoObjectConfig "createHashMap" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "TransformInfoHttp"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload GenericStoreTransformInfoObjectConfig "createHashMap" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "TransformInfoHttp"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn GenericStoreTransformInfoObjectConfig.generate_j2 [self objectConfigDocumentString hashMap]
   (var replace (Replace.new hashMap))
   (var newObjectConfigDocument (DomDocumentHelper.create (replace:all objectConfigDocumentString)))

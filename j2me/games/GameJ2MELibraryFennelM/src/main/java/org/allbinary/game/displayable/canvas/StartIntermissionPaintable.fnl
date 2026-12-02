@@ -226,8 +226,9 @@
 (set StartIntermissionPaintable.javaClassName "org.allbinary.game.displayable.canvas.StartIntermissionPaintable")
 (setmetatable StartIntermissionPaintable {"__index" InitUpdatePaintable})
 (set StartIntermissionPaintable.java_implements " UpdateMyFontInterface ")
-(set StartIntermissionPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set StartIntermissionPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn StartIntermissionPaintable._init_fields [self]
   (set self.fontDebugFactory (FontDebugFactory.getInstance))
   (set self.basicSetColorUtil (BasicColorSetUtil.getInstance))
@@ -279,8 +280,9 @@
   (var font (graphics:getFont))
   (set self.fontHeightP (font:getHeight))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload StartIntermissionPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload StartIntermissionPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn StartIntermissionPaintable.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (var existingFont (graphics:getFont))
@@ -297,8 +299,9 @@
   (set self.hasChanged false)
   (self.fontDebugFactory:setFont existingFont graphics)
   (values))
-(java_overload StartIntermissionPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload StartIntermissionPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn StartIntermissionPaintable.update [self]
   (var level (: (: (self.gameCanvas:getLayerManager) "getGameInfo") "getCurrentLevel"))
   (tset self.stringArray 1 (tostring (: (: (StringMaker.new) "append" self.BEGIN_LEVEL) "appendint" level)))
@@ -307,8 +310,9 @@
 (java_overload StartIntermissionPaintable "update" 0)
 (fn StartIntermissionPaintable.setBasicColorP [self basicColor]
   (set self.basicColor basicColor))
-(java_overload StartIntermissionPaintable "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload StartIntermissionPaintable "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn StartIntermissionPaintable.getBasicColorP [self]
   self.basicColor)
 (java_overload StartIntermissionPaintable "getBasicColorP" 0)

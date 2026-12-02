@@ -77,7 +77,8 @@
 (fn AbeLicenseInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set AbeLicenseInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AbeLicenseInterface.__tostring (fn [self]
+      (self:toString))))
 AbeLicenseInterface
 

@@ -220,7 +220,8 @@
       (self.logUtil:put commonStrings.EXCEPTION self commonStrings.UPDATE e))))
 (java_overload OverlayPaintable "update" 0)
 (fn OverlayPaintable.paint [self graphics] nil)
-(java_overload OverlayPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload OverlayPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 OverlayPaintable
 

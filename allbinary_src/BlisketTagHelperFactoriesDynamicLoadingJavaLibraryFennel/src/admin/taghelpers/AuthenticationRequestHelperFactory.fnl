@@ -145,8 +145,9 @@
 (set AuthenticationRequestHelperFactory.className "AuthenticationRequestHelperFactory")
 (set AuthenticationRequestHelperFactory.javaClassName "admin.taghelpers.AuthenticationRequestHelperFactory")
 (set AuthenticationRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set AuthenticationRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set AuthenticationRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn AuthenticationRequestHelperFactory._jinit [self]
   self)
 (fn AuthenticationRequestHelperFactory.new [...]

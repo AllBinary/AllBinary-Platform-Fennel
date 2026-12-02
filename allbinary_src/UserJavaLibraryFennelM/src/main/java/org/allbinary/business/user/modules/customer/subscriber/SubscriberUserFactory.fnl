@@ -143,8 +143,9 @@
 (set SubscriberUserFactory.className "SubscriberUserFactory")
 (set SubscriberUserFactory.javaClassName "org.allbinary.business.user.modules.customer.subscriber.SubscriberUserFactory")
 (set SubscriberUserFactory.java_implements " UserFactoryInterface ")
-(set SubscriberUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set SubscriberUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn SubscriberUserFactory._jinit [self]
   self)
 (fn SubscriberUserFactory.new [...]

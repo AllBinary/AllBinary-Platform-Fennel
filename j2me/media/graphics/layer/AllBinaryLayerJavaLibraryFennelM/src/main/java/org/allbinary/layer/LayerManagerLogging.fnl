@@ -225,14 +225,16 @@
   (self.stringBuilder:delete 0 (: self.stringBuilder "length"))
   (self.logUtil:putF (tostring (: (: (self.stringBuilder:appendint (java_int (: (TsUtil.getInstance) "hashCode" self))) "append" self.APPEND_) "append" (layerInterface:getName))) self self.APPEND)
   (values))
-(java_overload LayerManagerLogging "append" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload LayerManagerLogging "append" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (fn LayerManagerLogging.appendAt [self layerInterface index]
   (self.stringBuilder:delete 0 (: self.stringBuilder "length"))
   (self.logUtil:putF (tostring (: (: (: (: (self.stringBuilder:appendint (java_int (: (TsUtil.getInstance) "hashCode" self))) "append" self.APPEND_) "append" (layerInterface:getName)) "append" self._AT_) "appendint" index)) self self.APPEND)
   (values))
-(java_overload LayerManagerLogging "appendAt" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (= (type java_a2) "number"))))
+(do
+  (java_overload LayerManagerLogging "appendAt" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (= (type java_a2) "number")))))
 (fn LayerManagerLogging.remove [self layerInterface]
   (if (rawequal layerInterface nil)
     (do
@@ -241,8 +243,9 @@
     (do
       (self.stringBuilder:delete 0 (: self.stringBuilder "length"))
       (self.logUtil:putF (tostring (: (: (self.stringBuilder:appendint (java_int (: (TsUtil.getInstance) "hashCode" self))) "append" self.ATTEMPT_REMOVE_) "append" (layerInterface:getName))) self self.REMOVE))))
-(java_overload LayerManagerLogging "remove" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload LayerManagerLogging "remove" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (fn LayerManagerLogging.removeResult [self layerManager layerInterface result]
   (if (rawequal layerInterface nil)
     (do
@@ -257,8 +260,9 @@
       (self.stringBuilder:delete 0 (: self.stringBuilder "length"))
       (self.logUtil:putF (tostring (: (: (self.stringBuilder:appendint (java_int (: (TsUtil.getInstance) "hashCode" self))) "append" self.DID_NOT_REMOVE) "append" (layerInterface:getName))) self self.REMOVE)
       (set LayerManagerLogging.removeFailed true))))
-(java_overload LayerManagerLogging "removeResult" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "LayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "boolean"))))
+(do
+  (java_overload LayerManagerLogging "removeResult" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "LayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "boolean")))))
 (fn LayerManagerLogging.log [self layerManager]
   (self.stringBuilder:delete 0 (: self.stringBuilder "length"))
   (var size (layerManager:getSize))
@@ -271,8 +275,9 @@
     (: (self.stringBuilder:append (allBinaryLayer:getName)) "append" commonSeps.COMMA))
   (self.logUtil:putF (tostring self.stringBuilder) self self.REMOVE)
   (values))
-(java_overload LayerManagerLogging "log" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManager")))))
+(do
+  (java_overload LayerManagerLogging "log" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManager"))))))
 (fn LayerManagerLogging.clear [self]
   (self.stringBuilder:delete 0 (: self.stringBuilder "length"))
   (self.logUtil:putF (tostring (: (self.stringBuilder:appendint (java_int (: (TsUtil.getInstance) "hashCode" self))) "append" self.CLEAR)) self self.CLEAR)

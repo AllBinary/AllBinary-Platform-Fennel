@@ -262,8 +262,9 @@
 (set MouseActionScriptInput.javaClassName "org.allbinary.input.automation.actions.script.condition.processors.input.MouseActionScriptInput")
 (setmetatable MouseActionScriptInput {"__index" BasicProfileActionScriptInput})
 (set MouseActionScriptInput.java_implements " MouseActionScriptInputInterface ")
-(set MouseActionScriptInput.java_interfaces (fn []
-      [MouseActionScriptInputInterface]))
+(do
+  (set MouseActionScriptInput.java_interfaces (fn []
+      [MouseActionScriptInputInterface])))
 (fn MouseActionScriptInput._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.point nil)
@@ -329,8 +330,9 @@
   self)
 (fn MouseActionScriptInput.setPoint [self point]
   (set self.point point))
-(java_overload MouseActionScriptInput "setPoint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Point")))))
+(do
+  (java_overload MouseActionScriptInput "setPoint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Point"))))))
 (fn MouseActionScriptInput.getPoint [self]
   self.point)
 (java_overload MouseActionScriptInput "getPoint" 0)
@@ -339,8 +341,9 @@
 (java_overload MouseActionScriptInput "getButtonClicks" 0)
 (fn MouseActionScriptInput.setButtonClicks [self buttons]
   (set self.buttons buttons))
-(java_overload MouseActionScriptInput "setButtonClicks" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload MouseActionScriptInput "setButtonClicks" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn MouseActionScriptInput.showDialog [self]
   (: (self.mouseActionScriptInputJPanel:getMouseActionJDialog) "setVisible" true)
   (values))
@@ -360,13 +363,15 @@
   (hashMap:put MouseActionScriptInputData.MOVE_Y (tostring (. (self:getPoint) "y")))
   (mouseNode:appendChild (ModDomHelper.createNodeWithValueNodes document MouseActionScriptInputData.MOVE hashMap))
   node)
-(java_overload MouseActionScriptInput "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload MouseActionScriptInput "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn MouseActionScriptInput.process [self frame]
   (MouseInputAutomationProcessor.process self)
   (values))
-(java_overload MouseActionScriptInput "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload MouseActionScriptInput "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn MouseActionScriptInput.log [self]
   (var buttonStringBuffer (StringMaker.new))
   (buttonStringBuffer:append "1: ")

@@ -216,12 +216,14 @@
     (do
       (var collidableDestroyableDamageableLayer ownerLayer)
       (: (collidableDestroyableDamageableLayer:getPickupBehavior) "doPickupLayer" collidableInterfaceCompositeInterface))))
-(java_overload CollidableCharacterNoDamageBehavior "collide" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableCharacterNoDamageBehavior "collide" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableCharacterNoDamageBehavior.collideInterface [self ownerLayer collidableInterfaceCompositeInterface]
   (ForcedLogUtil.log self.commonStrings.NOT_IMPLEMENTED self)
   (values))
-(java_overload CollidableCharacterNoDamageBehavior "collideInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableCharacterNoDamageBehavior "collideInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 CollidableCharacterNoDamageBehavior
 

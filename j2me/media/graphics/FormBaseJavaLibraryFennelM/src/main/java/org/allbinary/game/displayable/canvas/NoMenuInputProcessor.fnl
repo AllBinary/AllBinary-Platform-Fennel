@@ -209,14 +209,17 @@
   (NoMenuInputProcessor._jinit self ...)
   self)
 (fn NoMenuInputProcessor.onDownGameKeyEvent [self gameKeyEvent] nil)
-(java_overload NoMenuInputProcessor "onDownGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload NoMenuInputProcessor "onDownGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn NoMenuInputProcessor.onUpGameKeyEvent [self gameKeyEvent] nil)
-(java_overload NoMenuInputProcessor "onUpGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload NoMenuInputProcessor "onUpGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn NoMenuInputProcessor.onMotionGestureEvent [self motionGestureEvent] nil)
-(java_overload NoMenuInputProcessor "onMotionGestureEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent")))))
+(do
+  (java_overload NoMenuInputProcessor "onMotionGestureEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent"))))))
 (set NoMenuInputProcessor.SINGLETON (NoMenuInputProcessor.new))
 NoMenuInputProcessor
 

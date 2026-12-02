@@ -213,15 +213,17 @@
   (if (: (collidableInterfaceCompositeInterface:getCollidableInferface) "isCollidable" collidableInterfaceCompositeInterface)
     (do
       (: (AllBinaryCollisionManager.getInstance) "process" (self:getLayerManager) collidableInterfaceCompositeInterface index))))
-(java_overload CollidableInterfaceLayerProcessor "processAt" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "number"))))
+(do
+  (java_overload CollidableInterfaceLayerProcessor "processAt" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))) (= (type java_a3) "number")))))
 (fn CollidableInterfaceLayerProcessor.isProcessorLayer [self layerInterface]
   (if (layerInterface:implmentsCollidableInterface)
     (do
       true)
     (do
       false)))
-(java_overload CollidableInterfaceLayerProcessor "isProcessorLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload CollidableInterfaceLayerProcessor "isProcessorLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 CollidableInterfaceLayerProcessor
 

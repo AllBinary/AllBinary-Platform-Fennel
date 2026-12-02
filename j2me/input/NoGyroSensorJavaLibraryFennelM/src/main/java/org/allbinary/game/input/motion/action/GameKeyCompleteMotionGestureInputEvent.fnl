@@ -201,8 +201,9 @@
 (set GameKeyCompleteMotionGestureInputEvent.javaClassName "org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEvent")
 (setmetatable GameKeyCompleteMotionGestureInputEvent {"__index" CompleteMotionGestureInputEvent})
 (set GameKeyCompleteMotionGestureInputEvent.java_implements " GameKeyEventSourceInterface ")
-(set GameKeyCompleteMotionGestureInputEvent.java_interfaces (fn []
-      [GameKeyEventSourceInterface]))
+(do
+  (set GameKeyCompleteMotionGestureInputEvent.java_interfaces (fn []
+      [GameKeyEventSourceInterface])))
 (fn GameKeyCompleteMotionGestureInputEvent._init_fields [self]
   (set self.gameKey GameKey.NULL_GAME_KEY)
   (set self.gameKeyEvent GameKeyEvent.NONE))
@@ -221,15 +222,17 @@
 (java_overload GameKeyCompleteMotionGestureInputEvent "update" 0)
 (fn GameKeyCompleteMotionGestureInputEvent.setGameKeyEvent [self gameKeyEvent]
   (set self.gameKeyEvent gameKeyEvent))
-(java_overload GameKeyCompleteMotionGestureInputEvent "setGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload GameKeyCompleteMotionGestureInputEvent "setGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn GameKeyCompleteMotionGestureInputEvent.getGameKeyEvent [self]
   self.gameKeyEvent)
 (java_overload GameKeyCompleteMotionGestureInputEvent "getGameKeyEvent" 0)
 (fn GameKeyCompleteMotionGestureInputEvent.setGameKey [self gameKey]
   (set self.gameKey gameKey))
-(java_overload GameKeyCompleteMotionGestureInputEvent "setGameKey" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKey")))))
+(do
+  (java_overload GameKeyCompleteMotionGestureInputEvent "setGameKey" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))))))
 (fn GameKeyCompleteMotionGestureInputEvent.getGameKey [self]
   self.gameKey)
 (java_overload GameKeyCompleteMotionGestureInputEvent "getGameKey" 0)

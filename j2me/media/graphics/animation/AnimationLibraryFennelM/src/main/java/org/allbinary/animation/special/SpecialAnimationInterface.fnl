@@ -53,8 +53,9 @@
 (set SpecialAnimationInterface.className "SpecialAnimationInterface")
 (set SpecialAnimationInterface.javaClassName "org.allbinary.animation.special.SpecialAnimationInterface")
 (setmetatable SpecialAnimationInterface {"__index" IndexedAnimationInterface})
-(set SpecialAnimationInterface.java_interfaces (fn []
-      [IndexedAnimationInterface]))
+(do
+  (set SpecialAnimationInterface.java_interfaces (fn []
+      [IndexedAnimationInterface])))
 (fn SpecialAnimationInterface.setLastFrame [self]
   (error "abstract method setLastFrame")
   (values))

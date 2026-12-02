@@ -204,8 +204,9 @@
 (set AllBinaryVisualDebugVibration.javaClassName "org.allbinary.media.AllBinaryVisualDebugVibration")
 (setmetatable AllBinaryVisualDebugVibration {"__index" AllBinaryVibrationME})
 (set AllBinaryVisualDebugVibration.java_implements " UpdateMyFontInterface ")
-(set AllBinaryVisualDebugVibration.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set AllBinaryVisualDebugVibration.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn AllBinaryVisualDebugVibration._init_fields [self]
   (set self.displayInfoSingleton (DisplayInfoSingleton.getInstance))
   (set self.timeDelayHelper (TimeDelayHelper.new (. (require "java.lang.Integer") "MAX_VALUE")))
@@ -225,19 +226,22 @@
   (var font (graphics:getFont))
   (set self.width (font:stringWidth self.VIBRATING))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload AllBinaryVisualDebugVibration "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AllBinaryVisualDebugVibration "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AllBinaryVisualDebugVibration.vibrate [self duration type volume]
   (set self.timeDelayHelper.delay duration))
-(java_overload AllBinaryVisualDebugVibration "vibrate" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryVisualDebugVibration "vibrate" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AllBinaryVisualDebugVibration.paint [self graphics]
   (if (self.timeDelayHelper:isTimeTNT)
     (do
       (set self.timeDelayHelper.delay (. (require "java.lang.Integer") "MAX_VALUE"))
       (self.myFontProcessor:process graphics)
       (graphics:drawString self.VIBRATING (- (self.displayInfoSingleton:getLastHalfWidth) (// self.width (lshift 1 1))) 0 self.anchor))))
-(java_overload AllBinaryVisualDebugVibration "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AllBinaryVisualDebugVibration "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 AllBinaryVisualDebugVibration
 

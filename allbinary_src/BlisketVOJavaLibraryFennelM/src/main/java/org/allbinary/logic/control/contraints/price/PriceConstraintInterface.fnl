@@ -53,7 +53,8 @@
 (set PriceConstraintInterface.className "PriceConstraintInterface")
 (set PriceConstraintInterface.javaClassName "org.allbinary.logic.control.contraints.price.PriceConstraintInterface")
 (setmetatable PriceConstraintInterface {"__index" MinMaxDoubleConstraintInterface})
-(set PriceConstraintInterface.java_interfaces (fn []
-      [MinMaxDoubleConstraintInterface]))
+(do
+  (set PriceConstraintInterface.java_interfaces (fn []
+      [MinMaxDoubleConstraintInterface])))
 PriceConstraintInterface
 

@@ -208,33 +208,39 @@
 (fn InGameMenuBehavior.onDisplayChangeEvent [self allBinaryGameCanvas displayChangeEvent]
   (allBinaryGameCanvas:updateMenuFromEvent displayChangeEvent)
   (values))
-(java_overload InGameMenuBehavior "onDisplayChangeEvent" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas"))) (or (= java_a2 nil) (java_is java_a2 "DisplayChangeEvent")))))
+(do
+  (java_overload InGameMenuBehavior "onDisplayChangeEvent" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas"))) (or (= java_a2 nil) (java_is java_a2 "DisplayChangeEvent"))))))
 (fn InGameMenuBehavior.initSpecialPaint [self allBinaryGameCanvas]
   (allBinaryGameCanvas:setNonBotPaintableP (GameCanvasNonBotPaintable.new allBinaryGameCanvas))
   (values))
-(java_overload InGameMenuBehavior "initSpecialPaint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas")))))
+(do
+  (java_overload InGameMenuBehavior "initSpecialPaint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas"))))))
 (fn InGameMenuBehavior.initMenu [self allBinaryGameCanvas]
   (allBinaryGameCanvas:initMenu2)
   (values))
-(java_overload InGameMenuBehavior "initMenu" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas")))))
+(do
+  (java_overload InGameMenuBehavior "initMenu" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas"))))))
 (fn InGameMenuBehavior.updateMenu [self allBinaryGameCanvas]
   (allBinaryGameCanvas:initMenu2)
   (values))
-(java_overload InGameMenuBehavior "updateMenu" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas")))))
+(do
+  (java_overload InGameMenuBehavior "updateMenu" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas"))))))
 (fn InGameMenuBehavior.popupMenu [self allBinaryGameCanvas]
   (allBinaryGameCanvas:popupMenu2)
   (values))
-(java_overload InGameMenuBehavior "popupMenu" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas")))))
+(do
+  (java_overload InGameMenuBehavior "popupMenu" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas"))))))
 (fn InGameMenuBehavior.closeMenu [self allBinaryGameCanvas]
   (allBinaryGameCanvas:closeMenu2)
   (values))
-(java_overload InGameMenuBehavior "closeMenu" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas")))))
+(do
+  (java_overload InGameMenuBehavior "closeMenu" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas"))))))
 (set InGameMenuBehavior.instanceC (InGameMenuBehavior.new))
 InGameMenuBehavior
 

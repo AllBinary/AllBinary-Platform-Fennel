@@ -89,8 +89,9 @@
   (stringBuffer:append " Total Laps: ")
   (stringBuffer:appendint (self:getTotalLaps))
   (tostring stringBuffer))
-(set LapInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set LapInfo.__tostring (fn [self]
+      (self:toString))))
 (set LapInfo.NULL_LAP_INFO (LapInfo.new (- 1)))
 LapInfo
 

@@ -217,12 +217,14 @@
 (fn ImmutableBasicArrayList.addAt [self index element]
   (ForcedLogUtil.log self.name_f self)
   (values))
-(java_overload ImmutableBasicArrayList "addAt" 2 (fn [java_a1 java_a2]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImmutableBasicArrayList "addAt" 2 (fn [java_a1 java_a2]
+      (and true (= (type java_a1) "number")))))
 (fn ImmutableBasicArrayList.toString [self]
   self.name_f)
 (java_overload ImmutableBasicArrayList "toString" 0)
-(set ImmutableBasicArrayList.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ImmutableBasicArrayList.__tostring (fn [self]
+      (self:toString))))
 ImmutableBasicArrayList
 

@@ -241,8 +241,9 @@
 (set BasicProfileActionScriptInput.javaClassName "org.allbinary.input.automation.actions.script.condition.processors.input.BasicProfileActionScriptInput")
 (setmetatable BasicProfileActionScriptInput {"__index" BasicProfileActionScriptProcessor})
 (set BasicProfileActionScriptInput.java_implements " ProfileActionScriptInputInterface ")
-(set BasicProfileActionScriptInput.java_interfaces (fn []
-      [ProfileActionScriptInputInterface]))
+(do
+  (set BasicProfileActionScriptInput.java_interfaces (fn []
+      [ProfileActionScriptInputInterface])))
 (fn BasicProfileActionScriptInput._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.inputRobotInterface nil)
@@ -296,8 +297,9 @@
 (java_overload BasicProfileActionScriptInput "getTime" 0)
 (fn BasicProfileActionScriptInput.setTime [self time]
   (set self.time time))
-(java_overload BasicProfileActionScriptInput "setTime" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BasicProfileActionScriptInput "setTime" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BasicProfileActionScriptInput.BasicProfileActionScriptInput_toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
   (hashMap:put GenericProfileActionScriptInputData.TYPE (: (self:getInputRobotInterface) "getName"))
@@ -308,12 +310,14 @@
 (fn BasicProfileActionScriptInput.toXmlNode [self document]
   (var node (ModDomHelper.createNodeWithValueNodes document GenericProfileActionScriptInputData.NAME (self:BasicProfileActionScriptInput_toHashMap)))
   node)
-(java_overload BasicProfileActionScriptInput "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BasicProfileActionScriptInput "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn BasicProfileActionScriptInput.setInputRobotInterface [self inputRobotInterface]
   (set self.inputRobotInterface inputRobotInterface))
-(java_overload BasicProfileActionScriptInput "setInputRobotInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "InputRobotInterface")))))
+(do
+  (java_overload BasicProfileActionScriptInput "setInputRobotInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "InputRobotInterface"))))))
 (fn BasicProfileActionScriptInput.getInputRobotInterface [self]
   self.inputRobotInterface)
 (java_overload BasicProfileActionScriptInput "getInputRobotInterface" 0)
@@ -330,7 +334,8 @@
   (stringBuffer:appendlong (self:getTime))
   (tostring stringBuffer))
 (java_overload BasicProfileActionScriptInput "toString" 0)
-(set BasicProfileActionScriptInput.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicProfileActionScriptInput.__tostring (fn [self]
+      (self:toString))))
 BasicProfileActionScriptInput
 

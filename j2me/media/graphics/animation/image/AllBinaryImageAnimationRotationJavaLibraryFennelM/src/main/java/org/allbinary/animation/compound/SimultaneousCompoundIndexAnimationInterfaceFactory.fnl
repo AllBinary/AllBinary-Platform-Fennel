@@ -71,8 +71,9 @@
 (set SimultaneousCompoundIndexAnimationInterfaceFactory.className "SimultaneousCompoundIndexAnimationInterfaceFactory")
 (set SimultaneousCompoundIndexAnimationInterfaceFactory.javaClassName "org.allbinary.animation.compound.SimultaneousCompoundIndexAnimationInterfaceFactory")
 (set SimultaneousCompoundIndexAnimationInterfaceFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set SimultaneousCompoundIndexAnimationInterfaceFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set SimultaneousCompoundIndexAnimationInterfaceFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn SimultaneousCompoundIndexAnimationInterfaceFactory._init_fields [self]
   (if (= self.basicAnimationInterfaceFactoryInterfaceArray nil)
     (do

@@ -145,8 +145,9 @@
 (set NullAIFactory.className "NullAIFactory")
 (set NullAIFactory.javaClassName "org.allbinary.game.ag.ai.NullAIFactory")
 (set NullAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set NullAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set NullAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn NullAIFactory._jinit [self]
   self)
 (fn NullAIFactory.new []

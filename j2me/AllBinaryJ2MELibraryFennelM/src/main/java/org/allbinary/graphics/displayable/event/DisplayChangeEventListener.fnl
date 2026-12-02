@@ -54,8 +54,9 @@
 (set DisplayChangeEventListener.className "DisplayChangeEventListener")
 (set DisplayChangeEventListener.javaClassName "org.allbinary.graphics.displayable.event.DisplayChangeEventListener")
 (setmetatable DisplayChangeEventListener {"__index" EventListenerInterface})
-(set DisplayChangeEventListener.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set DisplayChangeEventListener.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn DisplayChangeEventListener.onDisplayChangeEvent [self displayChangeEvent]
   (error "abstract method onDisplayChangeEvent")
   (values))

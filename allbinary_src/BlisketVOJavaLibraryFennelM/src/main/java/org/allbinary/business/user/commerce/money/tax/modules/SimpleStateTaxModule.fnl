@@ -79,8 +79,9 @@
 (set SimpleStateTaxModule.className "SimpleStateTaxModule")
 (set SimpleStateTaxModule.javaClassName "org.allbinary.business.user.commerce.money.tax.modules.SimpleStateTaxModule")
 (set SimpleStateTaxModule.java_implements " TaxModuleInterface ")
-(set SimpleStateTaxModule.java_interfaces (fn []
-      [TaxModuleInterface]))
+(do
+  (set SimpleStateTaxModule.java_interfaces (fn []
+      [TaxModuleInterface])))
 (fn SimpleStateTaxModule._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -104,8 +105,8 @@
   (SimpleStateTaxModule._jinit self ...)
   self)
 (fn SimpleStateTaxModule.getTaxRate [self streetAddress storeFrontInterface]
-  (var jf_ret_12 false)
-  (var jf_val_12 nil)
+  (var jf_ret_13 false)
+  (var jf_val_13 nil)
   (set self.streetAddress streetAddress)
   (set self.storeFrontInterface storeFrontInterface)
   (var fileAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))) ((. (require "allbinary_java") "to_string") (self.storeFrontInterface:getName)))) ((. (require "allbinary_java") "to_string") self.STATETAXPATH)) self.STATETAXFILE))
@@ -118,7 +119,7 @@
   (var country (self.streetAddress:getCountry))
   (set state (string.upper state))
   (var nodeList (self.document:getElementsByTagName TaxData.NAME))
-  (for [index 0 (- (nodeList:getLength) 1) &until jf_ret_12]
+  (for [index 0 (- (nodeList:getLength) 1) &until jf_ret_13]
     (var node (nodeList:item index))
     (var taxNodeChildren (node:getChildNodes))
     (var streetAddressNode (DomSearchHelper.getNode StreetAddressData.NAME taxNodeChildren))
@@ -131,14 +132,14 @@
             (var rateNode (DomSearchHelper.getNode TaxData.RATE taxNodeChildren))
             (var taxRate (DomNodeHelper.getTextNodeValue rateNode))
             (var taxRateFloat (* (+ taxRate 0.0) 0.01))
-            (set jf_ret_12 true) (set jf_val_12 taxRateFloat))))))
-  (if jf_ret_12 jf_val_12
+            (set jf_ret_13 true) (set jf_val_13 taxRateFloat))))))
+  (if jf_ret_13 jf_val_13
     (do
     0)))
 (fn SimpleStateTaxModule.isValid [self streetAddress storeFrontInterface]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_15 false)
-      (var jf_pack_15 nil)
+      (var jf_ret_16 false)
+      (var jf_pack_16 nil)
       (set self.streetAddress streetAddress)
       (set self.storeFrontInterface storeFrontInterface)
       (var fileAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))) ((. (require "allbinary_java") "to_string") (self.storeFrontInterface:getName)))) ((. (require "allbinary_java") "to_string") self.STATETAXPATH)) self.STATETAXFILE))
@@ -150,7 +151,7 @@
       (var country (self.streetAddress:getCountry))
       (var rootNode (: (self.document:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
       (var nodeList (self.document:getElementsByTagName TaxData.NAME))
-      (for [index 0 (- (nodeList:getLength) 1) &until jf_ret_15]
+      (for [index 0 (- (nodeList:getLength) 1) &until jf_ret_16]
         (var node (nodeList:item index))
         (var taxNodeChildren (node:getChildNodes))
         (var streetAddressNode (DomSearchHelper.getNode StreetAddressData.NAME taxNodeChildren))
@@ -169,16 +170,16 @@
         (if (and (and (not (pick-values 1 (stringValidationUtil:isEmpty country))) (not (pick-values 1 (stringValidationUtil:isEmpty (taxableStreetAddress:getCountry))))) (rawequal (: (taxableStreetAddress:getCountry) "compareTo" self.ALL) 0))
           (do
             (do
-              (set jf_ret_15 true) (set jf_pack_15 (table.pack "__jreturn" true)))))
-        (when (not jf_ret_15)
+              (set jf_ret_16 true) (set jf_pack_16 (table.pack "__jreturn" true)))))
+        (when (not jf_ret_16)
           (if (and (and (not (pick-values 1 (stringValidationUtil:isEmpty country))) (not (pick-values 1 (stringValidationUtil:isEmpty (taxableStreetAddress:getCountry))))) (rawequal (or (or (and (< country (taxableStreetAddress:getCountry)) (- 1)) (and (> country (taxableStreetAddress:getCountry)) 1)) 0) 0))
             (do
               (var state (self.streetAddress:getState))
               (if (not (rawequal state nil))
                 (do
                   (do
-                    (set jf_ret_15 true) (set jf_pack_15 (table.pack "__jreturn" true)))))))))
-      (if jf_ret_15 (if jf_pack_15 (table.unpack jf_pack_15 1 jf_pack_15.n))
+                    (set jf_ret_16 true) (set jf_pack_16 (table.pack "__jreturn" true)))))))))
+      (if jf_ret_16 (if jf_pack_16 (table.unpack jf_pack_16 1 jf_pack_16.n))
         (do
         (do
           (values "__jreturn" false)))))))

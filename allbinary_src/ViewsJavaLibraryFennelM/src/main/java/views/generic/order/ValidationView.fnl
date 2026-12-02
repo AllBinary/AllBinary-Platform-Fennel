@@ -234,8 +234,9 @@
 (set ValidationView.javaClassName "views.generic.order.ValidationView")
 (setmetatable ValidationView {"__index" OrderView})
 (set ValidationView.java_implements " ValidationComponentInterface ")
-(set ValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set ValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn ValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn ValidationView._jinit [self transformInfoInterface]
@@ -248,27 +249,27 @@
   self)
 (fn ValidationView.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_26 false)
-      (var jf_pack_26 nil)
+      (var jf_ret_27 false)
+      (var jf_pack_27 nil)
       (var valid true)
       (if (rawequal (self.order:isIdValid) false)
         (do
           (do
-            (set jf_ret_26 true) (set jf_pack_26 (table.pack "__jreturn" false))))
+            (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" false))))
         (do
           (set self.orderHistory (OrderHistoryFactory.getInstance (self.order:getId)))
           (if (or (rawequal self.orderHistory nil) (rawequal (self.orderHistory:isValid) false))
             (do
               (do
-                (set jf_ret_26 true) (set jf_pack_26 (table.pack "__jreturn" false)))))
-          (when (not jf_ret_26)
+                (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" false)))))
+          (when (not jf_ret_27)
             (var orderItems (OrderItemsEntity.new))
             (set self.basketReview (orderItems:getBasketReview (self.order:getId)))
             (if (or (rawequal self.basketReview nil) (rawequal (self.basketReview:isValid) false))
               (do
                 (do
-                  (set jf_ret_26 true) (set jf_pack_26 (table.pack "__jreturn" false))))))))
-      (if jf_ret_26 (if jf_pack_26 (table.unpack jf_pack_26 1 jf_pack_26.n))
+                  (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" false))))))))
+      (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
         (do
         (do
           (values "__jreturn" valid)))))))
@@ -335,8 +336,9 @@
 (java_overload ValidationView "toValidationInfoDoc" 0)
 (fn ValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload ValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn ValidationView.getTransformInfoInterface [self]
   ((java_super OrderView "getTransformInfoInterface" 0) self))
 (java_overload ValidationView "getTransformInfoInterface" 0)

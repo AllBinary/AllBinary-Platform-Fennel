@@ -242,7 +242,8 @@
   (set self.updateMaxWidth (* (font:getSize) 5))
   ((java_super NumberStringHud "updateMeasurement" 1) self graphics)
   (values))
-(java_overload ScoreHudWidget "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ScoreHudWidget "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 ScoreHudWidget
 

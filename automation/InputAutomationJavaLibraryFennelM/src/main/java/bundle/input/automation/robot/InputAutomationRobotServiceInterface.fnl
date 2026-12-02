@@ -54,8 +54,9 @@
 (set InputAutomationRobotServiceInterface.className "InputAutomationRobotServiceInterface")
 (set InputAutomationRobotServiceInterface.javaClassName "bundle.input.automation.robot.InputAutomationRobotServiceInterface")
 (setmetatable InputAutomationRobotServiceInterface {"__index" OSGIServiceInterface})
-(set InputAutomationRobotServiceInterface.java_interfaces (fn []
-      [OSGIServiceInterface]))
+(do
+  (set InputAutomationRobotServiceInterface.java_interfaces (fn []
+      [OSGIServiceInterface])))
 (fn InputAutomationRobotServiceInterface.getInputRobotInterfaceArray [self]
   (error "abstract method getInputRobotInterfaceArray")
   (values))

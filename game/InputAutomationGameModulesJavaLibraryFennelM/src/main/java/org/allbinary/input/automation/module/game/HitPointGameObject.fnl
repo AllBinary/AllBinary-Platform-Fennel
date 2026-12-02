@@ -228,8 +228,9 @@
 (set HitPointGameObject.javaClassName "org.allbinary.input.automation.module.game.HitPointGameObject")
 (setmetatable HitPointGameObject {"__index" MeteredGameObject})
 (set HitPointGameObject.java_implements " HitPointGameObjectInterface ")
-(set HitPointGameObject.java_interfaces (fn []
-      [HitPointGameObjectInterface]))
+(do
+  (set HitPointGameObject.java_interfaces (fn []
+      [HitPointGameObjectInterface])))
 (fn HitPointGameObject._init_fields [self]
   (set self.damaged false)
   (set self.closeDeath false)
@@ -260,22 +261,25 @@
       true)
     (do
       false)))
-(java_overload HitPointGameObject "isMoreThan" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload HitPointGameObject "isMoreThan" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn HitPointGameObject.isCloseDeath [self]
   self.closeDeath)
 (java_overload HitPointGameObject "isCloseDeath" 0)
 (fn HitPointGameObject.setCloseDeath [self closeDeath]
   (set self.closeDeath closeDeath))
-(java_overload HitPointGameObject "setCloseDeath" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload HitPointGameObject "setCloseDeath" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn HitPointGameObject.isDamaged [self]
   self.damaged)
 (java_overload HitPointGameObject "isDamaged" 0)
 (fn HitPointGameObject.setDamaged [self damaged]
   (set self.damaged damaged))
-(java_overload HitPointGameObject "setDamaged" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload HitPointGameObject "setDamaged" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn HitPointGameObject.toString [self]
   (var commonSeps (CommonSeps.getInstance))
   (var stringBuffer (StringMaker.new))
@@ -289,7 +293,8 @@
   (stringBuffer:appendboolean (self:isCloseDeath))
   (tostring stringBuffer))
 (java_overload HitPointGameObject "toString" 0)
-(set HitPointGameObject.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HitPointGameObject.__tostring (fn [self]
+      (self:toString))))
 HitPointGameObject
 

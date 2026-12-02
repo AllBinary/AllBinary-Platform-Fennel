@@ -214,8 +214,9 @@
 (set AllBinaryMidlet.javaClassName "org.allbinary.midlet.AllBinaryMidlet")
 (setmetatable AllBinaryMidlet {"__index" MIDlet})
 (set AllBinaryMidlet.java_implements " CommandListener ")
-(set AllBinaryMidlet.java_interfaces (fn []
-      [CommandListener]))
+(do
+  (set AllBinaryMidlet.java_interfaces (fn []
+      [CommandListener])))
 (fn AllBinaryMidlet._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -250,8 +251,9 @@
   (var display (self:getDisplay))
   (display:setCurrent newDisplay)
   (values))
-(java_overload AllBinaryMidlet "setDisplay" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Displayable")))))
+(do
+  (java_overload AllBinaryMidlet "setDisplay" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Displayable"))))))
 (fn AllBinaryMidlet.getDisplay [self]
   (Display.getDisplay self))
 (java_overload AllBinaryMidlet "getDisplay" 0)
@@ -260,8 +262,9 @@
 (java_overload AllBinaryMidlet "getCurrentDisplayable" 0)
 (fn AllBinaryMidlet.setDestroyed [self destroyed]
   (set self.midletDestroyed destroyed))
-(java_overload AllBinaryMidlet "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload AllBinaryMidlet "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn AllBinaryMidlet.isDestroyed [self]
   self.midletDestroyed)
 (java_overload AllBinaryMidlet "isDestroyed" 0)
@@ -274,8 +277,9 @@
   (values))
 (java_overload AllBinaryMidlet "pauseApp" 0)
 (fn AllBinaryMidlet.destroyAppInRunnable [self unconditional isProgress] nil)
-(java_overload AllBinaryMidlet "destroyAppInRunnable" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "boolean")) (= (type java_a2) "boolean"))))
+(do
+  (java_overload AllBinaryMidlet "destroyAppInRunnable" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "boolean")) (= (type java_a2) "boolean")))))
 (fn AllBinaryMidlet.destroyApp [self unconditional]
   (var METHOD_NAME "AllBinaryMidlet::destroyApp")
   (var (try_ok try_error try_value) (pcall (fn []
@@ -290,13 +294,15 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self METHOD_NAME e))))
-(java_overload AllBinaryMidlet "destroyApp" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload AllBinaryMidlet "destroyApp" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn AllBinaryMidlet.setStartStateHashtable [self hashtable]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" (: (StringUtil.getInstance) "toString" hashtable))) self "setStartStateHashtable")
   (set self.hashtable hashtable))
-(java_overload AllBinaryMidlet "setStartStateHashtable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable")))))
+(do
+  (java_overload AllBinaryMidlet "setStartStateHashtable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable"))))))
 (fn AllBinaryMidlet.getStartStateHashtable [self]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" (: (StringUtil.getInstance) "toString" self.hashtable))) self "getStartStateHashtable")
   self.hashtable)
@@ -306,8 +312,9 @@
   (. (StdUtil.getInstance) "NULL_TABLE"))
 (java_overload AllBinaryMidlet "getCurrentStateHashtable" 0)
 (fn AllBinaryMidlet.commandAction [self command displayable] nil)
-(java_overload AllBinaryMidlet "commandAction" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Command"))) (or (= java_a2 nil) (java_is java_a2 "Displayable")))))
+(do
+  (java_overload AllBinaryMidlet "commandAction" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Command"))) (or (= java_a2 nil) (java_is java_a2 "Displayable"))))))
 (set AllBinaryMidlet.NULL_ALLBINARY_MIDLET (. (NullUtil.getInstance) "NULL_OBJECT"))
 AllBinaryMidlet
 

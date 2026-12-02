@@ -55,8 +55,9 @@
 (set BasicArrayListCacheableInterfaceFactory.className "BasicArrayListCacheableInterfaceFactory")
 (set BasicArrayListCacheableInterfaceFactory.javaClassName "org.allbinary.logic.util.cache.BasicArrayListCacheableInterfaceFactory")
 (set BasicArrayListCacheableInterfaceFactory.java_implements " CacheableInterfaceFactoryInterface ")
-(set BasicArrayListCacheableInterfaceFactory.java_interfaces (fn []
-      [CacheableInterfaceFactoryInterface]))
+(do
+  (set BasicArrayListCacheableInterfaceFactory.java_interfaces (fn []
+      [CacheableInterfaceFactoryInterface])))
 (fn BasicArrayListCacheableInterfaceFactory._jinit [self]
   self)
 (fn BasicArrayListCacheableInterfaceFactory.new []

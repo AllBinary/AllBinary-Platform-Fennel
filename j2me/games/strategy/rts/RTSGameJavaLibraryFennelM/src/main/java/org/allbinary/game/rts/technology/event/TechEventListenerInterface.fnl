@@ -53,8 +53,9 @@
 (set TechEventListenerInterface.className "TechEventListenerInterface")
 (set TechEventListenerInterface.javaClassName "org.allbinary.game.rts.technology.event.TechEventListenerInterface")
 (setmetatable TechEventListenerInterface {"__index" EventListenerInterface})
-(set TechEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set TechEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn TechEventListenerInterface.onTechEvent [self event]
   (error "abstract method onTechEvent")
   (values))

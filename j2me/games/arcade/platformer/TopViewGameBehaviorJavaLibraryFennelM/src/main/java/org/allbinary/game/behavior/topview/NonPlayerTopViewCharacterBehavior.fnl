@@ -235,12 +235,14 @@
         (do
           (var terrainEvent (: (TerrainEventCircularStaticPool.getInstance) "getNext" self.CLIFF))
           (: (TerrainEventHandler.getInstance layer) "fireEvent" terrainEvent))))))
-(java_overload NonPlayerTopViewCharacterBehavior "terrainEvent" 7 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7]
-      (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "Direction"))) (= (type java_a3) "number")) (= (type java_a4) "number")) (or (= java_a5 nil) (and (and (and (= (type java_a5) "table") (= (getmetatable java_a5) nil)) (= java_a5.jt nil)) (or (= (. java_a5 1) nil) (= (type (. java_a5 1)) "table"))))) (or (= java_a6 nil) (and (and (and (= (type java_a6) "table") (= (getmetatable java_a6) nil)) (= java_a6.jt nil)) (or (= (. java_a6 1) nil) (= (type (. java_a6 1)) "table"))))) (or (= java_a7 nil) (java_is java_a7 "GeographicMapCellPosition")))))
+(do
+  (java_overload NonPlayerTopViewCharacterBehavior "terrainEvent" 7 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7]
+      (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "Direction"))) (= (type java_a3) "number")) (= (type java_a4) "number")) (or (= java_a5 nil) (and (and (and (= (type java_a5) "table") (= (getmetatable java_a5) nil)) (= java_a5.jt nil)) (or (= (. java_a5 1) nil) (= (type (. java_a5 1)) "table"))))) (or (= java_a6 nil) (and (and (and (= (type java_a6) "table") (= (getmetatable java_a6) nil)) (= java_a6.jt nil)) (or (= (. java_a6 1) nil) (= (type (. java_a6 1)) "table"))))) (or (= java_a7 nil) (java_is java_a7 "GeographicMapCellPosition"))))))
 (fn NonPlayerTopViewCharacterBehavior.terrainMove [self layer geographicMapInterfaceArray x y]
   (layer:moveDXY x y)
   (values))
-(java_overload NonPlayerTopViewCharacterBehavior "terrainMove" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload NonPlayerTopViewCharacterBehavior "terrainMove" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 NonPlayerTopViewCharacterBehavior
 

@@ -214,14 +214,16 @@
   (stringBuffer:append (tostring (self:getRtsLayer)))
   (tostring stringBuffer))
 (java_overload RTSLayerEvent "toString" 0)
-(set RTSLayerEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set RTSLayerEvent.__tostring (fn [self]
+      (self:toString))))
 (fn RTSLayerEvent.getRtsLayer [self]
   self.rtsLayer)
 (java_overload RTSLayerEvent "getRtsLayer" 0)
 (fn RTSLayerEvent.setRtsLayer [self rtsLayer]
   (set self.rtsLayer rtsLayer))
-(java_overload RTSLayerEvent "setRtsLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerEvent "setRtsLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 RTSLayerEvent
 

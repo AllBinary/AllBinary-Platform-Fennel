@@ -230,8 +230,9 @@
 (set AllBinaryTiledLayer.javaClassName "org.allbinary.game.layer.AllBinaryTiledLayer")
 (setmetatable AllBinaryTiledLayer {"__index" Layer})
 (set AllBinaryTiledLayer.java_implements " NamedInterface PaintableInterface ")
-(set AllBinaryTiledLayer.java_interfaces (fn []
-      [NamedInterface PaintableInterface]))
+(do
+  (set AllBinaryTiledLayer.java_interfaces (fn []
+      [NamedInterface PaintableInterface])))
 (fn AllBinaryTiledLayer._init_fields [self]
   (if (= self.cellWidth nil)
     (do
@@ -288,8 +289,9 @@
   (for [col 0 (- columns 1)]
     (for [row 0 (- rows 1)]
       (self:setCell col row (. (. mapTwoDArray (+ row 1)) (+ col 1))))))
-(java_overload AllBinaryTiledLayer "setCells" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload AllBinaryTiledLayer "setCells" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn AllBinaryTiledLayer.updateCells [self mapTwoDArray fromTileId toTileId]
   (var rows (self:getRows))
   (var columns (self:getColumns))
@@ -299,17 +301,20 @@
         (do
           (tset (. mapTwoDArray (+ row 1)) (+ col 1) toTileId)
           (self:setCell col row (. (. mapTwoDArray (+ row 1)) (+ col 1))))))))
-(java_overload AllBinaryTiledLayer "updateCells" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryTiledLayer "updateCells" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AllBinaryTiledLayer.getName [self]
   (or (. (getmetatable self) "javaClassName") (. (getmetatable self) "className")))
 (java_overload AllBinaryTiledLayer "getName" 0)
 (fn AllBinaryTiledLayer.paint [self graphics] nil)
-(java_overload AllBinaryTiledLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AllBinaryTiledLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AllBinaryTiledLayer.paintThreed [self graphics] nil)
-(java_overload AllBinaryTiledLayer "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AllBinaryTiledLayer "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AllBinaryTiledLayer.getX2 [self]
   (+ self.x (self:getWidth)))
 (java_overload AllBinaryTiledLayer "getX2" 0)
@@ -327,8 +332,9 @@
 (java_overload AllBinaryTiledLayer "getCellHeight" 0)
 (fn AllBinaryTiledLayer.getCell [self col row]
   (- 1))
-(java_overload AllBinaryTiledLayer "getCell" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinaryTiledLayer "getCell" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinaryTiledLayer.getColumns [self]
   (- 1))
 (java_overload AllBinaryTiledLayer "getColumns" 0)
@@ -336,8 +342,9 @@
   (- 1))
 (java_overload AllBinaryTiledLayer "getRows" 0)
 (fn AllBinaryTiledLayer.setCell [self col row tileIndex] nil)
-(java_overload AllBinaryTiledLayer "setCell" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryTiledLayer "setCell" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AllBinaryTiledLayer.getHalfWidth [self]
   self.halfWidth)
 (java_overload AllBinaryTiledLayer "getHalfWidth" 0)
@@ -359,11 +366,13 @@
       true)
     (do
       false)))
-(java_overload AllBinaryTiledLayer "isOnTileLayer" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinaryTiledLayer "isOnTileLayer" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinaryTiledLayer.getAnimatedTile [self animationTileIndex]
   animationTileIndex)
-(java_overload AllBinaryTiledLayer "getAnimatedTile" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryTiledLayer "getAnimatedTile" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 AllBinaryTiledLayer
 

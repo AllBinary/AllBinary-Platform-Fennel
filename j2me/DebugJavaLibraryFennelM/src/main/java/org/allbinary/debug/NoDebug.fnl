@@ -53,8 +53,9 @@
 (set NoDebug.className "NoDebug")
 (set NoDebug.javaClassName "org.allbinary.debug.NoDebug")
 (set NoDebug.java_implements " DebugInterface ")
-(set NoDebug.java_interfaces (fn []
-      [DebugInterface]))
+(do
+  (set NoDebug.java_interfaces (fn []
+      [DebugInterface])))
 (fn NoDebug._jinit [self]
   self)
 (fn NoDebug.new []

@@ -57,8 +57,9 @@
 (set PaymentGatewayHelperFactory.className "PaymentGatewayHelperFactory")
 (set PaymentGatewayHelperFactory.javaClassName "admin.taghelpers.PaymentGatewayHelperFactory")
 (set PaymentGatewayHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set PaymentGatewayHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set PaymentGatewayHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn PaymentGatewayHelperFactory._jinit [self]
   self)
 (fn PaymentGatewayHelperFactory.new [...]

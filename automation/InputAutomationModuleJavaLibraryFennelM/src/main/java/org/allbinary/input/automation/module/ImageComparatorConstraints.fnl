@@ -172,8 +172,9 @@
 (set ImageComparatorConstraints.className "ImageComparatorConstraints")
 (set ImageComparatorConstraints.javaClassName "org.allbinary.input.automation.module.ImageComparatorConstraints")
 (set ImageComparatorConstraints.java_implements " ImageComparatorConstraintsInterface ")
-(set ImageComparatorConstraints.java_interfaces (fn []
-      [ImageComparatorConstraintsInterface]))
+(do
+  (set ImageComparatorConstraints.java_interfaces (fn []
+      [ImageComparatorConstraintsInterface])))
 (fn ImageComparatorConstraints._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.avoidVector nil)
@@ -213,13 +214,13 @@
   (var isCollsionWithAvoidRectangles false)
   (var avoidVector (self:getAvoidVector))
   (var size (avoidVector:size))
-  (var jf_brk_28 false)
-  (for [index 0 (- size 1) &until jf_brk_28]
+  (var jf_brk_29 false)
+  (for [index 0 (- size 1) &until jf_brk_29]
     (var avoidRectangle (avoidVector:get index))
     (if (RectangleCollisionUtil.isCollision avoidRectangle point)
       (do
         (set isCollsionWithAvoidRectangles true)
-        (set jf_brk_28 true))))
+        (set jf_brk_29 true))))
   isCollsionWithAvoidRectangles)
 (fn ImageComparatorConstraints.isCollisionWithAvoidRectangles [self ...]
   (var count (select "#" ...))

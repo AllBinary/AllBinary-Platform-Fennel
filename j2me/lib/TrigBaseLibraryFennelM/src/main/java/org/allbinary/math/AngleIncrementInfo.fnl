@@ -96,8 +96,9 @@
   self.angleIncrement)
 (fn AngleIncrementInfo.toString [self]
   (tostring (: (: (StringMaker.new) "append" AngleIncrementInfo.INCREMENT) "appendshort" self.angleIncrement)))
-(set AngleIncrementInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AngleIncrementInfo.__tostring (fn [self]
+      (self:toString))))
 (fn AngleIncrementInfo.getClosestGeneralDirection [self angle]
   (var closestDirection (: (SmallIntegerSingletonFactory.getInstance) "getAt" 360))
   (if (< (- ((. (require "allbinary_java") "number_value") self.UP_FRAME "intValue") angle) (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle))

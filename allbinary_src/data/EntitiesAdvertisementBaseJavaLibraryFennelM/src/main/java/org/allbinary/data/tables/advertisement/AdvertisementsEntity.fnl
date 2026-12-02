@@ -239,8 +239,9 @@
 (set AdvertisementsEntity.javaClassName "org.allbinary.data.tables.advertisement.AdvertisementsEntity")
 (setmetatable AdvertisementsEntity {"__index" AbSqlBean})
 (set AdvertisementsEntity.java_implements " AdvertisementsEntityInterface ")
-(set AdvertisementsEntity.java_interfaces (fn []
-      [AdvertisementsEntityInterface]))
+(do
+  (set AdvertisementsEntity.java_interfaces (fn []
+      [AdvertisementsEntityInterface])))
 (fn AdvertisementsEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "advertisements")
@@ -269,8 +270,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload AdvertisementsEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AdvertisementsEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AdvertisementsEntity.get_j1 [self storeName]
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
   (keysAndValues:put (. (StoreFrontData.getInstance) "NAME") storeName)
@@ -319,15 +321,17 @@
 (fn AdvertisementsEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self (. (EntryData.getInstance) "ID") (updatedValues:get (. (EntryData.getInstance) "ID")) updatedValues)
   (values))
-(java_overload AdvertisementsEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload AdvertisementsEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn AdvertisementsEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload AdvertisementsEntity "dropTable" 0)
 (fn AdvertisementsEntity.insert [self values_jf]
   ((java_super AbSqlBean "insert" 1) self values_jf)
   (values))
-(java_overload AdvertisementsEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload AdvertisementsEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 AdvertisementsEntity
 

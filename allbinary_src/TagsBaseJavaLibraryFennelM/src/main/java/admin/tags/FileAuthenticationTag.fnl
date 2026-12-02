@@ -264,24 +264,29 @@
   self)
 (fn FileAuthenticationTag.setCommand [self command]
   (set self.command command))
-(java_overload FileAuthenticationTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload FileAuthenticationTag "setCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn FileAuthenticationTag.setUserName [self userName]
   (set self.userName userName))
-(java_overload FileAuthenticationTag "setUserName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload FileAuthenticationTag "setUserName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn FileAuthenticationTag.setPassword [self value]
   (set self.password value))
-(java_overload FileAuthenticationTag "setPassword" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload FileAuthenticationTag "setPassword" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn FileAuthenticationTag.setNewPassword [self value]
   (set self.newPassword_f value))
-(java_overload FileAuthenticationTag "setNewPassword" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload FileAuthenticationTag "setNewPassword" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn FileAuthenticationTag.setRoles [self values_jf]
   (set self.roles values_jf))
-(java_overload FileAuthenticationTag "setRoles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload FileAuthenticationTag "setRoles" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn FileAuthenticationTag.makeSessionValid [self storedRole userName]
   (self.weblisketSession:setAuthenticated)
   (self.weblisketSession:setRole storedRole)
@@ -289,8 +294,9 @@
   (self.request:removeAttribute WeblisketSessionData.REMOVABLEUSERNAME)
   (self.request:removeAttribute WeblisketSessionData.REMOVABLEPASSWORD)
   (values))
-(java_overload FileAuthenticationTag "makeSessionValid" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicUserRole"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload FileAuthenticationTag "makeSessionValid" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicUserRole"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn FileAuthenticationTag.getFormData [self]
   (set self.authenticated (self.weblisketSession:getAuthentication))
   (set self.sessionUserName (self.weblisketSession:getUserName))
@@ -363,8 +369,8 @@
 (java_overload FileAuthenticationTag "invalidateSession" 0)
 (fn FileAuthenticationTag.isSessionOld [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_41 false)
-      (var jf_pack_41 nil)
+      (var jf_ret_47 false)
+      (var jf_pack_47 nil)
       (if (not (rawequal self.role nil))
         (do
           (var timeCreated (self.weblisketSession:getCreationTime))
@@ -384,12 +390,12 @@
                   (stringBuffer:appendlong timeCreated)
                   (self.logUtil:putF (tostring stringBuffer) self "isSessionOld()")))
               (do
-                (set jf_ret_41 true) (set jf_pack_41 (table.pack "__jreturn" true))))))
+                (set jf_ret_47 true) (set jf_pack_47 (table.pack "__jreturn" true))))))
         (do
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "AUTHENTICATION"))
             (do
               (self.logUtil:putF "Role Is Not In Session" self "isSessionOld()")))))
-      (if jf_ret_41 (if jf_pack_41 (table.unpack jf_pack_41 1 jf_pack_41.n))
+      (if jf_ret_47 (if jf_pack_47 (table.unpack jf_pack_47 1 jf_pack_47.n))
         (do
         (do
           (values "__jreturn" (self:isRarelyUsedSession))))))))
@@ -504,18 +510,18 @@
 (java_overload FileAuthenticationTag "invalidRole" 0)
 (fn FileAuthenticationTag.isAuthenticationSessionValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_50 false)
-      (var jf_pack_50 nil)
+      (var jf_ret_56 false)
+      (var jf_pack_56 nil)
       (if (: (BooleanUtil.getInstance) "getFromString" self.authenticated)
         (do
           (var size (self.roles:size))
-          (for [index 0 (- size 1) &until jf_ret_50]
+          (for [index 0 (- size 1) &until jf_ret_56]
             (var mustBeOfRole (self.roles:get index))
             (if (and (not (rawequal self.sessionUserName nil)) ((. (require "allbinary_java") "equals") self.role mustBeOfRole))
               (do
                 (do
-                  (set jf_ret_50 true) (set jf_pack_50 (table.pack "__jreturn" true))))))
-          (if jf_ret_50 (if jf_pack_50 (table.unpack jf_pack_50 1 jf_pack_50.n))
+                  (set jf_ret_56 true) (set jf_pack_56 (table.pack "__jreturn" true))))))
+          (if jf_ret_56 (if jf_pack_56 (table.unpack jf_pack_56 1 jf_pack_56.n))
             (do
             (do
               (values "__jreturn" false)))))

@@ -217,7 +217,8 @@
   (if (< (boundsVisitorInterface:getY) (: (self.rectangle:getPoint) "getY"))
     (do
       (boundsVisitorInterface:minY))))
-(java_overload RectangleLayerBounds "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BoundsVisitorInterface")))))
+(do
+  (java_overload RectangleLayerBounds "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BoundsVisitorInterface"))))))
 RectangleLayerBounds
 

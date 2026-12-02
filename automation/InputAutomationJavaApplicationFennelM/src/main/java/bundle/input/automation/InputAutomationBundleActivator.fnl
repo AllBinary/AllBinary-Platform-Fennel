@@ -65,8 +65,9 @@
 (set InputAutomationBundleActivator.className "InputAutomationBundleActivator")
 (set InputAutomationBundleActivator.javaClassName "bundle.input.automation.InputAutomationBundleActivator")
 (set InputAutomationBundleActivator.java_implements " BundleActivator InputAutomationBundleActivatorListenerInterface ")
-(set InputAutomationBundleActivator.java_interfaces (fn []
-      [BundleActivator InputAutomationBundleActivatorListenerInterface]))
+(do
+  (set InputAutomationBundleActivator.java_interfaces (fn []
+      [BundleActivator InputAutomationBundleActivatorListenerInterface])))
 (fn InputAutomationBundleActivator._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance)))

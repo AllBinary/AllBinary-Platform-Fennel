@@ -71,7 +71,8 @@
       false)))
 (fn TransactionType.toString [self]
   self.name_f)
-(set TransactionType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TransactionType.__tostring (fn [self]
+      (self:toString))))
 TransactionType
 

@@ -54,8 +54,9 @@
 (set DestroyedEventListenerInterface.className "DestroyedEventListenerInterface")
 (set DestroyedEventListenerInterface.javaClassName "org.allbinary.game.combat.destroy.event.DestroyedEventListenerInterface")
 (setmetatable DestroyedEventListenerInterface {"__index" EventListenerInterface})
-(set DestroyedEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set DestroyedEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn DestroyedEventListenerInterface.onDestroyed [self destroyedEvent]
   (error "abstract method onDestroyed")
   (values))

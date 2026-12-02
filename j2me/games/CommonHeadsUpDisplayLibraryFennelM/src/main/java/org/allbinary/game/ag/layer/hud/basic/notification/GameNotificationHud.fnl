@@ -206,8 +206,9 @@
 (set GameNotificationHud.javaClassName "org.allbinary.game.ag.layer.hud.basic.notification.GameNotificationHud")
 (setmetatable GameNotificationHud {"__index" BasicHud})
 (set GameNotificationHud.java_implements " GameNotificationListenerInterface ")
-(set GameNotificationHud.java_interfaces (fn []
-      [GameNotificationListenerInterface]))
+(do
+  (set GameNotificationHud.java_interfaces (fn []
+      [GameNotificationListenerInterface])))
 (fn GameNotificationHud._init_fields [self]
   (set self.METHOD_NAME "onGameNotificationEvent")
   (set self.lastGameNotificationEvent GameNotification.NULL_GAME_NOTIFICATION_EVENT))
@@ -222,8 +223,9 @@
 (fn GameNotificationHud.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload GameNotificationHud "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload GameNotificationHud "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn GameNotificationHud.onGameNotificationEvent [self gameNotificationEvent]
   (if (not (rawequal self.lastGameNotificationEvent gameNotificationEvent))
     (do
@@ -231,16 +233,19 @@
       (self.logUtil:putF (gameNotificationEvent:getString) self self.METHOD_NAME)))
   (self:add (gameNotificationEvent:getString) (gameNotificationEvent:getSeconds) (gameNotificationEvent:getBasicColorP) (gameNotificationEvent:getPermanent))
   (values))
-(java_overload GameNotificationHud "onGameNotificationEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameNotificationEvent")))))
+(do
+  (java_overload GameNotificationHud "onGameNotificationEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameNotificationEvent"))))))
 (fn GameNotificationHud.add [self string_ seconds basicColor permanent] nil)
-(java_overload GameNotificationHud "add" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (math.type java_a2) "integer"))) (or (= java_a3 nil) (java_is java_a3 "BasicColor"))) (or (= java_a4 nil) (= (type java_a4) "boolean")))))
+(do
+  (java_overload GameNotificationHud "add" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (math.type java_a2) "integer"))) (or (= java_a3 nil) (java_is java_a3 "BasicColor"))) (or (= java_a4 nil) (= (type java_a4) "boolean"))))))
 (fn GameNotificationHud.processTick [self] nil)
 (java_overload GameNotificationHud "processTick" 0)
 (fn GameNotificationHud.paint [self graphics] nil)
-(java_overload GameNotificationHud "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GameNotificationHud "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn GameNotificationHud.clear [self] nil)
 (java_overload GameNotificationHud "clear" 0)
 (set GameNotificationHud.NULL_GAME_NOTIFICATION (GameNotificationHud.new (. (BasicHudFactory.getInstance) "TOPCENTER") (. (BasicHudFactory.getInstance) "HORIZONTAL") 0 (. (BasicColorFactory.getInstance) "RED")))

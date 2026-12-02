@@ -56,8 +56,9 @@
 (set PaymentEntityInterface.className "PaymentEntityInterface")
 (set PaymentEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.money.payment.PaymentEntityInterface")
 (setmetatable PaymentEntityInterface {"__index" BasicDataTableInterface})
-(set PaymentEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set PaymentEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn PaymentEntityInterface.getLastId [self userName]
   (error "abstract method getLastId")
   (values))

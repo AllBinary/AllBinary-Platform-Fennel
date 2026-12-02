@@ -56,8 +56,9 @@
 (set UserFactory.className "UserFactory")
 (set UserFactory.javaClassName "org.allbinary.business.user.modules.UserFactory")
 (set UserFactory.java_implements " UserFactoryInterface ")
-(set UserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set UserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn UserFactory._jinit [self]
   self)
 (fn UserFactory.new [...]

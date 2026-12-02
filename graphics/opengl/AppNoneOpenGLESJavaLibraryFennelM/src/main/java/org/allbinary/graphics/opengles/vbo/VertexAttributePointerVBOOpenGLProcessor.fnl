@@ -232,8 +232,9 @@
 (fn VertexAttributePointerVBOOpenGLProcessor.process [self gl anyType]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload VertexAttributePointerVBOOpenGLProcessor "process" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload VertexAttributePointerVBOOpenGLProcessor "process" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 (set VertexAttributePointerVBOOpenGLProcessor.instance_f (VertexAttributePointerVBOOpenGLProcessor.new))
 VertexAttributePointerVBOOpenGLProcessor
 

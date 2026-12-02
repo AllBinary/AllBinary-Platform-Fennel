@@ -206,8 +206,9 @@
   (OpenGLBitmap.new (Bitmap.createBitmap width height config.bitmapConfig)))
 (fn OpenGLBitmapFactory.decodeStream [self inputStream]
   (OpenGLBitmap.new (BitmapFactory.decodeStream inputStream)))
-(java_overload OpenGLBitmapFactory "decodeStream" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "InputStream")))))
+(do
+  (java_overload OpenGLBitmapFactory "decodeStream" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "InputStream"))))))
 (fn OpenGLBitmapFactory.createBitmap_j1 [self image]
   (OpenGLBitmap.new (: image "getBitmap")))
 (fn OpenGLBitmapFactory.createBitmap [self ...]

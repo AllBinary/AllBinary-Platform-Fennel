@@ -204,8 +204,9 @@
 (set FallingPickupLayer.javaClassName "org.allbinary.game.ag.layer.pickup.FallingPickupLayer")
 (setmetatable FallingPickupLayer {"__index" PickupLayer})
 (set FallingPickupLayer.java_implements " TickableInterface ")
-(set FallingPickupLayer.java_interfaces (fn []
-      [TickableInterface]))
+(do
+  (set FallingPickupLayer.java_interfaces (fn []
+      [TickableInterface])))
 (fn FallingPickupLayer._jinit [self remoteInfo]
   (java_super_init PickupLayer self FallingPickupLayer.NAME remoteInfo 0 CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY (: (NullAnimationFactory.getFactoryInstance) "getInstance" 0) (Rectangle.new (. (PointFactory.getInstance) "ZERO_ZERO") 0 0) (ViewPosition.getInstanceD))
   self)
@@ -216,8 +217,9 @@
 (fn FallingPickupLayer.processTick [self allBinaryLayerManager]
   (self:setPosition self.x (+ self.y 1) self.z)
   (values))
-(java_overload FallingPickupLayer "processTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload FallingPickupLayer "processTick" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn FallingPickupLayer.implmentsTickableInterface [self]
   true)
 (java_overload FallingPickupLayer "implmentsTickableInterface" 0)

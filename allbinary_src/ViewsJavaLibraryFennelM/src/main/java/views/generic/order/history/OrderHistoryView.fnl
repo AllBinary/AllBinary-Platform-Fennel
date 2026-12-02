@@ -240,8 +240,9 @@
 (set OrderHistoryView.javaClassName "views.generic.order.history.OrderHistoryView")
 (setmetatable OrderHistoryView {"__index" HttpStoreComponentView})
 (set OrderHistoryView.java_implements " DomNodeInterface ")
-(set OrderHistoryView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set OrderHistoryView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn OrderHistoryView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.request nil)
@@ -312,8 +313,9 @@
     (do
       try_value)
     (values)))
-(java_overload OrderHistoryView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload OrderHistoryView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn OrderHistoryView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

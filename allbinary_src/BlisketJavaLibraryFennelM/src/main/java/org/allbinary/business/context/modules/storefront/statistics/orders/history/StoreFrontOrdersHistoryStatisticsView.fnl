@@ -59,8 +59,9 @@
 (set StoreFrontOrdersHistoryStatisticsView.className "StoreFrontOrdersHistoryStatisticsView")
 (set StoreFrontOrdersHistoryStatisticsView.javaClassName "org.allbinary.business.context.modules.storefront.statistics.orders.history.StoreFrontOrdersHistoryStatisticsView")
 (set StoreFrontOrdersHistoryStatisticsView.java_implements " DomNodeInterface ")
-(set StoreFrontOrdersHistoryStatisticsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StoreFrontOrdersHistoryStatisticsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StoreFrontOrdersHistoryStatisticsView._init_fields [self]
   (if (= self.storeFrontOrdersHistoryStatisticsInterface nil)
     (do

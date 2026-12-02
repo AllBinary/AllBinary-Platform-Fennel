@@ -244,8 +244,9 @@
   (if changed
     (do
       (self:updateModifiers))))
-(java_overload FillAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload FillAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn FillAnimation.changeBasicColor [self basicColor]
   (var changed false)
   (if (or (rawequal (self:getChangeBasicColor) nil) (not (rawequal ((. (require "allbinary_java") "number_value") (self:getChangeBasicColor) "intValue") ((. (require "allbinary_java") "number_value") basicColor "intValue"))))
@@ -255,8 +256,9 @@
   (if changed
     (do
       (self:updateModifiers))))
-(java_overload FillAnimation "changeBasicColor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload FillAnimation "changeBasicColor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn FillAnimation.setAlpha [self alpha]
   (var changed false)
   (if (not (rawequal self.alphaP alpha))
@@ -266,20 +268,24 @@
   (if changed
     (do
       (self:updateModifiers))))
-(java_overload FillAnimation "setAlpha" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload FillAnimation "setAlpha" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn FillAnimation.setScale [self scaleX scaleY] nil)
-(java_overload FillAnimation "setScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload FillAnimation "setScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn FillAnimation.setMaxScale [self maxScaleX maxScaleY] nil)
-(java_overload FillAnimation "setMaxScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload FillAnimation "setMaxScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn FillAnimation.updateModifiers [self] nil)
 (java_overload FillAnimation "updateModifiers" 0)
 (fn FillAnimation.paint [self g]
   (g:drawRGB self.pixelBuffer 0 self.width 0 0 self.width self.height true)
   (values))
-(java_overload FillAnimation "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload FillAnimation "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 FillAnimation
 

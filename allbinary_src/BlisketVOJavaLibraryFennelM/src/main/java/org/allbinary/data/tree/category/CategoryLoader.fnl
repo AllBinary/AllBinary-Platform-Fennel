@@ -237,8 +237,9 @@
 (set CategoryLoader.javaClassName "org.allbinary.data.tree.category.CategoryLoader")
 (setmetatable CategoryLoader {"__index" CategoryModifierTree})
 (set CategoryLoader.java_implements " CategoryLoaderInterface ")
-(set CategoryLoader.java_interfaces (fn []
-      [CategoryLoaderInterface]))
+(do
+  (set CategoryLoader.java_interfaces (fn []
+      [CategoryLoaderInterface])))
 (fn CategoryLoader._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn CategoryLoader._jinit [self categoryFactoryInterface]
@@ -299,8 +300,9 @@
         (do
           try_value)
         (values)))))
-(java_overload CategoryLoader "getDoc" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CategoryInterface")))))
+(do
+  (java_overload CategoryLoader "getDoc" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CategoryInterface"))))))
 (fn CategoryLoader.get_j1_1 [self categoryInterface]
   (var (try_ok try_error try_value) (pcall (fn []
       (var document (self:getDoc categoryInterface))
@@ -484,7 +486,8 @@
         (do
           try_value)
         (values)))))
-(java_overload CategoryLoader "addProperties" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CategoryInterface"))) (or (= java_a2 nil) (java_is java_a2 "NodeList")))))
+(do
+  (java_overload CategoryLoader "addProperties" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CategoryInterface"))) (or (= java_a2 nil) (java_is java_a2 "NodeList"))))))
 CategoryLoader
 

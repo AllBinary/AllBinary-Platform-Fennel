@@ -127,7 +127,11 @@
                     (set returnLine 1))
                   (do
                     (set returnLine 0)))))
-            (var s (string.char (table.unpack byteArray startIndex (- (- (+ index includeReturnLine) returnLine) startIndex))))
+            (var s ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) byteArray startIndex (- (- (+ index includeReturnLine) returnLine) startIndex)))
             (stringList:add s)
             (set index (+ index 1)))
           stringList)))))

@@ -79,8 +79,9 @@
 (set WorkFlowWrapper.className "WorkFlowWrapper")
 (set WorkFlowWrapper.javaClassName "org.allbinary.logic.control.workflow.WorkFlowWrapper")
 (set WorkFlowWrapper.java_implements " WorkFlowInterface ")
-(set WorkFlowWrapper.java_interfaces (fn []
-      [WorkFlowInterface]))
+(do
+  (set WorkFlowWrapper.java_interfaces (fn []
+      [WorkFlowInterface])))
 (fn WorkFlowWrapper._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

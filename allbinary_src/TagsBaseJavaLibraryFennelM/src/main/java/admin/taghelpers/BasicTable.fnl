@@ -75,8 +75,9 @@
 (set BasicTable.className "BasicTable")
 (set BasicTable.javaClassName "admin.taghelpers.BasicTable")
 (set BasicTable.java_implements " BasicTableInterface ")
-(set BasicTable.java_interfaces (fn []
-      [BasicTableInterface]))
+(do
+  (set BasicTable.java_interfaces (fn []
+      [BasicTableInterface])))
 (fn BasicTable._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance)))
 (fn BasicTable._jinit [self]

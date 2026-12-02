@@ -215,12 +215,14 @@
   (PointsLayer._jinit self ...)
   self)
 (fn PointsLayer.paint [self graphics] nil)
-(java_overload PointsLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PointsLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PointsLayer.visit [self scoreableInterface]
   (scoreableInterface:addPoints self.points)
   (values))
-(java_overload PointsLayer "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ScoreableInterface")))))
+(do
+  (java_overload PointsLayer "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ScoreableInterface"))))))
 PointsLayer
 

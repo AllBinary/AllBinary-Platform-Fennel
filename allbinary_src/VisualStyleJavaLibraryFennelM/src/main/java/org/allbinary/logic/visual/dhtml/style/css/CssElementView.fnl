@@ -184,8 +184,9 @@
 (set CssElementView.className "CssElementView")
 (set CssElementView.javaClassName "org.allbinary.logic.visual.dhtml.style.css.CssElementView")
 (set CssElementView.java_implements " DomNodeInterface ")
-(set CssElementView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set CssElementView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn CssElementView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

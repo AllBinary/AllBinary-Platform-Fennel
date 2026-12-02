@@ -249,8 +249,9 @@
 (set MetasValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.includes.meta.MetasValidation")
 (setmetatable MetasValidation {"__index" Validation})
 (set MetasValidation.java_implements " DomNodeInterface ")
-(set MetasValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set MetasValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn MetasValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.storeFrontInterface nil)
@@ -343,8 +344,9 @@
 (java_overload MetasValidation "toValidationInfoDoc" 0)
 (fn MetasValidation.toValidationInfoNode [self document]
   nil)
-(java_overload MetasValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload MetasValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn MetasValidation.toXmlNode [self document]
   (var node (document:createElement (. (HtmlMetasData.getInstance) "NAME")))
   (var metaArray (self.metaValidationVector:toArrayType (java_new_array nil (self.metaValidationVector:size))))
@@ -353,7 +355,8 @@
     (var metaValidation (. metaArray (+ i 1)))
     (node:appendChild (metaValidation:toXmlNode document)))
   node)
-(java_overload MetasValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload MetasValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 MetasValidation
 

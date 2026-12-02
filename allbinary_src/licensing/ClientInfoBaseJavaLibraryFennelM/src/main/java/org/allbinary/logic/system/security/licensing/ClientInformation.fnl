@@ -66,8 +66,9 @@
 (set ClientInformation.className "ClientInformation")
 (set ClientInformation.javaClassName "org.allbinary.logic.system.security.licensing.ClientInformation")
 (set ClientInformation.java_implements " AbeClientInformationInterface ")
-(set ClientInformation.java_interfaces (fn []
-      [AbeClientInformationInterface]))
+(do
+  (set ClientInformation.java_interfaces (fn []
+      [AbeClientInformationInterface])))
 (fn ClientInformation._init_fields [self]
   (set self.operatingSystemInterface NoOperatingSystem.NO_OPERATING_SYSTEM)
   (set self.tsUtil (TsUtil.getInstance))
@@ -138,22 +139,22 @@
     (do
       false)))
 (fn ClientInformation.isLargerOrDifferentServerList [self list_jf]
-  (var jf_ret_23 false)
-  (var jf_val_23 nil)
+  (var jf_ret_24 false)
+  (var jf_val_24 nil)
   (var size (- (list_jf:size) 1))
   (var currentSize (- (self.licenseServers:size) 1))
   (if (> size currentSize)
     (do
       true)
     (do
-      (for [index size 0 (- 1) &until jf_ret_23]
+      (for [index size 0 (- 1) &until jf_ret_24]
         (var newServerName (. list_jf.objectArray (+ index 1)))
-        (for [index2 currentSize 0 (- 1) &until jf_ret_23]
+        (for [index2 currentSize 0 (- 1) &until jf_ret_24]
           (var nextOldServerName (. self.licenseServers.objectArray (+ index 1)))
           (if (not (rawequal (self.tsUtil:compareTo newServerName nextOldServerName) 0))
             (do
-              (set jf_ret_23 true) (set jf_val_23 true)))))
-      (if jf_ret_23 jf_val_23
+              (set jf_ret_24 true) (set jf_val_24 true)))))
+      (if jf_ret_24 jf_val_24
         (do
         false)))))
 (fn ClientInformation.setHardSale [self hardSale]

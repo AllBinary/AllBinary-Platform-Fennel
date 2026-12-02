@@ -240,7 +240,8 @@
   (var scoreableInterface sourceLayerInterface)
   (pointsLayer:visit scoreableInterface)
   (values))
-(java_overload PointsLayerCircularStaticPool "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload PointsLayerCircularStaticPool "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 PointsLayerCircularStaticPool
 

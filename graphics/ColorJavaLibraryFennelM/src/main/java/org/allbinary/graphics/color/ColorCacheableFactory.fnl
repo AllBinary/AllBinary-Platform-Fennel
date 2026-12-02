@@ -55,8 +55,9 @@
 (set ColorCacheableFactory.className "ColorCacheableFactory")
 (set ColorCacheableFactory.javaClassName "org.allbinary.graphics.color.ColorCacheableFactory")
 (set ColorCacheableFactory.java_implements " CacheableInterfaceFactoryInterface ")
-(set ColorCacheableFactory.java_interfaces (fn []
-      [CacheableInterfaceFactoryInterface]))
+(do
+  (set ColorCacheableFactory.java_interfaces (fn []
+      [CacheableInterfaceFactoryInterface])))
 (fn ColorCacheableFactory._jinit [self]
   self)
 (fn ColorCacheableFactory.new [...]

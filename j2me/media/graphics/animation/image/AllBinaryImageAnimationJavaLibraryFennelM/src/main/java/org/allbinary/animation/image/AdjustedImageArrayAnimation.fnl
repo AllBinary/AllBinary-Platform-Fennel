@@ -246,24 +246,28 @@
   (self:setDx dx)
   (self:setDy dy)
   (values))
-(java_overload AdjustedImageArrayAnimation "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AdjustedImageArrayAnimation "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AdjustedImageArrayAnimation.paintXY [self graphics x y]
   ((java_super ImageArrayAnimation "paintXY" 3) self graphics (+ x self.dx) (+ y self.dy))
   (values))
-(java_overload AdjustedImageArrayAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AdjustedImageArrayAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AdjustedImageArrayAnimation.setDx [self dx]
   (set self.dx dx))
-(java_overload AdjustedImageArrayAnimation "setDx" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AdjustedImageArrayAnimation "setDx" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AdjustedImageArrayAnimation.getDx [self]
   self.dx)
 (java_overload AdjustedImageArrayAnimation "getDx" 0)
 (fn AdjustedImageArrayAnimation.setDy [self dy]
   (set self.dy dy))
-(java_overload AdjustedImageArrayAnimation "setDy" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AdjustedImageArrayAnimation "setDy" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AdjustedImageArrayAnimation.getDy [self]
   self.dy)
 (java_overload AdjustedImageArrayAnimation "getDy" 0)

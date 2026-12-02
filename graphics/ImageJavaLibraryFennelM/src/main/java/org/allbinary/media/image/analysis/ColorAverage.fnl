@@ -85,8 +85,9 @@
   (stringBuffer:appendfloat (self:getAvgGreen))
   (stringBuffer:append (. (CommonSeps.getInstance) "NEW_LINE"))
   (tostring stringBuffer))
-(set ColorAverage.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ColorAverage.__tostring (fn [self]
+      (self:toString))))
 (fn ColorAverage.getAvgRed [self]
   self.avgRed)
 (fn ColorAverage.setAvgRed [self avgRed]

@@ -287,8 +287,9 @@
   (self.scrollMapEvent:setDxDy (- dx) (- dy))
   (: (ScrollMapEventHandler.getInstance) "fireEvent" self.scrollMapEvent)
   (values))
-(java_overload ScrollMapPlayerGameInput "move" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload ScrollMapPlayerGameInput "move" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn ScrollMapPlayerGameInput.init [self]
   (set self.maxBottom (self:getSpecialHeight))
   (set self.maxRight (self:getSpecialWidth)))
@@ -321,8 +322,9 @@
       (self:move 0 diffY))
     (do
       (error ((. (require "java.lang.Exception") "new") "No Such Anchor Supported") 0))))
-(java_overload ScrollMapPlayerGameInput "scrollY" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScrollMapPlayerGameInput "scrollY" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScrollMapPlayerGameInput.up [self]
   (var y (- (: (self.geographicMapInterface:getAllBinaryTiledLayer) "getYP") 10))
   (if (self:keepOnMapMinY y)
@@ -358,8 +360,9 @@
 (fn ScrollMapPlayerGameInput.processInputKey [self key]
   (: (. self.inputProcessorArray (+ key 1)) "processEvent" (AllBinaryGameLayerManager.getNullInstance) GameKeyEvent.NONE)
   (values))
-(java_overload ScrollMapPlayerGameInput "processInputKey" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScrollMapPlayerGameInput "processInputKey" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScrollMapPlayerGameInput.processInput [self layerManager]
   (var (try_ok try_error try_value) (pcall (fn []
       (var size (self.inputList:size))
@@ -380,8 +383,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.gameInputStrings.PROCESS_INPUT e))))
-(java_overload ScrollMapPlayerGameInput "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload ScrollMapPlayerGameInput "processInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn ScrollMapPlayerGameInput.getSpecialHeight [self]
   (var terrainTiledLayer (self.geographicMapInterface:getAllBinaryTiledLayer))
   (var displayInfo (DisplayInfoSingleton.getInstance))
@@ -407,8 +411,9 @@
       false)
     (do
       true)))
-(java_overload ScrollMapPlayerGameInput "keepOnMapMaxY" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScrollMapPlayerGameInput "keepOnMapMaxY" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScrollMapPlayerGameInput.keepOnMapMinY [self newY]
   (var y (: (self.geographicMapInterface:getAllBinaryTiledLayer) "getYP"))
   (if (< y (- self.border))
@@ -416,8 +421,9 @@
       false)
     (do
       true)))
-(java_overload ScrollMapPlayerGameInput "keepOnMapMinY" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScrollMapPlayerGameInput "keepOnMapMinY" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScrollMapPlayerGameInput.keepOnMapMaxX [self newX]
   (var x (: (self.geographicMapInterface:getAllBinaryTiledLayer) "getXP"))
   (if (< x (- (- self.maxRight) self.border))
@@ -425,8 +431,9 @@
       false)
     (do
       true)))
-(java_overload ScrollMapPlayerGameInput "keepOnMapMaxX" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScrollMapPlayerGameInput "keepOnMapMaxX" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ScrollMapPlayerGameInput.keepOnMapMinX [self newX]
   (var x (: (self.geographicMapInterface:getAllBinaryTiledLayer) "getXP"))
   (if (> x self.border)
@@ -434,7 +441,8 @@
       false)
     (do
       true)))
-(java_overload ScrollMapPlayerGameInput "keepOnMapMinX" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ScrollMapPlayerGameInput "keepOnMapMinX" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 ScrollMapPlayerGameInput
 

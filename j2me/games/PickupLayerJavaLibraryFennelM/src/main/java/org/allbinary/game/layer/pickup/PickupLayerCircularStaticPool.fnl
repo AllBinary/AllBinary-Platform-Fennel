@@ -212,8 +212,9 @@
   (pickupLayer:initXYZ x y z)
   (pickupLayer:init pickedUpLayerInterfaceFactoryInterface (pickedUpLayerInterfaceFactoryInterface:getAnimationInterface))
   pickupLayer)
-(java_overload PickupLayerCircularStaticPool "getInstanceXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PickedUpLayerInterfaceFactoryInterface"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload PickupLayerCircularStaticPool "getInstanceXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PickedUpLayerInterfaceFactoryInterface"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (set PickupLayerCircularStaticPool.SINGLETON (PickupLayerCircularStaticPool.new))
 PickupLayerCircularStaticPool
 

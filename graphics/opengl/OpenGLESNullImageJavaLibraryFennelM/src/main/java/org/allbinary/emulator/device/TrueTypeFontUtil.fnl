@@ -238,30 +238,35 @@
 (fn TrueTypeFontUtil.getAsTextureSize [self textureSize]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload TrueTypeFontUtil "getAsTextureSize" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TrueTypeFontUtil "getAsTextureSize" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TrueTypeFontUtil.getCellSize [self cellSize]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload TrueTypeFontUtil "getCellSize" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TrueTypeFontUtil "getCellSize" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TrueTypeFontUtil.getFontBitmap [self filename fontSize cellSize basicColor]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload TrueTypeFontUtil "getFontBitmap" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "BasicColor")))))
+(do
+  (java_overload TrueTypeFontUtil "getFontBitmap" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "BasicColor"))))))
 (fn TrueTypeFontUtil.saveFontAtlasAsFile [self] nil)
 (java_overload TrueTypeFontUtil "saveFontAtlasAsFile" 0)
 (fn TrueTypeFontUtil.getFontBitmapGL [self gl filename cellSize basicColor]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload TrueTypeFontUtil "getFontBitmapGL" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "BasicColor")))))
+(do
+  (java_overload TrueTypeFontUtil "getFontBitmapGL" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "BasicColor"))))))
 (fn TrueTypeFontUtil.getFontWidths [self filename fontSize]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload TrueTypeFontUtil "getFontWidths" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number"))))
+(do
+  (java_overload TrueTypeFontUtil "getFontWidths" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")))))
 (set TrueTypeFontUtil.instance_f (TrueTypeFontUtil.new))
 TrueTypeFontUtil
 

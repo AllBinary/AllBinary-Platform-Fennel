@@ -152,8 +152,9 @@
 (set PaymentGatewayInterfaceFactory.className "PaymentGatewayInterfaceFactory")
 (set PaymentGatewayInterfaceFactory.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayInterfaceFactory")
 (set PaymentGatewayInterfaceFactory.java_implements " PaymentGatewayInterfaceFactoryInterface ")
-(set PaymentGatewayInterfaceFactory.java_interfaces (fn []
-      [PaymentGatewayInterfaceFactoryInterface]))
+(do
+  (set PaymentGatewayInterfaceFactory.java_interfaces (fn []
+      [PaymentGatewayInterfaceFactoryInterface])))
 (fn PaymentGatewayInterfaceFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn PaymentGatewayInterfaceFactory._jinit [self]

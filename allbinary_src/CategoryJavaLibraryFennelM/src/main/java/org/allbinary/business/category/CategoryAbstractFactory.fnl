@@ -175,8 +175,9 @@
 (set CategoryAbstractFactory.className "CategoryAbstractFactory")
 (set CategoryAbstractFactory.javaClassName "org.allbinary.business.category.CategoryAbstractFactory")
 (set CategoryAbstractFactory.java_implements " CategoryFactoryInterface ")
-(set CategoryAbstractFactory.java_interfaces (fn []
-      [CategoryFactoryInterface]))
+(do
+  (set CategoryAbstractFactory.java_interfaces (fn []
+      [CategoryFactoryInterface])))
 (fn CategoryAbstractFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance)))

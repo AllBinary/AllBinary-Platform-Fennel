@@ -247,8 +247,9 @@
 (set BasicProfileActionScriptProcessor.javaClassName "org.allbinary.input.automation.actions.script.condition.processors.BasicProfileActionScriptProcessor")
 (setmetatable BasicProfileActionScriptProcessor {"__index" ProfileActionScriptItem})
 (set BasicProfileActionScriptProcessor.java_implements " ProfileActionScriptProcessorInterface ")
-(set BasicProfileActionScriptProcessor.java_interfaces (fn []
-      [ProfileActionScriptProcessorInterface]))
+(do
+  (set BasicProfileActionScriptProcessor.java_interfaces (fn []
+      [ProfileActionScriptProcessorInterface])))
 (fn BasicProfileActionScriptProcessor._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -278,12 +279,14 @@
           (var profileActionScriptConditionInterface (self:getParent))
           (profileActionScriptConditionInterface:removeProcessor self)
           (: (: (JTreeInterfaceFactory.getInstance) "getJTreeInterface") "updateJTree"))))))
-(java_overload BasicProfileActionScriptProcessor "actionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload BasicProfileActionScriptProcessor "actionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn BasicProfileActionScriptProcessor.toXmlNode [self document]
   (var node (document:createElement GenericProfileActionScriptProcessorData.NAME))
   node)
-(java_overload BasicProfileActionScriptProcessor "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BasicProfileActionScriptProcessor "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 BasicProfileActionScriptProcessor
 

@@ -59,8 +59,9 @@
 (set UserEntityInterface.className "UserEntityInterface")
 (set UserEntityInterface.javaClassName "org.allbinary.data.tables.user.UserEntityInterface")
 (setmetatable UserEntityInterface {"__index" BasicDataTableInterface})
-(set UserEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set UserEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn UserEntityInterface.getAdministrators [self]
   (error "abstract method getAdministrators")
   (values))

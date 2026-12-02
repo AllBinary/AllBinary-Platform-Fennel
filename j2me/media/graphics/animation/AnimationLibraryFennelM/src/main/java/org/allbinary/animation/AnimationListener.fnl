@@ -53,8 +53,9 @@
 (set AnimationListener.className "AnimationListener")
 (set AnimationListener.javaClassName "org.allbinary.animation.AnimationListener")
 (setmetatable AnimationListener {"__index" EventListenerInterface})
-(set AnimationListener.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set AnimationListener.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn AnimationListener.onEnd [self]
   (error "abstract method onEnd")
   (values))

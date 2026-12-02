@@ -153,8 +153,9 @@
 (set AdminConfiguration.className "AdminConfiguration")
 (set AdminConfiguration.javaClassName "org.allbinary.business.user.modules.admin.configuration.AdminConfiguration")
 (set AdminConfiguration.java_implements " AdminConfigurationInterface ")
-(set AdminConfiguration.java_interfaces (fn []
-      [AdminConfigurationInterface]))
+(do
+  (set AdminConfiguration.java_interfaces (fn []
+      [AdminConfigurationInterface])))
 (fn AdminConfiguration._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

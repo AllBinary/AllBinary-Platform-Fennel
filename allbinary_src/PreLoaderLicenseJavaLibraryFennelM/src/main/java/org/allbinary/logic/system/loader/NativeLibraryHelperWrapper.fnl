@@ -106,8 +106,9 @@
   (values))
 (fn NativeLibraryHelperWrapper.toString [self]
   (.. ((. (require "allbinary_java") "to_string") "Library: ") ((. (require "allbinary_java") "to_string") (self:getLibraryName))))
-(set NativeLibraryHelperWrapper.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set NativeLibraryHelperWrapper.__tostring (fn [self]
+      (self:toString))))
 (fn NativeLibraryHelperWrapper.getLibraryName [self]
   self.libraryName)
 (fn NativeLibraryHelperWrapper.setLibraryName [self libraryName]

@@ -63,8 +63,9 @@
 (set UniqueIdGenerator.className "UniqueIdGenerator")
 (set UniqueIdGenerator.javaClassName "org.allbinary.data.generator.UniqueIdGenerator")
 (set UniqueIdGenerator.java_implements " IdGeneratorInterface ")
-(set UniqueIdGenerator.java_interfaces (fn []
-      [IdGeneratorInterface]))
+(do
+  (set UniqueIdGenerator.java_interfaces (fn []
+      [IdGeneratorInterface])))
 (fn UniqueIdGenerator._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.idGeneratorEntity nil)

@@ -169,8 +169,9 @@
 (set ComparisonImageInputOutput.className "ComparisonImageInputOutput")
 (set ComparisonImageInputOutput.javaClassName "org.allbinary.media.image.comparison.ComparisonImageInputOutput")
 (set ComparisonImageInputOutput.java_implements " ImageIOInterface ")
-(set ComparisonImageInputOutput.java_interfaces (fn []
-      [ImageIOInterface]))
+(do
+  (set ComparisonImageInputOutput.java_interfaces (fn []
+      [ImageIOInterface])))
 (fn ComparisonImageInputOutput._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn ComparisonImageInputOutput._jinit [self]

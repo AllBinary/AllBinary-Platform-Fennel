@@ -258,8 +258,9 @@
 (set WorkAreaJPanel.javaClassName "org.allbinary.graphics.j2me.workarea.WorkAreaJPanel")
 (setmetatable WorkAreaJPanel {"__index" JPanel})
 (set WorkAreaJPanel.java_implements " WorkAreaJPanelInterface MyCanvasEventListener EventListener Runnable ")
-(set WorkAreaJPanel.java_interfaces (fn []
-      [WorkAreaJPanelInterface MyCanvasEventListener EventListener Runnable]))
+(do
+  (set WorkAreaJPanel.java_interfaces (fn []
+      [WorkAreaJPanelInterface MyCanvasEventListener EventListener Runnable])))
 (fn WorkAreaJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.canvasJPanelList nil)
@@ -388,8 +389,9 @@
   (self.innerJPanel:add self.propertiesJPanel)
   (MyCanvasEventService.addListener self)
   (values))
-(java_overload WorkAreaJPanel "initMyComponents" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Dimension")))))
+(do
+  (java_overload WorkAreaJPanel "initMyComponents" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Dimension"))))))
 (fn WorkAreaJPanel.getCanvasHashMap [self]
   (var canvasJPanelHashMap (: (StdUtil.getInstance) "createHashMap"))
   (var size (self.canvasJPanelList:size))
@@ -412,8 +414,9 @@
 (java_overload WorkAreaJPanel "getName" 0)
 (fn WorkAreaJPanel.setName [self value]
   (set self.name_f value))
-(java_overload WorkAreaJPanel "setName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload WorkAreaJPanel "setName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn WorkAreaJPanel.disableCanvas [self]
   (self.canvasHolderJPanel:removeAll)
   (values))
@@ -439,8 +442,9 @@
   (for [index 0 (- size 1)]
     (var canvasJPanel (self.canvasJPanelList:get index))
     (: (canvasJPanel:getGrid) "setZoom" (+ (: (canvasJPanel:getGrid) "getZoom") factor))))
-(java_overload WorkAreaJPanel "changeZoom" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload WorkAreaJPanel "changeZoom" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn WorkAreaJPanel.getCurrentFrame [self]
   (self.canvasJPanelList:get self.selectedFrame))
 (java_overload WorkAreaJPanel "getCurrentFrame" 0)
@@ -449,8 +453,9 @@
     (do
       (self.canvasJPanelList:add newCanvasJPanel)
       (self:select (- (self.canvasJPanelList:size) 1)))))
-(java_overload WorkAreaJPanel "initDuplicate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CanvasJPanel")))))
+(do
+  (java_overload WorkAreaJPanel "initDuplicate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CanvasJPanel"))))))
 (fn WorkAreaJPanel.duplicate_j1_1 [self treeNode]
   (var canvasJPanelHashMap (self:getCanvasHashMap))
   (if (canvasJPanelHashMap:containsKey treeNode)
@@ -465,8 +470,9 @@
     (var newCanvasJPanel (canvasJPanel:duplicate))
     (newCanvasJPanel:setAngle (* incrementAngle index))
     (self:initDuplicate newCanvasJPanel)))
-(java_overload WorkAreaJPanel "autoRotate" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload WorkAreaJPanel "autoRotate" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn WorkAreaJPanel.explodeAll [self]
   (var canvasJPanel (self:getCurrentFrame))
   (canvasJPanel:explodeAll)
@@ -549,29 +555,35 @@
 (fn WorkAreaJPanel.innerJPanelKeyReleased [self evt]
   (: (StatusFactory.getInstance) "setStatus" "Key Pressed1")
   (values))
-(java_overload WorkAreaJPanel "innerJPanelKeyReleased" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload WorkAreaJPanel "innerJPanelKeyReleased" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn WorkAreaJPanel.innerJPanelKeyPressed [self evt]
   (: (StatusFactory.getInstance) "setStatus" "Key Pressed2")
   (values))
-(java_overload WorkAreaJPanel "innerJPanelKeyPressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload WorkAreaJPanel "innerJPanelKeyPressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn WorkAreaJPanel.innerJPanelKeyTyped [self evt]
   (: (StatusFactory.getInstance) "setStatus" "Key Pressed3")
   (values))
-(java_overload WorkAreaJPanel "innerJPanelKeyTyped" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload WorkAreaJPanel "innerJPanelKeyTyped" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn WorkAreaJPanel.keyPressed [self keyEvent]
   (: (self:getCurrentFrame) "keyPressed" keyEvent)
   (values))
-(java_overload WorkAreaJPanel "keyPressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload WorkAreaJPanel "keyPressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn WorkAreaJPanel.keyReleased [self keyEvent] nil)
-(java_overload WorkAreaJPanel "keyReleased" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload WorkAreaJPanel "keyReleased" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn WorkAreaJPanel.keyTyped [self keyEvent] nil)
-(java_overload WorkAreaJPanel "keyTyped" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent")))))
+(do
+  (java_overload WorkAreaJPanel "keyTyped" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "KeyEvent"))))))
 (fn WorkAreaJPanel.delete [self evt]
   (var canvasJPanelHashMap (self:getCanvasHashMap))
   (if (canvasJPanelHashMap:containsKey (evt:getTreeNode))
@@ -580,8 +592,9 @@
       (var frameInt (canvasJPanelHashMap:get (evt:getTreeNode)))
       (self.canvasJPanelList:remove ((. (require "allbinary_java") "number_value") frameInt "intValue"))
       (self:select ((. (require "allbinary_java") "number_value") frameInt "intValue")))))
-(java_overload WorkAreaJPanel "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvasEvent")))))
+(do
+  (java_overload WorkAreaJPanel "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvasEvent"))))))
 (fn WorkAreaJPanel.duplicate_j1_2 [self evt]
   (self:duplicate (evt:getTreeNode))
   (values))
@@ -650,13 +663,15 @@
       (self:select ((. (require "allbinary_java") "number_value") frameInt "intValue"))))
   (: (StatusFactory.getInstance) "setStatus" "Canvas Rotated")
   (values))
-(java_overload WorkAreaJPanel "rotate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvasEvent")))))
+(do
+  (java_overload WorkAreaJPanel "rotate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvasEvent"))))))
 (fn WorkAreaJPanel.explode [self evt]
   (self:explodeAll)
   (values))
-(java_overload WorkAreaJPanel "explode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvasEvent")))))
+(do
+  (java_overload WorkAreaJPanel "explode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MyCanvasEvent"))))))
 (fn WorkAreaJPanel.autoExplode_j1 [self evt]
   (self:autoExplode 10 0)
   (values))
@@ -709,12 +724,12 @@
         (if (self:isPlaying)
           (do
             (var size (self.canvasJPanelList:size))
-            (var jf_brk_105 false)
-            (for [index 0 (- size 1) &until jf_brk_105]
+            (var jf_brk_120 false)
+            (for [index 0 (- size 1) &until jf_brk_120]
               (if (not (pick-values 1 (self:isPlaying)))
                 (do
-                  (set jf_brk_105 true)))
-              (when (not jf_brk_105)
+                  (set jf_brk_120 true)))
+              (when (not jf_brk_120)
                 (self:select index)
                 ((. (require "java.lang.Thread") "sleep") 100))))
           (do

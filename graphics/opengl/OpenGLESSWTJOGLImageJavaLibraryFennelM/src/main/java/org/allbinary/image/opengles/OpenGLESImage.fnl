@@ -276,8 +276,9 @@
 (set OpenGLESImage.javaClassName "org.allbinary.image.opengles.OpenGLESImage")
 (setmetatable OpenGLESImage {"__index" Image})
 (set OpenGLESImage.java_implements " OpenGLSurfaceChangedInterface ")
-(set OpenGLESImage.java_interfaces (fn []
-      [OpenGLSurfaceChangedInterface]))
+(do
+  (set OpenGLESImage.java_interfaces (fn []
+      [OpenGLSurfaceChangedInterface])))
 (fn OpenGLESImage._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -311,8 +312,9 @@
 (tset OpenGLESImage "set" (fn [self gl]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values)))
-(java_overload OpenGLESImage "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload OpenGLESImage "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 (fn OpenGLESImage.initTexture [self gl]
   (if (not (pick-values 1 (OpenGLESImage.texture2dList:contains self)))
     (do
@@ -332,14 +334,17 @@
       true)
     (do
       false)))
-(java_overload OpenGLESImage "initTexture" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload OpenGLESImage "initTexture" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 (fn OpenGLESImage.drawRegion [self gl viewHeight x_src y_src width height x y z] nil)
-(java_overload OpenGLESImage "drawRegion" 9 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8 java_a9]
-      (and (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number")) (= (type java_a8) "number")) (= (type java_a9) "number"))))
+(do
+  (java_overload OpenGLESImage "drawRegion" 9 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8 java_a9]
+      (and (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number")) (= (type java_a8) "number")) (= (type java_a9) "number")))))
 (fn OpenGLESImage.draw [self gl x y z] nil)
-(java_overload OpenGLESImage "draw" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload OpenGLESImage "draw" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn OpenGLESImage.getType [self]
   OpenGLESImage.TYPE)
 (java_overload OpenGLESImage "getType" 0)
@@ -347,8 +352,9 @@
   (var graphicsStrings (GraphicsStrings.getInstance))
   (tostring (: (: (: (: (StringMaker.new) "append" (self:getName)) "append" (tostring Image)) "append" graphicsStrings.OPACITY) "appendfloat" (+ self.openGLESImageProperties.alphaf 0.0))))
 (java_overload OpenGLESImage "toString" 0)
-(set OpenGLESImage.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set OpenGLESImage.__tostring (fn [self]
+      (self:toString))))
 (set OpenGLESImage.NULL_OPENGL_IMAGE (OpenGLESImage.new NullImage.NULL_IMAGE PlatformBitmapBaseFactory.NULL_PLATFORM_BITMAP_BASE_FACTORY PlatformTextureBaseFactory.NULL_PLATFORM_TEXTURE_BASE_FACTORY))
 (set OpenGLESImage.texture2dList (BasicArrayListD.new))
 (set OpenGLESImage.TYPE 4)

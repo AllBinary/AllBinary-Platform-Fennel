@@ -55,8 +55,9 @@
 (set ThirdPartyInApplicationPurchase.className "ThirdPartyInApplicationPurchase")
 (set ThirdPartyInApplicationPurchase.javaClassName "org.allbinary.logic.system.security.licensing.ThirdPartyInApplicationPurchase")
 (set ThirdPartyInApplicationPurchase.java_implements " ThirdPartyInApplicationPurchaseInterface ")
-(set ThirdPartyInApplicationPurchase.java_interfaces (fn []
-      [ThirdPartyInApplicationPurchaseInterface]))
+(do
+  (set ThirdPartyInApplicationPurchase.java_interfaces (fn []
+      [ThirdPartyInApplicationPurchaseInterface])))
 (fn ThirdPartyInApplicationPurchase._jinit [self]
   self)
 (fn ThirdPartyInApplicationPurchase.new []

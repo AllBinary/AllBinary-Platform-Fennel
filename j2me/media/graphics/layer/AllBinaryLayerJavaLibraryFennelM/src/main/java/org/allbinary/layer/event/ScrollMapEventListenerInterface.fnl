@@ -54,8 +54,9 @@
 (set ScrollMapEventListenerInterface.className "ScrollMapEventListenerInterface")
 (set ScrollMapEventListenerInterface.javaClassName "org.allbinary.layer.event.ScrollMapEventListenerInterface")
 (setmetatable ScrollMapEventListenerInterface {"__index" EventListenerInterface})
-(set ScrollMapEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set ScrollMapEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn ScrollMapEventListenerInterface.onMoveEvent [self layerManagerEvent]
   (error "abstract method onMoveEvent")
   (values))

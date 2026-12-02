@@ -58,8 +58,9 @@
 (set HorizontalManeuverAIFactory.className "HorizontalManeuverAIFactory")
 (set HorizontalManeuverAIFactory.javaClassName "org.allbinary.game.ag.ai.tactical.HorizontalManeuverAIFactory")
 (set HorizontalManeuverAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set HorizontalManeuverAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set HorizontalManeuverAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn HorizontalManeuverAIFactory._jinit [self]
   self)
 (fn HorizontalManeuverAIFactory.new []

@@ -234,8 +234,9 @@
 (set InsertMetaValidationView.javaClassName "views.business.context.modules.storefront.customizer.includes.meta.InsertMetaValidationView")
 (setmetatable InsertMetaValidationView {"__index" MetaView})
 (set InsertMetaValidationView.java_implements " ValidationComponentInterface ")
-(set InsertMetaValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set InsertMetaValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn InsertMetaValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn InsertMetaValidationView._jinit [self transformInfoInterface]
@@ -297,8 +298,9 @@
 (java_overload InsertMetaValidationView "toValidationInfoDoc" 0)
 (fn InsertMetaValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload InsertMetaValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload InsertMetaValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn InsertMetaValidationView.getTransformInfoInterface [self]
   ((java_super MetaView "getTransformInfoInterface" 0) self))
 (java_overload InsertMetaValidationView "getTransformInfoInterface" 0)

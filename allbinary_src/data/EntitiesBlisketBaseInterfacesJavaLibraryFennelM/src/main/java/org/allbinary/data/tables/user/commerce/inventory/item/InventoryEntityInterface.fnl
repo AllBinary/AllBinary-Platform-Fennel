@@ -59,8 +59,9 @@
 (set InventoryEntityInterface.className "InventoryEntityInterface")
 (set InventoryEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.inventory.item.InventoryEntityInterface")
 (setmetatable InventoryEntityInterface {"__index" BasicDataTableInterface})
-(set InventoryEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set InventoryEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn InventoryEntityInterface.getItem [self id]
   (error "abstract method getItem")
   (values))

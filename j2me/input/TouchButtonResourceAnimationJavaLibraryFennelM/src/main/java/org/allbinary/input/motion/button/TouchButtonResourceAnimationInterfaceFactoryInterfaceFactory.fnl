@@ -260,8 +260,9 @@
 (fn TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory.init [self level]
   (self:initImageCache (ImageCacheFactory.getInstance) level)
   (values))
-(java_overload TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory "init" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory "init" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory.initImageCache [self imageCache level]
   (if (self:isInitialized)
     (do
@@ -372,8 +373,9 @@
           (self:add touchButtonStartResource.HINT nullAnimationFactory)))
       ((java_super BaseResourceAnimationInterfaceFactoryInterfaceFactory "init" 1) self level)
       (values))))
-(java_overload TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory "initImageCache" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "ImageCache"))) (= (type java_a2) "number"))))
+(do
+  (java_overload TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory "initImageCache" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "ImageCache"))) (= (type java_a2) "number")))))
 (fn TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory.isLoadingLevel [self level]
   (var resourceLoadingLevelFactory (ResourceLoadingLevelFactory.getInstance))
   (if (rawequal level (resourceLoadingLevelFactory.LOAD_TOUCH:getLevel))
@@ -381,8 +383,9 @@
       true)
     (do
       ((java_super BaseResourceAnimationInterfaceFactoryInterfaceFactory "isLoadingLevel" 1) self level))))
-(java_overload TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory "isLoadingLevel" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory "isLoadingLevel" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory.isFeature [self]
   (if (not (pick-values 1 (: (Features.getInstance) "isDefault" (. (OpenGLFeatureFactory.getInstance) "OPENGL"))))
     (do

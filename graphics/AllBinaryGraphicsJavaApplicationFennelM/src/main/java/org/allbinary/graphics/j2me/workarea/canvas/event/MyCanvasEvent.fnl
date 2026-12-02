@@ -238,8 +238,9 @@
 (fn MyCanvasEvent.toString [self]
   (tostring EventObject))
 (java_overload MyCanvasEvent "toString" 0)
-(set MyCanvasEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set MyCanvasEvent.__tostring (fn [self]
+      (self:toString))))
 (fn MyCanvasEvent.getCommand [self]
   (var myEventSource (self:getSource))
   (myEventSource:getCommand))

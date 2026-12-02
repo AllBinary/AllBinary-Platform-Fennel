@@ -59,8 +59,9 @@
 (set SpinnerAIFactory.className "SpinnerAIFactory")
 (set SpinnerAIFactory.javaClassName "org.allbinary.game.ag.ai.SpinnerAIFactory")
 (set SpinnerAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set SpinnerAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set SpinnerAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn SpinnerAIFactory._jinit [self]
   self)
 (fn SpinnerAIFactory.new []

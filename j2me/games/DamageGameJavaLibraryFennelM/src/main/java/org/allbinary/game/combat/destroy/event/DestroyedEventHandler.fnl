@@ -247,8 +247,9 @@
   (if (not (pick-values 1 (: (. self "list") "contains" collidableDestroyableDamageableLayer)))
     (do
       (: (. self "list") "add" collidableDestroyableDamageableLayer))))
-(java_overload DestroyedEventHandler "addListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer")))))
+(do
+  (java_overload DestroyedEventHandler "addListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))))))
 (fn DestroyedEventHandler.removeAllListeners [self]
   (: (. self "list") "clear")
   ((java_super BasicEventHandler "removeAllListeners" 0) self)
@@ -258,8 +259,9 @@
   (: (. self "list") "remove" eventListenerInterface)
   ((java_super BasicEventHandler "removeListener" 1) self eventListenerInterface)
   (values))
-(java_overload DestroyedEventHandler "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload DestroyedEventHandler "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn DestroyedEventHandler.fireEvent [self eventObject]
   (do
     (var index (: (. self "list") "size"))
@@ -279,14 +281,16 @@
           (self.logUtil:put self.commonStrings.EXCEPTION self (. (EventStrings.getInstance) "FIRE_EVENT") e)))))
   ((java_super BasicEventHandler "fireEvent" 1) self eventObject)
   (values))
-(java_overload DestroyedEventHandler "fireEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload DestroyedEventHandler "fireEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn DestroyedEventHandler.process [self eventObject eventListenerInterface]
   (var destroyedEventListenerInterface eventListenerInterface)
   (destroyedEventListenerInterface:onDestroyed eventObject)
   (values))
-(java_overload DestroyedEventHandler "process" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface")))))
+(do
+  (java_overload DestroyedEventHandler "process" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface"))))))
 (set DestroyedEventHandler.instance_f (DestroyedEventHandler.new))
 DestroyedEventHandler
 

@@ -242,7 +242,8 @@
             (do
               (set e2 ((. (require "java.lang.RuntimeException") "new") (tostring e2)))))
           (self.logUtil:put self.commonStrings.EXCEPTION self "exit" e))))))
-(java_overload ProgressMidlet "exitProgress" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload ProgressMidlet "exitProgress" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 ProgressMidlet
 

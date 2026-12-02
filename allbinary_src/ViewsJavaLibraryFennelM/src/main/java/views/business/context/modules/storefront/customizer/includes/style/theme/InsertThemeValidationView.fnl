@@ -238,8 +238,9 @@
 (set InsertThemeValidationView.javaClassName "views.business.context.modules.storefront.customizer.includes.style.theme.InsertThemeValidationView")
 (setmetatable InsertThemeValidationView {"__index" ThemeCustomizerView})
 (set InsertThemeValidationView.java_implements " ValidationComponentInterface ")
-(set InsertThemeValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set InsertThemeValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn InsertThemeValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.requestHashMap nil)
@@ -322,8 +323,9 @@
 (java_overload InsertThemeValidationView "toValidationInfoDoc" 0)
 (fn InsertThemeValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload InsertThemeValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload InsertThemeValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn InsertThemeValidationView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (do

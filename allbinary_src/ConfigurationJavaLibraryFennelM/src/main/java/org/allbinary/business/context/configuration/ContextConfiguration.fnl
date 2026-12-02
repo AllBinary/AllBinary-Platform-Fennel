@@ -145,8 +145,9 @@
 (set ContextConfiguration.className "ContextConfiguration")
 (set ContextConfiguration.javaClassName "org.allbinary.business.context.configuration.ContextConfiguration")
 (set ContextConfiguration.java_implements " ContextConfigurationInterface ")
-(set ContextConfiguration.java_interfaces (fn []
-      [ContextConfigurationInterface]))
+(do
+  (set ContextConfiguration.java_interfaces (fn []
+      [ContextConfigurationInterface])))
 (fn ContextConfiguration._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

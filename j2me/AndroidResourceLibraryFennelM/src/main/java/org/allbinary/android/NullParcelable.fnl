@@ -75,8 +75,9 @@
 (set NullParcelable.className "NullParcelable")
 (set NullParcelable.javaClassName "org.allbinary.android.NullParcelable")
 (set NullParcelable.java_implements " Parcelable ")
-(set NullParcelable.java_interfaces (fn []
-      [Parcelable]))
+(do
+  (set NullParcelable.java_interfaces (fn []
+      [Parcelable])))
 (fn NullParcelable._jinit [self]
   self)
 (fn NullParcelable.new []

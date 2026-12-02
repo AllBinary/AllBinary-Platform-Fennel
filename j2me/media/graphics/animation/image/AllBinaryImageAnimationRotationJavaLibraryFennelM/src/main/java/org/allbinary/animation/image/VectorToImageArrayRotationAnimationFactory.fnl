@@ -235,13 +235,15 @@
       (AdjustedImageArrayRotationAnimation.new self.imageArray (AngleInfo.getInstance (self:getAngleIncrement)) (java_int (. (AngleFactory.getInstance) "TOTAL_ANGLE")) self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (AdjustedImageArrayRotationAnimation.createAnimation self.imageArray (AngleInfo.getInstance self.angleIncrement) (java_int (. (AngleFactory.getInstance) "TOTAL_ANGLE")) (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload VectorToImageArrayRotationAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VectorToImageArrayRotationAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VectorToImageArrayRotationAnimationFactory.getAngleIncrement [self]
   self.angleIncrement)
 (java_overload VectorToImageArrayRotationAnimationFactory "getAngleIncrement" 0)
 (fn VectorToImageArrayRotationAnimationFactory.setInitialScale [self scaleProperties] nil)
-(java_overload VectorToImageArrayRotationAnimationFactory "setInitialScale" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ScaleProperties")))))
+(do
+  (java_overload VectorToImageArrayRotationAnimationFactory "setInitialScale" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ScaleProperties"))))))
 VectorToImageArrayRotationAnimationFactory
 

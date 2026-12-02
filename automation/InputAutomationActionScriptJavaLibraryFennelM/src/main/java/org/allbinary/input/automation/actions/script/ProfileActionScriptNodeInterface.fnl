@@ -54,8 +54,9 @@
 (set ProfileActionScriptNodeInterface.className "ProfileActionScriptNodeInterface")
 (set ProfileActionScriptNodeInterface.javaClassName "org.allbinary.input.automation.actions.script.ProfileActionScriptNodeInterface")
 (setmetatable ProfileActionScriptNodeInterface {"__index" DomNodeInterface})
-(set ProfileActionScriptNodeInterface.java_interfaces (fn []
-      [DomNodeInterface MutableTreeNode]))
+(do
+  (set ProfileActionScriptNodeInterface.java_interfaces (fn []
+      [DomNodeInterface MutableTreeNode])))
 (fn ProfileActionScriptNodeInterface.addCondition [self profileActionConditionInterface]
   (error "abstract method addCondition")
   (values))

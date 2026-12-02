@@ -239,8 +239,9 @@
 (set RTSLayerCostAnimation.javaClassName "org.allbinary.game.layer.item.RTSLayerCostAnimation")
 (setmetatable RTSLayerCostAnimation {"__index" Animation})
 (set RTSLayerCostAnimation.java_implements " TechEventListenerInterface UpdateMyFontInterface ")
-(set RTSLayerCostAnimation.java_interfaces (fn []
-      [TechEventListenerInterface UpdateMyFontInterface]))
+(do
+  (set RTSLayerCostAnimation.java_interfaces (fn []
+      [TechEventListenerInterface UpdateMyFontInterface])))
 (fn RTSLayerCostAnimation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.primitiveLongUtil (PrimitiveLongUtil.createPowerOfTen 10000))
@@ -276,13 +277,15 @@
   (set self.fontHeight (font:getHeight))
   (set self.adjustedCostX (font:stringWidth self.DOLLAR))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload RTSLayerCostAnimation "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload RTSLayerCostAnimation "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn RTSLayerCostAnimation.onEvent [self event]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload RTSLayerCostAnimation "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload RTSLayerCostAnimation "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn RTSLayerCostAnimation.onTechEvent [self event]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:update)
@@ -295,8 +298,9 @@
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (var commonStrings (CommonStrings.getInstance))
       (self.logUtil:put commonStrings.EXCEPTION self "onTechEvent" e))))
-(java_overload RTSLayerCostAnimation "onTechEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload RTSLayerCostAnimation "onTechEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn RTSLayerCostAnimation.update [self]
   (set self.len 0)
   (set self.costString (self.primitiveLongUtil:getCharArray (self.layerInterfaceFactoryInterface:getCost)))
@@ -310,7 +314,8 @@
   (graphics:drawString self.DOLLAR xa (+ y adjustedCostY) 0)
   (graphics:drawChars self.costString 0 self.len (+ x self.adjustedCostX) (+ y adjustedCostY) 0)
   (values))
-(java_overload RTSLayerCostAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload RTSLayerCostAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 RTSLayerCostAnimation
 

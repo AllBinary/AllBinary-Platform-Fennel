@@ -54,8 +54,9 @@
 (set CapturedImageWorkerResultsListener.className "CapturedImageWorkerResultsListener")
 (set CapturedImageWorkerResultsListener.javaClassName "org.allbinary.input.media.image.capture.CapturedImageWorkerResultsListener")
 (setmetatable CapturedImageWorkerResultsListener {"__index" BasicEventListenerInterface})
-(set CapturedImageWorkerResultsListener.java_interfaces (fn []
-      [BasicEventListenerInterface]))
+(do
+  (set CapturedImageWorkerResultsListener.java_interfaces (fn []
+      [BasicEventListenerInterface])))
 (fn CapturedImageWorkerResultsListener.onCaptureEvent [self capturedimageworkerresultsevent]
   (error "abstract method onCaptureEvent")
   (values))

@@ -340,8 +340,9 @@
   (set self.updateMyFontProperties updateMyFontProperties)
   ((java_super HelpPaintable "updateMeasurement" 1) self graphics)
   (values))
-(java_overload InputMappingHelpPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload InputMappingHelpPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn InputMappingHelpPaintable.update [self selectedGameKey selectedInput]
   (var stringMaker (StringMaker.new))
   (self.logUtil:putF (tostring (: (: (: (: (stringMaker:append (. (CommonLabels.getInstance) "START_LABEL")) "append" "selected GameKey: ") "append" (self.stringUtil:toString selectedGameKey)) "append" " Input: ") "append" (self.stringUtil:toString selectedInput))) self self.commonStrings.UPDATE)
@@ -382,8 +383,9 @@
   (set self.inputBasicColorArray inputBasicColorArray)
   ((java_super HelpPaintable "setInputInfoP" 1) self keyInfo)
   (set self.myFontProcessor self.updateMyFontProcessor))
-(java_overload InputMappingHelpPaintable "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))) (or (= java_a2 nil) (java_is java_a2 "Input")))))
+(do
+  (java_overload InputMappingHelpPaintable "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameKey"))) (or (= java_a2 nil) (java_is java_a2 "Input"))))))
 (fn InputMappingHelpPaintable.get [self keyList]
   (var stringBuffer (StringMaker.new))
   (var key nil)
@@ -403,8 +405,9 @@
               (do
                 (stringBuffer:append InputMappingHelpPaintable.SEP))))))))
   (tostring stringBuffer))
-(java_overload InputMappingHelpPaintable "get" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload InputMappingHelpPaintable "get" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn InputMappingHelpPaintable.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (var halfWidth (self.displayInfo:getLastHalfWidth))
@@ -439,8 +442,9 @@
       (graphics:setColor ((. (require "allbinary_java") "number_value") self.basicColor "intValue"))
       (graphics:drawString sep (+ (- halfWidth beginWidth) deltaX) y self.anchor)
       (set deltaX (+ deltaX (. (. self.updateMyFontProperties.sepWidthArray (+ index 1)) (+ index2 1)))))))
-(java_overload InputMappingHelpPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload InputMappingHelpPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (set InputMappingHelpPaintable.AND " and ")
 (set InputMappingHelpPaintable.SEP ", ")
 (set InputMappingHelpPaintable.MORE_THAN_TWO_IN_LIST_AND ", and ")

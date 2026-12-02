@@ -55,8 +55,9 @@
 (set UserFactoryInterface.className "UserFactoryInterface")
 (set UserFactoryInterface.javaClassName "org.allbinary.business.user.UserFactoryInterface")
 (setmetatable UserFactoryInterface {"__index" Serializable})
-(set UserFactoryInterface.java_interfaces (fn []
-      [Serializable]))
+(do
+  (set UserFactoryInterface.java_interfaces (fn []
+      [Serializable])))
 (fn UserFactoryInterface.getInstance [self hashMap]
   (error "abstract method getInstance")
   (values))

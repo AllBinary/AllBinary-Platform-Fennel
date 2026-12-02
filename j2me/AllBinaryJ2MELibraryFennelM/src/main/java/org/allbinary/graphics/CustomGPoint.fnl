@@ -219,22 +219,25 @@
   self)
 (fn CustomGPoint.setX [self x]
   (set self.cx x))
-(java_overload CustomGPoint "setX" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CustomGPoint "setX" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CustomGPoint.getX [self]
   self.cx)
 (java_overload CustomGPoint "getX" 0)
 (fn CustomGPoint.setY [self y]
   (set self.cy y))
-(java_overload CustomGPoint "setY" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CustomGPoint "setY" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CustomGPoint.getY [self]
   self.cy)
 (java_overload CustomGPoint "getY" 0)
 (fn CustomGPoint.setZ [self z]
   (set self.cz z))
-(java_overload CustomGPoint "setZ" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CustomGPoint "setZ" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CustomGPoint.getZ [self]
   self.cz)
 (java_overload CustomGPoint "getZ" 0)

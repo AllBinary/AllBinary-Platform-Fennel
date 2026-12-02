@@ -54,8 +54,9 @@
 (set NullTickable.className "NullTickable")
 (set NullTickable.javaClassName "org.allbinary.game.tick.NullTickable")
 (set NullTickable.java_implements " TickableInterface ")
-(set NullTickable.java_interfaces (fn []
-      [TickableInterface]))
+(do
+  (set NullTickable.java_interfaces (fn []
+      [TickableInterface])))
 (fn NullTickable._init_fields [self]
   (set self.NAME "NulLTickable"))
 (fn NullTickable._jinit [self]

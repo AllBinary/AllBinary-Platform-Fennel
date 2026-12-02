@@ -342,8 +342,9 @@
     (do
       (self:reset)
       (set self.done false))))
-(java_overload MultipassWaypointPathRunnable "setRunning" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload MultipassWaypointPathRunnable "setRunning" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn MultipassWaypointPathRunnable.run [self]
   (var logUtil (LogUtil.getInstance))
   (var (try_ok try_error try_value) (pcall (fn []

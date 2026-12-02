@@ -216,8 +216,9 @@
   (var size (or self.artificialIntelligenceInterfaceArray.n (length self.artificialIntelligenceInterfaceArray)))
   (for [index 0 (- size 1)]
     (: (. self.artificialIntelligenceInterfaceArray (+ index 1)) "processAI" allBinaryLayerManager)))
-(java_overload ArrayAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload ArrayAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn ArrayAI.getArtificialIntelligenceInterface [self]
   self.artificialIntelligenceInterfaceArray)
 (java_overload ArrayAI "getArtificialIntelligenceInterface" 0)

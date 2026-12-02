@@ -231,8 +231,9 @@
 (set StoreThemeCategoryView.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategoryView")
 (setmetatable StoreThemeCategoryView {"__index" CategoryView})
 (set StoreThemeCategoryView.java_implements " DomNodeInterface ")
-(set StoreThemeCategoryView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StoreThemeCategoryView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StoreThemeCategoryView._jinit [self categoryInterface]
   (java_super_init CategoryView self categoryInterface)
   self)
@@ -250,7 +251,8 @@
     (var themeValidation (. themeValidationArray (+ index 1)))
     (node:appendChild (themeValidation:toXmlNode document)))
   node)
-(java_overload StoreThemeCategoryView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload StoreThemeCategoryView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 StoreThemeCategoryView
 

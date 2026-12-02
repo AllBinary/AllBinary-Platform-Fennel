@@ -93,8 +93,9 @@
   (stringBuffer:append (. (CommonSeps.getInstance) "SPACE"))
   (stringBuffer:append (: (StringUtil.getInstance) "toString" (self:getAngleIncrementInfo)))
   (tostring stringBuffer))
-(set AngleInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AngleInfo.__tostring (fn [self]
+      (self:toString))))
 (set AngleInfo.ANGLE "Angle: ")
 AngleInfo
 

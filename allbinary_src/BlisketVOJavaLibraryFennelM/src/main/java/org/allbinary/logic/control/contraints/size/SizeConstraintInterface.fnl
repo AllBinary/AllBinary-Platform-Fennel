@@ -53,7 +53,8 @@
 (set SizeConstraintInterface.className "SizeConstraintInterface")
 (set SizeConstraintInterface.javaClassName "org.allbinary.logic.control.contraints.size.SizeConstraintInterface")
 (setmetatable SizeConstraintInterface {"__index" MinMaxIntConstraintInterface})
-(set SizeConstraintInterface.java_interfaces (fn []
-      [MinMaxIntConstraintInterface]))
+(do
+  (set SizeConstraintInterface.java_interfaces (fn []
+      [MinMaxIntConstraintInterface])))
 SizeConstraintInterface
 

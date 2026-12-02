@@ -93,8 +93,9 @@
   self.z)
 (fn GPoint.toString [self]
   (GPoint.toStringStatic (self:getX) (self:getY) (self:getZ)))
-(set GPoint.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GPoint.__tostring (fn [self]
+      (self:toString))))
 (fn GPoint.toStringStatic [x y z]
   (var stringBuffer (StringMaker.new))
   (var positionStrings (PositionStrings.getInstance))

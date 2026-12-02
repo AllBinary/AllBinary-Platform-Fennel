@@ -54,8 +54,9 @@
 (set BasicGameInputAutomationActionInterface.className "BasicGameInputAutomationActionInterface")
 (set BasicGameInputAutomationActionInterface.javaClassName "org.allbinary.input.automation.module.game.BasicGameInputAutomationActionInterface")
 (setmetatable BasicGameInputAutomationActionInterface {"__index" InputAutomationActionInterface})
-(set BasicGameInputAutomationActionInterface.java_interfaces (fn []
-      [InputAutomationActionInterface]))
+(do
+  (set BasicGameInputAutomationActionInterface.java_interfaces (fn []
+      [InputAutomationActionInterface])))
 (fn BasicGameInputAutomationActionInterface.attack [self rectangle]
   (error "abstract method attack")
   (values))

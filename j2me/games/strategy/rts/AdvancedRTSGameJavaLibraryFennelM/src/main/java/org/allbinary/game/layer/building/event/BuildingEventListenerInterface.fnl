@@ -53,8 +53,9 @@
 (set BuildingEventListenerInterface.className "BuildingEventListenerInterface")
 (set BuildingEventListenerInterface.javaClassName "org.allbinary.game.layer.building.event.BuildingEventListenerInterface")
 (setmetatable BuildingEventListenerInterface {"__index" EventListenerInterface})
-(set BuildingEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set BuildingEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn BuildingEventListenerInterface.onBuildingEvent [self event]
   (error "abstract method onBuildingEvent")
   (values))

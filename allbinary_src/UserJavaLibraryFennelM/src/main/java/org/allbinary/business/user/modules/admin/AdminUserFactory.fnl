@@ -143,8 +143,9 @@
 (set AdminUserFactory.className "AdminUserFactory")
 (set AdminUserFactory.javaClassName "org.allbinary.business.user.modules.admin.AdminUserFactory")
 (set AdminUserFactory.java_implements " UserFactoryInterface ")
-(set AdminUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set AdminUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn AdminUserFactory._jinit [self]
   self)
 (fn AdminUserFactory.new [...]

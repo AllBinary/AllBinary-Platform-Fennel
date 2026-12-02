@@ -209,7 +209,8 @@
 (java_overload GenericValidator "toValidationInfoDoc" 0)
 (fn GenericValidator.toValidationInfoNode [self document]
   nil)
-(java_overload GenericValidator "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GenericValidator "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 GenericValidator
 

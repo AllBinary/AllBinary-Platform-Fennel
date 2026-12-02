@@ -225,8 +225,9 @@
 (fn AndroidGameKey.toString [self]
   (.. ((. (require "allbinary_java") "to_string") "AndroidGameKey: ") ((. (require "allbinary_java") "to_string") (tostring Input))))
 (java_overload AndroidGameKey "toString" 0)
-(set AndroidGameKey.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AndroidGameKey.__tostring (fn [self]
+      (self:toString))))
 (fn AndroidGameKey.getString [keyCode]
   (var input (: (InputFactory.getInstance) "getInstanceById" keyCode))
   (if (not (rawequal input nil))

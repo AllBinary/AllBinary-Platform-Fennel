@@ -63,8 +63,9 @@
 (set CountedLayersHudPaintable.className "CountedLayersHudPaintable")
 (set CountedLayersHudPaintable.javaClassName "org.allbinary.game.part.CountedLayersHudPaintable")
 (set CountedLayersHudPaintable.java_implements " PaintableInterface UpdateMyFontInterface ")
-(set CountedLayersHudPaintable.java_interfaces (fn []
-      [PaintableInterface UpdateMyFontInterface]))
+(do
+  (set CountedLayersHudPaintable.java_interfaces (fn []
+      [PaintableInterface UpdateMyFontInterface])))
 (fn CountedLayersHudPaintable._init_fields [self]
   (set self.displayInfoSingleton (DisplayInfoSingleton.getInstance))
   (if (= self.partInterfaceArray nil)

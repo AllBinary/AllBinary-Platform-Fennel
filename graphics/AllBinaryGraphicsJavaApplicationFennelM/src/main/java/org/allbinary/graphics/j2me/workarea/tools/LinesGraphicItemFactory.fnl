@@ -56,8 +56,9 @@
 (set LinesGraphicItemFactory.className "LinesGraphicItemFactory")
 (set LinesGraphicItemFactory.javaClassName "org.allbinary.graphics.j2me.workarea.tools.LinesGraphicItemFactory")
 (set LinesGraphicItemFactory.java_implements " GraphicsItemInterfaceFactoryInterface ")
-(set LinesGraphicItemFactory.java_interfaces (fn []
-      [GraphicsItemInterfaceFactoryInterface]))
+(do
+  (set LinesGraphicItemFactory.java_interfaces (fn []
+      [GraphicsItemInterfaceFactoryInterface])))
 (fn LinesGraphicItemFactory._jinit [self]
   self)
 (fn LinesGraphicItemFactory.new []

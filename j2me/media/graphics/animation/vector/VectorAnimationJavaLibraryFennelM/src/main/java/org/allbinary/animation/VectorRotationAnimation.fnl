@@ -241,28 +241,33 @@
   (var angle (self.directionUtil:getFrameAngle direction))
   (self:adjustFrameToAngle angle)
   (values))
-(java_overload VectorRotationAnimation "setFrameByDirection" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Direction")))))
+(do
+  (java_overload VectorRotationAnimation "setFrameByDirection" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Direction"))))))
 (fn VectorRotationAnimation.setFrameToAngle [self angle]
   (self:adjustFrameToAngle angle)
   (values))
-(java_overload VectorRotationAnimation "setFrameToAngle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Angle")))))
+(do
+  (java_overload VectorRotationAnimation "setFrameToAngle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Angle"))))))
 (fn VectorRotationAnimation.setFrame [self index]
   ((java_super VectorBaseRotationAnimation "setFrame" 1) self index)
   (self.angleInfo:adjustAngle (self:getFrame))
   (values))
-(java_overload VectorRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VectorRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VectorRotationAnimation.adjustFrame [self newAngle]
   (self:setFrame (self.frameUtil:getFrameForAngle newAngle (java_int (: (self.angleInfo:getAngleIncrementInfo) "getAngleIncrement"))))
   (values))
-(java_overload VectorRotationAnimation "adjustFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VectorRotationAnimation "adjustFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VectorRotationAnimation.adjustFrameToAngle [self newAngle]
   (self:adjustFrame (newAngle:getValue))
   (values))
-(java_overload VectorRotationAnimation "adjustFrameToAngle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Angle")))))
+(do
+  (java_overload VectorRotationAnimation "adjustFrameToAngle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Angle"))))))
 VectorRotationAnimation
 

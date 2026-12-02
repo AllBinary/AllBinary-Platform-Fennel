@@ -249,8 +249,9 @@
 (set AddFileValidationView.javaClassName "views.admin.inventory.AddFileValidationView")
 (setmetatable AddFileValidationView {"__index" InventoryItemView})
 (set AddFileValidationView.java_implements " ValidationComponentInterface ")
-(set AddFileValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set AddFileValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn AddFileValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicItemData (BasicItemData.getInstance)))
@@ -264,8 +265,8 @@
   self)
 (fn AddFileValidationView.isValid_j0 [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_26 false)
-      (var jf_pack_26 nil)
+      (var jf_ret_27 false)
+      (var jf_pack_27 nil)
       (var command (: (self:getRequestHashMap) "get" GLOBALS2.ADMINCOMMAND))
       (if (or (: (StringValidationUtil.getInstance) "isEmpty" command) (and (not (rawequal (or (or (and (< command AddFileValidationView.ADDPRODUCT) (- 1)) (and (> command AddFileValidationView.ADDPRODUCT) 1)) 0) 0)) (not (rawequal (or (or (and (< command AddFileValidationView.NEXTSTEP) (- 1)) (and (> command AddFileValidationView.NEXTSTEP) 1)) 0) 0))))
         (do
@@ -321,8 +322,8 @@
                           (if (rawequal (self:isValid fileName size) false)
                             (do
                               (do
-                                (set jf_ret_26 true) (set jf_pack_26 (table.pack "__jreturn" false)))))))
-                      (if jf_ret_26 (if jf_pack_26 (table.unpack jf_pack_26 1 jf_pack_26.n))
+                                (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" false)))))))
+                      (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
                         (do
                         (do
                           (values "__jreturn" true)))))))))))))))
@@ -346,8 +347,9 @@
 (java_overload AddFileValidationView "toValidationInfoDoc" 0)
 (fn AddFileValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload AddFileValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload AddFileValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn AddFileValidationView.validationInfo_j0 [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringBuffer (StringMaker.new))
@@ -412,8 +414,8 @@
           try_value)
         (values)))))
 (fn AddFileValidationView.isValid_j2 [self fileName size]
-  (var jf_ret_33 false)
-  (var jf_val_33 nil)
+  (var jf_ret_35 false)
+  (var jf_val_35 nil)
   (var fileData (FileData.getInstance))
   (if (> size fileData.MINIMAGEFILESIZE)
     (do
@@ -421,15 +423,15 @@
         (do
           (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isValidRequired" fileName fileData.MINLEN fileData.MAXLEN)))
             (do
-              (set jf_ret_33 true) (set jf_val_33 false))
+              (set jf_ret_35 true) (set jf_val_35 false))
             (do
               (var pathData (AbPathData.getInstance))
               (var extension (pathData:getExtension fileName))
               (var uploadMedia (UploadMediaSingleton.getInstance))
               (if (and (not (pick-values 1 (uploadMedia:isWriterSupported extension))) (not (pick-values 1 (uploadMedia:isReaderSupported extension))))
                 (do
-                  (set jf_ret_33 true) (set jf_val_33 false)))))
-          (if jf_ret_33 jf_val_33
+                  (set jf_ret_35 true) (set jf_val_35 false)))))
+          (if jf_ret_35 jf_val_35
             (do
             (self:processImageFiles)
             true)))

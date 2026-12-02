@@ -53,8 +53,9 @@
 (set TransformInfoHttpStoreInterface.className "TransformInfoHttpStoreInterface")
 (set TransformInfoHttpStoreInterface.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoHttpStoreInterface")
 (setmetatable TransformInfoHttpStoreInterface {"__index" TransformInfoHttpInterface})
-(set TransformInfoHttpStoreInterface.java_interfaces (fn []
-      [TransformInfoHttpInterface]))
+(do
+  (set TransformInfoHttpStoreInterface.java_interfaces (fn []
+      [TransformInfoHttpInterface])))
 (fn TransformInfoHttpStoreInterface.setStoreName [self value]
   (error "abstract method setStoreName")
   (values))

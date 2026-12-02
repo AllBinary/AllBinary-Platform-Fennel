@@ -246,8 +246,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.gameInputStrings.ADD_KEY_EVENT e))))
-(java_overload FormInputProcessor "keyPressedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload FormInputProcessor "keyPressedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn FormInputProcessor.keyReleasedByDevice [self canvas keyCode deviceId]
   (var (try_ok try_error try_value) (pcall (fn []
       (var input (self.inputFactory:getInstanceById keyCode))
@@ -266,7 +267,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.gameInputStrings.ADD_KEY_EVENT e))))
-(java_overload FormInputProcessor "keyReleasedByDevice" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload FormInputProcessor "keyReleasedByDevice" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 FormInputProcessor
 

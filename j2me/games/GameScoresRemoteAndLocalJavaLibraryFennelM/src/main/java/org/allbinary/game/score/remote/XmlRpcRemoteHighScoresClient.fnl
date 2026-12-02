@@ -289,7 +289,8 @@
       (do
         try_value)
       (values)))))
-(java_overload XmlRpcRemoteHighScoresClient "get" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a2 nil) (java_is java_a2 "CryptInterface")))))
+(do
+  (java_overload XmlRpcRemoteHighScoresClient "get" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a2 nil) (java_is java_a2 "CryptInterface"))))))
 XmlRpcRemoteHighScoresClient
 

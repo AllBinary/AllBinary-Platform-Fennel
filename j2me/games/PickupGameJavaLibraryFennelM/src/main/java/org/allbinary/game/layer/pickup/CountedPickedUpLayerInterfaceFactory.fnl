@@ -231,8 +231,9 @@
 (set CountedPickedUpLayerInterfaceFactory.javaClassName "org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactory")
 (setmetatable CountedPickedUpLayerInterfaceFactory {"__index" PickedUpLayerInterfaceFactory})
 (set CountedPickedUpLayerInterfaceFactory.java_implements " CountedPickedUpLayerInterfaceFactoryInterface ")
-(set CountedPickedUpLayerInterfaceFactory.java_interfaces (fn []
-      [CountedPickedUpLayerInterfaceFactoryInterface]))
+(do
+  (set CountedPickedUpLayerInterfaceFactory.java_interfaces (fn []
+      [CountedPickedUpLayerInterfaceFactoryInterface])))
 (fn CountedPickedUpLayerInterfaceFactory._init_fields [self]
   (if (= self.id nil)
     (do
@@ -251,8 +252,9 @@
 (fn CountedPickedUpLayerInterfaceFactory.getNextInstance [self hashtable x y z]
   (error ((. (require "java.lang.Exception") "new") (. (CommonStrings.getInstance) "NOT_IMPLEMENTED")) 0)
   (values))
-(java_overload CountedPickedUpLayerInterfaceFactory "getNextInstance" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload CountedPickedUpLayerInterfaceFactory "getNextInstance" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn CountedPickedUpLayerInterfaceFactory.getTotal [self]
   (- 1))
 (java_overload CountedPickedUpLayerInterfaceFactory "getTotal" 0)

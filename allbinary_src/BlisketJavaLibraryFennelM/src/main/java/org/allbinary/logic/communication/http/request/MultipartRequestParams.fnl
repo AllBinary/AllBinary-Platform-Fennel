@@ -304,8 +304,9 @@
         (do
           (self.logUtil:putF "Using Normal RequestParams" self "processMultipartRequest()")))
       ((java_super RequestParams "setMap" 1) self (request:getParameterMap)))))
-(java_overload MultipartRequestParams "processMultipartRequest" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest")))))
+(do
+  (java_overload MultipartRequestParams "processMultipartRequest" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))))))
 (fn MultipartRequestParams.toHashMap [self]
   (if self.special
     (do

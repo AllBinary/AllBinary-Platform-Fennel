@@ -59,8 +59,9 @@
 (set GenericOperatingSystem.className "GenericOperatingSystem")
 (set GenericOperatingSystem.javaClassName "org.allbinary.logic.system.os.GenericOperatingSystem")
 (set GenericOperatingSystem.java_implements " OperatingSystemInterface ")
-(set GenericOperatingSystem.java_interfaces (fn []
-      [OperatingSystemInterface]))
+(do
+  (set GenericOperatingSystem.java_interfaces (fn []
+      [OperatingSystemInterface])))
 (fn GenericOperatingSystem._init_fields [self]
   (if (= self.osName nil)
     (do
@@ -129,7 +130,8 @@
   (osBuffer:append (: (StringUtil.getInstance) "toString" (self:getCharacterSet)))
   (osBuffer:append NEW_LINE)
   (tostring osBuffer))
-(set GenericOperatingSystem.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GenericOperatingSystem.__tostring (fn [self]
+      (self:toString))))
 GenericOperatingSystem
 

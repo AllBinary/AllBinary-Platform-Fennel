@@ -274,8 +274,9 @@
 (set GameCommandCanvas.javaClassName "org.allbinary.game.displayable.canvas.GameCommandCanvas")
 (setmetatable GameCommandCanvas {"__index" MyCanvas})
 (set GameCommandCanvas.java_implements " MenuListener DisplayChangeEventListener UpdateMyFontInterface ")
-(set GameCommandCanvas.java_interfaces (fn []
-      [MenuListener DisplayChangeEventListener UpdateMyFontInterface]))
+(do
+  (set GameCommandCanvas.java_interfaces (fn []
+      [MenuListener DisplayChangeEventListener UpdateMyFontInterface])))
 (fn GameCommandCanvas._init_fields [self]
   (set self.repaintProcessor (: (ScreenRepaintProcessorFactory.getInstance) "create" self))
   (set self.gameInputStrings (GameInputStrings.getInstance))
@@ -350,25 +351,29 @@
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.canvasStrings.ON_DISPLAY_CHANGE_EVENT e)))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload GameCommandCanvas "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GameCommandCanvas "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn GameCommandCanvas.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload GameCommandCanvas "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload GameCommandCanvas "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn GameCommandCanvas.onDisplayChangeEvent [self displayChangeEvent]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" self.commonStrings.START) "append" (tostring (DisplayInfoSingleton.getInstance)))) self self.canvasStrings.ON_DISPLAY_CHANGE_EVENT)
   (set self.myFontProcessor self.updateMyFontProcessor))
-(java_overload GameCommandCanvas "onDisplayChangeEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent")))))
+(do
+  (java_overload GameCommandCanvas "onDisplayChangeEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent"))))))
 (fn GameCommandCanvas.initCommands [self cmdListener]
   (self:removeAllCommands)
   (self:addCommand (. (GameCommandsFactory.getInstance) "CLOSE_AND_SHOW_GAME_CANVAS"))
   (self:setCommandListener cmdListener)
   (values))
-(java_overload GameCommandCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload GameCommandCanvas "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn GameCommandCanvas.initMenu [self]
   (var form (self:createForm))
   (set self.menuForm form)
@@ -390,8 +395,9 @@
   (var pointFactory (PointFactory.getInstance))
   (var rectangle (Rectangle.new (pointFactory:createXY 30 startY) (- (self.displayInfo:getLastWidth) 30) startY))
   rectangle)
-(java_overload GameCommandCanvas "createRectangle" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameCommandCanvas "createRectangle" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameCommandCanvas.open [self]
   (self.logUtil:putF self.commonStrings.START self "open")
   (: (BasicMotionGesturesHandler.getInstance) "addListenerInterface" (self:getMenuInputProcessor))
@@ -416,35 +422,41 @@
 (fn GameCommandCanvas.keyPressed [self keyCode]
   (self:keyPressedByDevice keyCode 0)
   (values))
-(java_overload GameCommandCanvas "keyPressed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameCommandCanvas "keyPressed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameCommandCanvas.keyReleased [self keyCode]
   (self:keyReleasedByDevice keyCode 0)
   (values))
-(java_overload GameCommandCanvas "keyReleased" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameCommandCanvas "keyReleased" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameCommandCanvas.keyRepeated [self keyCode]
   (self:keyRepeatedByDevice keyCode 0)
   (values))
-(java_overload GameCommandCanvas "keyRepeated" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameCommandCanvas "keyRepeated" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameCommandCanvas.keyPressedByDevice [self keyCode deviceId]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (. (CommonSeps.getInstance) "SPACE")) "appendint" keyCode)) self self.gameInputStrings.KEY_PRESSED)
   (self:addGameKeyEvent keyCode 0 false)
   (values))
-(java_overload GameCommandCanvas "keyPressedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload GameCommandCanvas "keyPressedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn GameCommandCanvas.keyReleasedByDevice [self keyCode deviceId]
   (self:removeGameKeyEvent keyCode deviceId false)
   (values))
-(java_overload GameCommandCanvas "keyReleasedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload GameCommandCanvas "keyReleasedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn GameCommandCanvas.keyRepeatedByDevice [self keyCode deviceId]
   (if self.isSingleKeyRepeatableProcessing
     (do
       (self:addGameKeyEvent keyCode deviceId true))))
-(java_overload GameCommandCanvas "keyRepeatedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload GameCommandCanvas "keyRepeatedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn GameCommandCanvas.addGameKeyEvent [self keyCode deviceId repeated]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameKey (self.inputToGameKeyMapping:getInstanceForCanvas self keyCode))
@@ -462,8 +474,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put "Key Event Error" self self.gameInputStrings.ADD_KEY_EVENT e))))
-(java_overload GameCommandCanvas "addGameKeyEvent" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "boolean"))))
+(do
+  (java_overload GameCommandCanvas "addGameKeyEvent" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "boolean")))))
 (fn GameCommandCanvas.removeGameKeyEvent [self keyCode deviceId repeated]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameKey (self.inputToGameKeyMapping:getInstanceForCanvas self keyCode))
@@ -481,19 +494,22 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put "Key Event Error" self self.gameInputStrings.REMOVE_KEY_EVENT e))))
-(java_overload GameCommandCanvas "removeGameKeyEvent" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "boolean"))))
+(do
+  (java_overload GameCommandCanvas "removeGameKeyEvent" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "boolean")))))
 (fn GameCommandCanvas.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (self.menuPaintable:paint graphics)
   (self.repaintBehavior:repaint self)
   (values))
-(java_overload GameCommandCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GameCommandCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn GameCommandCanvas.setMenuInputProcessor [self menuInputProcessor]
   (set self.menuInputProcessor menuInputProcessor))
-(java_overload GameCommandCanvas "setMenuInputProcessor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicMenuInputProcessor")))))
+(do
+  (java_overload GameCommandCanvas "setMenuInputProcessor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicMenuInputProcessor"))))))
 (fn GameCommandCanvas.getMenuInputProcessor [self]
   self.menuInputProcessor)
 (java_overload GameCommandCanvas "getMenuInputProcessor" 0)

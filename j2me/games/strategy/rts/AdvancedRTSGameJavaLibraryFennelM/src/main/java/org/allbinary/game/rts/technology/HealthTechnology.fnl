@@ -54,8 +54,9 @@
 (set HealthTechnology.className "HealthTechnology")
 (set HealthTechnology.javaClassName "org.allbinary.game.rts.technology.HealthTechnology")
 (set HealthTechnology.java_implements " RTSInterface ")
-(set HealthTechnology.java_interfaces (fn []
-      [RTSInterface]))
+(do
+  (set HealthTechnology.java_interfaces (fn []
+      [RTSInterface])))
 (fn HealthTechnology._init_fields [self]
   (if (= self.level nil)
     (do

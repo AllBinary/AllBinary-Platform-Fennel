@@ -54,7 +54,8 @@
 (set ColorChangeListener.className "ColorChangeListener")
 (set ColorChangeListener.javaClassName "org.allbinary.graphics.color.ColorChangeListener")
 (setmetatable ColorChangeListener {"__index" EventListenerInterface})
-(set ColorChangeListener.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set ColorChangeListener.java_interfaces (fn []
+      [EventListenerInterface])))
 ColorChangeListener
 

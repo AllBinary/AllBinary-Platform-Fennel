@@ -236,8 +236,9 @@
   self)
 (fn PathAnimation.setAllBinaryGameLayerManager [self allBinaryGameLayerManager]
   (set self.allBinaryGameLayerManagerP allBinaryGameLayerManager))
-(java_overload PathAnimation "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload PathAnimation "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn PathAnimation.nextFrame [self] nil)
 (java_overload PathAnimation "nextFrame" 0)
 (fn PathAnimation.paintXY [self graphics x y]
@@ -280,7 +281,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:putF "Cleared Target" self (. (CanvasStrings.getInstance) "PAINT")))))
-(java_overload PathAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload PathAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 PathAnimation
 

@@ -232,8 +232,9 @@
 (set MetaView.javaClassName "views.business.context.modules.storefront.customizer.includes.meta.MetaView")
 (setmetatable MetaView {"__index" HttpStoreComponentView})
 (set MetaView.java_implements " DomNodeInterface ")
-(set MetaView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set MetaView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn MetaView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.metasValidation nil)
@@ -270,8 +271,9 @@
     (do
       try_value)
     (values)))
-(java_overload MetaView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload MetaView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn MetaView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:addDomNodeInterfaces)

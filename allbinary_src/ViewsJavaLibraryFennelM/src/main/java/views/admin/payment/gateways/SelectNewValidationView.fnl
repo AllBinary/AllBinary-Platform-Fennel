@@ -250,8 +250,9 @@
 (set SelectNewValidationView.javaClassName "views.admin.payment.gateways.SelectNewValidationView")
 (setmetatable SelectNewValidationView {"__index" HttpStoreComponentView})
 (set SelectNewValidationView.java_implements " ValidationComponentInterface ")
-(set SelectNewValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set SelectNewValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn SelectNewValidationView._jinit [self transformInfoInterface]
   (java_super_init HttpStoreComponentView self transformInfoInterface)
   self)
@@ -267,8 +268,9 @@
 (java_overload SelectNewValidationView "toValidationInfoDoc" 0)
 (fn SelectNewValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload SelectNewValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload SelectNewValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn SelectNewValidationView.validationInfo [self]
   (error ((. (require "java.lang.Exception") "new") "validationInfo") 0)
   (values))
@@ -278,8 +280,9 @@
 (java_overload SelectNewValidationView "toXmlDoc" 0)
 (fn SelectNewValidationView.toXmlNode [self document]
   nil)
-(java_overload SelectNewValidationView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload SelectNewValidationView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn SelectNewValidationView.view [self]
   (: (SelectNewView.new (self:getTransformInfoInterface)) "view"))
 (java_overload SelectNewValidationView "view" 0)

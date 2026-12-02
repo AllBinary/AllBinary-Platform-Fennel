@@ -57,8 +57,9 @@
 (set NullPlayerGameInputComposite.className "NullPlayerGameInputComposite")
 (set NullPlayerGameInputComposite.javaClassName "org.allbinary.game.input.NullPlayerGameInputComposite")
 (set NullPlayerGameInputComposite.java_implements " PlayerGameInputCompositeInterface ")
-(set NullPlayerGameInputComposite.java_interfaces (fn []
-      [PlayerGameInputCompositeInterface]))
+(do
+  (set NullPlayerGameInputComposite.java_interfaces (fn []
+      [PlayerGameInputCompositeInterface])))
 (fn NullPlayerGameInputComposite._jinit [self]
   self)
 (fn NullPlayerGameInputComposite.new []

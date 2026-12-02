@@ -204,8 +204,9 @@
 (set ThemesValidation.javaClassName "org.allbinary.logic.visual.theme.ThemesValidation")
 (setmetatable ThemesValidation {"__index" Validation})
 (set ThemesValidation.java_implements " DomNodeInterface ")
-(set ThemesValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set ThemesValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn ThemesValidation._init_fields [self]
   (if (= self.themeVector nil)
     (do
@@ -255,8 +256,9 @@
 (java_overload ThemesValidation "toValidationInfoDoc" 0)
 (fn ThemesValidation.toValidationInfoNode [self document]
   nil)
-(java_overload ThemesValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ThemesValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn ThemesValidation.toXmlNode [self document]
   (var node (document:createElement (. (ThemesData.getInstance) "NAME")))
   (var size (self.themeVector:size))
@@ -264,7 +266,8 @@
     (var themeDomNodeInterface (self.themeVector:get i))
     (node:appendChild (themeDomNodeInterface:toXmlNode document)))
   node)
-(java_overload ThemesValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ThemesValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 ThemesValidation
 

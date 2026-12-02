@@ -327,52 +327,59 @@
       true)
     (do
       false)))
-(java_overload AndroidKeyFactory "isSubmission" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload AndroidKeyFactory "isSubmission" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn AndroidKeyFactory.isDelete [self input]
   false)
-(java_overload AndroidKeyFactory "isDelete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload AndroidKeyFactory "isDelete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn AndroidKeyFactory.isBackSpace [self input]
   (if (rawequal input self.DEL)
     (do
       true)
     (do
       false)))
-(java_overload AndroidKeyFactory "isBackSpace" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload AndroidKeyFactory "isBackSpace" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn AndroidKeyFactory.isLeft [self input]
   (if (rawequal input self.DPAD_LEFT)
     (do
       true)
     (do
       false)))
-(java_overload AndroidKeyFactory "isLeft" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload AndroidKeyFactory "isLeft" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn AndroidKeyFactory.isRight [self input]
   (if (rawequal input self.DPAD_RIGHT)
     (do
       true)
     (do
       false)))
-(java_overload AndroidKeyFactory "isRight" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload AndroidKeyFactory "isRight" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn AndroidKeyFactory.isUp [self input]
   (if (rawequal input self.DPAD_UP)
     (do
       true)
     (do
       false)))
-(java_overload AndroidKeyFactory "isUp" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload AndroidKeyFactory "isUp" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn AndroidKeyFactory.isDown [self input]
   (if (rawequal input self.DPAD_DOWN)
     (do
       true)
     (do
       false)))
-(java_overload AndroidKeyFactory "isDown" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload AndroidKeyFactory "isDown" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn AndroidKeyFactory.isEnter [self input]
   (if (rawequal input self.DPAD_CENTER)
     (do
@@ -383,7 +390,8 @@
       true)
     (do
       false)))
-(java_overload AndroidKeyFactory "isEnter" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload AndroidKeyFactory "isEnter" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 AndroidKeyFactory
 

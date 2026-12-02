@@ -141,8 +141,9 @@
 (set BasicUserRole.className "BasicUserRole")
 (set BasicUserRole.javaClassName "org.allbinary.business.user.role.BasicUserRole")
 (set BasicUserRole.java_implements " Serializable ")
-(set BasicUserRole.java_interfaces (fn []
-      [Serializable]))
+(do
+  (set BasicUserRole.java_interfaces (fn []
+      [Serializable])))
 (fn BasicUserRole._init_fields [self]
   (if (= self.m_int_RoleId nil)
     (do
@@ -199,11 +200,13 @@
       true)
     (do
       false)))
-(set BasicUserRole.__eq (fn [self other]
-      (self:equals other)))
+(do
+  (set BasicUserRole.__eq (fn [self other]
+      (self:equals other))))
 (fn BasicUserRole.toString [self]
   (self:getRole))
-(set BasicUserRole.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicUserRole.__tostring (fn [self]
+      (self:toString))))
 BasicUserRole
 

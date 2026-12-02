@@ -235,8 +235,9 @@
     (self.idList:add (smallIntegerSingletonFactory:getAt id)))
   (recordStore:closeRecordStore)
   (values))
-(java_overload InputPersistance "loadAll" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload InputPersistance "loadAll" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 (fn InputPersistance.save [self abeClientInformation hashtable]
   (PreLogUtil.put (tostring (: (: (StringMaker.new) "append" self.persistanceStrings.NOT_SAVING) "append" (: (StringUtil.getInstance) "toString" hashtable))) self self.commonStrings.SAVE)
   (var recordStore (RecordStore.openRecordStore (self:getRecordId abeClientInformation) true))
@@ -252,7 +253,8 @@
       (set input (list_jf:get index2))))
   (recordStore:closeRecordStore)
   (values))
-(java_overload InputPersistance "save" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (or (= java_a2 nil) (java_is java_a2 "ABHashtable")))))
+(do
+  (java_overload InputPersistance "save" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (or (= java_a2 nil) (java_is java_a2 "ABHashtable"))))))
 InputPersistance
 

@@ -259,8 +259,9 @@
   (set self.offset (+ (font:stringWidth self.TIME_STRING) (MyFontProcessor.defaultStringWidth font 3)))
   ((java_super BasicHud "updateMeasurement" 1) self graphics)
   (values))
-(java_overload TimeHudWidget "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload TimeHudWidget "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn TimeHudWidget.update [self]
   (self.timer:update)
   (: self "set")
@@ -276,7 +277,8 @@
 (fn TimeHudWidget.paint [self graphics]
   ((java_super BasicHud "paintDX" 8) self graphics self.TIME_CHAR_ARRAY 0 (or self.TIME_CHAR_ARRAY.n (length self.TIME_CHAR_ARRAY)) self.string_ 0 self.totalDigits self.offset)
   (values))
-(java_overload TimeHudWidget "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload TimeHudWidget "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 TimeHudWidget
 

@@ -54,8 +54,9 @@
 (set StoreFrontOrdersHistoryStatisticsInterface.className "StoreFrontOrdersHistoryStatisticsInterface")
 (set StoreFrontOrdersHistoryStatisticsInterface.javaClassName "org.allbinary.business.context.modules.storefront.statistics.orders.history.StoreFrontOrdersHistoryStatisticsInterface")
 (setmetatable StoreFrontOrdersHistoryStatisticsInterface {"__index" TableMappingInterface})
-(set StoreFrontOrdersHistoryStatisticsInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set StoreFrontOrdersHistoryStatisticsInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn StoreFrontOrdersHistoryStatisticsInterface.getNumberOfOrders [self]
   (error "abstract method getNumberOfOrders")
   (values))

@@ -236,8 +236,9 @@
 (set SpecialItemsEntity.javaClassName "org.allbinary.data.tables.user.commerce.inventory.item.special.SpecialItemsEntity")
 (setmetatable SpecialItemsEntity {"__index" AbSqlBean})
 (set SpecialItemsEntity.java_implements " SpecialItemsEntityInterface ")
-(set SpecialItemsEntity.java_interfaces (fn []
-      [SpecialItemsEntityInterface]))
+(do
+  (set SpecialItemsEntity.java_interfaces (fn []
+      [SpecialItemsEntityInterface])))
 (fn SpecialItemsEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicItemData (BasicItemData.getInstance))
@@ -266,8 +267,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload SpecialItemsEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload SpecialItemsEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn SpecialItemsEntity.delete [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "deleteWhere" 2) self self.basicItemData.ID value)
@@ -283,8 +285,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload SpecialItemsEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload SpecialItemsEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn SpecialItemsEntity.createTableStatement [self]
   (var stringBuffer (StringMaker.new))
   (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (stringBuffer:append self.sqlStrings.CREATE_TABLE) "append" self.tableName) "append" self.sqlStrings.START) "append" self.basicItemData.ID) "append" self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL) "append" self.basicItemData.NUMBER) "append" self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL) "append" (. (EntryData.getInstance) "ENABLE")) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL) "append" SpecialItemData.START_TIME) "append" self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL) "append" SpecialItemData.END_TIME) "append" self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL) "append" self.basicItemData.PRICE) "append" " DECIMAL (11,2) NOT NULL,") "append" (. (EntryData.getInstance) "TIMECREATED")) "append" self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL) "append" (. (EntryData.getInstance) "LASTMODIFIED")) "append" self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL) "append" self.sqlStrings.PRIMARY_KEY) "append" self.basicItemData.ID) "append" self.sqlStrings.END)
@@ -296,8 +299,9 @@
 (fn SpecialItemsEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self self.basicItemData.ID (updatedValues:get self.basicItemData.ID) updatedValues)
   (values))
-(java_overload SpecialItemsEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload SpecialItemsEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn SpecialItemsEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload SpecialItemsEntity "dropTable" 0)

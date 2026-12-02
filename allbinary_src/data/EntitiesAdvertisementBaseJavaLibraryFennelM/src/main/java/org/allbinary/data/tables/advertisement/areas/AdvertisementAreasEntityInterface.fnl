@@ -144,8 +144,9 @@
 (set AdvertisementAreasEntityInterface.className "AdvertisementAreasEntityInterface")
 (set AdvertisementAreasEntityInterface.javaClassName "org.allbinary.data.tables.advertisement.areas.AdvertisementAreasEntityInterface")
 (setmetatable AdvertisementAreasEntityInterface {"__index" BasicDataTableInterface})
-(set AdvertisementAreasEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set AdvertisementAreasEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn AdvertisementAreasEntityInterface.get_j1 [self storeName]
   (error "abstract method get")
   (values))

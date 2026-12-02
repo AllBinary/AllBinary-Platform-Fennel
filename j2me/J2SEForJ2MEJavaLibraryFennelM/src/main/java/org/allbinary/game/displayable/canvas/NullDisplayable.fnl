@@ -201,8 +201,9 @@
 (fn NullDisplayable.paint [self graphics]
   (self.baseGameStatistics:nextRefresh)
   (values))
-(java_overload NullDisplayable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload NullDisplayable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (set NullDisplayable.SINGLETON (NullDisplayable.new))
 NullDisplayable
 

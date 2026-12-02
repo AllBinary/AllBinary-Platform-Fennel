@@ -150,8 +150,9 @@
 (set EmailServerConfigurationView.className "EmailServerConfigurationView")
 (set EmailServerConfigurationView.javaClassName "org.allbinary.logic.communication.smtp.configuration.server.EmailServerConfigurationView")
 (set EmailServerConfigurationView.java_implements " DomNodeInterface ")
-(set EmailServerConfigurationView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set EmailServerConfigurationView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn EmailServerConfigurationView._init_fields [self]
   (if (= self.emailServerConfigurationInterface nil)
     (do

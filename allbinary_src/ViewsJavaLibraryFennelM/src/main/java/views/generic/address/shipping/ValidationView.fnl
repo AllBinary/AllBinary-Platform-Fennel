@@ -230,8 +230,9 @@
 (set ValidationView.javaClassName "views.generic.address.shipping.ValidationView")
 (setmetatable ValidationView {"__index" ShippingAddressesView})
 (set ValidationView.java_implements " ValidationComponentInterface ")
-(set ValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set ValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn ValidationView._jinit [self transformInfoInterface]
   (java_super_init ShippingAddressesView self transformInfoInterface)
   self)
@@ -266,8 +267,9 @@
 (java_overload ValidationView "toValidationInfoDoc" 0)
 (fn ValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload ValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn ValidationView.getTransformInfoInterface [self]
   ((java_super ShippingAddressesView "getTransformInfoInterface" 0) self))
 (java_overload ValidationView "getTransformInfoInterface" 0)

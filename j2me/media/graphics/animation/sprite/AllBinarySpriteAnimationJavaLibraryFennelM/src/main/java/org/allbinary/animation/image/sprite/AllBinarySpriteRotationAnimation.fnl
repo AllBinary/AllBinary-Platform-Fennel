@@ -224,28 +224,33 @@
   (var angle (self.directionUtil:getFrameAngle direction))
   (self:adjustFrameToAngle angle)
   (values))
-(java_overload AllBinarySpriteRotationAnimation "setFrameByDirection" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Direction")))))
+(do
+  (java_overload AllBinarySpriteRotationAnimation "setFrameByDirection" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Direction"))))))
 (fn AllBinarySpriteRotationAnimation.setFrameToAngle [self angle]
   (self:adjustFrameToAngle angle)
   (values))
-(java_overload AllBinarySpriteRotationAnimation "setFrameToAngle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Angle")))))
+(do
+  (java_overload AllBinarySpriteRotationAnimation "setFrameToAngle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Angle"))))))
 (fn AllBinarySpriteRotationAnimation.setFrame [self index]
   (self.sprite:setFrame index)
   (self.angleInfo:adjustAngle (self:getFrame))
   (values))
-(java_overload AllBinarySpriteRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinarySpriteRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinarySpriteRotationAnimation.adjustFrameToAngle [self angle]
   (self:adjustFrame (angle:getValue))
   (values))
-(java_overload AllBinarySpriteRotationAnimation "adjustFrameToAngle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Angle")))))
+(do
+  (java_overload AllBinarySpriteRotationAnimation "adjustFrameToAngle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Angle"))))))
 (fn AllBinarySpriteRotationAnimation.adjustFrame [self angle]
   (self:setFrame (self.frameUtil:getFrameForAngle angle (java_int (: (self.angleInfo:getAngleIncrementInfo) "getAngleIncrement"))))
   (values))
-(java_overload AllBinarySpriteRotationAnimation "adjustFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinarySpriteRotationAnimation "adjustFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 AllBinarySpriteRotationAnimation
 

@@ -56,8 +56,9 @@
 (set NoShippingModule.className "NoShippingModule")
 (set NoShippingModule.javaClassName "org.allbinary.business.user.commerce.shipping.modules.NoShippingModule")
 (set NoShippingModule.java_implements " ShippingInterface ")
-(set NoShippingModule.java_interfaces (fn []
-      [ShippingInterface]))
+(do
+  (set NoShippingModule.java_interfaces (fn []
+      [ShippingInterface])))
 (fn NoShippingModule._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.name_f "No Shipping")

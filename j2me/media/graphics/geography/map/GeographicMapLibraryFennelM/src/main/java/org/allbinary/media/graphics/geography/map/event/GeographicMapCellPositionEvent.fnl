@@ -217,8 +217,9 @@
 (java_overload GeographicMapCellPositionEvent "init" 1)
 (fn GeographicMapCellPositionEvent.setGeographicMapCellPosition [self geographicMapCellPosition]
   (set self.geographicMapCellPosition geographicMapCellPosition))
-(java_overload GeographicMapCellPositionEvent "setGeographicMapCellPosition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload GeographicMapCellPositionEvent "setGeographicMapCellPosition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn GeographicMapCellPositionEvent.getGeographicMapCellPosition [self]
   self.geographicMapCellPosition)
 (java_overload GeographicMapCellPositionEvent "getGeographicMapCellPosition" 0)
@@ -229,7 +230,8 @@
   (stringBuffer:append (: (StringUtil.getInstance) "toString" (self:getGeographicMapCellPosition)))
   (tostring stringBuffer))
 (java_overload GeographicMapCellPositionEvent "toString" 0)
-(set GeographicMapCellPositionEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GeographicMapCellPositionEvent.__tostring (fn [self]
+      (self:toString))))
 GeographicMapCellPositionEvent
 

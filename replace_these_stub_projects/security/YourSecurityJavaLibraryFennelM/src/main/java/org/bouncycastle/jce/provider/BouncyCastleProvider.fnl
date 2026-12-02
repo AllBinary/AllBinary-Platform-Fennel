@@ -191,8 +191,9 @@
   (BouncyCastleProvider._jinit self ...)
   self)
 (fn BouncyCastleProvider.setParameter [self parameterName parameter] nil)
-(java_overload BouncyCastleProvider "setParameter" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BouncyCastleProvider "setParameter" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (set BouncyCastleProvider.info "BouncyCastle Security Provider v1.41")
 (set BouncyCastleProvider.PROVIDER_NAME "BC")
 BouncyCastleProvider

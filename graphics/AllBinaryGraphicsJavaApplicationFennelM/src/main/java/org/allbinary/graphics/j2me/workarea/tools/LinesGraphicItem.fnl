@@ -193,8 +193,9 @@
 (set LinesGraphicItem.className "LinesGraphicItem")
 (set LinesGraphicItem.javaClassName "org.allbinary.graphics.j2me.workarea.tools.LinesGraphicItem")
 (set LinesGraphicItem.java_implements " GraphicItemInterface ")
-(set LinesGraphicItem.java_interfaces (fn []
-      [GraphicItemInterface]))
+(do
+  (set LinesGraphicItem.java_interfaces (fn []
+      [GraphicItemInterface])))
 (fn LinesGraphicItem._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

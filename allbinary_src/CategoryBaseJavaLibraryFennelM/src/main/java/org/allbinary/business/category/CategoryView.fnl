@@ -87,8 +87,9 @@
 (set CategoryView.className "CategoryView")
 (set CategoryView.javaClassName "org.allbinary.business.category.CategoryView")
 (set CategoryView.java_implements " DomNodeInterface ")
-(set CategoryView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set CategoryView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn CategoryView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.categoryInterface nil)

@@ -263,8 +263,9 @@
   ((java_super BaseGameStatistics "init" 0) self)
   (set self.view (ViewWrapper.new view))
   (set self.totalOnDraws 0))
-(java_overload AndroidGameStatistics "initView" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "View")))))
+(do
+  (java_overload AndroidGameStatistics "initView" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "View"))))))
 (fn AndroidGameStatistics.process [self]
   (self.view:postInvalidate)
   (values))
@@ -302,7 +303,8 @@
     (do
       self.NOT)))
 (java_overload AndroidGameStatistics "toString" 0)
-(set AndroidGameStatistics.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AndroidGameStatistics.__tostring (fn [self]
+      (self:toString))))
 AndroidGameStatistics
 

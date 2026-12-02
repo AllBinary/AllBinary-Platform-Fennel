@@ -78,7 +78,8 @@
   (stringBuffer:append positionStrings.Z_LABEL)
   (stringBuffer:append (tostring self.z))
   (tostring stringBuffer))
-(set Vertex.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Vertex.__tostring (fn [self]
+      (self:toString))))
 Vertex
 

@@ -61,8 +61,9 @@
 (set UserDomNode.className "UserDomNode")
 (set UserDomNode.javaClassName "org.allbinary.business.user.UserDomNode")
 (set UserDomNode.java_implements " DomNodeInterface ")
-(set UserDomNode.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set UserDomNode.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn UserDomNode._init_fields [self]
   (if (= self.dataMappingInterface nil)
     (do

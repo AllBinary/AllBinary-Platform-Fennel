@@ -246,8 +246,9 @@
 (fn TweenedImageAnimation.setFrame [self index]
   (self.circularIndexUtil:setIndex index)
   (values))
-(java_overload TweenedImageAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TweenedImageAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TweenedImageAnimation.getFrame [self]
   (self.circularIndexUtil:getIndex))
 (java_overload TweenedImageAnimation "getFrame" 0)
@@ -255,8 +256,9 @@
   self.totalFrames)
 (java_overload TweenedImageAnimation "getSize" 0)
 (fn TweenedImageAnimation.setSequence [self sequence_jf] nil)
-(java_overload TweenedImageAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload TweenedImageAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn TweenedImageAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload TweenedImageAnimation "getSequence" 0)
@@ -266,8 +268,9 @@
   (var currentY (* self.dy frame))
   (graphics:drawImage self.image (+ x currentX) (+ y currentY) self.anchor)
   (values))
-(java_overload TweenedImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload TweenedImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn TweenedImageAnimation.close [self]
   (: (DisposalUtil.getInstance) "disposeImage" self.image)
   (values))

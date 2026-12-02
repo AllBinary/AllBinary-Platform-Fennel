@@ -59,8 +59,9 @@
 (set EmailServerConfigurationMapping.className "EmailServerConfigurationMapping")
 (set EmailServerConfigurationMapping.javaClassName "org.allbinary.logic.communication.smtp.configuration.server.EmailServerConfigurationMapping")
 (set EmailServerConfigurationMapping.java_implements " TableMappingInterface ")
-(set EmailServerConfigurationMapping.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set EmailServerConfigurationMapping.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn EmailServerConfigurationMapping._init_fields [self]
   (if (= self.emailServerConfigurationInterface nil)
     (do

@@ -335,8 +335,9 @@
   (self.newWaypointGameNotificationEvent:setBasicColorP (geographicMapInterface:getForegroundBasicColor))
   (self.noMoneyGameNotificationEvent:setBasicColorP (geographicMapInterface:getForegroundBasicColor))
   (values))
-(java_overload WaypointRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload WaypointRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn WaypointRTSFormInput.processAtPoint [self associatedRtsLayer rtsPlayerLayerInterface layerManager point]
   ((java_super RTSFormInput "process" 1) self layerManager)
   (if (or (self:isStickyItemSelected) (rawequal associatedRtsLayer (CollidableDestroyableDamageableLayer.getNullInstance)))
@@ -358,8 +359,9 @@
       (if (not (pick-values 1 (rtsPlayerLayerInterface:implmentsArtificialIntelligenceCompositeInterface)))
         (do
           (: (GameNotificationEventHandler.getInstance) "fireEvent" self.spotTakenGameNotificationEvent))))))
-(java_overload WaypointRTSFormInput "processAtPoint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "GPoint")))))
+(do
+  (java_overload WaypointRTSFormInput "processAtPoint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "GPoint"))))))
 (fn WaypointRTSFormInput.processCellPosition [self rtsPlayerLayerInterface layerManager geographicMapCellPosition]
   (var itemIndex (self:getSelectedStickyItemIndex))
   (if (rawequal (. self.newUnconstructedRTSLayerInterfaceArray (+ itemIndex 1)) (CollidableDestroyableDamageableLayer.getNullInstance))
@@ -374,8 +376,9 @@
       (rtsLayer.geographicMapCellPositionAreaBase:update geographicMapInterface)))
   (self:attemptBuild rtsPlayerLayerInterface layerManager (. self.newUnconstructedRTSLayerInterfaceArray (+ itemIndex 1)) itemIndex)
   (values))
-(java_overload WaypointRTSFormInput "processCellPosition" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition")))))
+(do
+  (java_overload WaypointRTSFormInput "processCellPosition" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))))))
 (fn WaypointRTSFormInput.processStickyGameSpecific [self associatedRtsLayer rtsPlayerLayerInterface layerManager item index]
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Set Sticking Item: ") ((. (require "allbinary_java") "to_string") item)) self "processSticky")
   (self:setSelectedStickyItem item)
@@ -384,11 +387,12 @@
   (set self.stickyAssociatedRtsLayer associatedRtsLayer)
   (: (self:getHashtable) "put" Layer.ID associatedRtsLayer)
   (values))
-(java_overload WaypointRTSFormInput "processStickyGameSpecific" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "ABCustomItem"))) (= (type java_a5) "number"))))
+(do
+  (java_overload WaypointRTSFormInput "processStickyGameSpecific" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "ABCustomItem"))) (= (type java_a5) "number")))))
 (fn WaypointRTSFormInput.attemptBuild [self rtsPlayerLayerInterface layerManager layerInterface itemIndex]
-  (var jf_ret_37 false)
-  (var jf_val_37 nil)
+  (var jf_ret_41 false)
+  (var jf_val_41 nil)
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Layer: ") ((. (require "allbinary_java") "to_string") layerInterface)) self "attemptBuild")
   (if (rawequal layerInterface nil)
     (do
@@ -411,7 +415,7 @@
           (var geographicMapCellType nil)
           (do
             (var index (list_jf:size))
-            (while (and (not jf_ret_37) (>= ((fn []
+            (while (and (not jf_ret_41) (>= ((fn []
       (set index (- index 1))
       index)) 0))
               (set geographicMapCellType (geographicMapInterface:getCellTypeAt (list_jf:get index)))
@@ -421,8 +425,8 @@
                   (if (not (pick-values 1 (rtsPlayerLayerInterface:implmentsArtificialIntelligenceCompositeInterface)))
                     (do
                       (: (GameNotificationEventHandler.getInstance) "fireEvent" self.roadCollisionGameNotificationEvent)))
-                  (set jf_ret_37 true) (set jf_val_37 false)))))
-          (if jf_ret_37 jf_val_37
+                  (set jf_ret_41 true) (set jf_val_41 false)))))
+          (if jf_ret_41 jf_val_41
             (do
             (var cost (layerInterface:getCost))
             (var capital (rtsPlayerLayerInterface:getCapital))
@@ -460,8 +464,9 @@
                   (do
                     (: (GameNotificationEventHandler.getInstance) "fireEvent" self.noMoneyGameNotificationEvent)))
                 false)))))))))
-(java_overload WaypointRTSFormInput "attemptBuild" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer"))) (= (type java_a4) "number"))))
+(do
+  (java_overload WaypointRTSFormInput "attemptBuild" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer"))) (= (type java_a4) "number")))))
 (fn WaypointRTSFormInput.addWayPoint [self layerInterface]
   (var stickyAssociatedAdvandedRtsLayer self.stickyAssociatedRtsLayer)
   (var list_jf (: (stickyAssociatedAdvandedRtsLayer:getWaypointBehavior) "getOwnedWaypointList"))
@@ -473,7 +478,8 @@
   (self.WAYPOINT_EVENT:setRtsLayer layerInterface)
   (: (WaypointEventHandlerFactory.getInstance (. (layerInterface:getGroupInterface) 1)) "fireEvent" self.WAYPOINT_EVENT)
   (values))
-(java_overload WaypointRTSFormInput "addWayPoint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WaypointLayer")))))
+(do
+  (java_overload WaypointRTSFormInput "addWayPoint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WaypointLayer"))))))
 WaypointRTSFormInput
 

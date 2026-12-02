@@ -55,8 +55,9 @@
 (set Points.className "Points")
 (set Points.javaClassName "org.allbinary.graphics.j2me.workarea.tools.Points")
 (set Points.java_implements " PointsInterface ")
-(set Points.java_interfaces (fn []
-      [PointsInterface]))
+(do
+  (set Points.java_interfaces (fn []
+      [PointsInterface])))
 (fn Points._init_fields [self]
   (if (= self.pointVector nil)
     (do

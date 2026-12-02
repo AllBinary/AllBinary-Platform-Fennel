@@ -245,13 +245,15 @@
 (java_overload ABHashMap "containsKey" 1)
 (fn ABHashMap.put [self key value]
   ((java_super HashMap "put" 2) self key value))
-(java_overload ABHashMap "put" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "K"))) (or (= java_a2 nil) (java_is java_a2 "V")))))
+(do
+  (java_overload ABHashMap "put" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "K"))) (or (= java_a2 nil) (java_is java_a2 "V"))))))
 (fn ABHashMap.putAll [self map]
   ((java_super HashMap "putAll" 1) self map)
   (values))
-(java_overload ABHashMap "putAll" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Map")))))
+(do
+  (java_overload ABHashMap "putAll" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Map"))))))
 (fn ABHashMap.remove [self key]
   ((java_super HashMap "remove" 1) self key))
 (java_overload ABHashMap "remove" 1)
@@ -270,12 +272,14 @@
 (java_overload ABHashMap "entrySet" 0)
 (fn ABHashMap.getOrDefault [self key defaultValue]
   ((java_super HashMap "getOrDefault" 2) self key defaultValue))
-(java_overload ABHashMap "getOrDefault" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a2 nil) (java_is java_a2 "V")))))
+(do
+  (java_overload ABHashMap "getOrDefault" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a2 nil) (java_is java_a2 "V"))))))
 (fn ABHashMap.putIfAbsent [self key value]
   ((java_super HashMap "putIfAbsent" 2) self key value))
-(java_overload ABHashMap "putIfAbsent" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "K"))) (or (= java_a2 nil) (java_is java_a2 "V")))))
+(do
+  (java_overload ABHashMap "putIfAbsent" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "K"))) (or (= java_a2 nil) (java_is java_a2 "V"))))))
 (fn ABHashMap.clone [self]
   ((java_super HashMap "clone" 0) self))
 (java_overload ABHashMap "clone" 0)

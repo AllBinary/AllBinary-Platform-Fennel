@@ -230,8 +230,9 @@
 (set RTSLayerTextAnimation.javaClassName "org.allbinary.game.layer.item.RTSLayerTextAnimation")
 (setmetatable RTSLayerTextAnimation {"__index" Animation})
 (set RTSLayerTextAnimation.java_implements " UpdateMyFontInterface ")
-(set RTSLayerTextAnimation.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set RTSLayerTextAnimation.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn RTSLayerTextAnimation._init_fields [self]
   (if (= self.image nil)
     (do
@@ -255,15 +256,17 @@
   (var font (graphics:getFont))
   (set self.fontHeight (font:getHeight))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload RTSLayerTextAnimation "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload RTSLayerTextAnimation "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn RTSLayerTextAnimation.paintXY [self graphics x y]
   (self.myFontProcessor:process graphics)
   ((java_super Animation "paintXY" 3) self graphics x y)
   (var adjustedCostY (- (self.image:getHeight) self.fontHeight))
   (graphics:drawString self.text x (+ y adjustedCostY) 0)
   (values))
-(java_overload RTSLayerTextAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload RTSLayerTextAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 RTSLayerTextAnimation
 

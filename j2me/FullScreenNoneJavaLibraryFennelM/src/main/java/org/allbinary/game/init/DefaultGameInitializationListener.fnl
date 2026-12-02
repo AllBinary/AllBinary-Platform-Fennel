@@ -65,8 +65,9 @@
 (set DefaultGameInitializationListener.className "DefaultGameInitializationListener")
 (set DefaultGameInitializationListener.javaClassName "org.allbinary.game.init.DefaultGameInitializationListener")
 (set DefaultGameInitializationListener.java_implements " GameInitializedListenerInterface ")
-(set DefaultGameInitializationListener.java_interfaces (fn []
-      [GameInitializedListenerInterface]))
+(do
+  (set DefaultGameInitializationListener.java_interfaces (fn []
+      [GameInitializedListenerInterface])))
 (fn DefaultGameInitializationListener._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.swtJOGLProcessor (SWTJOGLProcessor.getInstance))

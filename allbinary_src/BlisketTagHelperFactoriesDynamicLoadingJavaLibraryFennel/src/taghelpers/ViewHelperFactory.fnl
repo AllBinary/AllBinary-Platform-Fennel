@@ -57,8 +57,9 @@
 (set ViewHelperFactory.className "ViewHelperFactory")
 (set ViewHelperFactory.javaClassName "taghelpers.ViewHelperFactory")
 (set ViewHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set ViewHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set ViewHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn ViewHelperFactory._jinit [self]
   self)
 (fn ViewHelperFactory.new [...]

@@ -54,8 +54,9 @@
 (set InputMappingEventListenerInterface.className "InputMappingEventListenerInterface")
 (set InputMappingEventListenerInterface.javaClassName "org.allbinary.game.input.mapping.event.InputMappingEventListenerInterface")
 (setmetatable InputMappingEventListenerInterface {"__index" EventListenerInterface})
-(set InputMappingEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set InputMappingEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn InputMappingEventListenerInterface.onInputMappingEvent [self inputMappingEvent]
   (error "abstract method onInputMappingEvent")
   (values))

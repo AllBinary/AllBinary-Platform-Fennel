@@ -175,8 +175,9 @@
 (set ThemeValidation.className "ThemeValidation")
 (set ThemeValidation.javaClassName "org.allbinary.logic.visual.theme.ThemeValidation")
 (set ThemeValidation.java_implements " ThemeInterface ValidationInterface DomNodeInterface CompositeTransformInfoInterface ")
-(set ThemeValidation.java_interfaces (fn []
-      [ThemeInterface ValidationInterface DomNodeInterface CompositeTransformInfoInterface]))
+(do
+  (set ThemeValidation.java_interfaces (fn []
+      [ThemeInterface ValidationInterface DomNodeInterface CompositeTransformInfoInterface])))
 (fn ThemeValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

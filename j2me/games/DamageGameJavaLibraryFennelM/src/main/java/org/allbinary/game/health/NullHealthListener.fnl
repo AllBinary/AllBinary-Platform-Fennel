@@ -53,8 +53,9 @@
 (set NullHealthListener.className "NullHealthListener")
 (set NullHealthListener.javaClassName "org.allbinary.game.health.NullHealthListener")
 (set NullHealthListener.java_implements " HealthListenerInterface ")
-(set NullHealthListener.java_interfaces (fn []
-      [HealthListenerInterface]))
+(do
+  (set NullHealthListener.java_interfaces (fn []
+      [HealthListenerInterface])))
 (fn NullHealthListener._jinit [self]
   self)
 (fn NullHealthListener.new []

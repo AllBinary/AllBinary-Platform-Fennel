@@ -246,26 +246,30 @@
 (fn AllBinaryAdjustedJ2SEImageRotationAnimation.init [self dx dy]
   (set self.dx dx)
   (set self.dy dy))
-(java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinaryAdjustedJ2SEImageRotationAnimation.setDx [self dx]
   (set self.dx dx))
-(java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "setDx" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "setDx" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryAdjustedJ2SEImageRotationAnimation.getDx [self]
   self.dx)
 (java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "getDx" 0)
 (fn AllBinaryAdjustedJ2SEImageRotationAnimation.setDy [self dy]
   (set self.dy dy))
-(java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "setDy" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "setDy" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryAdjustedJ2SEImageRotationAnimation.getDy [self]
   self.dy)
 (java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "getDy" 0)
 (fn AllBinaryAdjustedJ2SEImageRotationAnimation.paintXY [self graphics x y]
   ((java_super AllBinaryJ2SEImageRotationAnimation "paintXY" 3) self graphics (+ x self.dx) (+ y self.dy))
   (values))
-(java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AllBinaryAdjustedJ2SEImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 AllBinaryAdjustedJ2SEImageRotationAnimation
 

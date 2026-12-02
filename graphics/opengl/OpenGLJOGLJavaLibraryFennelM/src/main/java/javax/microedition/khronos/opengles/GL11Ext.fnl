@@ -132,8 +132,9 @@
 (set GL11Ext.className "GL11Ext")
 (set GL11Ext.javaClassName "javax.microedition.khronos.opengles.GL11Ext")
 (setmetatable GL11Ext {"__index" GL})
-(set GL11Ext.java_interfaces (fn []
-      [GL]))
+(do
+  (set GL11Ext.java_interfaces (fn []
+      [GL])))
 (fn GL11Ext.glTexParameterfv [self target pname param offset]
   (error "abstract method glTexParameterfv")
   (values))

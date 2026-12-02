@@ -56,8 +56,9 @@
 (set CategoryPropertiesInterface.className "CategoryPropertiesInterface")
 (set CategoryPropertiesInterface.javaClassName "org.allbinary.business.category.properties.CategoryPropertiesInterface")
 (setmetatable CategoryPropertiesInterface {"__index" TableMappingInterface})
-(set CategoryPropertiesInterface.java_interfaces (fn []
-      [TableMappingInterface ValidationInterface]))
+(do
+  (set CategoryPropertiesInterface.java_interfaces (fn []
+      [TableMappingInterface ValidationInterface])))
 (fn CategoryPropertiesInterface.setValue [self value]
   (error "abstract method setValue")
   (values))

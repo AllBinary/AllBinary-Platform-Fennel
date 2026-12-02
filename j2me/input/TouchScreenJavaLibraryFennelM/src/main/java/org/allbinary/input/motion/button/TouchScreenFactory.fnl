@@ -117,8 +117,9 @@
   (stringBuffer:append " TouchScreenType: ")
   (stringBuffer:append (: (StringUtil.getInstance) "toString" (self:getTouchScreenType)))
   (tostring stringBuffer))
-(set TouchScreenFactory.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TouchScreenFactory.__tostring (fn [self]
+      (self:toString))))
 (set TouchScreenFactory.SINGLETON (TouchScreenFactory.new))
 TouchScreenFactory
 

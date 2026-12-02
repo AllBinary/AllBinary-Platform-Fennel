@@ -54,8 +54,9 @@
 (set TickableInterface.className "TickableInterface")
 (set TickableInterface.javaClassName "org.allbinary.game.tick.TickableInterface")
 (setmetatable TickableInterface {"__index" NamedInterface})
-(set TickableInterface.java_interfaces (fn []
-      [NamedInterface]))
+(do
+  (set TickableInterface.java_interfaces (fn []
+      [NamedInterface])))
 (fn TickableInterface.processTick [self allBinaryLayerManager]
   (error "abstract method processTick")
   (values))

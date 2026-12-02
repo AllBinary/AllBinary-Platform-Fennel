@@ -54,8 +54,9 @@
 (set ImageActionScriptOutputInterface.className "ImageActionScriptOutputInterface")
 (set ImageActionScriptOutputInterface.javaClassName "org.allbinary.input.automation.module.actions.script.condition.processors.output.ImageActionScriptOutputInterface")
 (setmetatable ImageActionScriptOutputInterface {"__index" ProfileActionScriptOutputInterface})
-(set ImageActionScriptOutputInterface.java_interfaces (fn []
-      [ProfileActionScriptOutputInterface]))
+(do
+  (set ImageActionScriptOutputInterface.java_interfaces (fn []
+      [ProfileActionScriptOutputInterface])))
 (fn ImageActionScriptOutputInterface.getImageTypes [self]
   (error "abstract method getImageTypes")
   (values))

@@ -234,8 +234,9 @@
 (set MetaValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.includes.meta.MetaValidation")
 (setmetatable MetaValidation {"__index" Validation})
 (set MetaValidation.java_implements " DomNodeInterface ")
-(set MetaValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set MetaValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn MetaValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.label nil)
@@ -327,8 +328,9 @@
 (java_overload MetaValidation "toValidationInfoDoc" 0)
 (fn MetaValidation.toValidationInfoNode [self document]
   nil)
-(java_overload MetaValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload MetaValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn MetaValidation.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
   (var htmlMetaAttributeDataFactory (HtmlMetaAttributeDataFactory.getInstance))
@@ -341,7 +343,8 @@
 (fn MetaValidation.toXmlNode [self document]
   (var node (ModDomHelper.createNameValueNodes document (tostring (. (HtmlMetaData.getInstance) "NAME")) (self:toHashMap)))
   node)
-(java_overload MetaValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload MetaValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 MetaValidation
 

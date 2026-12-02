@@ -237,8 +237,9 @@
 (set OrderView.javaClassName "views.generic.order.OrderView")
 (setmetatable OrderView {"__index" HttpStoreComponentView})
 (set OrderView.java_implements " DomNodeInterface ")
-(set OrderView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set OrderView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn OrderView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.request nil)
@@ -295,8 +296,9 @@
         (do
           try_value)
         (values)))))
-(java_overload OrderView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload OrderView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn OrderView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

@@ -53,8 +53,9 @@
 (set ThemeComparator.className "ThemeComparator")
 (set ThemeComparator.javaClassName "org.allbinary.business.category.store.theme.ThemeComparator")
 (set ThemeComparator.java_implements " Comparator ")
-(set ThemeComparator.java_interfaces (fn []
-      [Comparator]))
+(do
+  (set ThemeComparator.java_interfaces (fn []
+      [Comparator])))
 (fn ThemeComparator._jinit [self]
   self)
 (fn ThemeComparator.new [...]

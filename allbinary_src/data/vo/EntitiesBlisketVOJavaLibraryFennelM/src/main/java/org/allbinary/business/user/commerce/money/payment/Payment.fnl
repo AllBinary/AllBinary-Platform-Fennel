@@ -152,8 +152,9 @@
 (set Payment.className "Payment")
 (set Payment.javaClassName "org.allbinary.business.user.commerce.money.payment.Payment")
 (set Payment.java_implements " PaymentInterface DomNodeInterface ")
-(set Payment.java_interfaces (fn []
-      [PaymentInterface DomNodeInterface]))
+(do
+  (set Payment.java_interfaces (fn []
+      [PaymentInterface DomNodeInterface])))
 (fn Payment._init_fields [self]
   (if (= self.name_f nil)
     (do

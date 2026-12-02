@@ -55,7 +55,8 @@
 (set GameKeyEventListenerInterface.className "GameKeyEventListenerInterface")
 (set GameKeyEventListenerInterface.javaClassName "org.allbinary.game.input.event.GameKeyEventListenerInterface")
 (setmetatable GameKeyEventListenerInterface {"__index" DownGameKeyEventListenerInterface})
-(set GameKeyEventListenerInterface.java_interfaces (fn []
-      [DownGameKeyEventListenerInterface UpGameKeyEventListenerInterface PressGameKeyEventListenerInterface]))
+(do
+  (set GameKeyEventListenerInterface.java_interfaces (fn []
+      [DownGameKeyEventListenerInterface UpGameKeyEventListenerInterface PressGameKeyEventListenerInterface])))
 GameKeyEventListenerInterface
 

@@ -215,8 +215,9 @@
 (java_overload DemoGameMidletEvent "init" 1)
 (fn DemoGameMidletEvent.setDemoGameMidletState [self demoGameMidletState]
   (set self.demoGameMidletState demoGameMidletState))
-(java_overload DemoGameMidletEvent "setDemoGameMidletState" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DemoGameMidletState")))))
+(do
+  (java_overload DemoGameMidletEvent "setDemoGameMidletState" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DemoGameMidletState"))))))
 (fn DemoGameMidletEvent.getDemoGameMidletState [self]
   self.demoGameMidletState)
 (java_overload DemoGameMidletEvent "getDemoGameMidletState" 0)

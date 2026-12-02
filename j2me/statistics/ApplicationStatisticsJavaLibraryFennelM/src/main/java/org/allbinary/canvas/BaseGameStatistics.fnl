@@ -179,7 +179,8 @@
       (self:toStringAt totalTime))
     (do
       self.NOT)))
-(set BaseGameStatistics.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BaseGameStatistics.__tostring (fn [self]
+      (self:toString))))
 BaseGameStatistics
 

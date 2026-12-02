@@ -227,7 +227,8 @@
   (if (< y 0)
     (do
       (ownerLayerInterface:setPosition x (- (displayInfo:getLastHeight) height) (ownerLayerInterface:getZP)))))
-(java_overload ScrollOverImmediateAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload ScrollOverImmediateAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 ScrollOverImmediateAI
 

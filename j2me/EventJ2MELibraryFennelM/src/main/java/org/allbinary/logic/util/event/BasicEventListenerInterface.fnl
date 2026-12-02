@@ -53,7 +53,8 @@
 (set BasicEventListenerInterface.className "BasicEventListenerInterface")
 (set BasicEventListenerInterface.javaClassName "org.allbinary.logic.util.event.BasicEventListenerInterface")
 (setmetatable BasicEventListenerInterface {"__index" EventListenerInterface})
-(set BasicEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set BasicEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 BasicEventListenerInterface
 

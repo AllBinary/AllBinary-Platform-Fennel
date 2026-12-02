@@ -235,7 +235,8 @@
     (do
       (ownerLayerInterface:setPosition x 0 (ownerLayerInterface:getZP))
       (: (velocityProperties:getVelocityXBasicDecimalP) "setint" 0))))
-(java_overload StopAtEdgeAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload StopAtEdgeAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 StopAtEdgeAI
 

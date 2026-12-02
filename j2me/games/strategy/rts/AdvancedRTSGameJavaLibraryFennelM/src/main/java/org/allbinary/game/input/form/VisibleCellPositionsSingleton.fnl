@@ -78,8 +78,9 @@
 (set VisibleCellPositionsSingleton.className "VisibleCellPositionsSingleton")
 (set VisibleCellPositionsSingleton.javaClassName "org.allbinary.game.input.form.VisibleCellPositionsSingleton")
 (set VisibleCellPositionsSingleton.java_implements " BuildingEventListenerInterface ScrollMapEventListenerInterface ")
-(set VisibleCellPositionsSingleton.java_interfaces (fn []
-      [BuildingEventListenerInterface ScrollMapEventListenerInterface]))
+(do
+  (set VisibleCellPositionsSingleton.java_interfaces (fn []
+      [BuildingEventListenerInterface ScrollMapEventListenerInterface])))
 (fn VisibleCellPositionsSingleton._init_fields [self]
   (set self.stationaryVisibleCellPositions (. (NullUtil.getInstance) "NULL_SHORT_ARRAY_ARRAY"))
   (set self.visibleCellPositions (. (NullUtil.getInstance) "NULL_SHORT_ARRAY_ARRAY"))

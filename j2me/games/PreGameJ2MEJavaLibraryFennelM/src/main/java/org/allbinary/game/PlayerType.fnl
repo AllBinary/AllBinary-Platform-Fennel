@@ -72,7 +72,8 @@
   self.name_f)
 (fn PlayerType.toString [self]
   (self:getName))
-(set PlayerType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PlayerType.__tostring (fn [self]
+      (self:toString))))
 PlayerType
 

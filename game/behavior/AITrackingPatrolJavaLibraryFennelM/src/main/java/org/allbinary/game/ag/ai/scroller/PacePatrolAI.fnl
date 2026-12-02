@@ -241,8 +241,9 @@
 (set PacePatrolAI.javaClassName "org.allbinary.game.ag.ai.scroller.PacePatrolAI")
 (setmetatable PacePatrolAI {"__index" BasePatrolAI})
 (set PacePatrolAI.java_implements " TrackingEventListenerInterface ")
-(set PacePatrolAI.java_interfaces (fn []
-      [TrackingEventListenerInterface]))
+(do
+  (set PacePatrolAI.java_interfaces (fn []
+      [TrackingEventListenerInterface])))
 (fn PacePatrolAI._init_fields [self]
   (if (= self.trackingList nil)
     (do
@@ -284,8 +285,9 @@
       ((java_super BasePatrolAI "processKeyAI" 1) self Canvas.KEY_NUM1))
     (do
       ((java_super BasePatrolAI "processKeyAI" 1) self self.keyDirection))))
-(java_overload PacePatrolAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload PacePatrolAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn PacePatrolAI.setFiringDirectionForTargetIfInRange [self]
   (var directionFactory (DirectionFactory.getInstance))
   (var ownerLayerInterface (self:getOwnerLayerInterface))
@@ -320,20 +322,23 @@
 (fn PacePatrolAI.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload PacePatrolAI "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload PacePatrolAI "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn PacePatrolAI.onMovement [self trackingEvent]
   (self.trackingList:clear)
   (self.trackingList:add trackingEvent)
   (values))
-(java_overload PacePatrolAI "onMovement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent")))))
+(do
+  (java_overload PacePatrolAI "onMovement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent"))))))
 (fn PacePatrolAI.getFiringDistance [self]
   self.firingDistance)
 (java_overload PacePatrolAI "getFiringDistance" 0)
 (fn PacePatrolAI.setFiringDistance [self firingDistance]
   (set self.firingDistance firingDistance))
-(java_overload PacePatrolAI "setFiringDistance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload PacePatrolAI "setFiringDistance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 PacePatrolAI
 

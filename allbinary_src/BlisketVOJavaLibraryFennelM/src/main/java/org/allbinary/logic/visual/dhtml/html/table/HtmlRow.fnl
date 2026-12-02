@@ -228,8 +228,9 @@
 (fn HtmlRow.addCell [self htmlCell]
   (self.htmlCellsVector:add htmlCell)
   (set self.numberOfColumns (+ self.numberOfColumns 1)))
-(java_overload HtmlRow "addCell" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HtmlCell")))))
+(do
+  (java_overload HtmlRow "addCell" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HtmlCell"))))))
 (fn HtmlRow.getNumberOfColumns [self]
   self.numberOfColumns)
 (java_overload HtmlRow "getNumberOfColumns" 0)
@@ -259,7 +260,8 @@
   (set result (.. result (tostring self.after)))
   result)
 (java_overload HtmlRow "toString" 0)
-(set HtmlRow.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HtmlRow.__tostring (fn [self]
+      (self:toString))))
 HtmlRow
 

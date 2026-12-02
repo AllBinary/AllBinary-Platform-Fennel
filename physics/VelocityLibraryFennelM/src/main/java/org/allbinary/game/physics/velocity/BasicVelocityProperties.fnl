@@ -63,8 +63,9 @@
 (set BasicVelocityProperties.className "BasicVelocityProperties")
 (set BasicVelocityProperties.javaClassName "org.allbinary.game.physics.velocity.BasicVelocityProperties")
 (set BasicVelocityProperties.java_implements " BasicVelocityInterface ")
-(set BasicVelocityProperties.java_interfaces (fn []
-      [BasicVelocityInterface]))
+(do
+  (set BasicVelocityProperties.java_interfaces (fn []
+      [BasicVelocityInterface])))
 (fn BasicVelocityProperties._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.velocityXBasicDecimal nil)
@@ -164,7 +165,8 @@
   (stringBuffer:append positionStrings.Z_LABEL)
   (stringBuffer:append (stringUtil:toString self.velocityZBasicDecimal))
   (tostring stringBuffer))
-(set BasicVelocityProperties.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicVelocityProperties.__tostring (fn [self]
+      (self:toString))))
 BasicVelocityProperties
 

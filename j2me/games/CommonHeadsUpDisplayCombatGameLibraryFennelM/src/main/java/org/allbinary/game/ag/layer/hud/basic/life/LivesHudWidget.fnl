@@ -242,8 +242,9 @@
 (set LivesHudWidget.javaClassName "org.allbinary.game.ag.layer.hud.basic.life.LivesHudWidget")
 (setmetatable LivesHudWidget {"__index" BasicHud})
 (set LivesHudWidget.java_implements " PaintableInterface ")
-(set LivesHudWidget.java_interfaces (fn []
-      [PaintableInterface]))
+(do
+  (set LivesHudWidget.java_interfaces (fn []
+      [PaintableInterface])))
 (fn LivesHudWidget._init_fields [self]
   (if (= self.lifeInterface nil)
     (do
@@ -273,18 +274,21 @@
   (var maxLives (java_int (: (self:getLifeInterface) "getMaxlives")))
   (for [index 0 (- maxLives 1)]
     (tset self.xArray (+ index 1) (+ (self:getX) (* index 16)))))
-(java_overload LivesHudWidget "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LivesHudWidget "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn LivesHudWidget.onDisplayChangeEvent [self displayChangeEvent]
   ((java_super BasicHud "onDisplayChangeEvent" 1) self displayChangeEvent)
   (set self.myFontProcessor self.updateMyFontProcessor))
-(java_overload LivesHudWidget "onDisplayChangeEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent")))))
+(do
+  (java_overload LivesHudWidget "onDisplayChangeEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent"))))))
 (fn LivesHudWidget.setX [self x]
   ((java_super BasicHud "setX" 1) self x)
   (set self.myFontProcessor self.updateMyFontProcessor))
-(java_overload LivesHudWidget "setX" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload LivesHudWidget "setX" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn LivesHudWidget.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (do
@@ -293,11 +297,13 @@
       (set index (- index 1))
       index)) 0)
       (self.animationInterface:paintXY graphics (. self.xArray (+ index 1)) (self:getY)))))
-(java_overload LivesHudWidget "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LivesHudWidget "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn LivesHudWidget.paintThreed [self graphics] nil)
-(java_overload LivesHudWidget "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LivesHudWidget "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn LivesHudWidget.getLifeInterface [self]
   self.lifeInterface)
 (java_overload LivesHudWidget "getLifeInterface" 0)

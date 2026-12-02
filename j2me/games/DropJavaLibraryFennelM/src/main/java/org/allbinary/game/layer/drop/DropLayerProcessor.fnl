@@ -220,8 +220,9 @@
     (allBinaryLayerManager:append layerInterface))
   (list_jf:clear)
   (values))
-(java_overload DropLayerProcessor "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload DropLayerProcessor "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (set DropLayerProcessor.LAYER_PROCESSOR (DropLayerProcessor.new))
 DropLayerProcessor
 

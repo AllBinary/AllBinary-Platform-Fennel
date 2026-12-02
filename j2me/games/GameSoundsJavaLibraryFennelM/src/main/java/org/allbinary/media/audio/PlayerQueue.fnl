@@ -122,8 +122,9 @@
   (values))
 (fn PlayerQueue.toString [self]
   (tostring (: (: (StringMaker.new) "append" PlayerQueue.TOTAL) "appendint" (: (. self "list") "size"))))
-(set PlayerQueue.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PlayerQueue.__tostring (fn [self]
+      (self:toString))))
 (set PlayerQueue.TOTAL "Sounds In Queue: ")
 PlayerQueue
 

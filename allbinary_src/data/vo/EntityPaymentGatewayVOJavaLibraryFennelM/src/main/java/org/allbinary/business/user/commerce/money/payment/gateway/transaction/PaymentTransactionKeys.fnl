@@ -65,7 +65,8 @@
   self)
 (fn PaymentTransactionKeys.toString [self]
   self.key)
-(set PaymentTransactionKeys.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PaymentTransactionKeys.__tostring (fn [self]
+      (self:toString))))
 PaymentTransactionKeys
 

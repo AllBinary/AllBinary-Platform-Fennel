@@ -53,8 +53,9 @@
 (set NullProgressActivity.className "NullProgressActivity")
 (set NullProgressActivity.javaClassName "org.allbinary.android.activity.NullProgressActivity")
 (set NullProgressActivity.java_implements " ProgressActivityInterface ")
-(set NullProgressActivity.java_interfaces (fn []
-      [ProgressActivityInterface]))
+(do
+  (set NullProgressActivity.java_interfaces (fn []
+      [ProgressActivityInterface])))
 (fn NullProgressActivity._jinit [self]
   self)
 (fn NullProgressActivity.new []

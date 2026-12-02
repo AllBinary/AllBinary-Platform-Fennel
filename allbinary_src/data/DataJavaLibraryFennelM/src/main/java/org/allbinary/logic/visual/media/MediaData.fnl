@@ -111,8 +111,9 @@
       false)))
 (fn MediaData.toString [self]
   (self:getName))
-(set MediaData.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set MediaData.__tostring (fn [self]
+      (self:toString))))
 (fn MediaData.get [a_Name]
   (var mediaData (MediaData.hashMap:get a_Name))
   (if (not (rawequal mediaData nil))

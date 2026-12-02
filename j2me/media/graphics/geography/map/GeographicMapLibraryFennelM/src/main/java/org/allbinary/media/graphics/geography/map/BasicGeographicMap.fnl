@@ -270,8 +270,9 @@
 (set BasicGeographicMap.javaClassName "org.allbinary.media.graphics.geography.map.BasicGeographicMap")
 (setmetatable BasicGeographicMap {"__index" SimpleGeographicMap})
 (set BasicGeographicMap.java_implements " GeographicMapInterface ")
-(set BasicGeographicMap.java_interfaces (fn []
-      [GeographicMapInterface]))
+(do
+  (set BasicGeographicMap.java_interfaces (fn []
+      [GeographicMapInterface])))
 (fn BasicGeographicMap._init_fields [self]
   (set self.mathUtil (MathUtil.getInstance))
   (if (= self.geographicMapCellPositionFactory nil)
@@ -309,8 +310,9 @@
       (do
         (error ((. (require "java.lang.Exception") "new") "Only Four Directions") 0)
         (values)))))
-(java_overload BasicGeographicMap "getCellPosition" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition")))))
+(do
+  (java_overload BasicGeographicMap "getCellPosition" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))))))
 (fn BasicGeographicMap.getCellPositionNoThrow [self direction oldGeographicMapCellPosition]
   (do
     (var switch_value direction)
@@ -341,27 +343,30 @@
             SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)))
       (do
         SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION))))
-(java_overload BasicGeographicMap "getCellPositionNoThrow" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition")))))
+(do
+  (java_overload BasicGeographicMap "getCellPositionNoThrow" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))))))
 (fn BasicGeographicMap.isOfFourDirections [self oldGeographicMapCellPosition newGeographicMapCellPosition]
-  (var jf_ret_37 false)
-  (var jf_val_37 nil)
-  (for [index 0 (- 4 1) &until jf_ret_37]
+  (var jf_ret_40 false)
+  (var jf_val_40 nil)
+  (for [index 0 (- 4 1) &until jf_ret_40]
     (if (rawequal newGeographicMapCellPosition (self:getCellPositionNoThrow index oldGeographicMapCellPosition))
       (do
-        (set jf_ret_37 true) (set jf_val_37 true))))
-  (if jf_ret_37 jf_val_37
+        (set jf_ret_40 true) (set jf_val_40 true))))
+  (if jf_ret_40 jf_val_40
     (do
     false)))
-(java_overload BasicGeographicMap "isOfFourDirections" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition")))))
+(do
+  (java_overload BasicGeographicMap "isOfFourDirections" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))))))
 (fn BasicGeographicMap.getCellPositionAtXY [self x y]
   (var allBinaryTiledLayer (self:getAllBinaryTiledLayer))
   (var i_column (self.mathUtil:abs (/ x (allBinaryTiledLayer:getCellHeight))))
   (var i_row (self.mathUtil:abs (/ y (allBinaryTiledLayer:getCellWidth))))
   (self.geographicMapCellPositionFactory:getAt i_column i_row))
-(java_overload BasicGeographicMap "getCellPositionAtXY" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload BasicGeographicMap "getCellPositionAtXY" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn BasicGeographicMap.getCellPositionAtXYNoThrow [self x y]
   (var allBinaryTiledLayer (self:getAllBinaryTiledLayer))
   (var i_column (self.mathUtil:abs (/ x (allBinaryTiledLayer:getCellHeight))))
@@ -385,8 +390,9 @@
             (values)))))
     (do
       SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)))
-(java_overload BasicGeographicMap "getCellPositionAtXYNoThrow" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload BasicGeographicMap "getCellPositionAtXYNoThrow" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn BasicGeographicMap.isOnMap [self geographicMapCellPosition]
   (var allBinaryTiledLayer (self:getAllBinaryTiledLayer))
   (var i_column (geographicMapCellPosition:getColumn))
@@ -396,8 +402,9 @@
       true)
     (do
       false)))
-(java_overload BasicGeographicMap "isOnMap" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload BasicGeographicMap "isOnMap" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn BasicGeographicMap.getCellPositionAtNoThrow [self x y x2 y2 geographicMapCellPositionList]
   (geographicMapCellPositionList:clear)
   (var allBinaryTiledLayer (self:getAllBinaryTiledLayer))
@@ -411,8 +418,9 @@
         (do
           (geographicMapCellPositionList:add (self.geographicMapCellPositionFactory:getAt columnIndex rowIndex))))))
   geographicMapCellPositionList)
-(java_overload BasicGeographicMap "getCellPositionAtNoThrow" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (or (= java_a5 nil) (java_is java_a5 "BasicArrayList")))))
+(do
+  (java_overload BasicGeographicMap "getCellPositionAtNoThrow" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (or (= java_a5 nil) (java_is java_a5 "BasicArrayList"))))))
 (fn BasicGeographicMap.getCellPositionsAt [self layer currentCellPositionArray cellPositionArray]
   (var hasChanged false)
   (var size (or cellPositionArray.n (length cellPositionArray)))
@@ -428,13 +436,15 @@
         (do
           (set hasChanged true)))))
   hasChanged)
-(java_overload BasicGeographicMap "getCellPositionsAt" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Layer"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table")))))))
+(do
+  (java_overload BasicGeographicMap "getCellPositionsAt" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Layer"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (or (= java_a3 nil) (and (and (and (= (type java_a3) "table") (= (getmetatable java_a3) nil)) (= java_a3.jt nil)) (or (= (. java_a3 1) nil) (= (type (. java_a3 1)) "table"))))))))
 (fn BasicGeographicMap.getCellTypeAtXY [self x y]
   (var cellPosition (self:getCellPositionAtXY x y))
   (self:getCellTypeAt cellPosition))
-(java_overload BasicGeographicMap "getCellTypeAtXY" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload BasicGeographicMap "getCellTypeAtXY" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn BasicGeographicMap.getGeographicMapCellPositionFactory [self]
   self.geographicMapCellPositionFactory)
 (java_overload BasicGeographicMap "getGeographicMapCellPositionFactory" 0)
@@ -459,12 +469,14 @@
 (java_overload BasicGeographicMap "getAllBinaryTiledLayer" 0)
 (fn BasicGeographicMap.getCellTypeFromMapCellTypeInt [self cellTypeId]
   ((java_super SimpleGeographicMap "getCellTypeFromMapCellTypeInt" 1) self cellTypeId))
-(java_overload BasicGeographicMap "getCellTypeFromMapCellTypeInt" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BasicGeographicMap "getCellTypeFromMapCellTypeInt" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BasicGeographicMap.getCellTypeAt [self cellPosition]
   ((java_super SimpleGeographicMap "getCellTypeAt" 1) self cellPosition))
-(java_overload BasicGeographicMap "getCellTypeAt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload BasicGeographicMap "getCellTypeAt" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn BasicGeographicMap.getForegroundBasicColor [self]
   ((java_super SimpleGeographicMap "getForegroundBasicColor" 0) self))
 (java_overload BasicGeographicMap "getForegroundBasicColor" 0)

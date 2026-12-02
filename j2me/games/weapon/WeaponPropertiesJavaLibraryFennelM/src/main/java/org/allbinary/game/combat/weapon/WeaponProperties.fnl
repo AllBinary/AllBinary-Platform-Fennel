@@ -252,15 +252,17 @@
   self)
 (fn WeaponProperties.setReloadTime [self reloadTime]
   (set self.reloadTime reloadTime))
-(java_overload WeaponProperties "setReloadTime" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload WeaponProperties "setReloadTime" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn WeaponProperties.getReloadTime [self]
   self.reloadTime)
 (java_overload WeaponProperties "getReloadTime" 0)
 (fn WeaponProperties.setTargetingTime [self targetingTime]
   (set self.targetingTime targetingTime))
-(java_overload WeaponProperties "setTargetingTime" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload WeaponProperties "setTargetingTime" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn WeaponProperties.getTargetingTime [self]
   self.targetingTime)
 (java_overload WeaponProperties "getTargetingTime" 0)
@@ -269,12 +271,14 @@
 (java_overload WeaponProperties "getSpeed" 0)
 (fn WeaponProperties.setSpeed [self speed]
   (set self.speed speed))
-(java_overload WeaponProperties "setSpeed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal")))))
+(do
+  (java_overload WeaponProperties "setSpeed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))))))
 (fn WeaponProperties.getDamageI [self range]
   (- (self:getDamage) (/ (* (self:getDissipation) range) (self.speed:getScaled))))
-(java_overload WeaponProperties "getDamageI" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload WeaponProperties "getDamageI" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn WeaponProperties.toStringArray [self]
   (var index 0)
   (var stringArray (java_new_array nil 3))
@@ -304,8 +308,9 @@
   (: (stringBuffer:append WeaponProperties.RELOAD) "appendlong" (self:getReloadTime))
   (tostring stringBuffer))
 (java_overload WeaponProperties "toString" 0)
-(set WeaponProperties.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set WeaponProperties.__tostring (fn [self]
+      (self:toString))))
 (set WeaponProperties.NULL_WEAPON_PROPERTIES (WeaponProperties.new 0 0 0 0 0))
 (set WeaponProperties.messageSent false)
 (set WeaponProperties.DAMAGE "Damage: ")

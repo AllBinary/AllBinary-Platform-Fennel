@@ -44,8 +44,9 @@
 (set AllBinaryMidletViewInterface.className "AllBinaryMidletViewInterface")
 (set AllBinaryMidletViewInterface.javaClassName "org.allbinary.view.AllBinaryMidletViewInterface")
 (setmetatable AllBinaryMidletViewInterface {"__index" MidletCompositeInterface})
-(set AllBinaryMidletViewInterface.java_interfaces (fn []
-      [MidletCompositeInterface EmulatorViewInterface DemoGameMidletEventListener GameInitializedListenerInterface]))
+(do
+  (set AllBinaryMidletViewInterface.java_interfaces (fn []
+      [MidletCompositeInterface EmulatorViewInterface DemoGameMidletEventListener GameInitializedListenerInterface])))
 (fn AllBinaryMidletViewInterface.onResume [self]
   (error "abstract method onResume")
   (values))

@@ -204,8 +204,9 @@
 (fn SWTRunnableProcessor.getInstance []
   SWTRunnableProcessor.instanceR)
 (fn SWTRunnableProcessor.process [self display] nil)
-(java_overload SWTRunnableProcessor "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Display")))))
+(do
+  (java_overload SWTRunnableProcessor "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Display"))))))
 (set SWTRunnableProcessor.instanceR (SWTRunnableProcessor.new))
 SWTRunnableProcessor
 

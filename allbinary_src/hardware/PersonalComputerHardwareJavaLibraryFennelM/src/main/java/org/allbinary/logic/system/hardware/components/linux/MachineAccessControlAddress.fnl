@@ -55,8 +55,9 @@
 (set MachineAccessControlAddress.className "MachineAccessControlAddress")
 (set MachineAccessControlAddress.javaClassName "org.allbinary.logic.system.hardware.components.linux.MachineAccessControlAddress")
 (set MachineAccessControlAddress.java_implements " HardwareComponentInterface MachineAccessControlAddressInterface ")
-(set MachineAccessControlAddress.java_interfaces (fn []
-      [HardwareComponentInterface MachineAccessControlAddressInterface]))
+(do
+  (set MachineAccessControlAddress.java_interfaces (fn []
+      [HardwareComponentInterface MachineAccessControlAddressInterface])))
 (fn MachineAccessControlAddress._jinit [self]
   self)
 (fn MachineAccessControlAddress.new [...]
@@ -67,7 +68,8 @@
   true)
 (fn MachineAccessControlAddress.toString [self]
   (. (StringUtil.getInstance) "EMPTY_STRING"))
-(set MachineAccessControlAddress.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set MachineAccessControlAddress.__tostring (fn [self]
+      (self:toString))))
 MachineAccessControlAddress
 

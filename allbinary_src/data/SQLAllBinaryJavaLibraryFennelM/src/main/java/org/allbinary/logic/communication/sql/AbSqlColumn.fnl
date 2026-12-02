@@ -264,8 +264,9 @@
         (do
           try_value)
         (values)))))
-(java_overload AbSqlColumn "getLargestIntegerInColumnWhere" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (= (type java_a3) "string")))))
+(do
+  (java_overload AbSqlColumn "getLargestIntegerInColumnWhere" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (= (type java_a3) "string"))))))
 (fn AbSqlColumn.getColumn [self columnName]
   (var column (BasicArrayListD.new))
   (var stringBuffer (StringMaker.new))
@@ -304,8 +305,9 @@
         (do
           try_value)
         (values)))))
-(java_overload AbSqlColumn "getColumn" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AbSqlColumn "getColumn" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AbSqlColumn.getColumnWhere [self columnName key value]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append self.sqlStrings.SELECT)
@@ -351,7 +353,8 @@
         (do
           try_value)
         (values)))))
-(java_overload AbSqlColumn "getColumnWhere" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (= (type java_a3) "string")))))
+(do
+  (java_overload AbSqlColumn "getColumnWhere" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (= (type java_a3) "string"))))))
 AbSqlColumn
 

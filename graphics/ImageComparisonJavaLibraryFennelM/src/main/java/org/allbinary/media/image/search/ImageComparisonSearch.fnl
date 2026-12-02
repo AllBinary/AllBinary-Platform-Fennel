@@ -149,8 +149,9 @@
   self.nonMatchingPixelVector)
 (fn ImageComparisonSearch.toString [self]
   (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "ImageComparisonInfo: ") ((. (require "allbinary_java") "to_string") " Number Of Matching Pixels: "))) ((. (require "allbinary_java") "to_string") self.pixelsThatMatch))) ((. (require "allbinary_java") "to_string") "\nNumber Of Non-Matching Pixels: "))) ((. (require "allbinary_java") "to_string") (: (self:getNonMatchingPixelVector) "size")))) ((. (require "allbinary_java") "to_string") "\nNumber Of Pixels Ignored: "))) ((. (require "allbinary_java") "to_string") self.pixelsIgnored))) ((. (require "allbinary_java") "to_string") "\nMatching Percentage: "))) ((. (require "allbinary_java") "to_string") (self:getMatchingPercent))))
-(set ImageComparisonSearch.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ImageComparisonSearch.__tostring (fn [self]
+      (self:toString))))
 (fn ImageComparisonSearch.getBufferedImages [self]
   self.bufferedImages)
 (fn ImageComparisonSearch.setBufferedImages [self bufferedImages]

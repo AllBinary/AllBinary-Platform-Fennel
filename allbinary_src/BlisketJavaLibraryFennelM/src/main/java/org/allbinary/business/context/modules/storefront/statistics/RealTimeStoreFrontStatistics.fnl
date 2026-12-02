@@ -62,8 +62,9 @@
 (set RealTimeStoreFrontStatistics.className "RealTimeStoreFrontStatistics")
 (set RealTimeStoreFrontStatistics.javaClassName "org.allbinary.business.context.modules.storefront.statistics.RealTimeStoreFrontStatistics")
 (set RealTimeStoreFrontStatistics.java_implements " StoreFrontStatisticsInterface ")
-(set RealTimeStoreFrontStatistics.java_interfaces (fn []
-      [StoreFrontStatisticsInterface]))
+(do
+  (set RealTimeStoreFrontStatistics.java_interfaces (fn []
+      [StoreFrontStatisticsInterface])))
 (fn RealTimeStoreFrontStatistics._init_fields [self]
   (if (= self.storeFrontAdvertisementsStatisticsInterface nil)
     (do

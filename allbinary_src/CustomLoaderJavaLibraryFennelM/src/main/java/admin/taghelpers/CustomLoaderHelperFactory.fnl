@@ -146,8 +146,9 @@
 (set CustomLoaderHelperFactory.className "CustomLoaderHelperFactory")
 (set CustomLoaderHelperFactory.javaClassName "admin.taghelpers.CustomLoaderHelperFactory")
 (set CustomLoaderHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set CustomLoaderHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set CustomLoaderHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn CustomLoaderHelperFactory._jinit [self]
   self)
 (fn CustomLoaderHelperFactory.new [...]

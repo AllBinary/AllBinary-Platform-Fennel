@@ -55,8 +55,9 @@
 (set EmailInterface.className "EmailInterface")
 (set EmailInterface.javaClassName "org.allbinary.logic.communication.smtp.EmailInterface")
 (setmetatable EmailInterface {"__index" DomNodeInterface})
-(set EmailInterface.java_interfaces (fn []
-      [DomNodeInterface DomDocumentMappingInterface]))
+(do
+  (set EmailInterface.java_interfaces (fn []
+      [DomNodeInterface DomDocumentMappingInterface])))
 (fn EmailInterface.getDebugInfo [self]
   (error "abstract method getDebugInfo")
   (values))

@@ -329,7 +329,8 @@
   (osBuffer:append (tostring self.stringBuffer))
   (tostring osBuffer))
 (java_overload AndroidOS "toString" 0)
-(set AndroidOS.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AndroidOS.__tostring (fn [self]
+      (self:toString))))
 AndroidOS
 

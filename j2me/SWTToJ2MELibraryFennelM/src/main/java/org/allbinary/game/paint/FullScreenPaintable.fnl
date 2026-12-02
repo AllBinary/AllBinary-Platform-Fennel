@@ -203,8 +203,9 @@
 (set FullScreenPaintable.javaClassName "org.allbinary.game.paint.FullScreenPaintable")
 (setmetatable FullScreenPaintable {"__index" Paintable})
 (set FullScreenPaintable.java_implements " UpdateMyFontInterface ")
-(set FullScreenPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set FullScreenPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn FullScreenPaintable._init_fields [self]
   (set self.displayInfo (DisplayInfoSingleton.getInstance))
   (set self.myFontProcessor (UpdateMyFontProcessor.new self))
@@ -231,15 +232,17 @@
   (set self.Y (* 4 (font:getHeight)))
   (set self.beginWidth (// (pick-values 1 (font:stringWidth self.FULLSCREEN_TEXT)) (lshift 1 1)))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload FullScreenPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload FullScreenPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn FullScreenPaintable.paint [self graphics]
   (self.myFontProcessor:process graphics)
   (var halfWidth (self.displayInfo:getLastHalfWidth))
   (var height (self.displayInfo:getLastHeight))
   (graphics:drawString self.FULLSCREEN_TEXT (- halfWidth self.beginWidth) (- height self.Y) self.anchor)
   (values))
-(java_overload FullScreenPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload FullScreenPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 FullScreenPaintable
 

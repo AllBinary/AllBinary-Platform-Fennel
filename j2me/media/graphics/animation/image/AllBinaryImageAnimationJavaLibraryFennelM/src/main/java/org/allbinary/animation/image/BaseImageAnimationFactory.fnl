@@ -89,8 +89,9 @@
 (set BaseImageAnimationFactory.className "BaseImageAnimationFactory")
 (set BaseImageAnimationFactory.javaClassName "org.allbinary.animation.image.BaseImageAnimationFactory")
 (set BaseImageAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set BaseImageAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set BaseImageAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn BaseImageAnimationFactory._init_fields [self]
   (set self.animationFactoryImageScaleUtil (AnimationFactoryImageScaleUtil.getInstance))
   (if (= self.image nil)
@@ -149,7 +150,8 @@
   (stringBuffer:append commonSeps.SPACE)
   (stringBuffer:append (tostring self.animationFactoryInitializationVisitor))
   (tostring stringBuffer))
-(set BaseImageAnimationFactory.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BaseImageAnimationFactory.__tostring (fn [self]
+      (self:toString))))
 BaseImageAnimationFactory
 

@@ -231,8 +231,9 @@
 (set ResizeImageJPanel.javaClassName "org.allbinary.image.gui.ResizeImageJPanel")
 (setmetatable ResizeImageJPanel {"__index" JPanel})
 (set ResizeImageJPanel.java_implements " ImageProcessorInputCompositeInterface ")
-(set ResizeImageJPanel.java_interfaces (fn []
-      [ImageProcessorInputCompositeInterface]))
+(do
+  (set ResizeImageJPanel.java_interfaces (fn []
+      [ImageProcessorInputCompositeInterface])))
 (fn ResizeImageJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -426,8 +427,9 @@
 (java_overload ResizeImageJPanel "getImageProcessorInput" 0)
 (fn ResizeImageJPanel.setImageProcessorInput [self imageProcessorInput]
   (set self.imageProcessorInput imageProcessorInput))
-(java_overload ResizeImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload ResizeImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 (fn ResizeImageJPanel.initComponents [self]
   (set self.jLabel1 (JLabel.new))
   (set self.jComboBox1 (JComboBox.new))
@@ -495,22 +497,26 @@
 (fn ResizeImageJPanel.aboveJButtonActionPerformed [self evt]
   (self:process)
   (values))
-(java_overload ResizeImageJPanel "aboveJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ResizeImageJPanel "aboveJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ResizeImageJPanel.updateJButtonActionPerformed [self evt]
   (self:update)
   (values))
-(java_overload ResizeImageJPanel "updateJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ResizeImageJPanel "updateJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ResizeImageJPanel.adjustFor16AboveJButtonActionPerformed [self evt]
   (self:updateFor16Above)
   (values))
-(java_overload ResizeImageJPanel "adjustFor16AboveJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ResizeImageJPanel "adjustFor16AboveJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ResizeImageJPanel.adjustFor16BelowJButtonActionPerformed [self evt]
   (self:updateFor16Below)
   (values))
-(java_overload ResizeImageJPanel "adjustFor16BelowJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ResizeImageJPanel "adjustFor16BelowJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 ResizeImageJPanel
 

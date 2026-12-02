@@ -57,8 +57,9 @@
 (set LineAnimationFactory.className "LineAnimationFactory")
 (set LineAnimationFactory.javaClassName "org.allbinary.animation.vector.LineAnimationFactory")
 (set LineAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set LineAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set LineAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn LineAnimationFactory._init_fields [self]
   (if (= self.basicColor nil)
     (do

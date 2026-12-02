@@ -65,8 +65,9 @@
   self)
 (fn PaymentGatewayData.toString [self]
   self.key)
-(set PaymentGatewayData.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PaymentGatewayData.__tostring (fn [self]
+      (self:toString))))
 (set PaymentGatewayData.CRYPTNUM 5)
 (set PaymentGatewayData.ID (PaymentGatewayData.new "PAYMENTGATEWAY_ID"))
 (set PaymentGatewayData.NAME (PaymentGatewayData.new "PAYMENTGATEWAY_NAME"))

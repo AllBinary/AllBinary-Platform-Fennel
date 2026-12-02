@@ -161,7 +161,11 @@
 (fn FileItemUtil.getInstance []
   FileItemUtil.instance_f)
 (fn FileItemUtil.getString_j1_1 [self byteArray]
-  (string.char (table.unpack byteArray self.DEFAULT_CHARSET)))
+  ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) byteArray self.DEFAULT_CHARSET))
 (fn FileItemUtil.getString_j1_2 [self fileItem]
   (String.new (self:getBytes fileItem) self.DEFAULT_CHARSET))
 (fn FileItemUtil.getString [self ...]

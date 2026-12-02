@@ -236,8 +236,9 @@
 (set AffiliateSalesEntity.javaClassName "org.allbinary.data.tables.advertisement.sales.AffiliateSalesEntity")
 (setmetatable AffiliateSalesEntity {"__index" AbSqlBean})
 (set AffiliateSalesEntity.java_implements " AffiliateSalesEntityInterface ")
-(set AffiliateSalesEntity.java_interfaces (fn []
-      [AffiliateSalesEntityInterface]))
+(do
+  (set AffiliateSalesEntity.java_interfaces (fn []
+      [AffiliateSalesEntityInterface])))
 (fn AffiliateSalesEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "affiliate"))
@@ -265,8 +266,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload AffiliateSalesEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AffiliateSalesEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AffiliateSalesEntity.createTableStatement [self]
   (var entryData (EntryData.getInstance))
   (var stringBuffer (StringMaker.new))
@@ -283,15 +285,17 @@
 (fn AffiliateSalesEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self (. (EntryData.getInstance) "ID") (updatedValues:get (. (EntryData.getInstance) "ID")) updatedValues)
   (values))
-(java_overload AffiliateSalesEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload AffiliateSalesEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn AffiliateSalesEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload AffiliateSalesEntity "dropTable" 0)
 (fn AffiliateSalesEntity.insert [self values_jf]
   ((java_super AbSqlBean "insert" 1) self values_jf)
   (values))
-(java_overload AffiliateSalesEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload AffiliateSalesEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 AffiliateSalesEntity
 

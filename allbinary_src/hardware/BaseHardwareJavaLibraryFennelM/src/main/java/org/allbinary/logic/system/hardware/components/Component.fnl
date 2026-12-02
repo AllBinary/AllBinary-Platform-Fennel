@@ -65,7 +65,8 @@
   self)
 (fn Component.toString [self]
   self.name_f)
-(set Component.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Component.__tostring (fn [self]
+      (self:toString))))
 Component
 

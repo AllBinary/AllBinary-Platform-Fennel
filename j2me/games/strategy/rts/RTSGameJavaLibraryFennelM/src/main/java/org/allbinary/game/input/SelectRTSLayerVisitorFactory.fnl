@@ -56,8 +56,9 @@
 (set SelectRTSLayerVisitorFactory.className "SelectRTSLayerVisitorFactory")
 (set SelectRTSLayerVisitorFactory.javaClassName "org.allbinary.game.input.SelectRTSLayerVisitorFactory")
 (set SelectRTSLayerVisitorFactory.java_implements " SelectRTSLayerVisitorFactoryInterface ")
-(set SelectRTSLayerVisitorFactory.java_interfaces (fn []
-      [SelectRTSLayerVisitorFactoryInterface]))
+(do
+  (set SelectRTSLayerVisitorFactory.java_interfaces (fn []
+      [SelectRTSLayerVisitorFactoryInterface])))
 (fn SelectRTSLayerVisitorFactory.getInstance []
   SelectRTSLayerVisitorFactory.instance_f)
 (fn SelectRTSLayerVisitorFactory._jinit [self]

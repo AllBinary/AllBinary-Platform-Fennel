@@ -53,8 +53,9 @@
 (set ScreenEmptyListener.className "ScreenEmptyListener")
 (set ScreenEmptyListener.javaClassName "org.allbinary.graphics.ScreenEmptyListener")
 (set ScreenEmptyListener.java_implements " ScreenListenerInterface ")
-(set ScreenEmptyListener.java_interfaces (fn []
-      [ScreenListenerInterface]))
+(do
+  (set ScreenEmptyListener.java_interfaces (fn []
+      [ScreenListenerInterface])))
 (fn ScreenEmptyListener._jinit [self]
   self)
 (fn ScreenEmptyListener.new []

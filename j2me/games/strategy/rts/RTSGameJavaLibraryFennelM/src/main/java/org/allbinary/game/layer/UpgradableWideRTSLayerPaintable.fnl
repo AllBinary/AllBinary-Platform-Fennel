@@ -243,17 +243,20 @@
   ((java_super RTSLayerCompositePaintable "update" 1) self rtsLayer)
   (self:setCost (tostring (: (: (: (StringMaker.new) "append" (self:getUpgradeCost)) "append" (. (CommonSeps.getInstance) "SPACE")) "append" (self:getDownGradeCost))))
   (values))
-(java_overload UpgradableWideRTSLayerPaintable "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer")))))
+(do
+  (java_overload UpgradableWideRTSLayerPaintable "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer"))))))
 (fn UpgradableWideRTSLayerPaintable.paint [self graphics]
   (graphics:drawString (self:getCost) self.upgradableRTSLayerHudPaintable.textX self.upgradableRTSLayerHudPaintable.costY 0)
   (values))
-(java_overload UpgradableWideRTSLayerPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload UpgradableWideRTSLayerPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn UpgradableWideRTSLayerPaintable.setCost [self cost]
   (set self.cost cost))
-(java_overload UpgradableWideRTSLayerPaintable "setCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload UpgradableWideRTSLayerPaintable "setCost" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn UpgradableWideRTSLayerPaintable.getCost [self]
   self.cost)
 (java_overload UpgradableWideRTSLayerPaintable "getCost" 0)

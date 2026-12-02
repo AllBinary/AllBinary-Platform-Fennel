@@ -57,8 +57,9 @@
 (set DownloadItemsHelperFactory.className "DownloadItemsHelperFactory")
 (set DownloadItemsHelperFactory.javaClassName "admin.taghelpers.DownloadItemsHelperFactory")
 (set DownloadItemsHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set DownloadItemsHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set DownloadItemsHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn DownloadItemsHelperFactory._jinit [self]
   self)
 (fn DownloadItemsHelperFactory.new [...]

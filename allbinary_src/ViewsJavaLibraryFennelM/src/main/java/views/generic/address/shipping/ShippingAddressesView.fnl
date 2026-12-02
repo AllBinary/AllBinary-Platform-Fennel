@@ -239,8 +239,9 @@
 (set ShippingAddressesView.javaClassName "views.generic.address.shipping.ShippingAddressesView")
 (setmetatable ShippingAddressesView {"__index" HttpStoreComponentView})
 (set ShippingAddressesView.java_implements " DomNodeInterface ")
-(set ShippingAddressesView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set ShippingAddressesView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn ShippingAddressesView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.request nil)
@@ -286,8 +287,9 @@
     (do
       try_value)
     (values)))
-(java_overload ShippingAddressesView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ShippingAddressesView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn ShippingAddressesView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

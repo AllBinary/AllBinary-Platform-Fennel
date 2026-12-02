@@ -246,7 +246,8 @@
     (set weaponLayer (self.weaponLayerCircularStaticPool:getInstanceWeaponLayer sourceLayerInterface (+ x beamX) (+ y beamY) 0 angle otherAngle weaponProperties scoreableInterface))
     (allbinaryLayerManager:append weaponLayer)
     (set next (+ next increment))))
-(java_overload StraightMultiProjectileWeaponPart "processScore" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "WeaponProperties"))) (or (= java_a5 nil) (java_is java_a5 "ScoreableInterface")))))
+(do
+  (java_overload StraightMultiProjectileWeaponPart "processScore" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "WeaponProperties"))) (or (= java_a5 nil) (java_is java_a5 "ScoreableInterface"))))))
 StraightMultiProjectileWeaponPart
 

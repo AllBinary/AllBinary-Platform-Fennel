@@ -55,8 +55,9 @@
 (set CategoryLoaderInterface.className "CategoryLoaderInterface")
 (set CategoryLoaderInterface.javaClassName "org.allbinary.data.tree.category.CategoryLoaderInterface")
 (setmetatable CategoryLoaderInterface {"__index" CategoryModifierTreeInterface})
-(set CategoryLoaderInterface.java_interfaces (fn []
-      [CategoryModifierTreeInterface]))
+(do
+  (set CategoryLoaderInterface.java_interfaces (fn []
+      [CategoryModifierTreeInterface])))
 (fn CategoryLoaderInterface.getDoc [self categoryInterface]
   (error "abstract method getDoc")
   (values))

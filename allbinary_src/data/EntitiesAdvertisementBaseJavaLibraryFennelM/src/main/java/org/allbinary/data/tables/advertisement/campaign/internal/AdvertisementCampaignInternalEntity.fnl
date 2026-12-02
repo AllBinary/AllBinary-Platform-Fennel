@@ -242,8 +242,9 @@
 (set AdvertisementCampaignInternalEntity.javaClassName "org.allbinary.data.tables.advertisement.campaign.internal.AdvertisementCampaignInternalEntity")
 (setmetatable AdvertisementCampaignInternalEntity {"__index" AbSqlBean})
 (set AdvertisementCampaignInternalEntity.java_implements " AdvertisementCampaignInternalEntityInterface ")
-(set AdvertisementCampaignInternalEntity.java_interfaces (fn []
-      [AdvertisementCampaignInternalEntityInterface]))
+(do
+  (set AdvertisementCampaignInternalEntity.java_interfaces (fn []
+      [AdvertisementCampaignInternalEntityInterface])))
 (fn AdvertisementCampaignInternalEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "adCampaignInternal"))
@@ -271,8 +272,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload AdvertisementCampaignInternalEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AdvertisementCampaignInternalEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AdvertisementCampaignInternalEntity.getCampaignsInStore [self storeName]
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
   (keysAndValues:put (. (StoreFrontData.getInstance) "NAME") storeName)
@@ -285,8 +287,9 @@
       (do
         (vector:add (AdvertisementCampaign.new hashMap)))))
   (AdvertisementCampaigns.new vector))
-(java_overload AdvertisementCampaignInternalEntity "getCampaignsInStore" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AdvertisementCampaignInternalEntity "getCampaignsInStore" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn AdvertisementCampaignInternalEntity.get [self storeName name]
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
   (keysAndValues:put (. (StoreFrontData.getInstance) "NAME") storeName)
@@ -297,13 +300,15 @@
       (AdvertisementCampaign.new hashMap))
     (do
       nil)))
-(java_overload AdvertisementCampaignInternalEntity "get" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload AdvertisementCampaignInternalEntity "get" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn AdvertisementCampaignInternalEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self (. (: (EntryData.getInstance) "getInstance") "ID") (updatedValues:get (. (: (EntryData.getInstance) "getInstance") "ID")) updatedValues)
   (values))
-(java_overload AdvertisementCampaignInternalEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload AdvertisementCampaignInternalEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn AdvertisementCampaignInternalEntity.createTableStatement [self]
   (var entryData (: (EntryData.getInstance) "getInstance"))
   (var advertisementCampaignData (AdvertisementCampaignData.getInstance))
@@ -324,7 +329,8 @@
 (fn AdvertisementCampaignInternalEntity.insert [self values_jf]
   ((java_super AbSqlBean "insert" 1) self values_jf)
   (values))
-(java_overload AdvertisementCampaignInternalEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload AdvertisementCampaignInternalEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 AdvertisementCampaignInternalEntity
 

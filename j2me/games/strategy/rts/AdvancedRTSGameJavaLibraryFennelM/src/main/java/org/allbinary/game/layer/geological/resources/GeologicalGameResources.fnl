@@ -250,8 +250,9 @@
 (fn GeologicalGameResources.append [self ROOT sizeString]
   ((java_super BasicGameResources "append" 2) self ROOT sizeString)
   (values))
-(java_overload GeologicalGameResources "append" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload GeologicalGameResources "append" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn GeologicalGameResources.getString [self]
   (if (AndroidUtil.isAndroid)
     (do

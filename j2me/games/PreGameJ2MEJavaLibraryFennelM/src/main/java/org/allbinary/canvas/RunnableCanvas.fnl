@@ -216,8 +216,9 @@
 (set RunnableCanvas.javaClassName "org.allbinary.canvas.RunnableCanvas")
 (setmetatable RunnableCanvas {"__index" MyCanvas})
 (set RunnableCanvas.java_implements " RunnableInterface ")
-(set RunnableCanvas.java_interfaces (fn []
-      [RunnableInterface]))
+(do
+  (set RunnableCanvas.java_interfaces (fn []
+      [RunnableInterface])))
 (fn RunnableCanvas._init_fields [self]
   (set self.nullUtil (NullUtil.getInstance))
   (set self.stdUtil (StdUtil.getInstance))
@@ -260,8 +261,9 @@
 (fn RunnableCanvas.initCommands [self cmdListener]
   (self.logUtil:putF self.commonStrings.NOT_IMPLEMENTED self "initCommands")
   (values))
-(java_overload RunnableCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload RunnableCanvas "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn RunnableCanvas.isMainCanvas [self]
   (if (not (rawequal (self:getCustomCommandListener) nil))
     (do
@@ -271,8 +273,9 @@
 (java_overload RunnableCanvas "isMainCanvas" 0)
 (fn RunnableCanvas.setThread [self thread]
   (set self.thread thread))
-(java_overload RunnableCanvas "setThread" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Thread")))))
+(do
+  (java_overload RunnableCanvas "setThread" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Thread"))))))
 (fn RunnableCanvas.setRunning [self running]
   (set self.running running)
   (if (not self.running)
@@ -282,8 +285,9 @@
         (self.threadObjectUtil:notifyObject self))))
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" self.IS_RUNNING) "appendboolean" self.running)) self self.SET_RUNNING)
   (values))
-(java_overload RunnableCanvas "setRunning" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload RunnableCanvas "setRunning" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn RunnableCanvas.isRunning [self]
   (if (rawequal self.thread self.currentThread)
     (do
@@ -309,8 +313,9 @@
   (set self.pauseWait (* wait 3))
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "setWait - delay: ") "appendint" (java_int self.loopTimeHelper.delay))) self self.commonStrings.CONSTRUCTOR)
   (values))
-(java_overload RunnableCanvas "setWait" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RunnableCanvas "setWait" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RunnableCanvas.getWait [self]
   self.loopTimeHelper.delay)
 (java_overload RunnableCanvas "getWait" 0)
@@ -347,8 +352,9 @@
           (self.threadObjectUtil:waitObjectFor self wait))
         (do
           (self.threadObjectUtil:waitObject self))))))
-(java_overload RunnableCanvas "waitOnNotify" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RunnableCanvas "waitOnNotify" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RunnableCanvas.processSleep [self]
   ((. (require "java.lang.Thread") "sleep") self.pauseWait)
   (values))
@@ -359,11 +365,12 @@
 (fn RunnableCanvas.processGameSleep [self sleep]
   ((. (require "java.lang.Thread") "sleep") sleep)
   (values))
-(java_overload RunnableCanvas "processGameSleep" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RunnableCanvas "processGameSleep" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RunnableCanvas.processLoopSleep [self]
-  (var jf_ret_48 false)
-  (var jf_val_48 nil)
+  (var jf_ret_55 false)
+  (var jf_val_55 nil)
   ((. (require "java.lang.Thread") "yieldIfDue"))
   (self.runnableCanvasRefreshHelper:process)
   (if (self:isPaused)
@@ -374,14 +381,14 @@
           (stringMaker:delete 0 (: stringMaker "length"))
           (var currentTimeMillis (self.systemWrapper:currentTimeMillis))
           (self.logUtil:putF (tostring (: (: (: (stringMaker:append self.START_PAUSE) "appendlong" currentTimeMillis) "append" self.PAUSE_SLEEP) "appendlong" self.pauseWait)) self self.PROCESS_LOOP_SLEEP)
-          (while (and (not jf_ret_48) (and (and (self:isPaused) (self:isRunning)) (not (pick-values 1 (self:isSingleThread)))))
+          (while (and (not jf_ret_55) (and (and (self:isPaused) (self:isRunning)) (not (pick-values 1 (self:isSingleThread)))))
             (self:processSleep)
             (if (not (pick-values 1 (self:isPausable)))
               (do
                 (stringMaker:delete 0 (: stringMaker "length"))
                 (self.logUtil:putF (tostring (: (stringMaker:append self.END_PAUSE) "appendlong" currentTimeMillis)) self self.PROCESS_LOOP_SLEEP)
-                (set jf_ret_48 true))))))))
-  (if jf_ret_48 jf_val_48
+                (set jf_ret_55 true))))))))
+  (if jf_ret_55 jf_val_55
     (do
     (var elapsedTime (self.loopTimeHelper:getElapsedTNT))
     (var wait (java_int self.loopTimeHelper.delay))

@@ -183,8 +183,9 @@
     (stringBuffer:append " available: ")
     (stringBuffer:appendint totalAvailable))
   (tostring stringBuffer))
-(set ImageCacheBase.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ImageCacheBase.__tostring (fn [self]
+      (self:toString))))
 (fn ImageCacheBase.getHashtableP [self]
   self.hashtable)
 (fn ImageCacheBase.init [self image] nil)

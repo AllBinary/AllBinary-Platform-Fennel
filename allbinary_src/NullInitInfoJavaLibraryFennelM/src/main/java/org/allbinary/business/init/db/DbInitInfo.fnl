@@ -241,7 +241,8 @@
 (fn DbInitInfo.load [self] nil)
 (java_overload DbInitInfo "load" 0)
 (fn DbInitInfo.setHasRead [self value] nil)
-(java_overload DbInitInfo "setHasRead" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload DbInitInfo "setHasRead" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 DbInitInfo
 

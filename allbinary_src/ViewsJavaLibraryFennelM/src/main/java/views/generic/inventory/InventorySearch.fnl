@@ -96,8 +96,9 @@
 (set InventorySearch.className "InventorySearch")
 (set InventorySearch.javaClassName "views.generic.inventory.InventorySearch")
 (set InventorySearch.java_implements " InventoryViewSearchInterface ")
-(set InventorySearch.java_interfaces (fn []
-      [InventoryViewSearchInterface]))
+(do
+  (set InventorySearch.java_interfaces (fn []
+      [InventoryViewSearchInterface])))
 (fn InventorySearch._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

@@ -54,8 +54,9 @@
 (set Usb.className "Usb")
 (set Usb.javaClassName "org.allbinary.logic.system.hardware.components.linux.Usb")
 (set Usb.java_implements " HardwareComponentInterface UsbInterface ")
-(set Usb.java_interfaces (fn []
-      [HardwareComponentInterface UsbInterface]))
+(do
+  (set Usb.java_interfaces (fn []
+      [HardwareComponentInterface UsbInterface])))
 (fn Usb._init_fields [self]
   (if (= self.data nil)
     (do
@@ -72,7 +73,8 @@
   true)
 (fn Usb.toString [self]
   self.data)
-(set Usb.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Usb.__tostring (fn [self]
+      (self:toString))))
 Usb
 

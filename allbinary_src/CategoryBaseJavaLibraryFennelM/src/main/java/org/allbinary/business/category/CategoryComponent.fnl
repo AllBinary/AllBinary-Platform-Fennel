@@ -202,8 +202,9 @@
 (set CategoryComponent.javaClassName "org.allbinary.business.category.CategoryComponent")
 (setmetatable CategoryComponent {"__index" CategoryView})
 (set CategoryComponent.java_implements " TransformInterface ")
-(set CategoryComponent.java_interfaces (fn []
-      [TransformInterface]))
+(do
+  (set CategoryComponent.java_interfaces (fn []
+      [TransformInterface])))
 (fn CategoryComponent._init_fields [self]
   (set self.NO_TYPE 0))
 (fn CategoryComponent._jinit [self categoryInterface]
@@ -224,8 +225,9 @@
   nil)
 (java_overload CategoryComponent "getTransformInfoInterface" 0)
 (fn CategoryComponent.setTransformDocumentInterface [self viewDocumentInterface] nil)
-(java_overload CategoryComponent "setTransformDocumentInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TransformDocumentInterface")))))
+(do
+  (java_overload CategoryComponent "setTransformDocumentInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TransformDocumentInterface"))))))
 (fn CategoryComponent.toXmlDoc [self]
   (var document (DomDocumentHelper.create))
   (document:appendChild (: (CategoryView.new (self:getCategoryInterface)) "toXmlNode" document))

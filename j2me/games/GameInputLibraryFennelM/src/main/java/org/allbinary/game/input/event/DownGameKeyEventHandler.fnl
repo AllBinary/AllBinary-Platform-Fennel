@@ -232,12 +232,14 @@
 (fn DownGameKeyEventHandler.getInstanceForDevice [self deviceId]
   (var playerInputId (self.playerInputIdFactory:getPlayerForDevice deviceId))
   (. DownGameKeyEventHandler.instanceArray (+ playerInputId 1)))
-(java_overload DownGameKeyEventHandler "getInstanceForDevice" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload DownGameKeyEventHandler "getInstanceForDevice" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn DownGameKeyEventHandler.getInstanceForPlayer [self playerInputId]
   (. DownGameKeyEventHandler.instanceArray (+ playerInputId 1)))
-(java_overload DownGameKeyEventHandler "getInstanceForPlayer" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload DownGameKeyEventHandler "getInstanceForPlayer" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn DownGameKeyEventHandler._jinit [self]
   (java_super_init DownGameKeyEventHandlerBase self)
   (DownGameKeyEventHandler._init_fields self)
@@ -255,14 +257,16 @@
   ((java_super DownGameKeyEventHandlerBase "removeListenerSingleThreaded" 1) self eventListenerInterface)
   (for [index (- (or DownGameKeyEventHandler.instanceArray.n (length DownGameKeyEventHandler.instanceArray)) 1) 0 (- 1)]
     (: (. DownGameKeyEventHandler.instanceArray (+ index 1)) "removeListenerSingleThreaded" eventListenerInterface)))
-(java_overload DownGameKeyEventHandler "removeListenerSingleThreaded" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload DownGameKeyEventHandler "removeListenerSingleThreaded" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn DownGameKeyEventHandler.removeListener [self eventListenerInterface]
   ((java_super DownGameKeyEventHandlerBase "removeListener" 1) self eventListenerInterface)
   (for [index (- (or DownGameKeyEventHandler.instanceArray.n (length DownGameKeyEventHandler.instanceArray)) 1) 0 (- 1)]
     (: (. DownGameKeyEventHandler.instanceArray (+ index 1)) "removeListener" eventListenerInterface)))
-(java_overload DownGameKeyEventHandler "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload DownGameKeyEventHandler "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (set DownGameKeyEventHandler.instance_f (DownGameKeyEventHandler.new))
 (set DownGameKeyEventHandler.instanceArray [(DownGameKeyEventHandlerBase.new) (DownGameKeyEventHandlerBase.new) (DownGameKeyEventHandlerBase.new) (DownGameKeyEventHandlerBase.new) (DownGameKeyEventHandlerBase.new) (DownGameKeyEventHandlerBase.new)])
 DownGameKeyEventHandler

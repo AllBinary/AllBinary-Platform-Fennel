@@ -227,8 +227,9 @@
   (set self.viewName value)
   (: (self:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "NAME") self.viewName)
   (values))
-(java_overload StoreWorkFlowTag "setName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StoreWorkFlowTag "setName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StoreWorkFlowTag.process [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAG"))

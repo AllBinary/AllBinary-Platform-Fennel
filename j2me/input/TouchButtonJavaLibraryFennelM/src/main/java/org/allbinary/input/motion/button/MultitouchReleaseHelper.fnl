@@ -218,7 +218,8 @@
         (self.touchButtonRecognizer.upGameKeyEventHandler:fireEvent gameKeyEvent)
         (: (self.touchButtonRecognizer.upGameKeyEventHandler:getInstanceForDevice deviceId) "fireEvent" gameKeyEvent)
         (self.touchButtonRecognizer.currentlyPressedTouchButtonSingleton:removeAt index)))))
-(java_overload MultitouchReleaseHelper "release" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))) (= (type java_a2) "number"))))
+(do
+  (java_overload MultitouchReleaseHelper "release" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "TouchButtonInput"))) (= (type java_a2) "number")))))
 MultitouchReleaseHelper
 

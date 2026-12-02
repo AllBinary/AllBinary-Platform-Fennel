@@ -43,8 +43,9 @@
 (set NullCommandListener.className "NullCommandListener")
 (set NullCommandListener.javaClassName "javax.microedition.lcdui.NullCommandListener")
 (set NullCommandListener.java_implements " CommandListener ")
-(set NullCommandListener.java_interfaces (fn []
-      [CommandListener]))
+(do
+  (set NullCommandListener.java_interfaces (fn []
+      [CommandListener])))
 (fn NullCommandListener._jinit [self]
   self)
 (fn NullCommandListener.new []

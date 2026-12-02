@@ -90,8 +90,9 @@
 (set ContextUriResolver.className "ContextUriResolver")
 (set ContextUriResolver.javaClassName "org.allbinary.data.tree.dom.ContextUriResolver")
 (set ContextUriResolver.java_implements " URIResolver ")
-(set ContextUriResolver.java_interfaces (fn []
-      [URIResolver]))
+(do
+  (set ContextUriResolver.java_interfaces (fn []
+      [URIResolver])))
 (fn ContextUriResolver._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.uriResolverStrings (URIResolverStrings.getInstance))
@@ -159,7 +160,8 @@
         (do
           try_value)
         (values)))))
-(set ContextUriResolver.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ContextUriResolver.__tostring (fn [self]
+      (self:toString))))
 ContextUriResolver
 

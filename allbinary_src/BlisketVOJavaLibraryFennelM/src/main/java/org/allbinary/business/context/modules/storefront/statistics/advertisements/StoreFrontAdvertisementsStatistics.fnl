@@ -58,8 +58,9 @@
 (set StoreFrontAdvertisementsStatistics.className "StoreFrontAdvertisementsStatistics")
 (set StoreFrontAdvertisementsStatistics.javaClassName "org.allbinary.business.context.modules.storefront.statistics.advertisements.StoreFrontAdvertisementsStatistics")
 (set StoreFrontAdvertisementsStatistics.java_implements " StoreFrontAdvertisementsStatisticsInterface ")
-(set StoreFrontAdvertisementsStatistics.java_interfaces (fn []
-      [StoreFrontAdvertisementsStatisticsInterface]))
+(do
+  (set StoreFrontAdvertisementsStatistics.java_interfaces (fn []
+      [StoreFrontAdvertisementsStatisticsInterface])))
 (fn StoreFrontAdvertisementsStatistics._jinit [self storeFrontInterface]
   self)
 (fn StoreFrontAdvertisementsStatistics.new [...]

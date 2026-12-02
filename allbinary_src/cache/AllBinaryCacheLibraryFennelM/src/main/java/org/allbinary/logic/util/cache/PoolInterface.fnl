@@ -54,8 +54,9 @@
 (set PoolInterface.className "PoolInterface")
 (set PoolInterface.javaClassName "org.allbinary.logic.util.cache.PoolInterface")
 (setmetatable PoolInterface {"__index" CacheInterface})
-(set PoolInterface.java_interfaces (fn []
-      [CacheInterface]))
+(do
+  (set PoolInterface.java_interfaces (fn []
+      [CacheInterface])))
 (fn PoolInterface.remove [self key]
   (error "abstract method remove")
   (values))

@@ -209,8 +209,9 @@
   self)
 (fn ColorChangeEvent.setBasicColorP [self basicColor]
   (set self.basicColor basicColor))
-(java_overload ColorChangeEvent "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload ColorChangeEvent "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn ColorChangeEvent.getBasicColorP [self]
   self.basicColor)
 (java_overload ColorChangeEvent "getBasicColorP" 0)

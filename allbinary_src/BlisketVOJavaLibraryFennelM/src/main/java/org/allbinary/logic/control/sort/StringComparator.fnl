@@ -53,8 +53,9 @@
 (set StringComparator.className "StringComparator")
 (set StringComparator.javaClassName "org.allbinary.logic.control.sort.StringComparator")
 (set StringComparator.java_implements " Comparator ")
-(set StringComparator.java_interfaces (fn []
-      [Comparator]))
+(do
+  (set StringComparator.java_interfaces (fn []
+      [Comparator])))
 (fn StringComparator._jinit [self]
   self)
 (fn StringComparator.new [...]

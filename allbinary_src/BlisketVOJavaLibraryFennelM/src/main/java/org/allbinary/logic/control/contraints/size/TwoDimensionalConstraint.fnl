@@ -55,8 +55,9 @@
 (set TwoDimensionalConstraint.className "TwoDimensionalConstraint")
 (set TwoDimensionalConstraint.javaClassName "org.allbinary.logic.control.contraints.size.TwoDimensionalConstraint")
 (set TwoDimensionalConstraint.java_implements " TwoDimensionalConstraintInterface ")
-(set TwoDimensionalConstraint.java_interfaces (fn []
-      [TwoDimensionalConstraintInterface]))
+(do
+  (set TwoDimensionalConstraint.java_interfaces (fn []
+      [TwoDimensionalConstraintInterface])))
 (fn TwoDimensionalConstraint._init_fields [self]
   (if (= self.widthSizeConstraintInterface nil)
     (do

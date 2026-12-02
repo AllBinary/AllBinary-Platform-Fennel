@@ -75,8 +75,9 @@
 (set BasicPlayer.className "BasicPlayer")
 (set BasicPlayer.javaClassName "org.allbinary.media.audio.BasicPlayer")
 (set BasicPlayer.java_implements " Player TimeBaseInterface Controllable2 ")
-(set BasicPlayer.java_interfaces (fn []
-      [Player TimeBaseInterface Controllable2]))
+(do
+  (set BasicPlayer.java_interfaces (fn []
+      [Player TimeBaseInterface Controllable2])))
 (fn BasicPlayer._init_fields [self]
   (set self.listenersList (BasicArrayListD.new))
   (if (= self.timeBase nil)

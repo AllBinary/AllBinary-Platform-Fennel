@@ -230,8 +230,9 @@
   (stringBuffer:append (: (StringUtil.getInstance) "toString" pathsList))
   (self.logUtil:putF (tostring stringBuffer) self "selected: setClosestGeographicMapCellHistory")
   (values))
-(java_overload RTSLayerSelectedLogHelper "setClosestGeographicMapCellHistory" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "setClosestGeographicMapCellHistory" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn RTSLayerSelectedLogHelper.trackTo [self associatedAdvancedRTSGameLayer nextUnvisitedPathGeographicMapCellPosition dx dy reason]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (associatedAdvancedRTSGameLayer:getName))
@@ -246,8 +247,9 @@
   (stringBuffer:append reason)
   (self.logUtil:putF (tostring stringBuffer) self "selected: trackTo")
   (values))
-(java_overload RTSLayerSelectedLogHelper "trackTo" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (= (type java_a3) "number")) (= (type java_a4) "number")) (or (= java_a5 nil) (= (type java_a5) "string")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "trackTo" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (= (type java_a3) "number")) (= (type java_a4) "number")) (or (= java_a5 nil) (= (type java_a5) "string"))))))
 (fn RTSLayerSelectedLogHelper.turnTo [self associatedAdvancedRTSGameLayer dx dy angleInfo angle movementAngle evading targetAngle]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (associatedAdvancedRTSGameLayer:getName))
@@ -272,74 +274,88 @@
   (stringBuffer:appendboolean evading)
   (self.logUtil:putF (tostring stringBuffer) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "turnTo" 8 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8]
-      (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "AngleInfo"))) (= (type java_a5) "number")) (or (= java_a6 nil) (java_is java_a6 "NamedAngle"))) (= (type java_a7) "boolean")) (= (type java_a8) "number"))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "turnTo" 8 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8]
+      (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "AngleInfo"))) (= (type java_a5) "number")) (or (= java_a6 nil) (java_is java_a6 "NamedAngle"))) (= (type java_a7) "boolean")) (= (type java_a8) "number")))))
 (fn RTSLayerSelectedLogHelper.doneMoving [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - done moving 0,0")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "doneMoving" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "doneMoving" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.closeEnough [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - close enough")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "closeEnough" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "closeEnough" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.movingLeft [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - allow movingLeft")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "movingLeft" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "movingLeft" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.movingRight [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - allow movingRight")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "movingRight" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "movingRight" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.movingUp [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - allow movingUp")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "movingUp" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "movingUp" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.movingDown [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - allow movingDown")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "movingDown" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "movingDown" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.currentMoveEnded [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - correct angle, but movement not needed for current deltas so reseting movement angle")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "currentMoveEnded" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "currentMoveEnded" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.evade [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - evade")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "evade" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "evade" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.rotateLeft [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - rotating left")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "rotateLeft" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "rotateLeft" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.rotateRight [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - rotating right")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "rotateRight" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "rotateRight" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.handle [self associatedAdvancedRTSGameLayer movementAngle]
   (self.logUtil:putF (tostring (: (: (: (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - movementAngle: ") "append" movementAngle.name_f) "append" self.commonSeps.FORWARD_SLASH) "appendshort" (java_int (movementAngle:getValue)))) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "handle" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "NamedAngle")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "handle" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "NamedAngle"))))))
 (fn RTSLayerSelectedLogHelper.noRotation [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " steering - Do not rotate")) self self.TRACKTO_TURNTO)
   (values))
-(java_overload RTSLayerSelectedLogHelper "noRotation" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "noRotation" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayerSelectedLogHelper.notOnPath [self associatedAdvancedRTSGameLayer geographicMapCellHistory currentGeographicMapCellPosition pathList]
   (var stringUtil (StringUtil.getInstance))
   (self.logUtil:putF (tostring (: (: (: (: (: (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" (. (CommonSeps.getInstance) "SPACE")) "appendint" (java_int (geographicMapCellHistory:getTotalVisited))) "append" (. (CommonSeps.getInstance) "SPACE")) "append" (stringUtil:toString currentGeographicMapCellPosition)) "append" " - trying to move but not on path: ") "append" (stringUtil:toString pathList))) self "turnTo")
   (values))
-(java_overload RTSLayerSelectedLogHelper "notOnPath" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellHistory"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))) (or (= java_a4 nil) (java_is java_a4 "BasicArrayList")))))
+(do
+  (java_overload RTSLayerSelectedLogHelper "notOnPath" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellHistory"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))) (or (= java_a4 nil) (java_is java_a4 "BasicArrayList"))))))
 (set RTSLayerSelectedLogHelper.instanceC (RTSLayerSelectedLogHelper.new))
 RTSLayerSelectedLogHelper
 

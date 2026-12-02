@@ -213,8 +213,9 @@
 (java_overload AutoSearchValidationInventoryView "toValidationInfoDoc" 0)
 (fn AutoSearchValidationInventoryView.toValidationInfoNode [self document]
   nil)
-(java_overload AutoSearchValidationInventoryView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload AutoSearchValidationInventoryView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn AutoSearchValidationInventoryView.validationInfo [self]
   nil)
 (java_overload AutoSearchValidationInventoryView "validationInfo" 0)

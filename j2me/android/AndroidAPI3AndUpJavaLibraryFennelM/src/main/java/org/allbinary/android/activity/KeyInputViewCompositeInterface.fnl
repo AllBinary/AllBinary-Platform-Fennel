@@ -54,8 +54,9 @@
 (set KeyInputViewCompositeInterface.className "KeyInputViewCompositeInterface")
 (set KeyInputViewCompositeInterface.javaClassName "org.allbinary.android.activity.KeyInputViewCompositeInterface")
 (setmetatable KeyInputViewCompositeInterface {"__index" ViewCompositeInterface})
-(set KeyInputViewCompositeInterface.java_interfaces (fn []
-      [ViewCompositeInterface]))
+(do
+  (set KeyInputViewCompositeInterface.java_interfaces (fn []
+      [ViewCompositeInterface])))
 (fn KeyInputViewCompositeInterface.setKeyInputView [self keyInputView]
   (error "abstract method setKeyInputView")
   (values))

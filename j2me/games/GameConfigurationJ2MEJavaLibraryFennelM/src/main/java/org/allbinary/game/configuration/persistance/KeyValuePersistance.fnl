@@ -226,8 +226,9 @@
 (fn KeyValuePersistance.loadAll [self abeClientInformation]
   (self:loadAllSize abeClientInformation 1)
   (values))
-(java_overload KeyValuePersistance "loadAll" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload KeyValuePersistance "loadAll" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 (fn KeyValuePersistance.loadAllSize [self abeClientInformation size]
   (var recordStore NullRecordStore.NULL_RECORD_STORE)
   (var (try_ok try_error try_value) (pcall (fn []
@@ -270,8 +271,9 @@
       (do
         (PreLogUtil.put self.persistanceStrings.CLOSING_RECORDSTORE self self.persistanceStrings.LOAD_ALL)
         (recordStore:closeRecordStore)))))
-(java_overload KeyValuePersistance "loadAllSize" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (= (type java_a2) "number"))))
+(do
+  (java_overload KeyValuePersistance "loadAllSize" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (= (type java_a2) "number")))))
 (fn KeyValuePersistance.save [self abeClientInformation hashtable]
   (var recordStore NullRecordStore.NULL_RECORD_STORE)
   (var (try_ok try_error try_value) (pcall (fn []
@@ -306,12 +308,14 @@
       (do
         (PreLogUtil.put self.persistanceStrings.CLOSING_RECORDSTORE self self.commonStrings.SAVE)
         (recordStore:closeRecordStore)))))
-(java_overload KeyValuePersistance "save" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (or (= java_a2 nil) (java_is java_a2 "ABHashtable")))))
+(do
+  (java_overload KeyValuePersistance "save" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))) (or (= java_a2 nil) (java_is java_a2 "ABHashtable"))))))
 (fn KeyValuePersistance.get [self index]
   (var hashtable (. self.valueList.objectArray (+ index 1)))
   hashtable)
-(java_overload KeyValuePersistance "get" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload KeyValuePersistance "get" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 KeyValuePersistance
 

@@ -131,7 +131,8 @@
   (for [index 0 (- size 1)]
     (: (stringMaker:appendint (. self.types (+ index 1))) "append" (. (CommonSeps.getInstance) "COMMA")))
   (tostring stringMaker))
-(set BasicTopViewGeographicMapCellType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicTopViewGeographicMapCellType.__tostring (fn [self]
+      (self:toString))))
 BasicTopViewGeographicMapCellType
 

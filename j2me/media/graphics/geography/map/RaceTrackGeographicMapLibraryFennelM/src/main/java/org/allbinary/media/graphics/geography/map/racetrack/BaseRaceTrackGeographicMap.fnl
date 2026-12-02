@@ -258,8 +258,9 @@
 (set BaseRaceTrackGeographicMap.javaClassName "org.allbinary.media.graphics.geography.map.racetrack.BaseRaceTrackGeographicMap")
 (setmetatable BaseRaceTrackGeographicMap {"__index" BasicGeographicMap})
 (set BaseRaceTrackGeographicMap.java_implements " RaceTrackGeographicMapInterface ")
-(set BaseRaceTrackGeographicMap.java_interfaces (fn []
-      [RaceTrackGeographicMapInterface]))
+(do
+  (set BaseRaceTrackGeographicMap.java_interfaces (fn []
+      [RaceTrackGeographicMapInterface])))
 (fn BaseRaceTrackGeographicMap._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.raceTrackInfo nil)
@@ -300,12 +301,14 @@
 (java_overload BaseRaceTrackGeographicMap "getRaceTrackInfo" 0)
 (fn BaseRaceTrackGeographicMap.setRaceTrackInfo [self aRaceTrackInfo]
   (set self.raceTrackInfo aRaceTrackInfo))
-(java_overload BaseRaceTrackGeographicMap "setRaceTrackInfo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackInfo")))))
+(do
+  (java_overload BaseRaceTrackGeographicMap "setRaceTrackInfo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackInfo"))))))
 (fn BaseRaceTrackGeographicMap.setMiniBasicGeographicMap [self miniBasicGeographicMap]
   (set self.miniGeographicMap miniBasicGeographicMap))
-(java_overload BaseRaceTrackGeographicMap "setMiniBasicGeographicMap" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap")))))
+(do
+  (java_overload BaseRaceTrackGeographicMap "setMiniBasicGeographicMap" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))))))
 (fn BaseRaceTrackGeographicMap.getMiniBasicGeographicMap [self]
   self.miniGeographicMap)
 (java_overload BaseRaceTrackGeographicMap "getMiniBasicGeographicMap" 0)
@@ -314,8 +317,9 @@
 (java_overload BaseRaceTrackGeographicMap "getRaceTrackData" 0)
 (fn BaseRaceTrackGeographicMap.setRaceTrackData [self raceTrackData]
   (set self.raceTrackData raceTrackData))
-(java_overload BaseRaceTrackGeographicMap "setRaceTrackData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackData")))))
+(do
+  (java_overload BaseRaceTrackGeographicMap "setRaceTrackData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackData"))))))
 (fn BaseRaceTrackGeographicMap.getId [self]
   ((java_super BasicGeographicMap "getId" 0) self))
 (java_overload BaseRaceTrackGeographicMap "getId" 0)
@@ -331,12 +335,14 @@
 (java_overload BaseRaceTrackGeographicMap "getAllBinaryTiledLayer" 0)
 (fn BaseRaceTrackGeographicMap.getCellTypeFromMapCellTypeInt [self cellTypeId]
   ((java_super BasicGeographicMap "getCellTypeFromMapCellTypeInt" 1) self cellTypeId))
-(java_overload BaseRaceTrackGeographicMap "getCellTypeFromMapCellTypeInt" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BaseRaceTrackGeographicMap "getCellTypeFromMapCellTypeInt" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BaseRaceTrackGeographicMap.getCellTypeAt [self cellPosition]
   ((java_super BasicGeographicMap "getCellTypeAt" 1) self cellPosition))
-(java_overload BaseRaceTrackGeographicMap "getCellTypeAt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload BaseRaceTrackGeographicMap "getCellTypeAt" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn BaseRaceTrackGeographicMap.getForegroundBasicColor [self]
   ((java_super BasicGeographicMap "getForegroundBasicColor" 0) self))
 (java_overload BaseRaceTrackGeographicMap "getForegroundBasicColor" 0)

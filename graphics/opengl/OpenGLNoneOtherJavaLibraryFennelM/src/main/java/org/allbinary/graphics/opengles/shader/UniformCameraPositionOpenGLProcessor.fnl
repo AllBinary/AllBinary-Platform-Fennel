@@ -205,7 +205,8 @@
   (UniformCameraPositionOpenGLProcessor._jinit self ...)
   self)
 (fn UniformCameraPositionOpenGLProcessor.process [self gl anyType] nil)
-(java_overload UniformCameraPositionOpenGLProcessor "process" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload UniformCameraPositionOpenGLProcessor "process" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 UniformCameraPositionOpenGLProcessor
 

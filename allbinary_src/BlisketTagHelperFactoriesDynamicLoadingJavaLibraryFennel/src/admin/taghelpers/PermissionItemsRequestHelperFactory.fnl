@@ -57,8 +57,9 @@
 (set PermissionItemsRequestHelperFactory.className "PermissionItemsRequestHelperFactory")
 (set PermissionItemsRequestHelperFactory.javaClassName "admin.taghelpers.PermissionItemsRequestHelperFactory")
 (set PermissionItemsRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set PermissionItemsRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set PermissionItemsRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn PermissionItemsRequestHelperFactory._jinit [self]
   self)
 (fn PermissionItemsRequestHelperFactory.new [...]

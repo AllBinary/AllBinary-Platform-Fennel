@@ -268,8 +268,9 @@
 (set PaymentGatewayEntity.javaClassName "org.allbinary.data.tables.user.commerce.money.payment.gateway.PaymentGatewayEntity")
 (setmetatable PaymentGatewayEntity {"__index" AbSqlBean})
 (set PaymentGatewayEntity.java_implements " PaymentGatewayEntityInterface ")
-(set PaymentGatewayEntity.java_interfaces (fn []
-      [PaymentGatewayEntityInterface]))
+(do
+  (set PaymentGatewayEntity.java_interfaces (fn []
+      [PaymentGatewayEntityInterface])))
 (fn PaymentGatewayEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "paymentgateways"))
@@ -310,8 +311,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "add" e))))))
-(java_overload PaymentGatewayEntity "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PaymentGatewayInterface")))))
+(do
+  (java_overload PaymentGatewayEntity "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PaymentGatewayInterface"))))))
 (fn PaymentGatewayEntity.update [self paymentGatewayInterface]
   (var (try_ok try_error try_value) (pcall (fn []
       (var calendar (Calendar.getInstance))
@@ -337,8 +339,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "update" e))))))
-(java_overload PaymentGatewayEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PaymentGatewayInterface")))))
+(do
+  (java_overload PaymentGatewayEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PaymentGatewayInterface"))))))
 (fn PaymentGatewayEntity.getPaymentGatewayInterface [self storeName paymentType]
   (var (try_ok try_error try_value) (pcall (fn []
       (var paymentGatewayHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -395,8 +398,9 @@
         (do
           try_value)
         (values)))))
-(java_overload PaymentGatewayEntity "getPaymentGatewayInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "BasicPaymentType")))))
+(do
+  (java_overload PaymentGatewayEntity "getPaymentGatewayInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "BasicPaymentType"))))))
 (fn PaymentGatewayEntity.findPaymentTypeVectorByStore [self storeName]
   (var (try_ok try_error try_value) (pcall (fn []
       (var paymentGatewayNameVector (BasicArrayListD.new))
@@ -432,8 +436,9 @@
         (do
           try_value)
         (values)))))
-(java_overload PaymentGatewayEntity "findPaymentTypeVectorByStore" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload PaymentGatewayEntity "findPaymentTypeVectorByStore" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn PaymentGatewayEntity.remove [self storeName paymentType]
   (var (try_ok try_error try_value) (pcall (fn []
       (var whereHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -452,8 +457,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "remove" e))))))
-(java_overload PaymentGatewayEntity "remove" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "BasicPaymentType")))))
+(do
+  (java_overload PaymentGatewayEntity "remove" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "BasicPaymentType"))))))
 (fn PaymentGatewayEntity.createTableStatement [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append self.sqlStrings.CREATE_TABLE)

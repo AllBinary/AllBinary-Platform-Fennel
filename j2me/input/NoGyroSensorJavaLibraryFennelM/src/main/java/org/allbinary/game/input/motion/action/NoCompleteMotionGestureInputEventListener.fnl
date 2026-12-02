@@ -57,8 +57,9 @@
 (set NoCompleteMotionGestureInputEventListener.className "NoCompleteMotionGestureInputEventListener")
 (set NoCompleteMotionGestureInputEventListener.javaClassName "org.allbinary.game.input.motion.action.NoCompleteMotionGestureInputEventListener")
 (set NoCompleteMotionGestureInputEventListener.java_implements " CompleteMotionGestureInputEventListenerInterface ")
-(set NoCompleteMotionGestureInputEventListener.java_interfaces (fn []
-      [CompleteMotionGestureInputEventListenerInterface]))
+(do
+  (set NoCompleteMotionGestureInputEventListener.java_interfaces (fn []
+      [CompleteMotionGestureInputEventListenerInterface])))
 (fn NoCompleteMotionGestureInputEventListener._jinit [self]
   self)
 (fn NoCompleteMotionGestureInputEventListener.new [...]

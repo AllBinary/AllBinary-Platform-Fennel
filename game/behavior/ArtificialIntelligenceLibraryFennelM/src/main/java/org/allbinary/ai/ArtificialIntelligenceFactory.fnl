@@ -75,8 +75,9 @@
 (set ArtificialIntelligenceFactory.className "ArtificialIntelligenceFactory")
 (set ArtificialIntelligenceFactory.javaClassName "org.allbinary.ai.ArtificialIntelligenceFactory")
 (set ArtificialIntelligenceFactory.java_implements " ArtificialIntelligenceFactoryInterface ")
-(set ArtificialIntelligenceFactory.java_interfaces (fn []
-      [ArtificialIntelligenceFactoryInterface]))
+(do
+  (set ArtificialIntelligenceFactory.java_interfaces (fn []
+      [ArtificialIntelligenceFactoryInterface])))
 (fn ArtificialIntelligenceFactory._jinit [self]
   self)
 (fn ArtificialIntelligenceFactory.new []

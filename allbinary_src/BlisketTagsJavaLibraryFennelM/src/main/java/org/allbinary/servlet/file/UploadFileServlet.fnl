@@ -285,8 +285,9 @@
     (do
       try_value)
     (values)))
-(java_overload UploadFileServlet "processRequest" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload UploadFileServlet "processRequest" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn UploadFileServlet.saveFile [self filePath]
   (var filePath filePath)
   (var fileOutputStream nil)
@@ -322,18 +323,21 @@
   (if (not try_ok)
     (do
       (error try_error 0))))
-(java_overload UploadFileServlet "saveFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload UploadFileServlet "saveFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn UploadFileServlet.doGet [self request response]
   (self:processRequest request response)
   (values))
-(java_overload UploadFileServlet "doGet" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload UploadFileServlet "doGet" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn UploadFileServlet.doPost [self request response]
   (self:processRequest request response)
   (values))
-(java_overload UploadFileServlet "doPost" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload UploadFileServlet "doPost" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn UploadFileServlet.getServletInfo [self]
   "Upload Cloud Files")
 (java_overload UploadFileServlet "getServletInfo" 0)

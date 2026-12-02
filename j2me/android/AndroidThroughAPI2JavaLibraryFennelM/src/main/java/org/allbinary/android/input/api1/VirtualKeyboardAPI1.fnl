@@ -228,8 +228,9 @@
 (set VirtualKeyboardAPI1.javaClassName "org.allbinary.android.input.api1.VirtualKeyboardAPI1")
 (setmetatable VirtualKeyboardAPI1 {"__index" VirtualKeyboard})
 (set VirtualKeyboardAPI1.java_implements " VirtualKeyboardEventListenerInterface ")
-(set VirtualKeyboardAPI1.java_interfaces (fn []
-      [VirtualKeyboardEventListenerInterface]))
+(do
+  (set VirtualKeyboardAPI1.java_interfaces (fn []
+      [VirtualKeyboardEventListenerInterface])))
 (fn VirtualKeyboardAPI1._jinit [self activity]
   (java_super_init VirtualKeyboard self)
   self)
@@ -240,13 +241,15 @@
 (fn VirtualKeyboardAPI1.onVirtualKeyboardEvent [self virtualKeyboardEvent]
   ((java_super VirtualKeyboard "onVirtualKeyboardEvent" 1) self virtualKeyboardEvent)
   (values))
-(java_overload VirtualKeyboardAPI1 "onVirtualKeyboardEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "VirtualKeyboardEvent")))))
+(do
+  (java_overload VirtualKeyboardAPI1 "onVirtualKeyboardEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "VirtualKeyboardEvent"))))))
 (fn VirtualKeyboardAPI1.onEvent [self eventObject]
   ((java_super VirtualKeyboard "onEvent" 1) self eventObject)
   (values))
-(java_overload VirtualKeyboardAPI1 "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload VirtualKeyboardAPI1 "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (set VirtualKeyboardAPI1.MIN_API 1)
 (set VirtualKeyboardAPI1.MAX_API 2)
 VirtualKeyboardAPI1

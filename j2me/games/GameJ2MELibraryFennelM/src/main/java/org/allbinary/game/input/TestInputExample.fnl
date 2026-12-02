@@ -54,8 +54,9 @@
 (set TestInputExample.className "TestInputExample")
 (set TestInputExample.javaClassName "org.allbinary.game.input.TestInputExample")
 (set TestInputExample.java_implements " TestInputInterface ")
-(set TestInputExample.java_interfaces (fn []
-      [TestInputInterface]))
+(do
+  (set TestInputExample.java_interfaces (fn []
+      [TestInputInterface])))
 (fn TestInputExample._init_fields [self]
   (if (= self.testValue nil)
     (do

@@ -53,8 +53,9 @@
 (set DamageableBaseBehavior.className "DamageableBaseBehavior")
 (set DamageableBaseBehavior.javaClassName "org.allbinary.game.combat.damage.DamageableBaseBehavior")
 (set DamageableBaseBehavior.java_implements " DamageableInterface ")
-(set DamageableBaseBehavior.java_interfaces (fn []
-      [DamageableInterface]))
+(do
+  (set DamageableBaseBehavior.java_interfaces (fn []
+      [DamageableInterface])))
 (fn DamageableBaseBehavior._jinit [self]
   self)
 (fn DamageableBaseBehavior.new []

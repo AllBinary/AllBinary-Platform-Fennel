@@ -54,8 +54,9 @@
 (set ComparableObject.className "ComparableObject")
 (set ComparableObject.javaClassName "org.allbinary.logic.math.permutations.ComparableObject")
 (set ComparableObject.java_implements " Comparable ")
-(set ComparableObject.java_interfaces (fn []
-      [Comparable]))
+(do
+  (set ComparableObject.java_interfaces (fn []
+      [Comparable])))
 (fn ComparableObject._jinit [self]
   self)
 (fn ComparableObject.new []

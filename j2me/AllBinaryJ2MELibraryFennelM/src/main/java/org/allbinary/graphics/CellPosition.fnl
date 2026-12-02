@@ -227,8 +227,9 @@
 (fn CellPosition.toString [self]
   (CellPosition.toStringColRow (self:getColumn) (self:getRow)))
 (java_overload CellPosition "toString" 0)
-(set CellPosition.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CellPosition.__tostring (fn [self]
+      (self:toString))))
 (fn CellPosition.toStringCellPosition [basicGeographicMapCellPosition]
   (CellPosition.toStringColRow (basicGeographicMapCellPosition:getColumn) (basicGeographicMapCellPosition:getRow)))
 (fn CellPosition.toStringColRow [i_column i_row]

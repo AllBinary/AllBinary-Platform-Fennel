@@ -57,8 +57,9 @@
 (set BaseDropCellPositionGenerator.className "BaseDropCellPositionGenerator")
 (set BaseDropCellPositionGenerator.javaClassName "org.allbinary.media.graphics.geography.map.drop.BaseDropCellPositionGenerator")
 (set BaseDropCellPositionGenerator.java_implements " DropCellPositionGeneratorInterface ")
-(set BaseDropCellPositionGenerator.java_interfaces (fn []
-      [DropCellPositionGeneratorInterface]))
+(do
+  (set BaseDropCellPositionGenerator.java_interfaces (fn []
+      [DropCellPositionGeneratorInterface])))
 (fn BaseDropCellPositionGenerator._jinit [self]
   self)
 (fn BaseDropCellPositionGenerator.new []

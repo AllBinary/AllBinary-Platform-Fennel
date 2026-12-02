@@ -260,7 +260,8 @@
     (do
       (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Final ObjectConfig: ") ((. (require "allbinary_java") "to_string") (XmlDocumentHelper.toString newObjectConfigDocument))) self "generate()")))
   newObjectConfigDocument)
-(java_overload NoTemplateTransformInfoObjectConfig "generate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload NoTemplateTransformInfoObjectConfig "generate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 NoTemplateTransformInfoObjectConfig
 

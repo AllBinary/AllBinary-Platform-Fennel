@@ -60,8 +60,9 @@
 (set TerrainPatrolAIFactory.className "TerrainPatrolAIFactory")
 (set TerrainPatrolAIFactory.javaClassName "org.allbinary.game.ag.ai.scroller.TerrainPatrolAIFactory")
 (set TerrainPatrolAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set TerrainPatrolAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set TerrainPatrolAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn TerrainPatrolAIFactory._jinit [self]
   self)
 (fn TerrainPatrolAIFactory.new []

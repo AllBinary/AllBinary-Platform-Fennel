@@ -57,8 +57,9 @@
 (set TransformInfoInterface.className "TransformInfoInterface")
 (set TransformInfoInterface.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoInterface")
 (setmetatable TransformInfoInterface {"__index" TableMappingInterface})
-(set TransformInfoInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set TransformInfoInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn TransformInfoInterface.log [self]
   (error "abstract method log")
   (values))

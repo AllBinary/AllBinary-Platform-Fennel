@@ -175,8 +175,9 @@
 (set GenericProfileAction.className "GenericProfileAction")
 (set GenericProfileAction.javaClassName "org.allbinary.input.automation.module.generic.configuration.profile.actions.GenericProfileAction")
 (set GenericProfileAction.java_implements " DomNodeInterface ")
-(set GenericProfileAction.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set GenericProfileAction.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn GenericProfileAction._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.name_f nil)

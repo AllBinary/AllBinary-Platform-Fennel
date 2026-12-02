@@ -251,7 +251,8 @@
     (do
       ((java_super BasicAI "processKeyAI" 1) self Canvas.KEY_NUM1)
       (set self.isEven true))))
-(java_overload SpinnerAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload SpinnerAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 SpinnerAI
 

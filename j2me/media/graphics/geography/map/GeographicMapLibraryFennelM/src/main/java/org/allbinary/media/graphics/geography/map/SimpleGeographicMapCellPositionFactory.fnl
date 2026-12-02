@@ -55,8 +55,9 @@
 (set SimpleGeographicMapCellPositionFactory.className "SimpleGeographicMapCellPositionFactory")
 (set SimpleGeographicMapCellPositionFactory.javaClassName "org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory")
 (set SimpleGeographicMapCellPositionFactory.java_implements " GeographicMapCellPositionFactoryInterface ")
-(set SimpleGeographicMapCellPositionFactory.java_interfaces (fn []
-      [GeographicMapCellPositionFactoryInterface]))
+(do
+  (set SimpleGeographicMapCellPositionFactory.java_interfaces (fn []
+      [GeographicMapCellPositionFactoryInterface])))
 (fn SimpleGeographicMapCellPositionFactory._jinit [self]
   self)
 (fn SimpleGeographicMapCellPositionFactory.new []

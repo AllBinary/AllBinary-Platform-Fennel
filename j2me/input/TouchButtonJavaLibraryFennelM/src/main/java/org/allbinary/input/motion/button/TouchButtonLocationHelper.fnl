@@ -115,7 +115,8 @@
   (stringBuffer:append " rowsRemainderHalf: ")
   (stringBuffer:appendint self.rowsRemainderHalf)
   (tostring stringBuffer))
-(set TouchButtonLocationHelper.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TouchButtonLocationHelper.__tostring (fn [self]
+      (self:toString))))
 TouchButtonLocationHelper
 

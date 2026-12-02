@@ -56,8 +56,9 @@
 (set SpriteFactory.className "SpriteFactory")
 (set SpriteFactory.javaClassName "org.allbinary.game.layer.SpriteFactory")
 (set SpriteFactory.java_implements " SpriteFactoryInterface ")
-(set SpriteFactory.java_interfaces (fn []
-      [SpriteFactoryInterface]))
+(do
+  (set SpriteFactory.java_interfaces (fn []
+      [SpriteFactoryInterface])))
 (fn SpriteFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn SpriteFactory._jinit [self]

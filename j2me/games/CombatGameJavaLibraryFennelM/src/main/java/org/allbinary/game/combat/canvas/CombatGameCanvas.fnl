@@ -265,8 +265,9 @@
   (self:CombatGameCanvas_init)
   ((java_super AllBinaryGameCanvas "initApp" 1) self abeClientInformation)
   (values))
-(java_overload CombatGameCanvas "initApp" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload CombatGameCanvas "initApp" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 (fn CombatGameCanvas.initConfigurablePortion [self portion]
   (DestroyedLayerProcessor.init)
   (: (ProgressCanvasFactory.getInstance) "addNormalPortion" portion "Basic Processors")
@@ -280,8 +281,9 @@
     (do
       (set CombatGameCanvas.basicLayerProcessor (java_new_array nil 1))
       (tset CombatGameCanvas.basicLayerProcessor 1 (DestroyedLayerProcessor.getInstance)))))
-(java_overload CombatGameCanvas "initConfigurablePortion" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CombatGameCanvas "initConfigurablePortion" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CombatGameCanvas.processPlayingGame [self]
   ((java_super AllBinaryGameCanvas "processPlayingGame" 0) self)
   (do

@@ -258,8 +258,9 @@
 (set NumberStringHud.javaClassName "org.allbinary.game.ag.layer.hud.basic.NumberStringHud")
 (setmetatable NumberStringHud {"__index" BasicHud})
 (set NumberStringHud.java_implements " PaintableInterface ")
-(set NumberStringHud.java_interfaces (fn []
-      [PaintableInterface]))
+(do
+  (set NumberStringHud.java_interfaces (fn []
+      [PaintableInterface])))
 (fn NumberStringHud._init_fields [self]
   (if (= self.primitiveLongUtil nil)
     (do
@@ -307,16 +308,18 @@
   (set self.offset (+ (font:stringWidth self.prependString) (MyFontProcessor.defaultCharWidth font)))
   ((java_super BasicHud "updateMeasurement" 1) self graphics)
   (values))
-(java_overload NumberStringHud "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload NumberStringHud "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn NumberStringHud.get [self]
   self.value)
 (java_overload NumberStringHud "get" 0)
 (fn NumberStringHud.add [self value]
   (: self "set" (+ self.value value))
   (values))
-(java_overload NumberStringHud "add" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload NumberStringHud "add" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (tset NumberStringHud "set" (fn [self value]
   (set self.value value)
   (if (> self.value self.max)
@@ -324,18 +327,21 @@
       (set self.value 0)))
   (set self.valueString (self.primitiveLongUtil:getCharArray self.value))
   (set self.valueTotalDigits (self.primitiveLongUtil:getCurrentTotalDigits))))
-(java_overload NumberStringHud "set" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload NumberStringHud "set" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn NumberStringHud.reduce [self value]
   (: self "set" (- self.value value))
   (values))
-(java_overload NumberStringHud "reduce" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload NumberStringHud "reduce" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn NumberStringHud.paint [self graphics]
   ((java_super BasicHud "paintDX" 8) self graphics self.PREPEND_STRING 0 (or self.PREPEND_STRING.n (length self.PREPEND_STRING)) self.valueString 0 self.valueTotalDigits self.offset)
   (values))
-(java_overload NumberStringHud "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload NumberStringHud "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn NumberStringHud.paintXY [self graphics x y]
   (self.myFontProcessor:process graphics)
   (var charArray self.PREPEND_STRING)
@@ -346,10 +352,12 @@
   (graphics:drawChars charArray 0 len x y 0)
   (graphics:drawChars charArray2 0 len2 (- x self.offset) y 0)
   (values))
-(java_overload NumberStringHud "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload NumberStringHud "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn NumberStringHud.paintThreed [self graphics] nil)
-(java_overload NumberStringHud "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload NumberStringHud "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 NumberStringHud
 

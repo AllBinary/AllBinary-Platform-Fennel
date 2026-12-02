@@ -85,8 +85,9 @@
 (set AbstractInputAutomationWorker.className "AbstractInputAutomationWorker")
 (set AbstractInputAutomationWorker.javaClassName "org.allbinary.input.automation.module.AbstractInputAutomationWorker")
 (set AbstractInputAutomationWorker.java_implements " RunnableInterface ")
-(set AbstractInputAutomationWorker.java_interfaces (fn []
-      [RunnableInterface]))
+(do
+  (set AbstractInputAutomationWorker.java_interfaces (fn []
+      [RunnableInterface])))
 (fn AbstractInputAutomationWorker._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

@@ -231,8 +231,9 @@
 (set ImageArraySpecialAnimation.javaClassName "org.allbinary.animation.image.ImageArraySpecialAnimation")
 (setmetatable ImageArraySpecialAnimation {"__index" ImageArrayAnimation})
 (set ImageArraySpecialAnimation.java_implements " SpecialAnimationInterface ")
-(set ImageArraySpecialAnimation.java_interfaces (fn []
-      [SpecialAnimationInterface]))
+(do
+  (set ImageArraySpecialAnimation.java_interfaces (fn []
+      [SpecialAnimationInterface])))
 (fn ImageArraySpecialAnimation._init_fields [self]
   (set self.timeDelayHelper (TimeDelayHelper.new 270))
   (set self.loopCount 0)
@@ -281,7 +282,8 @@
   (set y 5)
   ((java_super ImageArrayAnimation "paintXY" 3) self graphics x y)
   (values))
-(java_overload ImageArraySpecialAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageArraySpecialAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 ImageArraySpecialAnimation
 

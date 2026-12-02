@@ -58,8 +58,9 @@
 (set PathFindingInfo.className "PathFindingInfo")
 (set PathFindingInfo.javaClassName "org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo")
 (set PathFindingInfo.java_implements " PathFindingInfoInterface ")
-(set PathFindingInfo.java_interfaces (fn []
-      [PathFindingInfoInterface]))
+(do
+  (set PathFindingInfo.java_interfaces (fn []
+      [PathFindingInfoInterface])))
 (fn PathFindingInfo._init_fields [self]
   (set self.pathFinder GeographicPathFinderBase.NULL_GEOGRAPHIC_PATH_FINDER_BASE)
   (if (= self.startPathFindingNodeList nil)

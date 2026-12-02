@@ -208,8 +208,9 @@
 (fn LinePathRelativeAnimation.paint [self graphics point nextPoint tiledLayer]
   (graphics:drawLine (- (nextPoint:getX) (tiledLayer:getXP)) (- (nextPoint:getY) (tiledLayer:getYP)) (- (point:getX) (tiledLayer:getXP)) (- (point:getY) (tiledLayer:getYP)))
   (values))
-(java_overload LinePathRelativeAnimation "paint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (or (= java_a2 nil) (java_is java_a2 "GPoint"))) (or (= java_a3 nil) (java_is java_a3 "GPoint"))) (or (= java_a4 nil) (java_is java_a4 "Layer")))))
+(do
+  (java_overload LinePathRelativeAnimation "paint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (or (= java_a2 nil) (java_is java_a2 "GPoint"))) (or (= java_a3 nil) (java_is java_a3 "GPoint"))) (or (= java_a4 nil) (java_is java_a4 "Layer"))))))
 (set LinePathRelativeAnimation.instanceC (LinePathRelativeAnimation.new))
 LinePathRelativeAnimation
 

@@ -56,8 +56,9 @@
 (set VectorAnimationFactory.className "VectorAnimationFactory")
 (set VectorAnimationFactory.javaClassName "org.allbinary.animation.VectorAnimationFactory")
 (set VectorAnimationFactory.java_implements " VectorAnimationFactoryInterface ")
-(set VectorAnimationFactory.java_interfaces (fn []
-      [VectorAnimationFactoryInterface]))
+(do
+  (set VectorAnimationFactory.java_interfaces (fn []
+      [VectorAnimationFactoryInterface])))
 (fn VectorAnimationFactory._jinit [self]
   self)
 (fn VectorAnimationFactory.new []

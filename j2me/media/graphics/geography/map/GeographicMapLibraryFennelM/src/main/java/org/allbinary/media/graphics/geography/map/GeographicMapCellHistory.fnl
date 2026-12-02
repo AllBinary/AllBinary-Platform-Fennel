@@ -83,8 +83,9 @@
 (set GeographicMapCellHistory.className "GeographicMapCellHistory")
 (set GeographicMapCellHistory.javaClassName "org.allbinary.media.graphics.geography.map.GeographicMapCellHistory")
 (set GeographicMapCellHistory.java_implements " UpdateMyFontInterface ")
-(set GeographicMapCellHistory.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set GeographicMapCellHistory.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn GeographicMapCellHistory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.booleanFactory (BooleanFactory.getInstance))
@@ -149,32 +150,32 @@
     (do
       geographicMapCellPosition)))
 (fn GeographicMapCellHistory.getFirstUnvisited [self]
-  (var jf_ret_25 false)
-  (var jf_pack_25 nil)
+  (var jf_ret_26 false)
+  (var jf_pack_26 nil)
   (var localList (. self "list"))
   (var localVisitedList self.visitedList)
   (var size (localVisitedList:size))
   (var value nil)
-  (for [index 0 (- size 1) &until jf_ret_25]
+  (for [index 0 (- size 1) &until jf_ret_26]
     (set value (self.visitedList:get index))
     (if (rawequal value self.booleanFactory.FALSE)
       (do
-        (set jf_ret_25 true) (set jf_pack_25 (table.pack (localList:get index))))))
-  (if jf_ret_25 (if jf_pack_25 (table.unpack jf_pack_25 1 jf_pack_25.n))
+        (set jf_ret_26 true) (set jf_pack_26 (table.pack (localList:get index))))))
+  (if jf_ret_26 (if jf_pack_26 (table.unpack jf_pack_26 1 jf_pack_26.n))
     (do
     (localList:get 0))))
 (fn GeographicMapCellHistory.getFirstUnvisitedIndex [self]
-  (var jf_ret_27 false)
-  (var jf_val_27 nil)
+  (var jf_ret_28 false)
+  (var jf_val_28 nil)
   (var localVisitedList self.visitedList)
   (var size (localVisitedList:size))
   (var value nil)
-  (for [index 0 (- size 1) &until jf_ret_27]
+  (for [index 0 (- size 1) &until jf_ret_28]
     (set value (self.visitedList:get index))
     (if (rawequal value self.booleanFactory.FALSE)
       (do
-        (set jf_ret_27 true) (set jf_val_27 index))))
-  (if jf_ret_27 jf_val_27
+        (set jf_ret_28 true) (set jf_val_28 index))))
+  (if jf_ret_28 jf_val_28
     (do
     0)))
 (fn GeographicMapCellHistory.getInPathButNotTracked [self pathList]
@@ -189,21 +190,21 @@
         (inPathButNotTrackedList:add geographicMapCellPosition))))
   inPathButNotTrackedList)
 (fn GeographicMapCellHistory.isVisited [self geographicMapCellPosition]
-  (var jf_ret_31 false)
-  (var jf_val_31 nil)
+  (var jf_ret_32 false)
+  (var jf_val_32 nil)
   (var index (: (. self "list") "indexOf" geographicMapCellPosition))
   (if (not (rawequal index (- 1)))
     (do
       (var value (self.visitedList:get index))
       (if (rawequal value self.booleanFactory.TRUE)
         (do
-          (set jf_ret_31 true) (set jf_val_31 true)))))
-  (if jf_ret_31 jf_val_31
+          (set jf_ret_32 true) (set jf_val_32 true)))))
+  (if jf_ret_32 jf_val_32
     (do
     false)))
 (fn GeographicMapCellHistory.visit [self geographicMapCellPosition]
-  (var jf_ret_32 false)
-  (var jf_val_32 nil)
+  (var jf_ret_33 false)
+  (var jf_val_33 nil)
   (var index (: (. self "list") "indexOf" geographicMapCellPosition))
   (var value nil)
   (if (not (rawequal index (- 1)))
@@ -214,8 +215,8 @@
         (do
           (: self.visitedList "set" index TRUE)
           (set self.totalVisited (+ self.totalVisited 1))
-          (set jf_ret_32 true) (set jf_val_32 true)))))
-  (if jf_ret_32 jf_val_32
+          (set jf_ret_33 true) (set jf_val_33 true)))))
+  (if jf_ret_33 jf_val_33
     (do
     false)))
 (fn GeographicMapCellHistory.isAllVisited [self]

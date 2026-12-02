@@ -204,8 +204,9 @@
 (set NoShippingModuleView.javaClassName "org.allbinary.business.user.commerce.shipping.modules.NoShippingModuleView")
 (setmetatable NoShippingModuleView {"__index" NoShippingModule})
 (set NoShippingModuleView.java_implements " DomNodeInterface ")
-(set NoShippingModuleView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set NoShippingModuleView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn NoShippingModuleView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn NoShippingModuleView._jinit [self]
@@ -224,8 +225,9 @@
 (java_overload NoShippingModuleView "toValidationInfoDoc" 0)
 (fn NoShippingModuleView.toValidationInfoNode [self document]
   nil)
-(java_overload NoShippingModuleView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload NoShippingModuleView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn NoShippingModuleView.toXmlDoc [self]
   nil)
 (java_overload NoShippingModuleView "toXmlDoc" 0)
@@ -251,8 +253,9 @@
         (do
           try_value)
         (values)))))
-(java_overload NoShippingModuleView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload NoShippingModuleView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn NoShippingModuleView.validationInfo [self]
   nil)
 (java_overload NoShippingModuleView "validationInfo" 0)

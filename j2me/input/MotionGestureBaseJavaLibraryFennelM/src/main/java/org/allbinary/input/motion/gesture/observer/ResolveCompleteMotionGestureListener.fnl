@@ -62,8 +62,9 @@
 (set ResolveCompleteMotionGestureListener.className "ResolveCompleteMotionGestureListener")
 (set ResolveCompleteMotionGestureListener.javaClassName "org.allbinary.input.motion.gesture.observer.ResolveCompleteMotionGestureListener")
 (set ResolveCompleteMotionGestureListener.java_implements " CompleteMotionGestureListenerInterface ")
-(set ResolveCompleteMotionGestureListener.java_interfaces (fn []
-      [CompleteMotionGestureListenerInterface]))
+(do
+  (set ResolveCompleteMotionGestureListener.java_interfaces (fn []
+      [CompleteMotionGestureListenerInterface])))
 (fn ResolveCompleteMotionGestureListener._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn ResolveCompleteMotionGestureListener._jinit [self]
@@ -80,13 +81,13 @@
   (var configuration (MotionGestureConfigurationFactory.getInstance))
   (var commandActionsList (configuration:getAssociateCommandActionsList))
   (var size (commandActionsList:size))
-  (var jf_brk_13 false)
-  (for [index (- size 1) 0 (- 1) &until jf_brk_13]
+  (var jf_brk_14 false)
+  (for [index (- size 1) 0 (- 1) &until jf_brk_14]
     (var association (. commandActionsList.objectArray (+ index 1)))
     (if (rawequal (association:isMotionGestureArrayEquals list_jf) true)
       (do
         (var completeMotionGestureInputEvent (association:getCommandAction))
         (: (CompleteMotionGestureInputEventHandler.getInstance) "fireEvent" completeMotionGestureInputEvent)
-        (set jf_brk_13 true)))))
+        (set jf_brk_14 true)))))
 ResolveCompleteMotionGestureListener
 

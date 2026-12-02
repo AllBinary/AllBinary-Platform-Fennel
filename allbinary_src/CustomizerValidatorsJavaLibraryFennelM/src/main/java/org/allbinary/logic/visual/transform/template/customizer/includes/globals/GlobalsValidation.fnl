@@ -232,8 +232,9 @@
 (set GlobalsValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.includes.globals.GlobalsValidation")
 (setmetatable GlobalsValidation {"__index" Validation})
 (set GlobalsValidation.java_implements " DomNodeInterface ")
-(set GlobalsValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set GlobalsValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn GlobalsValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.storeFrontInterface nil)
@@ -315,13 +316,15 @@
 (java_overload GlobalsValidation "toValidationInfoDoc" 0)
 (fn GlobalsValidation.toValidationInfoNode [self document]
   nil)
-(java_overload GlobalsValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GlobalsValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn GlobalsValidation.toXmlNode [self document]
   (var node (document:createElement GlobalsData.NAME))
   (node:appendChild (: (StoreFrontView.new self.storeFrontInterface) "toXmlNode" document))
   node)
-(java_overload GlobalsValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GlobalsValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 GlobalsValidation
 

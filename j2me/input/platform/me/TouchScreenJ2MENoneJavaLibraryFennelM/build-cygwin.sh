@@ -7,8 +7,11 @@
 #    fennel --globals): an unknown name or a syntax error fails the module;
 # 2. loads every module of the project (require of the compiled Lua), which runs its top level: the class tables, the
 #    base class requires and the static initializers. The dependencies (the unpacked META-INF/fennel of the dependency
-#    jars) and the hand written runtime (J2SEForFennelLibraryFennelM) are required through Fennel's searcher. A Lua
-#    error while loading fails the module.
+#    jars) and the hand written runtime (J2SEForFennelLibraryFennelM) are required through Fennel's searcher. A module
+#    that is not found while loading fails the module. A static initializer that leaves an exception (Java exception
+#    or Lua runtime error) is reported ("Fennel static initializer <module> left exception <class>: ... (reset)", every
+#    line in the Maven log) and reset (package.loaded cleared), not a failure, like the Goose route languages; the load
+#    ends with "Fennel static initializers run: N (K left an exception)" and the module fails when that line is missing.
 # Then every require("a.b.C") of the project must be a module of the project, its dependencies or the runtime (the Lua
 # check), so a missing Maven dependency fails the build.
 # The sources are copied to the output folder (META-INF/fennel of the jar), keeping the package folders.
@@ -68,10 +71,16 @@ fi
 status=0
 search_path="$(cygpath -m "$check_root/d");$(cygpath -m "$runtime_dir")"
 echo "Fennel check of $artifact: ${#sources[@]} modules"
-"$compiler" "$checker" "$(cygpath -m "$object_dir/modules.txt")" "$(cygpath -m "$check_root/s")" "$(cygpath -m "$check_root/l")" "$search_path" "$fail_on_error" < /dev/null
-check_status=$?
+# The whole checker output goes to the Maven log (every static initializer reset line) and to check.out for the count line
+"$compiler" "$checker" "$(cygpath -m "$object_dir/modules.txt")" "$(cygpath -m "$check_root/s")" "$(cygpath -m "$check_root/l")" "$search_path" "$fail_on_error" < /dev/null | tee "$object_dir/check.out"
+check_status=${PIPESTATUS[0]}
 if [ "$check_status" -ne 0 ]; then
     echo "Fennel check failed (exit $check_status)" >&2
+    status=1
+fi
+# A crash or an early exit of the checker leaves no count line: that fails the module
+if ! grep -q '^Fennel static initializers run: [0-9]* ([0-9]* left an exception)' "$object_dir/check.out"; then
+    echo "Fennel check failed: no \"Fennel static initializers run\" count line" >&2
     status=1
 fi
 

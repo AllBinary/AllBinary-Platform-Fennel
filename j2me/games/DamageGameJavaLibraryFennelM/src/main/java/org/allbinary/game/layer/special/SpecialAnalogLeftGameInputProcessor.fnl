@@ -208,7 +208,8 @@
 (fn SpecialAnalogLeftGameInputProcessor.processAnalog [self allbinaryLayerManager gameKeyEvent xAnalogValue]
   (self.collidableDestroyableDamageableLayer:leftAnalog xAnalogValue)
   (values))
-(java_overload SpecialAnalogLeftGameInputProcessor "processAnalog" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))) (= (type java_a3) "number"))))
+(do
+  (java_overload SpecialAnalogLeftGameInputProcessor "processAnalog" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))) (= (type java_a3) "number")))))
 SpecialAnalogLeftGameInputProcessor
 

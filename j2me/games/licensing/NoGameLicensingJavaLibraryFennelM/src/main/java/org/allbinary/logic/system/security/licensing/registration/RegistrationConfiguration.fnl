@@ -68,8 +68,9 @@
 (fn RegistrationConfiguration.write [self] nil)
 (fn RegistrationConfiguration.toString [self]
   (tostring (: (: (StringMaker.new) "append" "Registration Code: ") "append" (self:getRegistrationCode))))
-(set RegistrationConfiguration.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set RegistrationConfiguration.__tostring (fn [self]
+      (self:toString))))
 (fn RegistrationConfiguration.setRegistrationCode [self registrationCode]
   (set self.registrationCode registrationCode))
 (fn RegistrationConfiguration.getRegistrationCode [self]

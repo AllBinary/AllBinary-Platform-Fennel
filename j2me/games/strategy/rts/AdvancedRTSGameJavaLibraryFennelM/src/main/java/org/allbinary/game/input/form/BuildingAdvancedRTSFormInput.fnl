@@ -264,8 +264,9 @@
   (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
   (self.atLeastOneHouseGameNotificationEvent:setBasicColorP (geographicMapInterface:getForegroundBasicColor))
   (values))
-(java_overload BuildingAdvancedRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload BuildingAdvancedRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn BuildingAdvancedRTSFormInput.isPositionBlocked [self]
   (if (or (: (DropCellPositionHistory.getInstance) "isCellPositionWithDrop" (self:getSelectedGeographicCellPosition)) (: (WaypointCellPositionHistory.getInstance) "isCellPositionWithDrop" (self:getSelectedGeographicCellPosition)))
     (do
@@ -286,8 +287,9 @@
       false)
     (do
       ((java_super BuildingRTSFormInput "isBuildAttemptValid" 2) self rtsPlayerLayerInterface layerInterface))))
-(java_overload BuildingAdvancedRTSFormInput "isBuildAttemptValid" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "RTSLayer")))))
+(do
+  (java_overload BuildingAdvancedRTSFormInput "isBuildAttemptValid" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "RTSLayer"))))))
 (fn BuildingAdvancedRTSFormInput.add [self rtsPlayerLayerInterface layerManager layerInterface]
   (self.BUILD_BUILDING_RTS_LAYER_EVENT:setRtsLayer layerInterface)
   (: (BuildingEventHandler.getInstance) "fireEvent" self.BUILD_BUILDING_RTS_LAYER_EVENT)
@@ -296,7 +298,8 @@
       (: (LocalPlayerBuildingEventHandler.getInstance) "fireEvent" self.BUILD_BUILDING_RTS_LAYER_EVENT)))
   ((java_super BuildingRTSFormInput "add" 3) self rtsPlayerLayerInterface layerManager layerInterface)
   (values))
-(java_overload BuildingAdvancedRTSFormInput "add" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer")))))
+(do
+  (java_overload BuildingAdvancedRTSFormInput "add" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer"))))))
 BuildingAdvancedRTSFormInput
 

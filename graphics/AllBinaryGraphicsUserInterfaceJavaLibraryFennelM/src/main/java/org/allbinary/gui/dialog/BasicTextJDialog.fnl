@@ -239,12 +239,14 @@
 (fn BasicTextJDialog.setText [self text]
   (self.textJLabel:setText text)
   (values))
-(java_overload BasicTextJDialog "setText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BasicTextJDialog "setText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn BasicTextJDialog.addCloseListener [self closeListenerInterface]
   (set self.closeListenerInterface closeListenerInterface))
-(java_overload BasicTextJDialog "addCloseListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CloseJDialogListenerInterface")))))
+(do
+  (java_overload BasicTextJDialog "addCloseListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CloseJDialogListenerInterface"))))))
 (fn BasicTextJDialog._new1 [self text]
   (java_super_init JDialog self)
   (BasicTextJDialog._init_fields self)
@@ -278,8 +280,9 @@
   (if (not (rawequal self.closeListenerInterface nil))
     (do
       (self.closeListenerInterface:onClose))))
-(java_overload BasicTextJDialog "jButton1ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload BasicTextJDialog "jButton1ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn BasicTextJDialog.main [args]
   (EventQueue.invokeLater ((fn []
       (var o (or (and ARunnable.new (ARunnable.new)) (setmetatable {} {"__index" ARunnable})))

@@ -146,8 +146,9 @@
 (set JOGL10.className "JOGL10")
 (set JOGL10.javaClassName "org.allbinary.opengles.JOGL10")
 (set JOGL10.java_implements " GL10 ")
-(set JOGL10.java_interfaces (fn []
-      [GL10]))
+(do
+  (set JOGL10.java_interfaces (fn []
+      [GL10])))
 (fn JOGL10._init_fields [self]
   (set self.RED "red: ")
   (set self.GREEN " green: ")

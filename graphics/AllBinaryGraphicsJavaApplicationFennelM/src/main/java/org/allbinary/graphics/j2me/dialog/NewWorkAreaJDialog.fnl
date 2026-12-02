@@ -315,8 +315,9 @@
   (self:setVisible false)
   (self:dispose)
   (values))
-(java_overload NewWorkAreaJDialog "closeDialog" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WindowEvent")))))
+(do
+  (java_overload NewWorkAreaJDialog "closeDialog" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WindowEvent"))))))
 (fn NewWorkAreaJDialog.main [args]
   (var (try_ok try_error try_value) (pcall (fn []
       (: (NewWorkAreaJDialog.new (MyFrame.new) true (Dimension.new 100 100) "testing") "show")

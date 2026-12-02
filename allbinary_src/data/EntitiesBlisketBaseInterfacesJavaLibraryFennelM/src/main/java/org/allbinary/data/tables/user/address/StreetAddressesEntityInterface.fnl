@@ -54,8 +54,9 @@
 (set StreetAddressesEntityInterface.className "StreetAddressesEntityInterface")
 (set StreetAddressesEntityInterface.javaClassName "org.allbinary.data.tables.user.address.StreetAddressesEntityInterface")
 (setmetatable StreetAddressesEntityInterface {"__index" BasicDataTableInterface})
-(set StreetAddressesEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set StreetAddressesEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn StreetAddressesEntityInterface.remove [self index]
   (error "abstract method remove")
   (values))

@@ -54,8 +54,9 @@
 (set DownKeyEventListenerInterface.className "DownKeyEventListenerInterface")
 (set DownKeyEventListenerInterface.javaClassName "org.allbinary.game.input.event.DownKeyEventListenerInterface")
 (setmetatable DownKeyEventListenerInterface {"__index" EventListenerInterface})
-(set DownKeyEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set DownKeyEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn DownKeyEventListenerInterface.onDownKeyEvent [self keyInteger]
   (error "abstract method onDownKeyEvent")
   (values))

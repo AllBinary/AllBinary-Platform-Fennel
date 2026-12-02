@@ -54,8 +54,9 @@
 (set GenericInputAutomationAction.className "GenericInputAutomationAction")
 (set GenericInputAutomationAction.javaClassName "org.allbinary.input.automation.module.generic.GenericInputAutomationAction")
 (set GenericInputAutomationAction.java_implements " InputAutomationActionInterface ")
-(set GenericInputAutomationAction.java_interfaces (fn []
-      [InputAutomationActionInterface]))
+(do
+  (set GenericInputAutomationAction.java_interfaces (fn []
+      [InputAutomationActionInterface])))
 (fn GenericInputAutomationAction._jinit [self]
   self)
 (fn GenericInputAutomationAction.new [...]

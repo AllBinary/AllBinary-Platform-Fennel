@@ -279,8 +279,9 @@
       (self:processCommand))
     (do
       0)))
-(java_overload CommandFormInputProcessor "processInput" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CommandFormInputProcessor "processInput" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CommandFormInputProcessor.processCommand [self]
   (var commandCurrentSelectionForm self.form)
   (var command (commandCurrentSelectionForm:getSelectedCommand))
@@ -305,15 +306,15 @@
       (var size (list_jf:size))
       (var key 0)
       (var gameKeyEvent nil)
-      (var jf_brk_29 false)
-      (for [index 0 (- size 1) &until jf_brk_29]
+      (var jf_brk_30 false)
+      (for [index 0 (- size 1) &until jf_brk_30]
         (set gameKeyEvent (. list_jf.objectArray (+ index 1)))
         (set key (gameKeyEvent:getKey))
         (if (not (rawequal (gameKeyEvent:getSourceId) self.MOTION_GESTURE_SOURCE_ID))
           (do
             (if (rawequal (self:processInput key) 1)
               (do
-                (set jf_brk_29 true))))))
+                (set jf_brk_30 true))))))
       (self:clear)
       (if (or (> size 0) (>= motionInputsIndex 0))
         (do
@@ -376,12 +377,14 @@
     (do
       (set self.doubleClickTimeHelper.delay 0)
       (set self.hasPressed true))))
-(java_overload CommandFormInputProcessor "processMotionInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent")))))
+(do
+  (java_overload CommandFormInputProcessor "processMotionInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent"))))))
 (fn CommandFormInputProcessor.toString [self]
   (tostring (: (: (: (StringMaker.new) "append" (tostring BasicMenuInputProcessor)) "append" self.NAME_LABEL) "append" (tostring self.form))))
 (java_overload CommandFormInputProcessor "toString" 0)
-(set CommandFormInputProcessor.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CommandFormInputProcessor.__tostring (fn [self]
+      (self:toString))))
 CommandFormInputProcessor
 

@@ -208,8 +208,9 @@
   (PreciseConstantVelocityMovement._jinit self ...)
   self)
 (fn PreciseConstantVelocityMovement.init [self speedBasicDecimal angle otherAngle] nil)
-(java_overload PreciseConstantVelocityMovement "init" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload PreciseConstantVelocityMovement "init" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn PreciseConstantVelocityMovement.process [self layer]
   (var mathUtil (MathUtil.getInstance))
   (var velocityProperties (self:getVelocityProperties))
@@ -226,7 +227,8 @@
   (if (> (mathUtil:abs self.accumulatedZ) self.factorValue)
     (do
       (set self.accumulatedZ 0))))
-(java_overload PreciseConstantVelocityMovement "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer")))))
+(do
+  (java_overload PreciseConstantVelocityMovement "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer"))))))
 PreciseConstantVelocityMovement
 

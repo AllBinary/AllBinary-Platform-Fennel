@@ -55,8 +55,9 @@
 (set ImageProcessedVisitor.className "ImageProcessedVisitor")
 (set ImageProcessedVisitor.javaClassName "org.allbinary.media.image.ImageProcessedVisitor")
 (setmetatable ImageProcessedVisitor {"__index" ImageProcessorInputCompositeInterface})
-(set ImageProcessedVisitor.java_interfaces (fn []
-      [ImageProcessorInputCompositeInterface]))
+(do
+  (set ImageProcessedVisitor.java_interfaces (fn []
+      [ImageProcessorInputCompositeInterface])))
 (fn ImageProcessedVisitor.visit [self generatedBufferedImage nameEnding index]
   (error "abstract method visit")
   (values))

@@ -243,8 +243,9 @@
   (MultiKeyPressesAI._jinit self ...)
   self)
 (fn MultiKeyPressesAI.processAI [self allBinaryLayerManager] nil)
-(java_overload MultiKeyPressesAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload MultiKeyPressesAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn MultiKeyPressesAI.update [self]
   (var gameInput (self:getGameInput))
   (var keys self.keys)

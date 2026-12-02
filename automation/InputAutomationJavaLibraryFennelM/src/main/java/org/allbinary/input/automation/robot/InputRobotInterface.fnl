@@ -194,8 +194,9 @@
 (fn InputRobotInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set InputRobotInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set InputRobotInterface.__tostring (fn [self]
+      (self:toString))))
 (fn InputRobotInterface.waitForIdle [self]
   (error "abstract method waitForIdle")
   (values))

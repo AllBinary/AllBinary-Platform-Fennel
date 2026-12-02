@@ -242,8 +242,9 @@
       (point:setX x)
       (point:setY y)
       (self.motionGestureRecognizer:processPressedMotionEvent point deviceId modifiers))))
-(java_overload AllMotionRecognizer "processStartMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload AllMotionRecognizer "processStartMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn AllMotionRecognizer.processEndMotionEvent [self x y deviceId modifiers]
   (if (self.touchButtonRecognizer:releaseTouchButtonInput x y deviceId)
     nil)
@@ -256,8 +257,9 @@
   (if self.touchButtonProcessing
     (do
       (set self.touchButtonProcessing false))))
-(java_overload AllMotionRecognizer "processEndMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload AllMotionRecognizer "processEndMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn AllMotionRecognizer.processDraggedMotionEvent [self x y deviceId modifiers]
   (if self.touchButtonProcessing
     (do
@@ -268,8 +270,9 @@
       (point:setX x)
       (point:setY y)
       (self.motionGestureRecognizer:processDraggedMotionEvent point deviceId modifiers))))
-(java_overload AllMotionRecognizer "processDraggedMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload AllMotionRecognizer "processDraggedMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn AllMotionRecognizer.processMovedMotionEvent [self x y deviceId modifiers]
   (if (or (not (rawequal x self.lastX)) (not (rawequal y self.lastY)))
     (do
@@ -279,16 +282,18 @@
       (point:setX x)
       (point:setY y)
       (self.motionGestureRecognizer:processMovedMotionEvent point deviceId modifiers))))
-(java_overload AllMotionRecognizer "processMovedMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload AllMotionRecognizer "processMovedMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn AllMotionRecognizer.processScrolledMotionEvent [self x y deviceId modifiers]
   (var point (AllMotionRecognizer.pointCircularPool:getNextInstance))
   (point:setX x)
   (point:setY y)
   (self.motionGestureRecognizer:processScrolledMotionEvent point deviceId modifiers)
   (values))
-(java_overload AllMotionRecognizer "processScrolledMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload AllMotionRecognizer "processScrolledMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn AllMotionRecognizer.getMotionGestureRecognizer [self]
   self.motionGestureRecognizer)
 (java_overload AllMotionRecognizer "getMotionGestureRecognizer" 0)

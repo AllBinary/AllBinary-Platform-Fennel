@@ -226,19 +226,22 @@
   (self:setFrame frame)
   (self:paintXY g x y)
   (values))
-(java_overload HackRotationSpriteIndexedAnimation "paintFrame" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload HackRotationSpriteIndexedAnimation "paintFrame" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn HackRotationSpriteIndexedAnimation.paintXY [self g x y]
   (self.sprite:setPosition x y)
   (self:paint g)
   (values))
-(java_overload HackRotationSpriteIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload HackRotationSpriteIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn HackRotationSpriteIndexedAnimation.paint [self g]
   (self.sprite:paint g)
   (values))
-(java_overload HackRotationSpriteIndexedAnimation "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HackRotationSpriteIndexedAnimation "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HackRotationSpriteIndexedAnimation.nextRotation [self]
   (self.sprite:nextFrame)
   (values))
@@ -253,14 +256,16 @@
 (fn HackRotationSpriteIndexedAnimation.setFrame [self frame]
   (self.sprite:setFrame frame)
   (values))
-(java_overload HackRotationSpriteIndexedAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload HackRotationSpriteIndexedAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn HackRotationSpriteIndexedAnimation.getFrame [self]
   (self.sprite:getFrame))
 (java_overload HackRotationSpriteIndexedAnimation "getFrame" 0)
 (fn HackRotationSpriteIndexedAnimation.setSequence [self sequence_jf] nil)
-(java_overload HackRotationSpriteIndexedAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload HackRotationSpriteIndexedAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn HackRotationSpriteIndexedAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload HackRotationSpriteIndexedAnimation "getSequence" 0)

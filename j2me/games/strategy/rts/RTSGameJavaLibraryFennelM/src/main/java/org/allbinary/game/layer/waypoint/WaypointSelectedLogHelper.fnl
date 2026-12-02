@@ -228,8 +228,9 @@
       (stringBuffer:append (: (advancedRTSGameLayer:getParentLayer) "getName"))))
   (self.logUtil:putF (tostring stringBuffer) self "onWaypointEvent")
   (values))
-(java_overload WaypointSelectedLogHelper "onWaypointEvent" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingLayerInterface")))))
+(do
+  (java_overload WaypointSelectedLogHelper "onWaypointEvent" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingLayerInterface"))))))
 (fn WaypointSelectedLogHelper.addWaypointFromBuilding [self associatedAdvancedRTSGameLayer advancedRTSGameLayer]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (associatedAdvancedRTSGameLayer:getName))
@@ -241,8 +242,9 @@
       (stringBuffer:append (: (advancedRTSGameLayer:getParentLayer) "getName"))))
   (self.logUtil:putF (tostring stringBuffer) self "selected: onWaypointEvent")
   (values))
-(java_overload WaypointSelectedLogHelper "addWaypointFromBuilding" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingLayerInterface")))))
+(do
+  (java_overload WaypointSelectedLogHelper "addWaypointFromBuilding" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingLayerInterface"))))))
 (fn WaypointSelectedLogHelper.addWaypointFromBuildingList [self associatedAdvancedRTSGameLayer advancedRTSGameLayer list_jf]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (associatedAdvancedRTSGameLayer:getName))
@@ -250,8 +252,9 @@
   (stringBuffer:append (self.stringUtil:toString list_jf))
   (self.logUtil:putF (tostring stringBuffer) self "selected: onWaypointEvent")
   (values))
-(java_overload WaypointSelectedLogHelper "addWaypointFromBuildingList" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload WaypointSelectedLogHelper "addWaypointFromBuildingList" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "PathFindingLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn WaypointSelectedLogHelper.insertWaypoint [self associatedAdvancedRTSGameLayer index rtsLayer waypointName]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (associatedAdvancedRTSGameLayer:getName))
@@ -262,8 +265,9 @@
   (stringBuffer:append " for Waypoint: ")
   (self.logUtil:putF (tostring stringBuffer) self "selected: insertWaypoint")
   (values))
-(java_overload WaypointSelectedLogHelper "insertWaypoint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "CollidableDestroyableDamageableLayer"))) (or (= java_a4 nil) (= (type java_a4) "string")))))
+(do
+  (java_overload WaypointSelectedLogHelper "insertWaypoint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "CollidableDestroyableDamageableLayer"))) (or (= java_a4 nil) (= (type java_a4) "string"))))))
 (fn WaypointSelectedLogHelper.insertWaypointList [self associatedAdvancedRTSGameLayer index rtsLayer waypointName list_jf]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (associatedAdvancedRTSGameLayer:getName))
@@ -275,8 +279,9 @@
   (stringBuffer:append (self.stringUtil:toString list_jf))
   (self.logUtil:putF (tostring stringBuffer) self "selected: insertWaypoint")
   (values))
-(java_overload WaypointSelectedLogHelper "insertWaypointList" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "CollidableDestroyableDamageableLayer"))) (or (= java_a4 nil) (= (type java_a4) "string"))) (or (= java_a5 nil) (java_is java_a5 "BasicArrayList")))))
+(do
+  (java_overload WaypointSelectedLogHelper "insertWaypointList" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "CollidableDestroyableDamageableLayer"))) (or (= java_a4 nil) (= (type java_a4) "string"))) (or (= java_a5 nil) (java_is java_a5 "BasicArrayList"))))))
 (fn WaypointSelectedLogHelper.setRandomGeographicMapCellHistoryList [self associatedAdvancedRTSGameLayer pathsList]
   (var size (pathsList:size))
   (var stringBuffer (StringMaker.new))
@@ -288,35 +293,41 @@
   (stringBuffer:append (self.stringUtil:toString pathsList))
   (self.logUtil:putF (tostring stringBuffer) self "selected: setRandomGeographicMapCellHistory")
   (values))
-(java_overload WaypointSelectedLogHelper "setRandomGeographicMapCellHistoryList" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload WaypointSelectedLogHelper "setRandomGeographicMapCellHistoryList" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn WaypointSelectedLogHelper.moveAwayFromBuilding [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " Trying to move away from building")) self "selected: moveAwayFromBuilding")
   (values))
-(java_overload WaypointSelectedLogHelper "moveAwayFromBuilding" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload WaypointSelectedLogHelper "moveAwayFromBuilding" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn WaypointSelectedLogHelper.needToMove [self associatedAdvancedRTSGameLayer unitWaypointBehavior]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" (unitWaypointBehavior:getMovementLogicAsString))) self "needToMove")
   (values))
-(java_overload WaypointSelectedLogHelper "needToMove" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "WaypointBehaviorBase")))))
+(do
+  (java_overload WaypointSelectedLogHelper "needToMove" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "WaypointBehaviorBase"))))))
 (fn WaypointSelectedLogHelper.setRandomGeographicMapCellHistory [self associatedAdvancedRTSGameLayer]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " pathsList is null")) self "setRandomGeographicMapCellHistory")
   (values))
-(java_overload WaypointSelectedLogHelper "setRandomGeographicMapCellHistory" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload WaypointSelectedLogHelper "setRandomGeographicMapCellHistory" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn WaypointSelectedLogHelper.setCurrentPathGeographicMapCellPosition [self associatedAdvancedRTSGameLayer existingCurrentPathGeographicMapCellPosition currentPathGeographicMapCellPosition]
   (if (rawequal existingCurrentPathGeographicMapCellPosition nil)
     (do
       (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " currentPathGeographicMapCellPosition: ") "append" (self.stringUtil:toString currentPathGeographicMapCellPosition))) self "setCurrentPathGeographicMapCellPosition"))))
-(java_overload WaypointSelectedLogHelper "setCurrentPathGeographicMapCellPosition" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition")))))
+(do
+  (java_overload WaypointSelectedLogHelper "setCurrentPathGeographicMapCellPosition" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))))))
 (fn WaypointSelectedLogHelper.setNextUnvisitedPathGeographicMapCellPosition [self associatedAdvancedRTSGameLayer existingNextUnvisitedPathGeographicMapCellPosition nextUnvisitedPathGeographicMapCellPosition]
   (if (not (rawequal existingNextUnvisitedPathGeographicMapCellPosition nextUnvisitedPathGeographicMapCellPosition))
     (do
       (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" (associatedAdvancedRTSGameLayer:getName)) "append" " nextUnvisitedPathGeographicMapCellPosition: ") "append" (self.stringUtil:toString nextUnvisitedPathGeographicMapCellPosition))) self "setNextUnvisitedPathGeographicMapCellPosition"))))
-(java_overload WaypointSelectedLogHelper "setNextUnvisitedPathGeographicMapCellPosition" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition")))))
+(do
+  (java_overload WaypointSelectedLogHelper "setNextUnvisitedPathGeographicMapCellPosition" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))))))
 (set WaypointSelectedLogHelper.instanceC (WaypointSelectedLogHelper.new))
 WaypointSelectedLogHelper
 

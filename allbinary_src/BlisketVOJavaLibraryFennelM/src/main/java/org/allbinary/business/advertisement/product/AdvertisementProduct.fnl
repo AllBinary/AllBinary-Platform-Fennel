@@ -54,8 +54,9 @@
 (set AdvertisementProduct.className "AdvertisementProduct")
 (set AdvertisementProduct.javaClassName "org.allbinary.business.advertisement.product.AdvertisementProduct")
 (set AdvertisementProduct.java_implements " AdvertisementProductInterface ")
-(set AdvertisementProduct.java_interfaces (fn []
-      [AdvertisementProductInterface]))
+(do
+  (set AdvertisementProduct.java_interfaces (fn []
+      [AdvertisementProductInterface])))
 (fn AdvertisementProduct._init_fields [self]
   (if (= self.type nil)
     (do

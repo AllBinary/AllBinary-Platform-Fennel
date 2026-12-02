@@ -283,8 +283,9 @@
       (self.textureFactory:load gl10 GL10.GL_TEXTURE_2D 0 self 0 true)
       (gl10:glDisable GL10.GL_TEXTURE_2D)
       (: (OpenGLLogUtil.getInstance) "logError" gl10 self)))))
-(java_overload OpenGLESGL11VBOImage "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload OpenGLESGL11VBOImage "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 (fn OpenGLESGL11VBOImage.drawRegion [self gl viewHeight x_src y_src width height x y z]
   (tset self.regionRectangleFloatArray 1 (+ x 0.0))
   (tset self.regionRectangleFloatArray 8 (+ (- viewHeight y) 0.0))
@@ -315,8 +316,9 @@
   (gl:glDisableClientState GL10.GL_TEXTURE_COORD_ARRAY)
   (gl:glDisable GL10.GL_TEXTURE_2D)
   (values))
-(java_overload OpenGLESGL11VBOImage "drawRegion" 9 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8 java_a9]
-      (and (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number")) (= (type java_a8) "number")) (= (type java_a9) "number"))))
+(do
+  (java_overload OpenGLESGL11VBOImage "drawRegion" 9 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8 java_a9]
+      (and (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (= (type java_a7) "number")) (= (type java_a8) "number")) (= (type java_a9) "number")))))
 (fn OpenGLESGL11VBOImage.draw [self gl x y z]
   (tset self.regionRectangleFloatArray 1 (+ x 0.0))
   (tset self.regionRectangleFloatArray 8 (+ (- (: (DisplayInfoSingleton.getInstance) "getLastHeight") y) 0.0))
@@ -339,7 +341,8 @@
   (gl:glDisableClientState GL10.GL_TEXTURE_COORD_ARRAY)
   (gl:glDisable GL10.GL_TEXTURE_2D)
   (values))
-(java_overload OpenGLESGL11VBOImage "draw" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload OpenGLESGL11VBOImage "draw" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 OpenGLESGL11VBOImage
 

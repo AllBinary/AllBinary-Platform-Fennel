@@ -154,8 +154,9 @@
 (set TitleView.className "TitleView")
 (set TitleView.javaClassName "org.allbinary.logic.visual.transform.template.customizer.widgets.title.TitleView")
 (set TitleView.java_implements " DomNodeInterface ")
-(set TitleView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set TitleView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn TitleView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

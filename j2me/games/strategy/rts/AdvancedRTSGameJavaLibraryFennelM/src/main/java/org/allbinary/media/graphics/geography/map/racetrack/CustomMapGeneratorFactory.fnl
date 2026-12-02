@@ -205,7 +205,8 @@
   (CustomMapGeneratorFactory._jinit (setmetatable {} CustomMapGeneratorFactory)))
 (fn CustomMapGeneratorFactory.create [self raceTrackGeographicMap]
   (CustomMapGenerator.new raceTrackGeographicMap))
-(java_overload CustomMapGeneratorFactory "create" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackGeographicMap")))))
+(do
+  (java_overload CustomMapGeneratorFactory "create" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackGeographicMap"))))))
 CustomMapGeneratorFactory
 

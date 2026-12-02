@@ -144,8 +144,9 @@
 (set VisitorFileFilter.className "VisitorFileFilter")
 (set VisitorFileFilter.javaClassName "org.allbinary.logic.io.file.filter.VisitorFileFilter")
 (set VisitorFileFilter.java_implements " FileFilter ")
-(set VisitorFileFilter.java_interfaces (fn []
-      [FileFilter]))
+(do
+  (set VisitorFileFilter.java_interfaces (fn []
+      [FileFilter])))
 (fn VisitorFileFilter._init_fields [self]
   (if (= self.booleanVisitorInterface nil)
     (do

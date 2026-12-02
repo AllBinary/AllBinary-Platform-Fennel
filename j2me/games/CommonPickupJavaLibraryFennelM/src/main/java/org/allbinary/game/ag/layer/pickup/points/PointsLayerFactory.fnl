@@ -55,8 +55,9 @@
 (set PointsLayerFactory.className "PointsLayerFactory")
 (set PointsLayerFactory.javaClassName "org.allbinary.game.ag.layer.pickup.points.PointsLayerFactory")
 (set PointsLayerFactory.java_implements " AllBinaryLayerFactoryInterface ")
-(set PointsLayerFactory.java_interfaces (fn []
-      [AllBinaryLayerFactoryInterface]))
+(do
+  (set PointsLayerFactory.java_interfaces (fn []
+      [AllBinaryLayerFactoryInterface])))
 (fn PointsLayerFactory._init_fields [self]
   (if (= self.points nil)
     (do

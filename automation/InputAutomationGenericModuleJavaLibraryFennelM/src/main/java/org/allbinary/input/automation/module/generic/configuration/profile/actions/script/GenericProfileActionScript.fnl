@@ -235,8 +235,9 @@
 (set GenericProfileActionScript.javaClassName "org.allbinary.input.automation.module.generic.configuration.profile.actions.script.GenericProfileActionScript")
 (setmetatable GenericProfileActionScript {"__index" DefaultMutableTreeNode})
 (set GenericProfileActionScript.java_implements " ProfileActionScriptNodeInterface ")
-(set GenericProfileActionScript.java_interfaces (fn []
-      [ProfileActionScriptNodeInterface]))
+(do
+  (set GenericProfileActionScript.java_interfaces (fn []
+      [ProfileActionScriptNodeInterface])))
 (fn GenericProfileActionScript._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -288,15 +289,17 @@
   (: (self:getProfileActionConditionInterfaceVector) "add" profileActionScriptNodeInterface)
   (self:add profileActionScriptNodeInterface)
   (values))
-(java_overload GenericProfileActionScript "addCondition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface")))))
+(do
+  (java_overload GenericProfileActionScript "addCondition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface"))))))
 (fn GenericProfileActionScript.removeCondition [self profileActionScriptNodeInterface]
   (self.logUtil:putF self.commonStrings.START self "removeCondition")
   (: (self:getProfileActionConditionInterfaceVector) "remove" profileActionScriptNodeInterface)
   (self:remove profileActionScriptNodeInterface)
   (values))
-(java_overload GenericProfileActionScript "removeCondition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface")))))
+(do
+  (java_overload GenericProfileActionScript "removeCondition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface"))))))
 (fn GenericProfileActionScript.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "HashMap: ") ((. (require "allbinary_java") "to_string") (tostring hashMap))) self "toHashMap()")
@@ -307,8 +310,9 @@
 (java_overload GenericProfileActionScript "getProfileActionConditionInterfaceVector" 0)
 (fn GenericProfileActionScript.setProfileActionConditionInterfaceVector [self profileActionConditionInterfaceVector]
   (set self.profileActionConditionInterfaceVector profileActionConditionInterfaceVector))
-(java_overload GenericProfileActionScript "setProfileActionConditionInterfaceVector" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload GenericProfileActionScript "setProfileActionConditionInterfaceVector" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn GenericProfileActionScript.toXmlNode [self document]
   (var node (document:createElement GenericProfileActionData.SCRIPT))
   (var vector (self:getProfileActionConditionInterfaceVector))
@@ -317,8 +321,9 @@
     (var profileActionConditionInterface (vector:get index))
     (node:appendChild (profileActionConditionInterface:toXmlNode document)))
   node)
-(java_overload GenericProfileActionScript "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GenericProfileActionScript "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (set GenericProfileActionScript.NAME "Root")
 GenericProfileActionScript
 

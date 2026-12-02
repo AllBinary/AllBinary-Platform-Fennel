@@ -206,8 +206,9 @@
 (set PlayerGameInput.javaClassName "org.allbinary.game.input.PlayerGameInput")
 (setmetatable PlayerGameInput {"__index" GameInput})
 (set PlayerGameInput.java_implements " GameKeyEventListenerInterface ")
-(set PlayerGameInput.java_interfaces (fn []
-      [GameKeyEventListenerInterface]))
+(do
+  (set PlayerGameInput.java_interfaces (fn []
+      [GameKeyEventListenerInterface])))
 (fn PlayerGameInput._init_fields [self]
   (set self.gameInputStrings (GameInputStrings.getInstance))
   (if (= self.playerInputId nil)
@@ -226,37 +227,44 @@
   (self:add gameKeyEvent)
   (self:addForRemoval gameKeyEvent)
   (values))
-(java_overload PlayerGameInput "onPressGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload PlayerGameInput "onPressGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn PlayerGameInput.onDownGameKeyEvent [self gameKeyEvent]
   (self:add gameKeyEvent)
   (values))
-(java_overload PlayerGameInput "onDownGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload PlayerGameInput "onDownGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn PlayerGameInput.onDownKeyEvent [self gameKeyEvent]
   (self:add gameKeyEvent)
   (self:addForRemoval gameKeyEvent)
   (values))
-(java_overload PlayerGameInput "onDownKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload PlayerGameInput "onDownKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn PlayerGameInput.onDownKey [self gameKeyEvent]
   (PreLogUtil.put (tostring (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" (tostring gameKeyEvent))) self self.gameInputStrings.ON_DOWN_GAME_KEY)
   (values))
-(java_overload PlayerGameInput "onDownKey" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload PlayerGameInput "onDownKey" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn PlayerGameInput.onUpGameKeyEvent [self gameKeyEvent]
   (self:addForRemoval gameKeyEvent)
   (values))
-(java_overload PlayerGameInput "onUpGameKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent")))))
+(do
+  (java_overload PlayerGameInput "onUpGameKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameKeyEvent"))))))
 (fn PlayerGameInput.onUpKeyEvent [self gameKeyEvent] nil)
-(java_overload PlayerGameInput "onUpKeyEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload PlayerGameInput "onUpKeyEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn PlayerGameInput.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload PlayerGameInput "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload PlayerGameInput "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn PlayerGameInput.getPlayerInputId [self]
   self.playerInputId)
 (java_overload PlayerGameInput "getPlayerInputId" 0)

@@ -327,8 +327,9 @@
 (java_overload ImageCache "getIndex" 1)
 (fn ImageCache.createImage [self key inputStream]
   (Image.createImageLater key (- 1) (- 1)))
-(java_overload ImageCache "createImage" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a2 nil) (java_is java_a2 "InputStream")))))
+(do
+  (java_overload ImageCache "createImage" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a2 nil) (java_is java_a2 "InputStream"))))))
 (fn ImageCache.isLazy [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))

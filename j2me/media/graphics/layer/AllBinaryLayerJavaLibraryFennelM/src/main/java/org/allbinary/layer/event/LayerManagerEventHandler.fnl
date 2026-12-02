@@ -249,8 +249,9 @@
   (if (not (pick-values 1 (: (. self "list") "contains" layerManagerEventListener)))
     (do
       (: (. self "list") "add" layerManagerEventListener))))
-(java_overload LayerManagerEventHandler "addListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManagerEventListener")))))
+(do
+  (java_overload LayerManagerEventHandler "addListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LayerManagerEventListener"))))))
 (fn LayerManagerEventHandler.removeAllListeners [self]
   (: (. self "list") "clear")
   ((java_super BasicEventHandler "removeAllListeners" 0) self)
@@ -260,8 +261,9 @@
   (: (. self "list") "remove" eventListenerInterface)
   ((java_super BasicEventHandler "removeListener" 1) self eventListenerInterface)
   (values))
-(java_overload LayerManagerEventHandler "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload LayerManagerEventHandler "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn LayerManagerEventHandler.fireEvent [self eventObject]
   (do
     (var index (: (. self "list") "size"))
@@ -281,8 +283,9 @@
           (self.logUtil:put self.commonStrings.EXCEPTION self (. (EventStrings.getInstance) "FIRE_EVENT") e)))))
   ((java_super BasicEventHandler "fireEvent" 1) self eventObject)
   (values))
-(java_overload LayerManagerEventHandler "fireEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload LayerManagerEventHandler "fireEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn LayerManagerEventHandler.fireDeleteEvent [self eventObject]
   (do
     (var index (: (. self "list") "size"))
@@ -318,14 +321,16 @@
             (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
         (self.logUtil:put self.commonStrings.EXCEPTION self (. (EventStrings.getInstance) "FIRE_EVENT") e)))
     (set listenerIndex (+ listenerIndex 1))))
-(java_overload LayerManagerEventHandler "fireDeleteEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload LayerManagerEventHandler "fireDeleteEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn LayerManagerEventHandler.process [self eventObject eventListenerInterface]
   (var layerManagerEventListenerInterface eventListenerInterface)
   (layerManagerEventListenerInterface:onCreateLayerManagerEvent eventObject)
   (values))
-(java_overload LayerManagerEventHandler "process" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface")))))
+(do
+  (java_overload LayerManagerEventHandler "process" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface"))))))
 (set LayerManagerEventHandler.instance_f (LayerManagerEventHandler.new))
 LayerManagerEventHandler
 

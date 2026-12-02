@@ -250,12 +250,14 @@
   (stringBuffer:append self.OF_STR)
   (stringBuffer:appendint (java_int (lapInfo:getTotalLaps)))
   (set self.string_ (tostring stringBuffer)))
-(java_overload LapWidget "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LapInfo")))))
+(do
+  (java_overload LapWidget "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LapInfo"))))))
 (fn LapWidget.paint [self graphics]
   ((java_super BasicHud "paintString" 2) self graphics self.string_)
   (values))
-(java_overload LapWidget "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LapWidget "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 LapWidget
 

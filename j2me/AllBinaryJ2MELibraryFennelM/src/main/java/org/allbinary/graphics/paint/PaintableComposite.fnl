@@ -213,12 +213,14 @@
 (fn PaintableComposite.paint [self graphics]
   (for [index (- (or self.paintableArray.n (length self.paintableArray)) 1) 0 (- 1)]
     (: (. self.paintableArray (+ index 1)) "paint" graphics)))
-(java_overload PaintableComposite "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PaintableComposite "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PaintableComposite.paintThreed [self graphics]
   (for [index (- (or self.paintableArray.n (length self.paintableArray)) 1) 0 (- 1)]
     (: (. self.paintableArray (+ index 1)) "paintThreed" graphics)))
-(java_overload PaintableComposite "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PaintableComposite "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 PaintableComposite
 

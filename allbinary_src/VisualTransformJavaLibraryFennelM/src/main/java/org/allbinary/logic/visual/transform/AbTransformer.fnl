@@ -86,8 +86,9 @@
 (set AbTransformer.className "AbTransformer")
 (set AbTransformer.javaClassName "org.allbinary.logic.visual.transform.AbTransformer")
 (set AbTransformer.java_implements " BasicTransformerInterface ")
-(set AbTransformer.java_interfaces (fn []
-      [BasicTransformerInterface]))
+(do
+  (set AbTransformer.java_interfaces (fn []
+      [BasicTransformerInterface])))
 (fn AbTransformer._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

@@ -59,8 +59,9 @@
 (set StoreFrontAdvertisementsStatisticsView.className "StoreFrontAdvertisementsStatisticsView")
 (set StoreFrontAdvertisementsStatisticsView.javaClassName "org.allbinary.business.context.modules.storefront.statistics.advertisements.StoreFrontAdvertisementsStatisticsView")
 (set StoreFrontAdvertisementsStatisticsView.java_implements " DomNodeInterface ")
-(set StoreFrontAdvertisementsStatisticsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StoreFrontAdvertisementsStatisticsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StoreFrontAdvertisementsStatisticsView._init_fields [self]
   (if (= self.storeFrontAdvertisementsStatisticsInterface nil)
     (do

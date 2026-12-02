@@ -147,8 +147,9 @@
 (set EmailServerConfiguration.className "EmailServerConfiguration")
 (set EmailServerConfiguration.javaClassName "org.allbinary.logic.communication.smtp.configuration.server.EmailServerConfiguration")
 (set EmailServerConfiguration.java_implements " EmailServerConfigurationInterface ")
-(set EmailServerConfiguration.java_interfaces (fn []
-      [EmailServerConfigurationInterface]))
+(do
+  (set EmailServerConfiguration.java_interfaces (fn []
+      [EmailServerConfigurationInterface])))
 (fn EmailServerConfiguration._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.accountName nil)
@@ -224,7 +225,8 @@
       (self.logUtil:putF (tostring self) self "EmailServerConfiguration"))))
 (fn EmailServerConfiguration.toString [self]
   (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Email Server Configuration:\n") ((. (require "allbinary_java") "to_string") "Smtp Server: \n"))) ((. (require "allbinary_java") "to_string") (self:getSmtpServer)))) ((. (require "allbinary_java") "to_string") "\nAccount Name: "))) ((. (require "allbinary_java") "to_string") (self:getAccountName)))) ((. (require "allbinary_java") "to_string") "\nPassword: "))) ((. (require "allbinary_java") "to_string") (self:getPassword))))
-(set EmailServerConfiguration.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set EmailServerConfiguration.__tostring (fn [self]
+      (self:toString))))
 EmailServerConfiguration
 

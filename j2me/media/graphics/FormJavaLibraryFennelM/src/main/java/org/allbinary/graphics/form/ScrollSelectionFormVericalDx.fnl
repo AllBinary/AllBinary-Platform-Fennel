@@ -212,7 +212,8 @@
   self)
 (fn ScrollSelectionFormVericalDx.getDx [self index item dx dy]
   (self.scrollSelectionForm:getSelectedIndexForPointVerticalDx index item dx dy))
-(java_overload ScrollSelectionFormVericalDx "getDx" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload ScrollSelectionFormVericalDx "getDx" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 ScrollSelectionFormVericalDx
 

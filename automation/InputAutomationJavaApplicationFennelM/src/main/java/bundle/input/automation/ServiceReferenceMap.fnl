@@ -57,8 +57,9 @@
 (set ServiceReferenceMap.className "ServiceReferenceMap")
 (set ServiceReferenceMap.javaClassName "bundle.input.automation.ServiceReferenceMap")
 (set ServiceReferenceMap.java_implements " Map ")
-(set ServiceReferenceMap.java_interfaces (fn []
-      [Map]))
+(do
+  (set ServiceReferenceMap.java_interfaces (fn []
+      [Map])))
 (fn ServiceReferenceMap._init_fields [self]
   (if (= self.serviceReference nil)
     (do

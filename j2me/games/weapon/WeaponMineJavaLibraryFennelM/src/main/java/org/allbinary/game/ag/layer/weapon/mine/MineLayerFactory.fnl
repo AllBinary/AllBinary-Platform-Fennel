@@ -56,8 +56,9 @@
 (set MineLayerFactory.className "MineLayerFactory")
 (set MineLayerFactory.javaClassName "org.allbinary.game.ag.layer.weapon.mine.MineLayerFactory")
 (set MineLayerFactory.java_implements " AllBinaryLayerFactoryInterface ")
-(set MineLayerFactory.java_interfaces (fn []
-      [AllBinaryLayerFactoryInterface]))
+(do
+  (set MineLayerFactory.java_interfaces (fn []
+      [AllBinaryLayerFactoryInterface])))
 (fn MineLayerFactory._init_fields [self]
   (if (= self.viewPositionFactoryInterface nil)
     (do

@@ -67,8 +67,9 @@
 (set RealTimeStoreFrontStatisticsView.className "RealTimeStoreFrontStatisticsView")
 (set RealTimeStoreFrontStatisticsView.javaClassName "org.allbinary.business.context.modules.storefront.statistics.RealTimeStoreFrontStatisticsView")
 (set RealTimeStoreFrontStatisticsView.java_implements " DomNodeInterface ")
-(set RealTimeStoreFrontStatisticsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set RealTimeStoreFrontStatisticsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn RealTimeStoreFrontStatisticsView._init_fields [self]
   (if (= self.storeFrontStatisticsInterface nil)
     (do

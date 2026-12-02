@@ -56,8 +56,9 @@
 (set SingletonAnimationInterfaceFactory.className "SingletonAnimationInterfaceFactory")
 (set SingletonAnimationInterfaceFactory.javaClassName "org.allbinary.animation.SingletonAnimationInterfaceFactory")
 (set SingletonAnimationInterfaceFactory.java_implements " AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface ")
-(set SingletonAnimationInterfaceFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set SingletonAnimationInterfaceFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface])))
 (fn SingletonAnimationInterfaceFactory._init_fields [self]
   (if (= self.animationInterface nil)
     (do

@@ -238,7 +238,8 @@
       index)) 0)
       (set touchButton (. list_jf.objectArray (+ index 1)))
       (touchButton:paintHint graphics))))
-(java_overload TouchButtonsPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload TouchButtonsPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 TouchButtonsPaintable
 

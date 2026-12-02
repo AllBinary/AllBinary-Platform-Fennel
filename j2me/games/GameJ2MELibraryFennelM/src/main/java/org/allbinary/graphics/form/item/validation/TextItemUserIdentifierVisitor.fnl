@@ -240,7 +240,8 @@
 (fn TextItemUserIdentifierVisitor.isLetter [self charValue]
   (var value ((. (require "allbinary_java") "char_code") charValue))
   (or (and (> value 64) (< value 91)) (and (> value 96) (< value 123))))
-(java_overload TextItemUserIdentifierVisitor "isLetter" 1 (fn [java_a1]
-      (and (and true (= (type java_a1) "string")) (= (utf8.len java_a1) 1))))
+(do
+  (java_overload TextItemUserIdentifierVisitor "isLetter" 1 (fn [java_a1]
+      (and (and true (= (type java_a1) "string")) (= (utf8.len java_a1) 1)))))
 TextItemUserIdentifierVisitor
 

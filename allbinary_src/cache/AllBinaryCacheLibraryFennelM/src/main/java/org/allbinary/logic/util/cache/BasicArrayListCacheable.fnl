@@ -198,8 +198,9 @@
 (set BasicArrayListCacheable.javaClassName "org.allbinary.logic.util.cache.BasicArrayListCacheable")
 (setmetatable BasicArrayListCacheable {"__index" BasicArrayListD})
 (set BasicArrayListCacheable.java_implements " CacheableInterface ")
-(set BasicArrayListCacheable.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set BasicArrayListCacheable.java_interfaces (fn []
+      [CacheableInterface])))
 (fn BasicArrayListCacheable._jinit [self]
   (java_super_init BasicArrayListD self)
   self)

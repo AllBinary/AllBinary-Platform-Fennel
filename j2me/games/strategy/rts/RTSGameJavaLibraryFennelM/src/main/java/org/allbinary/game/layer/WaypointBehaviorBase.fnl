@@ -83,8 +83,9 @@
 (set WaypointBehaviorBase.className "WaypointBehaviorBase")
 (set WaypointBehaviorBase.javaClassName "org.allbinary.game.layer.WaypointBehaviorBase")
 (set WaypointBehaviorBase.java_implements " TickableInterface ")
-(set WaypointBehaviorBase.java_interfaces (fn []
-      [TickableInterface]))
+(do
+  (set WaypointBehaviorBase.java_interfaces (fn []
+      [TickableInterface])))
 (fn WaypointBehaviorBase._init_fields [self]
   (if (= self.ownedWaypointList nil)
     (do

@@ -213,13 +213,15 @@
 (fn WaypointRunnableSelectedLogHelper.start [self pathFindingLayerInterface]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" self.commonStrings.START_RUNNABLE)) self self.commonStrings.RUN)
   (values))
-(java_overload WaypointRunnableSelectedLogHelper "start" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload WaypointRunnableSelectedLogHelper "start" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn WaypointRunnableSelectedLogHelper.end_ [self pathFindingLayerInterface]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" self.commonStrings.END_RUNNABLE)) self self.commonStrings.RUN)
   (values))
-(java_overload WaypointRunnableSelectedLogHelper "end_" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload WaypointRunnableSelectedLogHelper "end_" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (set WaypointRunnableSelectedLogHelper.instanceC (WaypointRunnableSelectedLogHelper.new))
 WaypointRunnableSelectedLogHelper
 

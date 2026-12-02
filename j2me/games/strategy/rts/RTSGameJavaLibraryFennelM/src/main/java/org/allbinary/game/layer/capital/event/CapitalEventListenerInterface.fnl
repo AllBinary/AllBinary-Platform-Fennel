@@ -53,8 +53,9 @@
 (set CapitalEventListenerInterface.className "CapitalEventListenerInterface")
 (set CapitalEventListenerInterface.javaClassName "org.allbinary.game.layer.capital.event.CapitalEventListenerInterface")
 (setmetatable CapitalEventListenerInterface {"__index" EventListenerInterface})
-(set CapitalEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set CapitalEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn CapitalEventListenerInterface.onCapitalChangeEvent [self event]
   (error "abstract method onCapitalChangeEvent")
   (values))

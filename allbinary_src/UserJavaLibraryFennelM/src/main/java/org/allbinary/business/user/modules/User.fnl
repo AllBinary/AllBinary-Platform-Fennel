@@ -169,8 +169,9 @@
 (set User.className "User")
 (set User.javaClassName "org.allbinary.business.user.modules.User")
 (set User.java_implements " UserInterface ")
-(set User.java_interfaces (fn []
-      [UserInterface]))
+(do
+  (set User.java_interfaces (fn []
+      [UserInterface])))
 (fn User._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.userName nil)

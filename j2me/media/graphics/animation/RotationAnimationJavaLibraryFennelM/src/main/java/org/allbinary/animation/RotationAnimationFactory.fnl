@@ -61,8 +61,9 @@
 (set RotationAnimationFactory.className "RotationAnimationFactory")
 (set RotationAnimationFactory.javaClassName "org.allbinary.animation.RotationAnimationFactory")
 (set RotationAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface ")
-(set RotationAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set RotationAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface])))
 (fn RotationAnimationFactory._init_fields [self]
   (if (= self.totalAngle nil)
     (do

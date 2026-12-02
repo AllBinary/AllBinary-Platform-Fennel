@@ -218,8 +218,9 @@
 (java_overload MotionRectanglesResultsEvent "getMotionRectangles" 0)
 (fn MotionRectanglesResultsEvent.setMotionRectangles [self motionRectangles]
   (set self.motionRectangles motionRectangles))
-(java_overload MotionRectanglesResultsEvent "setMotionRectangles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangles")))))
+(do
+  (java_overload MotionRectanglesResultsEvent "setMotionRectangles" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangles"))))))
 (fn MotionRectanglesResultsEvent.getFrame [self]
   self.frame)
 (java_overload MotionRectanglesResultsEvent "getFrame" 0)

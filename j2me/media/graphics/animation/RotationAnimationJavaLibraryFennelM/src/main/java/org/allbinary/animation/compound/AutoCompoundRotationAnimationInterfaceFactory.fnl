@@ -224,11 +224,13 @@
   self)
 (fn AutoCompoundRotationAnimationInterfaceFactory.createArray [self size]
   (java_new_array nil size))
-(java_overload AutoCompoundRotationAnimationInterfaceFactory "createArray" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AutoCompoundRotationAnimationInterfaceFactory "createArray" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AutoCompoundRotationAnimationInterfaceFactory.createAnimation [self animationInterfaceArray]
   (AutoCompoundRotationAnimation.new animationInterfaceArray (self.animationBehaviorFactory:getOrCreateInstance)))
-(java_overload AutoCompoundRotationAnimationInterfaceFactory "createAnimation" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload AutoCompoundRotationAnimationInterfaceFactory "createAnimation" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 AutoCompoundRotationAnimationInterfaceFactory
 

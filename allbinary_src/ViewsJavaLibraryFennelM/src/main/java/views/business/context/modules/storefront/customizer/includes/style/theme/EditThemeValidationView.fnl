@@ -242,8 +242,9 @@
 (set EditThemeValidationView.javaClassName "views.business.context.modules.storefront.customizer.includes.style.theme.EditThemeValidationView")
 (setmetatable EditThemeValidationView {"__index" ThemeCustomizerView})
 (set EditThemeValidationView.java_implements " ValidationComponentInterface ")
-(set EditThemeValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditThemeValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditThemeValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn EditThemeValidationView._jinit [self transformInfoInterface]
@@ -316,8 +317,9 @@
 (java_overload EditThemeValidationView "toValidationInfoDoc" 0)
 (fn EditThemeValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload EditThemeValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditThemeValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditThemeValidationView.getTransformInfoInterface [self]
   ((java_super ThemeCustomizerView "getTransformInfoInterface" 0) self))
 (java_overload EditThemeValidationView "getTransformInfoInterface" 0)

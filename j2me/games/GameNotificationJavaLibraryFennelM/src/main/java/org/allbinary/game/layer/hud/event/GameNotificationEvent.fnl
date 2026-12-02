@@ -233,11 +233,13 @@
 (java_overload GameNotificationEvent "getPermanent" 0)
 (fn GameNotificationEvent.setString [self string_]
   (set self.string_ string_))
-(java_overload GameNotificationEvent "setString" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload GameNotificationEvent "setString" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn GameNotificationEvent.setBasicColorP [self basicColor]
   (set self.basicColor basicColor))
-(java_overload GameNotificationEvent "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload GameNotificationEvent "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 GameNotificationEvent
 

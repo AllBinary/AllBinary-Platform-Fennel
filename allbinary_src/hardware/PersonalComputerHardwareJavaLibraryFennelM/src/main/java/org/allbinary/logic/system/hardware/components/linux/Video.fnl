@@ -54,8 +54,9 @@
 (set Video.className "Video")
 (set Video.javaClassName "org.allbinary.logic.system.hardware.components.linux.Video")
 (set Video.java_implements " HardwareComponentInterface VideoInterface ")
-(set Video.java_interfaces (fn []
-      [HardwareComponentInterface VideoInterface]))
+(do
+  (set Video.java_interfaces (fn []
+      [HardwareComponentInterface VideoInterface])))
 (fn Video._init_fields [self]
   (if (= self.data nil)
     (do
@@ -72,7 +73,8 @@
   true)
 (fn Video.toString [self]
   self.data)
-(set Video.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Video.__tostring (fn [self]
+      (self:toString))))
 Video
 

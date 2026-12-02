@@ -217,8 +217,9 @@
 (set MotionRectanglesWorker.javaClassName "org.allbinary.media.image.comparison.motion.MotionRectanglesWorker")
 (setmetatable MotionRectanglesWorker {"__index" BasicEventHandler})
 (set MotionRectanglesWorker.java_implements " ImageComparisonResultsListener ")
-(set MotionRectanglesWorker.java_interfaces (fn []
-      [ImageComparisonResultsListener]))
+(do
+  (set MotionRectanglesWorker.java_interfaces (fn []
+      [ImageComparisonResultsListener])))
 (fn MotionRectanglesWorker._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -245,20 +246,23 @@
   (self.imageComparisonInfoVector:add imageComparisonResultsEvent)
   (self:run)
   (values))
-(java_overload MotionRectanglesWorker "onImageComparisonResultsEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageComparisonResultsEvent")))))
+(do
+  (java_overload MotionRectanglesWorker "onImageComparisonResultsEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageComparisonResultsEvent"))))))
 (fn MotionRectanglesWorker.onEvent [self allBinaryEventObject]
   (self:onImageComparisonResultsEvent allBinaryEventObject)
   (values))
-(java_overload MotionRectanglesWorker "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload MotionRectanglesWorker "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn MotionRectanglesWorker.isRunning [self]
   self.running)
 (java_overload MotionRectanglesWorker "isRunning" 0)
 (fn MotionRectanglesWorker.setRunning [self running]
   (set self.running running))
-(java_overload MotionRectanglesWorker "setRunning" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload MotionRectanglesWorker "setRunning" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn MotionRectanglesWorker.run [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self self.commonStrings.RUN)

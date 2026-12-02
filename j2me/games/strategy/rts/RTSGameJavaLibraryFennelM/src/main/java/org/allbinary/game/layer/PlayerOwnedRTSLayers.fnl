@@ -66,7 +66,8 @@
   (stringBuffer:append "All: ")
   (stringBuffer:appendint (self.rtsLayerList:size))
   (tostring stringBuffer))
-(set PlayerOwnedRTSLayers.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PlayerOwnedRTSLayers.__tostring (fn [self]
+      (self:toString))))
 PlayerOwnedRTSLayers
 

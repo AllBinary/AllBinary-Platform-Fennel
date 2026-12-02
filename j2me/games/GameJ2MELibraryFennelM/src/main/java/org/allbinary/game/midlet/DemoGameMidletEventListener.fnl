@@ -54,8 +54,9 @@
 (set DemoGameMidletEventListener.className "DemoGameMidletEventListener")
 (set DemoGameMidletEventListener.javaClassName "org.allbinary.game.midlet.DemoGameMidletEventListener")
 (setmetatable DemoGameMidletEventListener {"__index" EventListenerInterface})
-(set DemoGameMidletEventListener.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set DemoGameMidletEventListener.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn DemoGameMidletEventListener.onDemoStart [self]
   (error "abstract method onDemoStart")
   (values))

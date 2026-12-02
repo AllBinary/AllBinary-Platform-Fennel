@@ -54,8 +54,9 @@
 (set ItemInterface.className "ItemInterface")
 (set ItemInterface.javaClassName "org.allbinary.business.user.commerce.inventory.item.ItemInterface")
 (setmetatable ItemInterface {"__index" TableMappingInterface})
-(set ItemInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set ItemInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn ItemInterface.setId [self itemId]
   (error "abstract method setId")
   (values))

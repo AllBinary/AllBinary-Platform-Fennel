@@ -49,8 +49,9 @@
 (set MakeToast.className "MakeToast")
 (set MakeToast.javaClassName "org.allbinary.android.ToastUtil$MakeToast")
 (set MakeToast.java_implements " Runnable ")
-(set MakeToast.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set MakeToast.java_interfaces (fn []
+      [Runnable])))
 (set ToastUtil.MakeToast MakeToast)
 (fn MakeToast._init_fields [self]
   (if (= self.context nil)

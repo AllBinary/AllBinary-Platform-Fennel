@@ -54,8 +54,9 @@
 (set ColorCacheable.className "ColorCacheable")
 (set ColorCacheable.javaClassName "org.allbinary.graphics.color.ColorCacheable")
 (set ColorCacheable.java_implements " CacheableInterface ")
-(set ColorCacheable.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set ColorCacheable.java_interfaces (fn []
+      [CacheableInterface])))
 (fn ColorCacheable._init_fields [self]
   (if (= self.key nil)
     (do

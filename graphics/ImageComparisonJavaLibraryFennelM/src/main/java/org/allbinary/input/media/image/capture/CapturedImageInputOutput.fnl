@@ -152,8 +152,9 @@
 (set CapturedImageInputOutput.className "CapturedImageInputOutput")
 (set CapturedImageInputOutput.javaClassName "org.allbinary.input.media.image.capture.CapturedImageInputOutput")
 (set CapturedImageInputOutput.java_implements " ImageIOInterface ")
-(set CapturedImageInputOutput.java_interfaces (fn []
-      [ImageIOInterface]))
+(do
+  (set CapturedImageInputOutput.java_interfaces (fn []
+      [ImageIOInterface])))
 (fn CapturedImageInputOutput._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn CapturedImageInputOutput._jinit [self]

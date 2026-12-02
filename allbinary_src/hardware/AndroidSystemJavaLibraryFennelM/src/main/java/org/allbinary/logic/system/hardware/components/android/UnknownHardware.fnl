@@ -53,8 +53,9 @@
 (set UnknownHardware.className "UnknownHardware")
 (set UnknownHardware.javaClassName "org.allbinary.logic.system.hardware.components.android.UnknownHardware")
 (set UnknownHardware.java_implements " HardwareComponentInterface ")
-(set UnknownHardware.java_interfaces (fn []
-      [HardwareComponentInterface]))
+(do
+  (set UnknownHardware.java_interfaces (fn []
+      [HardwareComponentInterface])))
 (fn UnknownHardware._init_fields [self]
   (if (= self.data nil)
     (do
@@ -71,7 +72,8 @@
   true)
 (fn UnknownHardware.toString [self]
   self.data)
-(set UnknownHardware.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set UnknownHardware.__tostring (fn [self]
+      (self:toString))))
 UnknownHardware
 

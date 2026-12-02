@@ -54,8 +54,9 @@
 (set ReloadTechnology.className "ReloadTechnology")
 (set ReloadTechnology.javaClassName "org.allbinary.game.rts.technology.ReloadTechnology")
 (set ReloadTechnology.java_implements " RTSInterface ")
-(set ReloadTechnology.java_interfaces (fn []
-      [RTSInterface]))
+(do
+  (set ReloadTechnology.java_interfaces (fn []
+      [RTSInterface])))
 (fn ReloadTechnology._init_fields [self]
   (if (= self.level nil)
     (do

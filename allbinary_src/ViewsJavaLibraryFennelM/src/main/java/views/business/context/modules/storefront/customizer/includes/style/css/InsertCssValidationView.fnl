@@ -235,8 +235,9 @@
 (set InsertCssValidationView.javaClassName "views.business.context.modules.storefront.customizer.includes.style.css.InsertCssValidationView")
 (setmetatable InsertCssValidationView {"__index" CssCustomizerView})
 (set InsertCssValidationView.java_implements " ValidationComponentInterface ")
-(set InsertCssValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set InsertCssValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn InsertCssValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn InsertCssValidationView._jinit [self transformInfoInterface]
@@ -303,8 +304,9 @@
 (java_overload InsertCssValidationView "toValidationInfoDoc" 0)
 (fn InsertCssValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload InsertCssValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload InsertCssValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn InsertCssValidationView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (do

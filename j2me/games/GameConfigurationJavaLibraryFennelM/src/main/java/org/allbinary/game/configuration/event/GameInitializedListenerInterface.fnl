@@ -54,8 +54,9 @@
 (set GameInitializedListenerInterface.className "GameInitializedListenerInterface")
 (set GameInitializedListenerInterface.javaClassName "org.allbinary.game.configuration.event.GameInitializedListenerInterface")
 (setmetatable GameInitializedListenerInterface {"__index" EventListenerInterface})
-(set GameInitializedListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set GameInitializedListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn GameInitializedListenerInterface.onGameInitialized [self gameInitializedEvent]
   (error "abstract method onGameInitialized")
   (values))

@@ -53,8 +53,9 @@
 (set ThemeInterface.className "ThemeInterface")
 (set ThemeInterface.javaClassName "org.allbinary.logic.visual.theme.ThemeInterface")
 (setmetatable ThemeInterface {"__index" TableMappingInterface})
-(set ThemeInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set ThemeInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn ThemeInterface.getName [self]
   (error "abstract method getName")
   (values))

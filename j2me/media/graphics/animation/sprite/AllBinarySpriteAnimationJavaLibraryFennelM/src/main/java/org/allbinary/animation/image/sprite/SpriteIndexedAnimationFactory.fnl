@@ -208,8 +208,9 @@
 (set SpriteIndexedAnimationFactory.javaClassName "org.allbinary.animation.image.sprite.SpriteIndexedAnimationFactory")
 (setmetatable SpriteIndexedAnimationFactory {"__index" BaseImageAnimationFactory})
 (set SpriteIndexedAnimationFactory.java_implements " ProceduralAnimationInterfaceFactoryInterface ")
-(set SpriteIndexedAnimationFactory.java_interfaces (fn []
-      [ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set SpriteIndexedAnimationFactory.java_interfaces (fn []
+      [ProceduralAnimationInterfaceFactoryInterface])))
 (fn SpriteIndexedAnimationFactory._init_fields [self]
   (set self.animationFactorySpriteScaleUtil (AnimationFactorySpriteScaleUtil.getInstance))
   (set self.basicColorArray (. (BasicColorUtil.getInstance) "ZERO_ARRAY")))
@@ -244,11 +245,13 @@
       (AdjustedSpriteIndexedAnimation.new sprite (self:getImage) self.basicColorArray self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (SpriteIndexedAnimation.new sprite (self:getImage) self.basicColorArray (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload SpriteIndexedAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload SpriteIndexedAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn SpriteIndexedAnimationFactory.getInstanceAnimation [self animationInterface]
   (self:getInstance 0))
-(java_overload SpriteIndexedAnimationFactory "getInstanceAnimation" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Animation")))))
+(do
+  (java_overload SpriteIndexedAnimationFactory "getInstanceAnimation" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Animation"))))))
 SpriteIndexedAnimationFactory
 

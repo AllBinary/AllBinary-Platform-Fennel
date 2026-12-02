@@ -65,8 +65,9 @@
 (set BaseChangedGameFeatureListener.className "BaseChangedGameFeatureListener")
 (set BaseChangedGameFeatureListener.javaClassName "org.allbinary.game.configuration.event.BaseChangedGameFeatureListener")
 (set BaseChangedGameFeatureListener.java_implements " GameFeatureListenerInterface ")
-(set BaseChangedGameFeatureListener.java_interfaces (fn []
-      [GameFeatureListenerInterface]))
+(do
+  (set BaseChangedGameFeatureListener.java_interfaces (fn []
+      [GameFeatureListenerInterface])))
 (fn BaseChangedGameFeatureListener._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.gameFeatureUtil (GameFeatureUtil.getInstance))

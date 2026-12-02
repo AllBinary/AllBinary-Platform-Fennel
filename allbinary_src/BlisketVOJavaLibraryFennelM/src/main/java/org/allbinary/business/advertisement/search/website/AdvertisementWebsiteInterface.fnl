@@ -54,7 +54,8 @@
 (fn AdvertisementWebsiteInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set AdvertisementWebsiteInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AdvertisementWebsiteInterface.__tostring (fn [self]
+      (self:toString))))
 AdvertisementWebsiteInterface
 

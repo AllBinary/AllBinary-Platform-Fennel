@@ -217,8 +217,9 @@
 (java_overload LayerManagerEvent "getLayerInterface" 0)
 (fn LayerManagerEvent.setLayerInterface [self layerInterface]
   (set self.layerInterface layerInterface))
-(java_overload LayerManagerEvent "setLayerInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload LayerManagerEvent "setLayerInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (fn LayerManagerEvent.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "LayerManagerEvent: \n")
@@ -228,7 +229,8 @@
   (stringBuffer:append self.crud)
   (tostring stringBuffer))
 (java_overload LayerManagerEvent "toString" 0)
-(set LayerManagerEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set LayerManagerEvent.__tostring (fn [self]
+      (self:toString))))
 LayerManagerEvent
 

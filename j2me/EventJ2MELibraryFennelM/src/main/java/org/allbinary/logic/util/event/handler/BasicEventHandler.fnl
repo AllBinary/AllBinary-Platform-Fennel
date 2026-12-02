@@ -65,8 +65,9 @@
 (set BasicEventHandler.className "BasicEventHandler")
 (set BasicEventHandler.javaClassName "org.allbinary.logic.util.event.handler.BasicEventHandler")
 (set BasicEventHandler.java_implements " BasicEventHandlerInterface ")
-(set BasicEventHandler.java_interfaces (fn []
-      [BasicEventHandlerInterface]))
+(do
+  (set BasicEventHandler.java_interfaces (fn []
+      [BasicEventHandlerInterface])))
 (fn BasicEventHandler._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -152,7 +153,8 @@
         (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.TOSTRING e)))
     (set index (+ index 1)))
   (tostring stringBuffer))
-(set BasicEventHandler.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicEventHandler.__tostring (fn [self]
+      (self:toString))))
 BasicEventHandler
 

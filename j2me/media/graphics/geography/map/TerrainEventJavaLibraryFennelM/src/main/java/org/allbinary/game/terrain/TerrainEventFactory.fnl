@@ -56,8 +56,9 @@
 (set TerrainEventFactory.className "TerrainEventFactory")
 (set TerrainEventFactory.javaClassName "org.allbinary.game.terrain.TerrainEventFactory")
 (set TerrainEventFactory.java_implements " AllBinaryEventObjectFactoryInterface ")
-(set TerrainEventFactory.java_interfaces (fn []
-      [AllBinaryEventObjectFactoryInterface]))
+(do
+  (set TerrainEventFactory.java_interfaces (fn []
+      [AllBinaryEventObjectFactoryInterface])))
 (fn TerrainEventFactory._jinit [self]
   self)
 (fn TerrainEventFactory.new [...]

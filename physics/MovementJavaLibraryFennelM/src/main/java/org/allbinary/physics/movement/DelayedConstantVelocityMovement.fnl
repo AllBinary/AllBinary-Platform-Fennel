@@ -239,13 +239,15 @@
   (DelayedConstantVelocityMovement._jinit self ...)
   self)
 (fn DelayedConstantVelocityMovement.init [self speedBasicDecimal angle otherAngle] nil)
-(java_overload DelayedConstantVelocityMovement "init" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload DelayedConstantVelocityMovement "init" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn DelayedConstantVelocityMovement.process [self layer]
   (if (self.timeDelayHelper:isTime (. (GameTickTimeDelayHelperFactory.getInstance) "startTime"))
     (do
       ((java_super BasicConstantVelocityMovement "process" 1) self layer))))
-(java_overload DelayedConstantVelocityMovement "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer")))))
+(do
+  (java_overload DelayedConstantVelocityMovement "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayer"))))))
 DelayedConstantVelocityMovement
 

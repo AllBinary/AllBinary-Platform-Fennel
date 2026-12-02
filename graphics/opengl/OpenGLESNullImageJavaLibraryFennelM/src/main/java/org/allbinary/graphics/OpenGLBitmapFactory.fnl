@@ -204,8 +204,9 @@
   (OpenGLBitmap.new (. (NullUtil.getInstance) "NULL_OBJECT")))
 (fn OpenGLBitmapFactory.decodeStream [self inputStream]
   (OpenGLBitmap.new (. (NullUtil.getInstance) "NULL_OBJECT")))
-(java_overload OpenGLBitmapFactory "decodeStream" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "InputStream")))))
+(do
+  (java_overload OpenGLBitmapFactory "decodeStream" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "InputStream"))))))
 (fn OpenGLBitmapFactory.createBitmap_j1 [self image]
   (OpenGLBitmap.new (. (NullUtil.getInstance) "NULL_OBJECT")))
 (fn OpenGLBitmapFactory.createBitmap [self ...]

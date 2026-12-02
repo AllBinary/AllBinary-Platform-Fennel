@@ -69,8 +69,9 @@
 (set MeteredGameObject.className "MeteredGameObject")
 (set MeteredGameObject.javaClassName "org.allbinary.input.automation.module.game.MeteredGameObject")
 (set MeteredGameObject.java_implements " MeteredGameObjectInterface ")
-(set MeteredGameObject.java_interfaces (fn []
-      [MeteredGameObjectInterface]))
+(do
+  (set MeteredGameObject.java_interfaces (fn []
+      [MeteredGameObjectInterface])))
 (fn MeteredGameObject._init_fields [self]
   (if (= self.ratios nil)
     (do
@@ -144,8 +145,9 @@
   (stringBuffer:append self.IS_DROPPPING_LABEL)
   (stringBuffer:appendboolean (self:isDropping))
   (tostring stringBuffer))
-(set MeteredGameObject.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set MeteredGameObject.__tostring (fn [self]
+      (self:toString))))
 (fn MeteredGameObject.setRatios [self ratios]
   (set self.ratios ratios))
 (fn MeteredGameObject.getMinX [self]

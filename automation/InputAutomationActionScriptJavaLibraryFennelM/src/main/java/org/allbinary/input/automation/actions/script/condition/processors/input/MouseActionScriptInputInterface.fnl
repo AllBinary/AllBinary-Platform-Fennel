@@ -54,8 +54,9 @@
 (set MouseActionScriptInputInterface.className "MouseActionScriptInputInterface")
 (set MouseActionScriptInputInterface.javaClassName "org.allbinary.input.automation.actions.script.condition.processors.input.MouseActionScriptInputInterface")
 (setmetatable MouseActionScriptInputInterface {"__index" ProfileActionScriptInputInterface})
-(set MouseActionScriptInputInterface.java_interfaces (fn []
-      [ProfileActionScriptInputInterface]))
+(do
+  (set MouseActionScriptInputInterface.java_interfaces (fn []
+      [ProfileActionScriptInputInterface])))
 (fn MouseActionScriptInputInterface.setPoint [self point]
   (error "abstract method setPoint")
   (values))

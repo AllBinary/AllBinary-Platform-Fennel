@@ -53,8 +53,9 @@
 (set Unknown.className "Unknown")
 (set Unknown.javaClassName "org.allbinary.logic.system.hardware.components.linux.Unknown")
 (set Unknown.java_implements " HardwareComponentInterface ")
-(set Unknown.java_interfaces (fn []
-      [HardwareComponentInterface]))
+(do
+  (set Unknown.java_interfaces (fn []
+      [HardwareComponentInterface])))
 (fn Unknown._init_fields [self]
   (if (= self.data nil)
     (do
@@ -71,7 +72,8 @@
   true)
 (fn Unknown.toString [self]
   self.data)
-(set Unknown.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Unknown.__tostring (fn [self]
+      (self:toString))))
 Unknown
 

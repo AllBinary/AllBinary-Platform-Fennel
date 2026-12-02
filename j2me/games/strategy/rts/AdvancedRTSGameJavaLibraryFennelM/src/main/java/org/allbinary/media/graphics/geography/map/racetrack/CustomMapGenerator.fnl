@@ -293,8 +293,9 @@
   (if jf_ret_33 jf_val_33
     (do
     currentType)))
-(java_overload CustomMapGenerator "getCustomType" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CustomMapGenerator "getCustomType" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn CustomMapGenerator.getCustomMapArray [self]
   self.customMapArray)
 (java_overload CustomMapGenerator "getCustomMapArray" 0)

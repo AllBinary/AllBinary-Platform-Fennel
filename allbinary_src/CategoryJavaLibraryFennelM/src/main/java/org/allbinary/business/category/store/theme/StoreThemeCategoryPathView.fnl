@@ -231,8 +231,9 @@
 (set StoreThemeCategoryPathView.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategoryPathView")
 (setmetatable StoreThemeCategoryPathView {"__index" CategoryView})
 (set StoreThemeCategoryPathView.java_implements " DomNodeInterface ")
-(set StoreThemeCategoryPathView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StoreThemeCategoryPathView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StoreThemeCategoryPathView._jinit [self categoryInterface]
   (java_super_init CategoryView self categoryInterface)
   self)
@@ -250,7 +251,8 @@
     (var domNodeInterface (ThemePropertiesView.new themeValidation))
     (node:appendChild (domNodeInterface:toXmlNode document)))
   node)
-(java_overload StoreThemeCategoryPathView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload StoreThemeCategoryPathView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 StoreThemeCategoryPathView
 

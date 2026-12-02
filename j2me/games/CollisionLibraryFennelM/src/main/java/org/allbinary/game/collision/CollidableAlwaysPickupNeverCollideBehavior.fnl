@@ -207,7 +207,8 @@
   self)
 (fn CollidableAlwaysPickupNeverCollideBehavior.getCollisionTypeWith [self layerInterface]
   (. (CollisionTypeFactory.getInstance) "PICKUP"))
-(java_overload CollidableAlwaysPickupNeverCollideBehavior "getCollisionTypeWith" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload CollidableAlwaysPickupNeverCollideBehavior "getCollisionTypeWith" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 CollidableAlwaysPickupNeverCollideBehavior
 

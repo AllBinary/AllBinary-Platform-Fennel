@@ -57,8 +57,9 @@
 (set StoreTagWorkFlowHelperFactory.className "StoreTagWorkFlowHelperFactory")
 (set StoreTagWorkFlowHelperFactory.javaClassName "taghelpers.StoreTagWorkFlowHelperFactory")
 (set StoreTagWorkFlowHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set StoreTagWorkFlowHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set StoreTagWorkFlowHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn StoreTagWorkFlowHelperFactory._jinit [self]
   self)
 (fn StoreTagWorkFlowHelperFactory.new [...]

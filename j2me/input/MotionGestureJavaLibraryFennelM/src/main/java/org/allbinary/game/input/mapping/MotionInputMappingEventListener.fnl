@@ -59,8 +59,9 @@
 (set MotionInputMappingEventListener.className "MotionInputMappingEventListener")
 (set MotionInputMappingEventListener.javaClassName "org.allbinary.game.input.mapping.MotionInputMappingEventListener")
 (set MotionInputMappingEventListener.java_implements " InputMappingEventListenerInterface ")
-(set MotionInputMappingEventListener.java_interfaces (fn []
-      [InputMappingEventListenerInterface]))
+(do
+  (set MotionInputMappingEventListener.java_interfaces (fn []
+      [InputMappingEventListenerInterface])))
 (fn MotionInputMappingEventListener._jinit [self]
   self)
 (fn MotionInputMappingEventListener.new []

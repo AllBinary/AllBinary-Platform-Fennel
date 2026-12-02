@@ -65,8 +65,9 @@
 (set CustomTextBoxIndexedAnimationFactory.className "CustomTextBoxIndexedAnimationFactory")
 (set CustomTextBoxIndexedAnimationFactory.javaClassName "org.allbinary.animation.text.CustomTextBoxIndexedAnimationFactory")
 (set CustomTextBoxIndexedAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set CustomTextBoxIndexedAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set CustomTextBoxIndexedAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn CustomTextBoxIndexedAnimationFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.scaleProperties nil)

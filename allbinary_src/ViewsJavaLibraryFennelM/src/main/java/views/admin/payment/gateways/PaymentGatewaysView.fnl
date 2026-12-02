@@ -240,8 +240,9 @@
 (set PaymentGatewaysView.javaClassName "views.admin.payment.gateways.PaymentGatewaysView")
 (setmetatable PaymentGatewaysView {"__index" HttpStoreComponentView})
 (set PaymentGatewaysView.java_implements " DomNodeInterface ")
-(set PaymentGatewaysView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set PaymentGatewaysView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn PaymentGatewaysView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.paymentGatewayVector nil)
@@ -283,8 +284,9 @@
     (do
       try_value)
     (values)))
-(java_overload PaymentGatewaysView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload PaymentGatewaysView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn PaymentGatewaysView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

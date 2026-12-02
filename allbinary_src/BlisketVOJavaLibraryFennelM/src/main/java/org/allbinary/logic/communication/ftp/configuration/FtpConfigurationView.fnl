@@ -150,8 +150,9 @@
 (set FtpConfigurationView.className "FtpConfigurationView")
 (set FtpConfigurationView.javaClassName "org.allbinary.logic.communication.ftp.configuration.FtpConfigurationView")
 (set FtpConfigurationView.java_implements " DomNodeInterface ")
-(set FtpConfigurationView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set FtpConfigurationView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn FtpConfigurationView._init_fields [self]
   (if (= self.ftpConfigurationInterface nil)
     (do

@@ -222,12 +222,14 @@
   self)
 (fn BasicTextEmailTag.setSubject [self value]
   (set self.subject value))
-(java_overload BasicTextEmailTag "setSubject" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BasicTextEmailTag "setSubject" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn BasicTextEmailTag.setBody [self value]
   (set self.body value))
-(java_overload BasicTextEmailTag "setBody" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BasicTextEmailTag "setBody" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn BasicTextEmailTag.send [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var propertiesHashMap (: (StdUtil.getInstance) "createHashMap"))

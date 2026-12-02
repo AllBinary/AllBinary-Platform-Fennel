@@ -53,8 +53,9 @@
 (set ABRunnable.className "ABRunnable")
 (set ABRunnable.javaClassName "org.allbinary.thread.ABRunnable")
 (set ABRunnable.java_implements " RunnableInterface ")
-(set ABRunnable.java_interfaces (fn []
-      [RunnableInterface]))
+(do
+  (set ABRunnable.java_interfaces (fn []
+      [RunnableInterface])))
 (fn ABRunnable._init_fields [self]
   (set self.running false))
 (fn ABRunnable._jinit [self]

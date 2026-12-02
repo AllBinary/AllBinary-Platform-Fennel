@@ -56,8 +56,9 @@
 (set SpecialGameInput.className "SpecialGameInput")
 (set SpecialGameInput.javaClassName "org.allbinary.game.layer.special.SpecialGameInput")
 (set SpecialGameInput.java_implements " SpecialGameInputInterface ")
-(set SpecialGameInput.java_interfaces (fn []
-      [SpecialGameInputInterface]))
+(do
+  (set SpecialGameInput.java_interfaces (fn []
+      [SpecialGameInputInterface])))
 (fn SpecialGameInput._jinit [self]
   self)
 (fn SpecialGameInput.new []

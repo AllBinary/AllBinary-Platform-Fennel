@@ -221,8 +221,9 @@
   (if (and (: (LockedUtil.getInstance) "isLocked") (>= (: (self:getPaintableForm) "getSelectedIndex") (self:getLockedIndex)))
     (do
       (: (self:getAnimation) "paintXY" graphics (- (: (self:getPaintableForm) "getDx") self.halfWidth) (+ (: (self:getPaintableForm) "getDy") 34)))))
-(java_overload PreGameLockablePaintable "paint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload PreGameLockablePaintable "paint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn PreGameLockablePaintable.getPaintableForm [self]
   self.paintableForm)
 (java_overload PreGameLockablePaintable "getPaintableForm" 0)

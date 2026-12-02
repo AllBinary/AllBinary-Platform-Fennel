@@ -76,8 +76,9 @@
 (set ModifyTable.className "ModifyTable")
 (set ModifyTable.javaClassName "admin.taghelpers.ModifyTable")
 (set ModifyTable.java_implements " ModifyTableInterface ")
-(set ModifyTable.java_interfaces (fn []
-      [ModifyTableInterface]))
+(do
+  (set ModifyTable.java_interfaces (fn []
+      [ModifyTableInterface])))
 (fn ModifyTable._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.tagStrings (TagStrings.getInstance)))

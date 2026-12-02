@@ -58,8 +58,9 @@
 (set GameCanvasRunnableInterface.className "GameCanvasRunnableInterface")
 (set GameCanvasRunnableInterface.javaClassName "org.allbinary.game.displayable.canvas.GameCanvasRunnableInterface")
 (setmetatable GameCanvasRunnableInterface {"__index" RunnableInterface})
-(set GameCanvasRunnableInterface.java_interfaces (fn []
-      [RunnableInterface PaintableInterface ItemStateListener GameStateCompositeInterface]))
+(do
+  (set GameCanvasRunnableInterface.java_interfaces (fn []
+      [RunnableInterface PaintableInterface ItemStateListener GameStateCompositeInterface])))
 (fn GameCanvasRunnableInterface.getTitle [self]
   (error "abstract method getTitle")
   (values))

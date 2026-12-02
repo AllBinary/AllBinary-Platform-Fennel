@@ -63,8 +63,9 @@
 (set StoreFrontOrdersHistoryStatistics.className "StoreFrontOrdersHistoryStatistics")
 (set StoreFrontOrdersHistoryStatistics.javaClassName "org.allbinary.business.context.modules.storefront.statistics.orders.history.StoreFrontOrdersHistoryStatistics")
 (set StoreFrontOrdersHistoryStatistics.java_implements " StoreFrontOrdersHistoryStatisticsInterface ")
-(set StoreFrontOrdersHistoryStatistics.java_interfaces (fn []
-      [StoreFrontOrdersHistoryStatisticsInterface]))
+(do
+  (set StoreFrontOrdersHistoryStatistics.java_interfaces (fn []
+      [StoreFrontOrdersHistoryStatisticsInterface])))
 (fn StoreFrontOrdersHistoryStatistics._init_fields [self]
   (if (= self.numberOfOrdersLong nil)
     (do

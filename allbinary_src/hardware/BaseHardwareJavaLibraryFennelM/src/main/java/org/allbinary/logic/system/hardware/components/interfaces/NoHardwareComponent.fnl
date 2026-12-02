@@ -54,8 +54,9 @@
 (set NoHardwareComponent.className "NoHardwareComponent")
 (set NoHardwareComponent.javaClassName "org.allbinary.logic.system.hardware.components.interfaces.NoHardwareComponent")
 (set NoHardwareComponent.java_implements " HardwareComponentInterface ")
-(set NoHardwareComponent.java_interfaces (fn []
-      [HardwareComponentInterface]))
+(do
+  (set NoHardwareComponent.java_interfaces (fn []
+      [HardwareComponentInterface])))
 (fn NoHardwareComponent._jinit [self]
   self)
 (fn NoHardwareComponent.new []
@@ -70,8 +71,9 @@
       false)))
 (fn NoHardwareComponent.toString [self]
   (. (StringUtil.getInstance) "NULL_STRING"))
-(set NoHardwareComponent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set NoHardwareComponent.__tostring (fn [self]
+      (self:toString))))
 (set NoHardwareComponent.instance_f (NoHardwareComponent.new))
 NoHardwareComponent
 

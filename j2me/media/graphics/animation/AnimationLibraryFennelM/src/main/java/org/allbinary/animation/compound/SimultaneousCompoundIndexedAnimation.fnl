@@ -221,8 +221,9 @@
       index)) 0)
       (set indexedAnimation (. self.animationInterfaceArray (+ index 1)))
       (indexedAnimation:setFrame frameIndex))))
-(java_overload SimultaneousCompoundIndexedAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload SimultaneousCompoundIndexedAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn SimultaneousCompoundIndexedAnimation.getFrame [self]
   (var indexedAnimation (. self.animationInterfaceArray 1))
   (indexedAnimation:getFrame))
@@ -242,8 +243,9 @@
       (indexedAnimation:previousFrame))))
 (java_overload SimultaneousCompoundIndexedAnimation "previousFrame" 0)
 (fn SimultaneousCompoundIndexedAnimation.setSequence [self sequence_jf] nil)
-(java_overload SimultaneousCompoundIndexedAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload SimultaneousCompoundIndexedAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn SimultaneousCompoundIndexedAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload SimultaneousCompoundIndexedAnimation "getSequence" 0)
@@ -259,20 +261,23 @@
   (var size (or self.animationInterfaceArray.n (length self.animationInterfaceArray)))
   (for [index 0 (- size 1)]
     (: (. self.animationInterfaceArray (+ index 1)) "paintXY" graphics x y)))
-(java_overload SimultaneousCompoundIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload SimultaneousCompoundIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn SimultaneousCompoundIndexedAnimation.paintThreedXYZ [self graphics x y z]
   (var size (or self.animationInterfaceArray.n (length self.animationInterfaceArray)))
   (for [index 0 (- size 1)]
     (: (. self.animationInterfaceArray (+ index 1)) "paintThreedXYZ" graphics x y z)))
-(java_overload SimultaneousCompoundIndexedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload SimultaneousCompoundIndexedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn SimultaneousCompoundIndexedAnimation.getAnimationInterfaceArray [self]
   self.animationInterfaceArray)
 (java_overload SimultaneousCompoundIndexedAnimation "getAnimationInterfaceArray" 0)
 (fn SimultaneousCompoundIndexedAnimation.setAnimationInterfaceArray [self animationInterfaceArray]
   (set self.animationInterfaceArray animationInterfaceArray))
-(java_overload SimultaneousCompoundIndexedAnimation "setAnimationInterfaceArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload SimultaneousCompoundIndexedAnimation "setAnimationInterfaceArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 SimultaneousCompoundIndexedAnimation
 

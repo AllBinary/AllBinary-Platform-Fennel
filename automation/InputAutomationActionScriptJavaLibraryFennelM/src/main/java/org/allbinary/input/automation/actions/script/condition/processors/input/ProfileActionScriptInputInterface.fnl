@@ -54,8 +54,9 @@
 (set ProfileActionScriptInputInterface.className "ProfileActionScriptInputInterface")
 (set ProfileActionScriptInputInterface.javaClassName "org.allbinary.input.automation.actions.script.condition.processors.input.ProfileActionScriptInputInterface")
 (setmetatable ProfileActionScriptInputInterface {"__index" ProfileActionScriptProcessorInterface})
-(set ProfileActionScriptInputInterface.java_interfaces (fn []
-      [ProfileActionScriptProcessorInterface]))
+(do
+  (set ProfileActionScriptInputInterface.java_interfaces (fn []
+      [ProfileActionScriptProcessorInterface])))
 (fn ProfileActionScriptInputInterface.setInputRobotInterface [self inputRobotInterface]
   (error "abstract method setInputRobotInterface")
   (values))

@@ -213,7 +213,8 @@
 (fn GameCanvasNonBotPaintable.paint [self graphics]
   (self.gameCanvas:nonBotPaint graphics)
   (values))
-(java_overload GameCanvasNonBotPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GameCanvasNonBotPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 GameCanvasNonBotPaintable
 

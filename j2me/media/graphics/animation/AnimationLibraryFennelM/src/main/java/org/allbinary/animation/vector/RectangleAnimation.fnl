@@ -227,8 +227,9 @@
 (set RectangleAnimation.javaClassName "org.allbinary.animation.vector.RectangleAnimation")
 (setmetatable RectangleAnimation {"__index" Animation})
 (set RectangleAnimation.java_implements " ColorCompositeInterface ")
-(set RectangleAnimation.java_interfaces (fn []
-      [ColorCompositeInterface]))
+(do
+  (set RectangleAnimation.java_interfaces (fn []
+      [ColorCompositeInterface])))
 (fn RectangleAnimation._init_fields [self]
   (if (= self.width nil)
     (do
@@ -253,23 +254,27 @@
   (self.basicSetColorUtil:setBasicColorP3 graphics (self:getBasicColorP) (self:getColor))
   (graphics:drawRect x y self.width self.height)
   (values))
-(java_overload RectangleAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload RectangleAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn RectangleAnimation.setWidth [self width]
   (set self.width width))
-(java_overload RectangleAnimation "setWidth" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RectangleAnimation "setWidth" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RectangleAnimation.setHeight [self height]
   (set self.height height))
-(java_overload RectangleAnimation "setHeight" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RectangleAnimation "setHeight" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RectangleAnimation.getBasicColorP [self]
   ((java_super Animation "getBasicColorP" 0) self))
 (java_overload RectangleAnimation "getBasicColorP" 0)
 (fn RectangleAnimation.setBasicColorP [self basicColor]
   ((java_super Animation "setBasicColorP" 1) self basicColor)
   (values))
-(java_overload RectangleAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload RectangleAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 RectangleAnimation
 

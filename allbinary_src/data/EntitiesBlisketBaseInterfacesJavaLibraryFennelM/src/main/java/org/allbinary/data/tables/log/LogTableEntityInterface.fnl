@@ -55,8 +55,9 @@
 (set LogTableEntityInterface.className "LogTableEntityInterface")
 (set LogTableEntityInterface.javaClassName "org.allbinary.data.tables.log.LogTableEntityInterface")
 (setmetatable LogTableEntityInterface {"__index" BasicDataTableInterface})
-(set LogTableEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set LogTableEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn LogTableEntityInterface.deleteWhere [self key value]
   (error "abstract method deleteWhere")
   (values))

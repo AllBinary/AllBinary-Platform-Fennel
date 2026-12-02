@@ -234,8 +234,9 @@
 (set CustomTextBoxIndexedAnimation.javaClassName "org.allbinary.animation.text.CustomTextBoxIndexedAnimation")
 (setmetatable CustomTextBoxIndexedAnimation {"__index" IndexedAnimation})
 (set CustomTextBoxIndexedAnimation.java_implements " RawKeyEventListener UpdateMyFontInterface TextInterface ")
-(set CustomTextBoxIndexedAnimation.java_interfaces (fn []
-      [RawKeyEventListener UpdateMyFontInterface TextInterface]))
+(do
+  (set CustomTextBoxIndexedAnimation.java_interfaces (fn []
+      [RawKeyEventListener UpdateMyFontInterface TextInterface])))
 (fn CustomTextBoxIndexedAnimation._init_fields [self]
   (if (= self.customTextBox nil)
     (do
@@ -255,51 +256,59 @@
 (fn CustomTextBoxIndexedAnimation.setBasicColorP [self basicColor]
   (: (self.customTextBox:getTextFieldItem) "setForegroundBasicColorP" basicColor)
   (values))
-(java_overload CustomTextBoxIndexedAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload CustomTextBoxIndexedAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn CustomTextBoxIndexedAnimation.setBackgroundBasicColorP [self basicColor]
   (: (self.customTextBox:getTextFieldItem) "setBackgroundBasicColorP" basicColor)
   (values))
-(java_overload CustomTextBoxIndexedAnimation "setBackgroundBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload CustomTextBoxIndexedAnimation "setBackgroundBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn CustomTextBoxIndexedAnimation.setTextWithOnMeasure [self text textChangeListener]
   (self:setText text)
   (set self.textChangeListener textChangeListener))
-(java_overload CustomTextBoxIndexedAnimation "setTextWithOnMeasure" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "TextChangeListener")))))
+(do
+  (java_overload CustomTextBoxIndexedAnimation "setTextWithOnMeasure" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "TextChangeListener"))))))
 (fn CustomTextBoxIndexedAnimation.updateMeasurement [self graphics]
   (var font (graphics:getFont))
   (self.textChangeListener:onMeasure)
   (set self.textChangeListener (TextChangeListener.getInstance)))
-(java_overload CustomTextBoxIndexedAnimation "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload CustomTextBoxIndexedAnimation "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn CustomTextBoxIndexedAnimation.setText [self text]
   (if (not (rawequal self.lastText text))
     (do
       (set self.hasChanged true)
       (set self.lastText text)
       (: (self.customTextBox:getTextFieldItem) "setString" text))))
-(java_overload CustomTextBoxIndexedAnimation "setText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload CustomTextBoxIndexedAnimation "setText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn CustomTextBoxIndexedAnimation.getText [self]
   (: (self.customTextBox:getTextFieldItem) "getString"))
 (java_overload CustomTextBoxIndexedAnimation "getText" 0)
 (fn CustomTextBoxIndexedAnimation.onEventRaw [self keyCode deviceId repeated]
   (self.customTextBox:onEventRaw keyCode deviceId repeated)
   (values))
-(java_overload CustomTextBoxIndexedAnimation "onEventRaw" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "boolean"))))
+(do
+  (java_overload CustomTextBoxIndexedAnimation "onEventRaw" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "boolean")))))
 (fn CustomTextBoxIndexedAnimation.getFontHeight [self]
   (: (self.customTextBox:getTextFieldItem) "getFontHeight"))
 (java_overload CustomTextBoxIndexedAnimation "getFontHeight" 0)
 (fn CustomTextBoxIndexedAnimation.paintXY [self graphics x y]
   (self.customTextBox:paintXY graphics x y)
   (values))
-(java_overload CustomTextBoxIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CustomTextBoxIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn CustomTextBoxIndexedAnimation.paintThreedXYZ [self graphics x y z] nil)
-(java_overload CustomTextBoxIndexedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload CustomTextBoxIndexedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn CustomTextBoxIndexedAnimation.getWidth [self]
   ((java_super IndexedAnimation "getWidth" 0) self))
 (java_overload CustomTextBoxIndexedAnimation "getWidth" 0)

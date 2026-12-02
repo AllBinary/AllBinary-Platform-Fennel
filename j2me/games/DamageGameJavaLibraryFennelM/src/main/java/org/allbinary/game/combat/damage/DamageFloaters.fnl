@@ -203,8 +203,9 @@
 (fn DamageFloaters.getInstance []
   DamageFloaters.SINGLETON)
 (fn DamageFloaters.add [self damage] nil)
-(java_overload DamageFloaters "add" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload DamageFloaters "add" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (set DamageFloaters.SINGLETON (DamageFloaters.new))
 DamageFloaters
 

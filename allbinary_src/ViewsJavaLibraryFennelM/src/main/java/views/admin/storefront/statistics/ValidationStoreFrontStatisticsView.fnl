@@ -233,8 +233,9 @@
 (set ValidationStoreFrontStatisticsView.javaClassName "views.admin.storefront.statistics.ValidationStoreFrontStatisticsView")
 (setmetatable ValidationStoreFrontStatisticsView {"__index" StoreFrontStatisticsComponent})
 (set ValidationStoreFrontStatisticsView.java_implements " ValidationComponentInterface ")
-(set ValidationStoreFrontStatisticsView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set ValidationStoreFrontStatisticsView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn ValidationStoreFrontStatisticsView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.newStoreFrontInterface nil)
@@ -296,8 +297,9 @@
 (java_overload ValidationStoreFrontStatisticsView "toValidationInfoDoc" 0)
 (fn ValidationStoreFrontStatisticsView.toValidationInfoNode [self document]
   nil)
-(java_overload ValidationStoreFrontStatisticsView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ValidationStoreFrontStatisticsView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn ValidationStoreFrontStatisticsView.getTransformInfoInterface [self]
   ((java_super StoreFrontStatisticsComponent "getTransformInfoInterface" 0) self))
 (java_overload ValidationStoreFrontStatisticsView "getTransformInfoInterface" 0)

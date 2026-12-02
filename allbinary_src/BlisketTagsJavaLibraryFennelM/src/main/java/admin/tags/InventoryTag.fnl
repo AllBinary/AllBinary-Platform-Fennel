@@ -248,12 +248,13 @@
   self)
 (fn InventoryTag.setStoreName [self value]
   (set self.storeName value))
-(java_overload InventoryTag "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload InventoryTag "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn InventoryTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_27 false)
-      (var jf_pack_27 nil)
+      (var jf_ret_28 false)
+      (var jf_pack_28 nil)
       (if (self:isEnabled)
         (do
           (if (not (rawequal (self:getCommand) nil))
@@ -265,8 +266,8 @@
                   (: (self:getPropertiesHashMap) "put" AbTagData.PARENT parentTag)
                   (: (self:getPropertiesHashMap) "put" (. (StoreFrontData.getInstance) "NAME") self.storeName)))
               (do
-                (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))
-      (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
+                (set jf_ret_28 true) (set jf_pack_28 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))
+      (if jf_ret_28 (if jf_pack_28 (table.unpack jf_pack_28 1 jf_pack_28.n))
         (do
         (do
           (values "__jreturn" self.SKIP_BODY)))))))

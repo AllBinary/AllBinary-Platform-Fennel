@@ -55,8 +55,9 @@
 (set IIOImageCacheableFactory.className "IIOImageCacheableFactory")
 (set IIOImageCacheableFactory.javaClassName "org.allbinary.media.image.io.IIOImageCacheableFactory")
 (set IIOImageCacheableFactory.java_implements " CacheableInterfaceFactoryInterface ")
-(set IIOImageCacheableFactory.java_interfaces (fn []
-      [CacheableInterfaceFactoryInterface]))
+(do
+  (set IIOImageCacheableFactory.java_interfaces (fn []
+      [CacheableInterfaceFactoryInterface])))
 (fn IIOImageCacheableFactory._jinit [self]
   self)
 (fn IIOImageCacheableFactory.new [...]

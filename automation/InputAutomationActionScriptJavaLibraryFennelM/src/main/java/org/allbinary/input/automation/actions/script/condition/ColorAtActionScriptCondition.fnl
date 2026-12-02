@@ -269,8 +269,9 @@
 (set ColorAtActionScriptCondition.javaClassName "org.allbinary.input.automation.actions.script.condition.ColorAtActionScriptCondition")
 (setmetatable ColorAtActionScriptCondition {"__index" BasicProfileActionScriptCondition})
 (set ColorAtActionScriptCondition.java_implements " ColorAtActionScriptConditionInterface ")
-(set ColorAtActionScriptCondition.java_interfaces (fn []
-      [ColorAtActionScriptConditionInterface]))
+(do
+  (set ColorAtActionScriptCondition.java_interfaces (fn []
+      [ColorAtActionScriptConditionInterface])))
 (fn ColorAtActionScriptCondition._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.colorAtActionScriptConditionJPanel nil)
@@ -347,8 +348,9 @@
 (java_overload ColorAtActionScriptCondition "getPoint" 0)
 (fn ColorAtActionScriptCondition.setPoint [self point]
   (set self.point point))
-(java_overload ColorAtActionScriptCondition "setPoint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Point")))))
+(do
+  (java_overload ColorAtActionScriptCondition "setPoint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Point"))))))
 (fn ColorAtActionScriptCondition.showDialog [self]
   (: (self.colorAtActionScriptConditionJPanel:getColorAtActionJDialog) "setVisible" true)
   (values))
@@ -370,8 +372,9 @@
   (var node ((java_super BasicProfileActionScriptCondition "toXmlNode" 1) self document))
   (node:appendChild (ModDomHelper.createNodeWithValueNodes document ColorAtActionScriptConditionData.NAME (self:toHashMap)))
   node)
-(java_overload ColorAtActionScriptCondition "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ColorAtActionScriptCondition "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn ColorAtActionScriptCondition.shouldProcess [self frame]
   (var capturedBufferedImageCacheable (: (pick-values 1 (CapturedBufferedImagesCacheSingleton.getInstance)) "get" (tostring frame)))
   (var bufferedImage (capturedBufferedImageCacheable:getBufferedImage))
@@ -384,8 +387,9 @@
       ((java_super BasicProfileActionScriptCondition "shouldProcess" 1) self frame))
     (do
       false)))
-(java_overload ColorAtActionScriptCondition "shouldProcess" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ColorAtActionScriptCondition "shouldProcess" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ColorAtActionScriptCondition.log [self]
   (var message (tostring (: (: (: (: (StringMaker.new) "append" "getPoint(): ") "append" (tostring (self:getPoint))) "append" (. (CommonSeps.getInstance) "NEW_LINE")) "append" (tostring (self:getColorRangeInterface)))))
   (self.logUtil:putF message self "log")
@@ -396,8 +400,9 @@
 (java_overload ColorAtActionScriptCondition "getColorRangeInterface" 0)
 (fn ColorAtActionScriptCondition.setColorRangeInterface [self colorRangeInterface]
   (set self.colorRangeInterface colorRangeInterface))
-(java_overload ColorAtActionScriptCondition "setColorRangeInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ColorRangeInterface")))))
+(do
+  (java_overload ColorAtActionScriptCondition "setColorRangeInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ColorRangeInterface"))))))
 (set ColorAtActionScriptCondition.NAME "If Color At")
 ColorAtActionScriptCondition
 

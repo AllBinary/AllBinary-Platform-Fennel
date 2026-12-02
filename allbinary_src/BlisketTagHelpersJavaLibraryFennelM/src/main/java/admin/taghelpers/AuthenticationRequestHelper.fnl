@@ -457,7 +457,8 @@
         (do
           try_value)
         (values)))))
-(java_overload AuthenticationRequestHelper "isRoleValid" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload AuthenticationRequestHelper "isRoleValid" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 AuthenticationRequestHelper
 

@@ -278,7 +278,11 @@
       (var decrypted (abCrypt:decrypt (outputStream:toByteArray)))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Decrypted Template: \n") ((. (require "allbinary_java") "to_string") (string.char (table.unpack decrypted)))) self "setEncryptedTemplateFileAsInputStream(file)")))
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Decrypted Template: \n") ((. (require "allbinary_java") "to_string") ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) decrypted))) self "setEncryptedTemplateFileAsInputStream(file)")))
       (self:setInputStream (ByteArrayInputStream.new decrypted))
       (self:setURIResolver (BasicUriResolver.new (. (TransformInfoTemplateData.getInstance) "ENCRYPTED_EXTENSION")))
       (values))))
@@ -300,8 +304,9 @@
   (do
     (self.streamUtil:close outputStream)
     (self.streamUtil:close inputStream)))
-(java_overload BasicTransformer "setEncryptedTemplateFileAsInputStream" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbFile")))))
+(do
+  (java_overload BasicTransformer "setEncryptedTemplateFileAsInputStream" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbFile"))))))
 (fn BasicTransformer.setEncryptedTemplateAsInputStream [self]
   (var outputStream nil)
   (var inputStream nil)

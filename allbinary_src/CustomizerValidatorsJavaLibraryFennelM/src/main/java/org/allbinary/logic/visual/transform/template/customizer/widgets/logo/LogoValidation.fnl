@@ -215,8 +215,9 @@
 (set LogoValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.widgets.logo.LogoValidation")
 (setmetatable LogoValidation {"__index" Validation})
 (set LogoValidation.java_implements " DomNodeInterface ")
-(set LogoValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set LogoValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn LogoValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.logoFileItem nil)
@@ -286,12 +287,13 @@
       (stringBuffer:append "\nLogoFileName: ")
       (stringBuffer:append self.logoFile)
       (self.logUtil:putF (tostring stringBuffer) self "getFormData()"))))
-(java_overload LogoValidation "getFormData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload LogoValidation "getFormData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn LogoValidation.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_30 false)
-      (var jf_pack_30 nil)
+      (var jf_ret_32 false)
+      (var jf_pack_32 nil)
       (var valid true)
       (var fileData (FileData.getInstance))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
@@ -318,16 +320,16 @@
                   (if (rawequal self.logoFileItem nil)
                     (do
                       (do
-                        (set jf_ret_30 true) (set jf_pack_30 (table.pack "__jreturn" false)))))
-                  (when (not jf_ret_30)
+                        (set jf_ret_32 true) (set jf_pack_32 (table.pack "__jreturn" false)))))
+                  (when (not jf_ret_32)
                     (if (or (> (self.logoFileItem:getSize) fileData.MAXIMAGEFILESIZE) (< (self.logoFileItem:getSize) fileData.MINIMAGEFILESIZE))
                       (do
                         (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
                           (do
                             (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Image File Is Not The Right Size. ") ((. (require "allbinary_java") "to_string") fileData.MINIMAGEFILESIZE))) ((. (require "allbinary_java") "to_string") "< > "))) ((. (require "allbinary_java") "to_string") fileData.MAXIMAGEFILESIZE)) self self.commonStrings.IS_VALID)))
                         (do
-                          (set jf_ret_30 true) (set jf_pack_30 (table.pack "__jreturn" false))))))))
-              (if jf_ret_30 (if jf_pack_30 (table.unpack jf_pack_30 1 jf_pack_30.n))
+                          (set jf_ret_32 true) (set jf_pack_32 (table.pack "__jreturn" false))))))))
+              (if jf_ret_32 (if jf_pack_32 (table.unpack jf_pack_32 1 jf_pack_32.n))
                 (do
                 (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
                   (do
@@ -377,8 +379,9 @@
 (java_overload LogoValidation "toValidationInfoDoc" 0)
 (fn LogoValidation.toValidationInfoNode [self document]
   nil)
-(java_overload LogoValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload LogoValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn LogoValidation.toHashMap [self]
   (var stringUtil (StringUtil.getInstance))
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -395,8 +398,9 @@
 (fn LogoValidation.toXmlNode [self document]
   (var hashMap (self:toHashMap))
   (ModDomHelper.createNameValueNodes document (. (LogoData.getInstance) "NAME") hashMap))
-(java_overload LogoValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload LogoValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn LogoValidation.processLogoFile [self]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do

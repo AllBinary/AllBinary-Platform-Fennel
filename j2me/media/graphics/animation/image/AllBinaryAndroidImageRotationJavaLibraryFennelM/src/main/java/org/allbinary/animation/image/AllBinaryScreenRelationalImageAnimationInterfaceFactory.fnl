@@ -223,7 +223,8 @@
   self)
 (fn AllBinaryScreenRelationalImageAnimationInterfaceFactory.getInstance [self instanceId]
   (ImageAnimation.new self.lastImage (self.animationBehaviorFactory:getOrCreateInstance)))
-(java_overload AllBinaryScreenRelationalImageAnimationInterfaceFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryScreenRelationalImageAnimationInterfaceFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 AllBinaryScreenRelationalImageAnimationInterfaceFactory
 

@@ -247,8 +247,9 @@
   (if (not (pick-values 1 (: (. self "list") "contains" completeMotionGestureInputEventListener)))
     (do
       (: (. self "list") "add" completeMotionGestureInputEventListener))))
-(java_overload CompleteMotionGestureInputEventHandler "addListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEventListener")))))
+(do
+  (java_overload CompleteMotionGestureInputEventHandler "addListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEventListener"))))))
 (fn CompleteMotionGestureInputEventHandler.removeAllListeners [self]
   (: (. self "list") "clear")
   ((java_super BasicEventHandler "removeAllListeners" 0) self)
@@ -258,8 +259,9 @@
   (: (. self "list") "remove" eventListenerInterface)
   ((java_super BasicEventHandler "removeListener" 1) self eventListenerInterface)
   (values))
-(java_overload CompleteMotionGestureInputEventHandler "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload CompleteMotionGestureInputEventHandler "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn CompleteMotionGestureInputEventHandler.fireEvent [self eventObject]
   (do
     (var index (: (. self "list") "size"))
@@ -279,14 +281,16 @@
           (self.logUtil:put self.commonStrings.EXCEPTION self (. (EventStrings.getInstance) "FIRE_EVENT") e)))))
   ((java_super BasicEventHandler "fireEvent" 1) self eventObject)
   (values))
-(java_overload CompleteMotionGestureInputEventHandler "fireEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload CompleteMotionGestureInputEventHandler "fireEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn CompleteMotionGestureInputEventHandler.process [self eventObject eventListenerInterface]
   (var completeMotionGestureInputEventListenerInterface eventListenerInterface)
   (completeMotionGestureInputEventListenerInterface:onCompleteMotionGestureInputEvent eventObject)
   (values))
-(java_overload CompleteMotionGestureInputEventHandler "process" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface")))))
+(do
+  (java_overload CompleteMotionGestureInputEventHandler "process" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface"))))))
 (set CompleteMotionGestureInputEventHandler.SINGLETON (CompleteMotionGestureInputEventHandler.new))
 CompleteMotionGestureInputEventHandler
 

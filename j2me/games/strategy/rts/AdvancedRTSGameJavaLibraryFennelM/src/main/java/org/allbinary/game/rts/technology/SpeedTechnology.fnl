@@ -54,8 +54,9 @@
 (set SpeedTechnology.className "SpeedTechnology")
 (set SpeedTechnology.javaClassName "org.allbinary.game.rts.technology.SpeedTechnology")
 (set SpeedTechnology.java_implements " RTSInterface ")
-(set SpeedTechnology.java_interfaces (fn []
-      [RTSInterface]))
+(do
+  (set SpeedTechnology.java_interfaces (fn []
+      [RTSInterface])))
 (fn SpeedTechnology._init_fields [self]
   (if (= self.level nil)
     (do

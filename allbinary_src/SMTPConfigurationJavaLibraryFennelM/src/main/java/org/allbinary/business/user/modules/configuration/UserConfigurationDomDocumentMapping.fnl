@@ -59,8 +59,9 @@
 (set UserConfigurationDomDocumentMapping.className "UserConfigurationDomDocumentMapping")
 (set UserConfigurationDomDocumentMapping.javaClassName "org.allbinary.business.user.modules.configuration.UserConfigurationDomDocumentMapping")
 (set UserConfigurationDomDocumentMapping.java_implements " DomDocumentMappingInterface ")
-(set UserConfigurationDomDocumentMapping.java_interfaces (fn []
-      [DomDocumentMappingInterface]))
+(do
+  (set UserConfigurationDomDocumentMapping.java_interfaces (fn []
+      [DomDocumentMappingInterface])))
 (fn UserConfigurationDomDocumentMapping._init_fields [self]
   (if (= self.userConfigurationInterface nil)
     (do

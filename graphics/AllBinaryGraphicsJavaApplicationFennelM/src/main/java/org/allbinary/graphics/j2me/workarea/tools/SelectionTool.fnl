@@ -72,8 +72,9 @@
 (set SelectionTool.className "SelectionTool")
 (set SelectionTool.javaClassName "org.allbinary.graphics.j2me.workarea.tools.SelectionTool")
 (set SelectionTool.java_implements " GraphicItemInterface ")
-(set SelectionTool.java_interfaces (fn []
-      [GraphicItemInterface]))
+(do
+  (set SelectionTool.java_interfaces (fn []
+      [GraphicItemInterface])))
 (fn SelectionTool._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

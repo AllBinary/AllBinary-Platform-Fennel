@@ -56,8 +56,9 @@
 (set StaticPagesEntityInterface.className "StaticPagesEntityInterface")
 (set StaticPagesEntityInterface.javaClassName "org.allbinary.data.tables.staticpages.StaticPagesEntityInterface")
 (setmetatable StaticPagesEntityInterface {"__index" BasicDataTableInterface})
-(set StaticPagesEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set StaticPagesEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn StaticPagesEntityInterface.getFile [self store keywords]
   (error "abstract method getFile")
   (values))

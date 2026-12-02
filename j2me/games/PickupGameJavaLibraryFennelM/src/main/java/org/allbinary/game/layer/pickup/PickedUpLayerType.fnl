@@ -65,7 +65,8 @@
   self)
 (fn PickedUpLayerType.toString [self]
   self.name_f)
-(set PickedUpLayerType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PickedUpLayerType.__tostring (fn [self]
+      (self:toString))))
 PickedUpLayerType
 

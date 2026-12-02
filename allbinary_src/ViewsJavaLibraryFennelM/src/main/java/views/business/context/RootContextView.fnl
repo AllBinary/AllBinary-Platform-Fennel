@@ -232,8 +232,9 @@
 (set RootContextView.javaClassName "views.business.context.RootContextView")
 (setmetatable RootContextView {"__index" HttpStoreComponentView})
 (set RootContextView.java_implements " TransformTemplateInterface ")
-(set RootContextView.java_interfaces (fn []
-      [TransformTemplateInterface]))
+(do
+  (set RootContextView.java_interfaces (fn []
+      [TransformTemplateInterface])))
 (fn RootContextView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn RootContextView._jinit [self transformInfoInterface]

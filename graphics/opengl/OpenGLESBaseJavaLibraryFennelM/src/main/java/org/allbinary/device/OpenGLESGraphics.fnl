@@ -216,8 +216,9 @@
 (set OpenGLESGraphics.javaClassName "org.allbinary.device.OpenGLESGraphics")
 (setmetatable OpenGLESGraphics {"__index" Graphics})
 (set OpenGLESGraphics.java_implements " OpenGLSurfaceChangedInterface GraphicsInterface ")
-(set OpenGLESGraphics.java_interfaces (fn []
-      [OpenGLSurfaceChangedInterface GraphicsInterface]))
+(do
+  (set OpenGLESGraphics.java_interfaces (fn []
+      [OpenGLSurfaceChangedInterface GraphicsInterface])))
 (fn OpenGLESGraphics._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.gl NullGL10.NULL_GL10))
@@ -230,11 +231,13 @@
   (OpenGLESGraphics._jinit self ...)
   self)
 (fn OpenGLESGraphics.updateGL [self gl] nil)
-(java_overload OpenGLESGraphics "updateGL" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload OpenGLESGraphics "updateGL" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 (tset OpenGLESGraphics "set" (fn [self gl] nil))
-(java_overload OpenGLESGraphics "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload OpenGLESGraphics "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 (fn OpenGLESGraphics.init [self] nil)
 (java_overload OpenGLESGraphics "init" 0)
 (fn OpenGLESGraphics.update [self] nil)
@@ -249,7 +252,8 @@
 (fn OpenGLESGraphics.setFontDebug [self font fontDebug]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload OpenGLESGraphics "setFontDebug" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Font"))) (or (= java_a2 nil) (java_is java_a2 "FontDebugBase")))))
+(do
+  (java_overload OpenGLESGraphics "setFontDebug" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Font"))) (or (= java_a2 nil) (java_is java_a2 "FontDebugBase"))))))
 OpenGLESGraphics
 

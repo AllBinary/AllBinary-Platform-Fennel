@@ -241,8 +241,9 @@
 (set LineAnimation.javaClassName "org.allbinary.animation.vector.LineAnimation")
 (setmetatable LineAnimation {"__index" Animation})
 (set LineAnimation.java_implements " ColorCompositeInterface PositionInterface ")
-(set LineAnimation.java_interfaces (fn []
-      [ColorCompositeInterface PositionInterface]))
+(do
+  (set LineAnimation.java_interfaces (fn []
+      [ColorCompositeInterface PositionInterface])))
 (fn LineAnimation._init_fields [self]
   (set self.newLine (java_new_array 0 2 2))
   (set self.tempLine (. (NullUtil.getInstance) "NULL_INT_ARRAY_ARRAY"))
@@ -264,8 +265,9 @@
   (set self.tempLine self.line)
   (set self.line self.newLine)
   (set self.newLine self.tempLine))
-(java_overload LineAnimation "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload LineAnimation "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn LineAnimation.setPosition [self x y z]
   (tset (. self.newLine 1) 1 (. (. self.line 2) 1))
   (tset (. self.newLine 1) 2 (. (. self.line 2) 2))
@@ -274,15 +276,17 @@
   (set self.tempLine self.line)
   (set self.line self.newLine)
   (set self.newLine self.tempLine))
-(java_overload LineAnimation "setPosition" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload LineAnimation "setPosition" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn LineAnimation.paintXY [self graphics x y]
   (var currentLine self.line)
   (self.basicSetColorUtil:setBasicColorP3 graphics (self:getBasicColorP) (self:getColor))
   (graphics:drawLine (. (. currentLine 1) 1) (. (. currentLine 1) 2) (. (. currentLine 2) 1) (. (. currentLine 2) 2))
   (values))
-(java_overload LineAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload LineAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn LineAnimation.nextFrame [self] nil)
 (java_overload LineAnimation "nextFrame" 0)
 (fn LineAnimation.getBasicColorP [self]
@@ -291,7 +295,8 @@
 (fn LineAnimation.setBasicColorP [self basicColor]
   ((java_super Animation "setBasicColorP" 1) self basicColor)
   (values))
-(java_overload LineAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload LineAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 LineAnimation
 

@@ -472,26 +472,27 @@
       true)
     (do
       false)))
-(java_overload ImageCache "loadImageForLazyAnimation" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LazyImageRotationAnimation")))))
+(do
+  (java_overload ImageCache "loadImageForLazyAnimation" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LazyImageRotationAnimation"))))))
 (fn ImageCache.loadNextImage [self]
-  (var jf_ret_60 false)
-  (var jf_val_60 nil)
+  (var jf_ret_61 false)
+  (var jf_val_61 nil)
   (var image nil)
   (do
     (if (rawequal (self.loadList:size) 0)
       (do
-        (set jf_ret_60 true)))
-    (when (not jf_ret_60)
+        (set jf_ret_61 true)))
+    (when (not jf_ret_61)
       (set image (self.loadList:removeAt 0))))
-  (if jf_ret_60 jf_val_60
+  (if jf_ret_61 jf_val_61
     (do
     (self:loadImage image)
     (values))))
 (java_overload ImageCache "loadNextImage" 0)
 (fn ImageCache.loadImage [self image]
-  (var jf_ret_61 false)
-  (var jf_val_61 nil)
+  (var jf_ret_62 false)
+  (var jf_val_62 nil)
   (if (image:isReady)
     (do
       true)
@@ -503,33 +504,36 @@
               (if (image:isReady)
                 (do
                   (set self.totalLoaded (+ self.totalLoaded 1))
-                  (set jf_ret_61 true) (set jf_val_61 true))))))
+                  (set jf_ret_62 true) (set jf_val_62 true))))))
         (do
           (var key (image:getName))
           (var image2 (self:creatImage key))
           (if (image2:isReady)
             (do
               (self:init image image2)
-              (set jf_ret_61 true) (set jf_val_61 true))
+              (set jf_ret_62 true) (set jf_val_62 true))
             (do
               (image:setImage (image2:getImage))))))
-      (if jf_ret_61 jf_val_61
+      (if jf_ret_62 jf_val_62
         (do
         false)))))
-(java_overload ImageCache "loadImage" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Image")))))
+(do
+  (java_overload ImageCache "loadImage" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Image"))))))
 (fn ImageCache.init [self image image2]
   (image:init (image2:getImage))
   (values))
-(java_overload ImageCache "init" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (java_is java_a2 "Image")))))
+(do
+  (java_overload ImageCache "init" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (java_is java_a2 "Image"))))))
 (fn ImageCache.creatImage [self key]
   (var inputStream (self.resourceUtil:getResourceAsStream key))
   (var image (: (ImageFactory.getInstance) "createImageFromInputStream" inputStream))
   (image:setName key)
   image)
-(java_overload ImageCache "creatImage" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload ImageCache "creatImage" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn ImageCache.get [self caller width height]
   (var foundIndex (self:getIndexWH width height))
   (var image (self:getFromAvailable foundIndex width height))
@@ -551,8 +555,9 @@
               (set self.nextIndex (+ self.nextIndex 1))))
           (: (. self.listOfList (+ foundIndex 1)) "add" image)))))
   image)
-(java_overload ImageCache "get" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageCache "get" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn ImageCache.getWithKey [self key]
   (var image (self:getImage key))
   (if (rawequal image NullImage.NULL_IMAGE)
@@ -577,32 +582,32 @@
   image)
 (java_overload ImageCache "getWithKey" 1)
 (fn ImageCache.getIndex [self key]
-  (var jf_ret_71 false)
-  (var jf_val_71 nil)
+  (var jf_ret_76 false)
+  (var jf_val_76 nil)
   (var gdResources (GDResources.getInstance))
   (var resourceStringArray gdResources.resourceStringArray)
   (var size (or resourceStringArray.n (length resourceStringArray)))
-  (for [index 0 (- size 1) &until jf_ret_71]
+  (for [index 0 (- size 1) &until jf_ret_76]
     (if (rawequal (. resourceStringArray (+ index 1)) key)
       (do
-        (set jf_ret_71 true) (set jf_val_71 index))))
-  (if jf_ret_71 jf_val_71
+        (set jf_ret_76 true) (set jf_val_76 index))))
+  (if jf_ret_76 jf_val_76
     (do
     (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "unable to find key: ") "append" (: (StringUtil.getInstance) "toString" key))) self self.commonStrings.RUN)
     (error ((. (require "java.lang.RuntimeException") "new")) 0)
     (values))))
 (java_overload ImageCache "getIndex" 1)
 (fn ImageCache.createImageFromInputStream [self key inputStream]
-  (var jf_ret_73 false)
-  (var jf_pack_73 nil)
+  (var jf_ret_78 false)
+  (var jf_pack_78 nil)
   (var gdLazyResources (GDLazyResources.getInstance))
   (var resourceStringArray gdLazyResources.requiredResourcesBeforeLoadingArray)
   (var size (or resourceStringArray.n (length resourceStringArray)))
-  (for [index 0 (- size 1) &until jf_ret_73]
+  (for [index 0 (- size 1) &until jf_ret_78]
     (if (rawequal key (. resourceStringArray (+ index 1)))
       (do
-        (set jf_ret_73 true) (set jf_pack_73 (table.pack (self:creatImage key))))))
-  (if jf_ret_73 (if jf_pack_73 (table.unpack jf_pack_73 1 jf_pack_73.n))
+        (set jf_ret_78 true) (set jf_pack_78 (table.pack (self:creatImage key))))))
+  (if jf_ret_78 (if jf_pack_78 (table.unpack jf_pack_78 1 jf_pack_78.n))
     (do
     (self:runTask)
     (var index (self:getIndex key))
@@ -612,12 +617,14 @@
     (do
       (self.loadList:add image))
     image)))
-(java_overload ImageCache "createImageFromInputStream" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a2 nil) (java_is java_a2 "InputStream")))))
+(do
+  (java_overload ImageCache "createImageFromInputStream" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a2 nil) (java_is java_a2 "InputStream"))))))
 (fn ImageCache.createImageLater [self key width height]
   (Image.createImageLater key width height))
-(java_overload ImageCache "createImageLater" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageCache "createImageLater" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn ImageCache.getAssociated [self lazyImageRotationAnimation]
   (var list_jf (BasicArrayListD.new))
   (do
@@ -632,13 +639,15 @@
     (for [index 0 (- size2 1)]
       (self.loadAfterList:remove (list_jf:get index))))
   list_jf)
-(java_overload ImageCache "getAssociated" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LazyImageRotationAnimation")))))
+(do
+  (java_overload ImageCache "getAssociated" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LazyImageRotationAnimation"))))))
 (fn ImageCache.add [self lazyImageRotationAnimation]
   (do
     (self.loadAfterList:add lazyImageRotationAnimation)))
-(java_overload ImageCache "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LazyImageRotationAnimation")))))
+(do
+  (java_overload ImageCache "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LazyImageRotationAnimation"))))))
 (fn ImageCache.insertFirst [self lazyImageRotationAnimation]
   (if (self.loadNowList:contains lazyImageRotationAnimation)
     nil
@@ -648,8 +657,9 @@
         (self.loadAfterList:remove lazyImageRotationAnimation))))
   (self:runTask)
   (values))
-(java_overload ImageCache "insertFirst" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LazyImageRotationAnimation")))))
+(do
+  (java_overload ImageCache "insertFirst" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LazyImageRotationAnimation"))))))
 (fn ImageCache.progressEnded [self]
   (set self.progressEnded_f true))
 (java_overload ImageCache "progressEnded" 0)

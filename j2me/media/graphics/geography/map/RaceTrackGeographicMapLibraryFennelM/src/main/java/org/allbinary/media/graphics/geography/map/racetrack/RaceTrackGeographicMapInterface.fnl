@@ -55,8 +55,9 @@
 (set RaceTrackGeographicMapInterface.className "RaceTrackGeographicMapInterface")
 (set RaceTrackGeographicMapInterface.javaClassName "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapInterface")
 (setmetatable RaceTrackGeographicMapInterface {"__index" GeographicMapInterface})
-(set RaceTrackGeographicMapInterface.java_interfaces (fn []
-      [GeographicMapInterface]))
+(do
+  (set RaceTrackGeographicMapInterface.java_interfaces (fn []
+      [GeographicMapInterface])))
 (fn RaceTrackGeographicMapInterface.getRaceTrackInfo [self]
   (error "abstract method getRaceTrackInfo")
   (values))

@@ -234,8 +234,9 @@
 (set DeleteValidationView.javaClassName "views.admin.workflow.DeleteValidationView")
 (setmetatable DeleteValidationView {"__index" WorkFlowView})
 (set DeleteValidationView.java_implements " ValidationComponentInterface ")
-(set DeleteValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set DeleteValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn DeleteValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.workFlowName nil)
@@ -321,8 +322,9 @@
 (java_overload DeleteValidationView "toValidationInfoDoc" 0)
 (fn DeleteValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload DeleteValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload DeleteValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn DeleteValidationView.getTransformInfoInterface [self]
   ((java_super WorkFlowView "getTransformInfoInterface" 0) self))
 (java_overload DeleteValidationView "getTransformInfoInterface" 0)

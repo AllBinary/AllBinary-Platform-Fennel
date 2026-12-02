@@ -213,7 +213,8 @@
   self)
 (fn ScrollSelectionFormVerticalPaintable.paint [self graphics index item dx dy]
   (self.scrollSelectionForm:paintItemVertical graphics index item dx dy))
-(java_overload ScrollSelectionFormVerticalPaintable "paint" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number"))))
+(do
+  (java_overload ScrollSelectionFormVerticalPaintable "paint" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number")))))
 ScrollSelectionFormVerticalPaintable
 

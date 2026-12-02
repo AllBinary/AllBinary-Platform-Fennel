@@ -221,7 +221,8 @@
       (AdjustedImageAnimation.new scaledImage self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (ImageAnimation.new scaledImage (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload ImageAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 ImageAnimationFactory
 

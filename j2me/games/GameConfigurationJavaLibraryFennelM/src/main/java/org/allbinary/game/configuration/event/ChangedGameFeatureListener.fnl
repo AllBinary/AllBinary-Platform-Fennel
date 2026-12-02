@@ -205,8 +205,9 @@
   ChangedGameFeatureListener.gameFeatureListener)
 (fn ChangedGameFeatureListener.isChangedGameConfiguration [self gameConfiguration]
   (: (. self "list") "contains" gameConfiguration))
-(java_overload ChangedGameFeatureListener "isChangedGameConfiguration" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameConfiguration")))))
+(do
+  (java_overload ChangedGameFeatureListener "isChangedGameConfiguration" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameConfiguration"))))))
 (set ChangedGameFeatureListener.gameFeatureListener (ChangedGameFeatureListener.new))
 ChangedGameFeatureListener
 

@@ -53,7 +53,8 @@
 (set ProfileActionScriptOutputInterface.className "ProfileActionScriptOutputInterface")
 (set ProfileActionScriptOutputInterface.javaClassName "org.allbinary.input.automation.module.actions.script.condition.processors.output.ProfileActionScriptOutputInterface")
 (setmetatable ProfileActionScriptOutputInterface {"__index" ProfileActionScriptProcessorInterface})
-(set ProfileActionScriptOutputInterface.java_interfaces (fn []
-      [ProfileActionScriptProcessorInterface]))
+(do
+  (set ProfileActionScriptOutputInterface.java_interfaces (fn []
+      [ProfileActionScriptProcessorInterface])))
 ProfileActionScriptOutputInterface
 

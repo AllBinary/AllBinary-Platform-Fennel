@@ -173,8 +173,9 @@
 (set TransformInfoObjectConfigGeneratorFactory.className "TransformInfoObjectConfigGeneratorFactory")
 (set TransformInfoObjectConfigGeneratorFactory.javaClassName "org.allbinary.logic.visual.transform.info.objectConfig.generator.TransformInfoObjectConfigGeneratorFactory")
 (set TransformInfoObjectConfigGeneratorFactory.java_implements " TransformInfoObjectConfigGeneratorFactoryInterface ")
-(set TransformInfoObjectConfigGeneratorFactory.java_interfaces (fn []
-      [TransformInfoObjectConfigGeneratorFactoryInterface]))
+(do
+  (set TransformInfoObjectConfigGeneratorFactory.java_interfaces (fn []
+      [TransformInfoObjectConfigGeneratorFactoryInterface])))
 (fn TransformInfoObjectConfigGeneratorFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn TransformInfoObjectConfigGeneratorFactory.getInstance []

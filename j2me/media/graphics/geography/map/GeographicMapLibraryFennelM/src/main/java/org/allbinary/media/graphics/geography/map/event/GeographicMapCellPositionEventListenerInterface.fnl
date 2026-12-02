@@ -54,8 +54,9 @@
 (set GeographicMapCellPositionEventListenerInterface.className "GeographicMapCellPositionEventListenerInterface")
 (set GeographicMapCellPositionEventListenerInterface.javaClassName "org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventListenerInterface")
 (setmetatable GeographicMapCellPositionEventListenerInterface {"__index" EventListenerInterface})
-(set GeographicMapCellPositionEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set GeographicMapCellPositionEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn GeographicMapCellPositionEventListenerInterface.onGeographicMapCellPositionEvent [self geographicMapCellPositionEvent]
   (error "abstract method onGeographicMapCellPositionEvent")
   (values))

@@ -60,8 +60,9 @@
 (set PacePatrolAIFactory.className "PacePatrolAIFactory")
 (set PacePatrolAIFactory.javaClassName "org.allbinary.game.ag.ai.scroller.PacePatrolAIFactory")
 (set PacePatrolAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set PacePatrolAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set PacePatrolAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn PacePatrolAIFactory._jinit [self]
   self)
 (fn PacePatrolAIFactory.new []

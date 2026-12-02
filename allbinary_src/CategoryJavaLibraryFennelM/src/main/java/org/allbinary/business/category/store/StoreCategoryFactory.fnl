@@ -209,8 +209,9 @@
 (set StoreCategoryFactory.javaClassName "org.allbinary.business.category.store.StoreCategoryFactory")
 (setmetatable StoreCategoryFactory {"__index" CategoryAbstractFactory})
 (set StoreCategoryFactory.java_implements " CategoryFactoryInterface ")
-(set StoreCategoryFactory.java_interfaces (fn []
-      [CategoryFactoryInterface]))
+(do
+  (set StoreCategoryFactory.java_interfaces (fn []
+      [CategoryFactoryInterface])))
 (fn StoreCategoryFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.transformInfoInterface nil)
@@ -309,7 +310,8 @@
         (do
           try_value)
         (values)))))
-(java_overload StoreCategoryFactory "getRootInstanceFromNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Node")))))
+(do
+  (java_overload StoreCategoryFactory "getRootInstanceFromNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Node"))))))
 StoreCategoryFactory
 

@@ -259,8 +259,9 @@
 (set EditValidationView.javaClassName "views.admin.inventory.EditValidationView")
 (setmetatable EditValidationView {"__index" InventoryItemView})
 (set EditValidationView.java_implements " ValidationComponentInterface ")
-(set EditValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditValidationView._init_fields [self]
   (if (= self.id nil)
     (do
@@ -303,8 +304,9 @@
 (java_overload EditValidationView "toValidationInfoDoc" 0)
 (fn EditValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload EditValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditValidationView.validationInfo [self]
   (var stringBuffer (StringMaker.new))
   (if (or (rawequal self.id nil) (not (pick-values 1 (: (StringValidationUtil.getInstance) "isNumber" self.id))))

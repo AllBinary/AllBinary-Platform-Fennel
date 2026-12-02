@@ -207,8 +207,9 @@
 (set Points30kPickedUpLayerInterfaceFactory.javaClassName "org.allbinary.game.ag.layer.pickup.points.Points30kPickedUpLayerInterfaceFactory")
 (setmetatable Points30kPickedUpLayerInterfaceFactory {"__index" PickedUpLayerInterfaceFactory})
 (set Points30kPickedUpLayerInterfaceFactory.java_implements " PickupProcessorInterface ")
-(set Points30kPickedUpLayerInterfaceFactory.java_interfaces (fn []
-      [PickupProcessorInterface]))
+(do
+  (set Points30kPickedUpLayerInterfaceFactory.java_interfaces (fn []
+      [PickupProcessorInterface])))
 (fn Points30kPickedUpLayerInterfaceFactory._init_fields [self]
   (set self.pool (PointsLayerCircularStaticPool.new (PointsLayerFactory.new (* (: (GameConfigurationUtil.getInstance) "getCompetitionValue") 30000)) 1)))
 (fn Points30kPickedUpLayerInterfaceFactory.init []
@@ -229,8 +230,9 @@
 (fn Points30kPickedUpLayerInterfaceFactory.process [self sourceLayerInterface]
   (self.pool:visit sourceLayerInterface)
   (values))
-(java_overload Points30kPickedUpLayerInterfaceFactory "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload Points30kPickedUpLayerInterfaceFactory "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (set Points30kPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY)
 Points30kPickedUpLayerInterfaceFactory
 

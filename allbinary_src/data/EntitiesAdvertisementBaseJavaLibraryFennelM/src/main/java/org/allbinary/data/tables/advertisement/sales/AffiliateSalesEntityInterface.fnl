@@ -56,8 +56,9 @@
 (set AffiliateSalesEntityInterface.className "AffiliateSalesEntityInterface")
 (set AffiliateSalesEntityInterface.javaClassName "org.allbinary.data.tables.advertisement.sales.AffiliateSalesEntityInterface")
 (setmetatable AffiliateSalesEntityInterface {"__index" BasicDataTableInterface})
-(set AffiliateSalesEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set AffiliateSalesEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn AffiliateSalesEntityInterface.delete [self value]
   (error "abstract method delete")
   (values))

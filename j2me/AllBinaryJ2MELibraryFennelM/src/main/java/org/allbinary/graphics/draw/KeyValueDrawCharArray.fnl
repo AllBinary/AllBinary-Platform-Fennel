@@ -57,8 +57,9 @@
 (set KeyValueDrawCharArray.className "KeyValueDrawCharArray")
 (set KeyValueDrawCharArray.javaClassName "org.allbinary.graphics.draw.KeyValueDrawCharArray")
 (set KeyValueDrawCharArray.java_implements " UpdateMyFontInterface ")
-(set KeyValueDrawCharArray.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set KeyValueDrawCharArray.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn KeyValueDrawCharArray._init_fields [self]
   (set self.myFontProcessor (UpdateMyFontProcessor.new self))
   (if (= self.LABEL nil)

@@ -218,8 +218,9 @@
 (set MiniMapLayer.javaClassName "org.allbinary.game.layer.geographic.map.MiniMapLayer")
 (setmetatable MiniMapLayer {"__index" AllBinaryLayer})
 (set MiniMapLayer.java_implements " GeographicMapCellPositionEventListenerInterface ")
-(set MiniMapLayer.java_interfaces (fn []
-      [GeographicMapCellPositionEventListenerInterface]))
+(do
+  (set MiniMapLayer.java_interfaces (fn []
+      [GeographicMapCellPositionEventListenerInterface])))
 (fn MiniMapLayer._init_fields [self]
   (if (= self.allBinaryTiledLayer nil)
     (do
@@ -262,8 +263,9 @@
 (fn MiniMapLayer.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload MiniMapLayer "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload MiniMapLayer "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn MiniMapLayer.onRemoveGeographicMapCellPositionEvent [self geographicMapCellPositionEvent]
   (var colorCompositeInterface (geographicMapCellPositionEvent:getSource))
   (var index (: (. self "list") "indexOf" colorCompositeInterface))
@@ -272,20 +274,21 @@
       (: (. self "list") "removeAt" index)
       (self.basicColorList:removeAt index)
       (self.positionList:removeAt index))))
-(java_overload MiniMapLayer "onRemoveGeographicMapCellPositionEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPositionEvent")))))
+(do
+  (java_overload MiniMapLayer "onRemoveGeographicMapCellPositionEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPositionEvent"))))))
 (fn MiniMapLayer.onGeographicMapCellPositionEvent [self geographicMapCellPositionEvent]
   (var colorCompositeInterface (geographicMapCellPositionEvent:getSource))
   (var layerIndex (- 1))
   (var size (: (. self "list") "size"))
   (var nextColorCompositeInterface nil)
-  (var jf_brk_29 false)
-  (for [index 0 (- size 1) &until jf_brk_29]
+  (var jf_brk_32 false)
+  (for [index 0 (- size 1) &until jf_brk_32]
     (set nextColorCompositeInterface (: (. self "list") "get" index))
     (if (rawequal nextColorCompositeInterface colorCompositeInterface)
       (do
         (set layerIndex index)
-        (set jf_brk_29 true))))
+        (set jf_brk_32 true))))
   (var geographicMapCellPosition (self.geographicMapCellPositionFactory:getInstance (geographicMapCellPositionEvent:getGeographicMapCellPosition)))
   (var point (geographicMapCellPosition:getPoint))
   (if (rawequal layerIndex (- 1))
@@ -297,8 +300,9 @@
       (set layerIndex (- (self.basicColorList:size) 1)))
     (do
       (: self.positionList "set" layerIndex point))))
-(java_overload MiniMapLayer "onGeographicMapCellPositionEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPositionEvent")))))
+(do
+  (java_overload MiniMapLayer "onGeographicMapCellPositionEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPositionEvent"))))))
 (fn MiniMapLayer.paintDots [self graphics]
   (var localPositionList self.positionList)
   (var localBasicColorList self.basicColorList)
@@ -315,13 +319,15 @@
       (graphics:setColor ((. (require "allbinary_java") "number_value") basicColor "intValue"))
       (self.animationInterface:setBasicColorP basicColor)
       (self.animationInterface:paintXY graphics (+ (point:getX) self.x) (+ (point:getY) self.y)))))
-(java_overload MiniMapLayer "paintDots" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MiniMapLayer "paintDots" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn MiniMapLayer.paint [self graphics]
   (self.allBinaryTiledLayer:paint graphics)
   (self:paintDots graphics)
   (values))
-(java_overload MiniMapLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MiniMapLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 MiniMapLayer
 

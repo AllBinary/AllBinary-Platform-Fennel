@@ -56,8 +56,9 @@
 (set FeatureResourceAnimationInterfaceFactoryInterface.className "FeatureResourceAnimationInterfaceFactoryInterface")
 (set FeatureResourceAnimationInterfaceFactoryInterface.javaClassName "org.allbinary.animation.resource.FeatureResourceAnimationInterfaceFactoryInterface")
 (setmetatable FeatureResourceAnimationInterfaceFactoryInterface {"__index" ResourceAnimationInterfaceFactoryInterface})
-(set FeatureResourceAnimationInterfaceFactoryInterface.java_interfaces (fn []
-      [ResourceAnimationInterfaceFactoryInterface RectangleResourceFactoryInterface GameFeatureControlledInterface]))
+(do
+  (set FeatureResourceAnimationInterfaceFactoryInterface.java_interfaces (fn []
+      [ResourceAnimationInterfaceFactoryInterface RectangleResourceFactoryInterface GameFeatureControlledInterface])))
 (fn FeatureResourceAnimationInterfaceFactoryInterface.getHashtable [self]
   (error "abstract method getHashtable")
   (values))

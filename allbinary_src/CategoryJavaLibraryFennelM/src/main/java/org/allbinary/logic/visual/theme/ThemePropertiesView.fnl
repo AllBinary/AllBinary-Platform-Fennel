@@ -58,8 +58,9 @@
 (set ThemePropertiesView.className "ThemePropertiesView")
 (set ThemePropertiesView.javaClassName "org.allbinary.logic.visual.theme.ThemePropertiesView")
 (set ThemePropertiesView.java_implements " DomNodeInterface ")
-(set ThemePropertiesView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set ThemePropertiesView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn ThemePropertiesView._init_fields [self]
   (if (= self.themeInterface nil)
     (do

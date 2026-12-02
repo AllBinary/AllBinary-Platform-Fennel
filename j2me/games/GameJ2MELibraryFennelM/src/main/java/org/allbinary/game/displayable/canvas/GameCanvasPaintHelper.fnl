@@ -215,7 +215,8 @@
 (fn GameCanvasPaintHelper.paint [self graphics]
   (self.gameCanvas:draw graphics)
   (values))
-(java_overload GameCanvasPaintHelper "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GameCanvasPaintHelper "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 GameCanvasPaintHelper
 

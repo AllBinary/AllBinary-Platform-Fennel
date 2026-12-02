@@ -55,8 +55,9 @@
 (set BasicBuildGameInitializerFactory.className "BasicBuildGameInitializerFactory")
 (set BasicBuildGameInitializerFactory.javaClassName "org.allbinary.game.init.BasicBuildGameInitializerFactory")
 (set BasicBuildGameInitializerFactory.java_implements " GameInitializationInterfaceFactoryInterface ")
-(set BasicBuildGameInitializerFactory.java_interfaces (fn []
-      [GameInitializationInterfaceFactoryInterface]))
+(do
+  (set BasicBuildGameInitializerFactory.java_interfaces (fn []
+      [GameInitializationInterfaceFactoryInterface])))
 (fn BasicBuildGameInitializerFactory._jinit [self]
   self)
 (fn BasicBuildGameInitializerFactory.new []

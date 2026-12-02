@@ -81,8 +81,9 @@
   (stringBuffer:append " R: ")
   (stringBuffer:append (tostring self.roll))
   (tostring stringBuffer))
-(set Orientation.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Orientation.__tostring (fn [self]
+      (self:toString))))
 (set Orientation.NONE (Orientation.new 0 0 0))
 (set Orientation.SINGLETON (Orientation.new 0 0 0))
 Orientation

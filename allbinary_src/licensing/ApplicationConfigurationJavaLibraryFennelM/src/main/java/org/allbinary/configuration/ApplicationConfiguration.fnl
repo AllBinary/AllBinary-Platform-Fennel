@@ -209,8 +209,9 @@
   (stringBuffer:append " isShowTitleBar: ")
   (stringBuffer:appendboolean (self:isShowTitleBar))
   (tostring stringBuffer))
-(set ApplicationConfiguration.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ApplicationConfiguration.__tostring (fn [self]
+      (self:toString))))
 (set ApplicationConfiguration.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
 ApplicationConfiguration
 

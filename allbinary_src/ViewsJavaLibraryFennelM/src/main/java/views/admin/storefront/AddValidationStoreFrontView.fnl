@@ -242,8 +242,9 @@
 (set AddValidationStoreFrontView.javaClassName "views.admin.storefront.AddValidationStoreFrontView")
 (setmetatable AddValidationStoreFrontView {"__index" HttpContextView})
 (set AddValidationStoreFrontView.java_implements " ValidationComponentInterface ")
-(set AddValidationStoreFrontView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set AddValidationStoreFrontView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn AddValidationStoreFrontView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.newStoreFrontInterface nil)
@@ -333,8 +334,9 @@
 (java_overload AddValidationStoreFrontView "toValidationInfoDoc" 0)
 (fn AddValidationStoreFrontView.toValidationInfoNode [self document]
   nil)
-(java_overload AddValidationStoreFrontView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload AddValidationStoreFrontView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn AddValidationStoreFrontView.view [self]
   (: (ValidationOnlyTempUtil.getInstance) "view" self))
 (java_overload AddValidationStoreFrontView "view" 0)

@@ -276,7 +276,8 @@
     (do
       (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "StoreFront: ") ((. (require "allbinary_java") "to_string") (tostring storeHashMap))) self "getStore()")))
   (BasicStoreFront.new storeHashMap))
-(java_overload BasicStoreFrontsEntity "getStoreFrontInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload BasicStoreFrontsEntity "getStoreFrontInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 BasicStoreFrontsEntity
 

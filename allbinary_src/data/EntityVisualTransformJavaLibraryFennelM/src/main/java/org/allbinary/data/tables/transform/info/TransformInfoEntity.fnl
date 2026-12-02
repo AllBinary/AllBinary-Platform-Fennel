@@ -246,8 +246,9 @@
 (set TransformInfoEntity.javaClassName "org.allbinary.data.tables.transform.info.TransformInfoEntity")
 (setmetatable TransformInfoEntity {"__index" AbSqlBean})
 (set TransformInfoEntity.java_implements " TransformInfoEntityInterface ")
-(set TransformInfoEntity.java_interfaces (fn []
-      [TransformInfoEntityInterface]))
+(do
+  (set TransformInfoEntity.java_interfaces (fn []
+      [TransformInfoEntityInterface])))
 (fn TransformInfoEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "transforminfo")
@@ -288,8 +289,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload TransformInfoEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload TransformInfoEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn TransformInfoEntity.delete [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "deleteWhere" 2) self (. (TransformInfoData.getInstance) "NAME") value)
@@ -305,8 +307,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload TransformInfoEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoEntity.get [self name propertiesHashMap pageContext]
   (var transformInfoData (TransformInfoData.getInstance))
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
@@ -327,8 +330,9 @@
       (self.transformInfoFactoryInterface:getInstance hashMap propertiesHashMap pageContext))
     (do
       nil)))
-(java_overload TransformInfoEntity "get" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "HashMap"))) (or (= java_a3 nil) (java_is java_a3 "PageContext")))))
+(do
+  (java_overload TransformInfoEntity "get" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "HashMap"))) (or (= java_a3 nil) (java_is java_a3 "PageContext"))))))
 (fn TransformInfoEntity.getObjectConfigs [self storeName]
   (var objectConfigVector (BasicArrayListD.new))
   (var objectConfigColumnVector (self:getColumnWhere (. (TransformInfoData.getInstance) "OBJECTCONFIG") (. (StoreFrontData.getInstance) "NAME") storeName))
@@ -338,8 +342,9 @@
     (set objectConfigString (tostring (Encoder.decode objectConfigString)))
     (objectConfigVector:add (self.transformInfoObjectConfigAndManipulatorFactoryInterface:getInstance self.abeClientInformation self (DomDocumentHelper.create objectConfigString))))
   objectConfigVector)
-(java_overload TransformInfoEntity "getObjectConfigs" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoEntity "getObjectConfigs" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoEntity.getNames [self storeName]
   (var viewNameVector (BasicArrayListD.new))
   (var columnVector (self:getColumnWhere (. (TransformInfoData.getInstance) "NAME") (. (StoreFrontData.getInstance) "NAME") storeName))
@@ -348,8 +353,9 @@
     (var viewNameString (columnVector:get i))
     (viewNameVector:add viewNameString))
   viewNameVector)
-(java_overload TransformInfoEntity "getNames" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoEntity "getNames" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoEntity.createTableStatement [self]
   (var transformInfoData (TransformInfoData.getInstance))
   (var stringBuffer (StringMaker.new))
@@ -390,8 +396,9 @@
 (fn TransformInfoEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self (. (TransformInfoData.getInstance) "NAME") (updatedValues:get (. (TransformInfoData.getInstance) "NAME")) updatedValues)
   (values))
-(java_overload TransformInfoEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload TransformInfoEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn TransformInfoEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload TransformInfoEntity "dropTable" 0)

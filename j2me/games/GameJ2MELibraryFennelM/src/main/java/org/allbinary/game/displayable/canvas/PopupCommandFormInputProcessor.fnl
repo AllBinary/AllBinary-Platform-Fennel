@@ -237,12 +237,14 @@
   self)
 (fn PopupCommandFormInputProcessor.processInput [self key]
   ((java_super CommandFormInputProcessor "processInput" 1) self key))
-(java_overload PopupCommandFormInputProcessor "processInput" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload PopupCommandFormInputProcessor "processInput" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn PopupCommandFormInputProcessor.processMotionInput [self motionGestureEvent]
   ((java_super CommandFormInputProcessor "processMotionInput" 1) self motionGestureEvent)
   (values))
-(java_overload PopupCommandFormInputProcessor "processMotionInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent")))))
+(do
+  (java_overload PopupCommandFormInputProcessor "processMotionInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent"))))))
 PopupCommandFormInputProcessor
 

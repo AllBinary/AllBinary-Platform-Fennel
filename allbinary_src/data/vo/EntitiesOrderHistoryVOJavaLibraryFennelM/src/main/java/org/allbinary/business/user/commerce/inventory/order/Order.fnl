@@ -157,8 +157,9 @@
 (set Order.className "Order")
 (set Order.javaClassName "org.allbinary.business.user.commerce.inventory.order.Order")
 (set Order.java_implements " OrderInterface Serializable ")
-(set Order.java_interfaces (fn []
-      [OrderInterface Serializable]))
+(do
+  (set Order.java_interfaces (fn []
+      [OrderInterface Serializable])))
 (fn Order._init_fields [self]
   (if (= self.basket nil)
     (do

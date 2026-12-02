@@ -54,8 +54,9 @@
 (set TransactionResultEntityInterface.className "TransactionResultEntityInterface")
 (set TransactionResultEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.money.payment.transaction.TransactionResultEntityInterface")
 (setmetatable TransactionResultEntityInterface {"__index" BasicDataTableInterface})
-(set TransactionResultEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set TransactionResultEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn TransactionResultEntityInterface.getTransactionResultInterface [self orderNumber]
   (error "abstract method getTransactionResultInterface")
   (values))

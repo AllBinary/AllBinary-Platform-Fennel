@@ -64,8 +64,9 @@
 (set SaveImageComparisonWorker.className "SaveImageComparisonWorker")
 (set SaveImageComparisonWorker.javaClassName "org.allbinary.media.image.comparison.SaveImageComparisonWorker")
 (set SaveImageComparisonWorker.java_implements " ImageComparisonResultsListener ")
-(set SaveImageComparisonWorker.java_interfaces (fn []
-      [ImageComparisonResultsListener]))
+(do
+  (set SaveImageComparisonWorker.java_interfaces (fn []
+      [ImageComparisonResultsListener])))
 (fn SaveImageComparisonWorker._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

@@ -286,14 +286,16 @@
 (java_overload GenericInputAutomationWorker "getGenericProfile" 0)
 (fn GenericInputAutomationWorker.setGenericProfile [self genericProfile]
   (set self.genericProfile genericProfile))
-(java_overload GenericInputAutomationWorker "setGenericProfile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfile")))))
+(do
+  (java_overload GenericInputAutomationWorker "setGenericProfile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfile"))))))
 (fn GenericInputAutomationWorker.getFrame [self]
   self.frame)
 (java_overload GenericInputAutomationWorker "getFrame" 0)
 (fn GenericInputAutomationWorker.setFrame [self frame]
   (set self.frame frame))
-(java_overload GenericInputAutomationWorker "setFrame" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload GenericInputAutomationWorker "setFrame" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 GenericInputAutomationWorker
 

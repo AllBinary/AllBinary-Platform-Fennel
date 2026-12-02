@@ -228,12 +228,14 @@
   self)
 (fn StoreFrontTag.setCommand [self command]
   (set self.command command))
-(java_overload StoreFrontTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StoreFrontTag "setCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StoreFrontTag.setStoreName [self value]
   (set self.storeName value))
-(java_overload StoreFrontTag "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StoreFrontTag "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StoreFrontTag.getCurrentLocation [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (StoreFrontHelperFactory.new) "getInstance" self.propertiesHashMap self.pageContext))

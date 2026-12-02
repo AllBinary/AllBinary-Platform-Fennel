@@ -64,8 +64,9 @@
 (set DirectoryDataModel.className "DirectoryDataModel")
 (set DirectoryDataModel.javaClassName "org.allbinary.data.tree.dom.DirectoryDataModel")
 (set DirectoryDataModel.java_implements " DomNodeInterface TransformInterface ")
-(set DirectoryDataModel.java_interfaces (fn []
-      [DomNodeInterface TransformInterface]))
+(do
+  (set DirectoryDataModel.java_interfaces (fn []
+      [DomNodeInterface TransformInterface])))
 (fn DirectoryDataModel._init_fields [self]
   (if (= self.fileBasicArrayList nil)
     (do

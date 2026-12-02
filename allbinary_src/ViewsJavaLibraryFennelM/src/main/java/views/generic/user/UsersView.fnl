@@ -236,8 +236,9 @@
 (set UsersView.javaClassName "views.generic.user.UsersView")
 (setmetatable UsersView {"__index" HttpStoreComponentView})
 (set UsersView.java_implements " DomNodeInterface ")
-(set UsersView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set UsersView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn UsersView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.userVector nil)
@@ -280,8 +281,9 @@
         (do
           try_value)
         (values)))))
-(java_overload UsersView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload UsersView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn UsersView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

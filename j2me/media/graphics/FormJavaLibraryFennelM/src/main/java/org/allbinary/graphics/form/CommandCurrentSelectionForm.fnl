@@ -249,8 +249,9 @@
 (set CommandCurrentSelectionForm.javaClassName "org.allbinary.graphics.form.CommandCurrentSelectionForm")
 (setmetatable CommandCurrentSelectionForm {"__index" ScrollCurrentSelectionForm})
 (set CommandCurrentSelectionForm.java_implements " UpdateMyFontInterface ")
-(set CommandCurrentSelectionForm.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set CommandCurrentSelectionForm.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn CommandCurrentSelectionForm._init_fields [self]
   (set self.selectedAnimationArray (java_new_array nil 16))
   (set self.unSelectedAnimationArray (java_new_array nil 16)))
@@ -268,8 +269,9 @@
   (self:updateAll graphics (self:getAllitems))
   ((java_super ScrollCurrentSelectionForm "updateMeasurement" 1) self graphics)
   (values))
-(java_overload CommandCurrentSelectionForm "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload CommandCurrentSelectionForm "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn CommandCurrentSelectionForm.initAnimations [self]
   (var nullAnimation (: (NullAnimationFactory.getFactoryInstance) "getInstance" 0))
   (do
@@ -292,8 +294,9 @@
       (set index (- index 1))
       index)) 0)
       (self:addAt index (. items (+ index 1))))))
-(java_overload CommandCurrentSelectionForm "addAll" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload CommandCurrentSelectionForm "addAll" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn CommandCurrentSelectionForm.addAt [self index item]
   (var basicColorFactory (BasicColorFactory.getInstance))
   (var buttonColor basicColorFactory.TRANSPARENT_GREY)
@@ -315,8 +318,9 @@
       (tset self.unSelectedAnimationArray (+ index 1) (RectangleAdjustedAnimation.new rectWidth rectHeight offset offset buttonColor)))
     (do
       (tset self.unSelectedAnimationArray (+ index 1) (RectangleFilledAdjustedAnimation.new rectWidth rectHeight offset offset buttonColor)))))
-(java_overload CommandCurrentSelectionForm "addAt" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem")))))
+(do
+  (java_overload CommandCurrentSelectionForm "addAt" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))))))
 (fn CommandCurrentSelectionForm.updateAll [self graphics items]
   (do
     (var index (or items.n (length items)))
@@ -325,8 +329,9 @@
       index)) 0)
       (: (. items (+ index 1)) "preMeasurement" graphics)
       (self:updateAt index (. items (+ index 1))))))
-(java_overload CommandCurrentSelectionForm "updateAll" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table")))))))
+(do
+  (java_overload CommandCurrentSelectionForm "updateAll" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))))))
 (fn CommandCurrentSelectionForm.updateAt [self index item]
   (var basicColorFactory (BasicColorFactory.getInstance))
   (var buttonColor basicColorFactory.TRANSPARENT_GREY)
@@ -368,8 +373,9 @@
       (rectangleAdjustedAnimation:setOffsetX offset)
       (rectangleAdjustedAnimation:setOffsetY offset)
       (rectangleAdjustedAnimation:setBasicColorP buttonColor))))
-(java_overload CommandCurrentSelectionForm "updateAt" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem")))))
+(do
+  (java_overload CommandCurrentSelectionForm "updateAt" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))))))
 (fn CommandCurrentSelectionForm.getSelectedCommand [self]
   (var index ((java_super ScrollCurrentSelectionForm "getSelectedIndex" 0) self))
   (var commandTextItem (self:get index))
@@ -379,13 +385,15 @@
   (var result ((java_super ScrollCurrentSelectionForm "append" 1) self item))
   (self:addAt result item)
   result)
-(java_overload CommandCurrentSelectionForm "append" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ABCustomItem")))))
+(do
+  (java_overload CommandCurrentSelectionForm "append" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ABCustomItem"))))))
 (fn CommandCurrentSelectionForm.delete [self itemNum]
   ((java_super ScrollCurrentSelectionForm "delete" 1) self itemNum)
   (values))
-(java_overload CommandCurrentSelectionForm "delete" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CommandCurrentSelectionForm "delete" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CommandCurrentSelectionForm.deleteAll [self]
   (self:initAnimations)
   ((java_super ScrollCurrentSelectionForm "deleteAll" 0) self)
@@ -394,28 +402,33 @@
 (fn CommandCurrentSelectionForm.insert [self itemNum item]
   ((java_super ScrollCurrentSelectionForm "insert" 2) self itemNum item)
   (values))
-(java_overload CommandCurrentSelectionForm "insert" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem")))))
+(do
+  (java_overload CommandCurrentSelectionForm "insert" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))))))
 (tset CommandCurrentSelectionForm "set" (fn [self itemNum item]
   ((java_super ScrollCurrentSelectionForm "set" 2) self itemNum item)
   (values)))
-(java_overload CommandCurrentSelectionForm "set" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem")))))
+(do
+  (java_overload CommandCurrentSelectionForm "set" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))))))
 (fn CommandCurrentSelectionForm.paint [self graphics]
   (self.myFontProcessor:process graphics)
   ((java_super ScrollCurrentSelectionForm "paint" 1) self graphics)
   (values))
-(java_overload CommandCurrentSelectionForm "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload CommandCurrentSelectionForm "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn CommandCurrentSelectionForm.paintItem [self graphics index item x y]
   (: (. self.selectedAnimationArray (+ index 1)) "paintXY" graphics x y)
   ((java_super ScrollCurrentSelectionForm "paintItem" 5) self graphics index item x y))
-(java_overload CommandCurrentSelectionForm "paintItem" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number"))))
+(do
+  (java_overload CommandCurrentSelectionForm "paintItem" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number")))))
 (fn CommandCurrentSelectionForm.paintUnselectedItem [self graphics index item x y]
   (: (. self.unSelectedAnimationArray (+ index 1)) "paintXY" graphics x y)
   ((java_super ScrollCurrentSelectionForm "paintUnselectedItem" 5) self graphics index item x y))
-(java_overload CommandCurrentSelectionForm "paintUnselectedItem" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number"))))
+(do
+  (java_overload CommandCurrentSelectionForm "paintUnselectedItem" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number")))))
 CommandCurrentSelectionForm
 

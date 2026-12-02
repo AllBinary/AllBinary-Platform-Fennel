@@ -189,8 +189,9 @@
 (set CustomCustomItem.javaClassName "org.allbinary.graphics.form.item.CustomCustomItem")
 (setmetatable CustomCustomItem {"__index" ABCustomItem})
 (set CustomCustomItem.java_implements " UpdateMyFontInterface ")
-(set CustomCustomItem.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set CustomCustomItem.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn CustomCustomItem._init_fields [self]
   (set self.updateMyFontProcessor (UpdateMyFontProcessor.new self))
   (set self.myFontProcessor self.updateMyFontProcessor))
@@ -203,7 +204,8 @@
   (CustomCustomItem._jinit self ...)
   self)
 (fn CustomCustomItem.updateMeasurement [self graphics] nil)
-(java_overload CustomCustomItem "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload CustomCustomItem "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 CustomCustomItem
 

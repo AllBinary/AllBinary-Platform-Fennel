@@ -238,8 +238,9 @@
 (set CustomTextBox.javaClassName "org.allbinary.graphics.form.item.CustomTextBox")
 (setmetatable CustomTextBox {"__index" GameCommandCanvas})
 (set CustomTextBox.java_implements " RawKeyEventListener ")
-(set CustomTextBox.java_interfaces (fn []
-      [RawKeyEventListener]))
+(do
+  (set CustomTextBox.java_interfaces (fn []
+      [RawKeyEventListener])))
 (fn CustomTextBox._init_fields [self]
   (if (= self.textFieldItem nil)
     (do
@@ -264,23 +265,27 @@
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" self.commonStrings.START) "appendint" keyCode)) self "onEvent")
   (self:keyPressedByDevice keyCode deviceId)
   (values))
-(java_overload CustomTextBox "onEventRaw" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "boolean"))))
+(do
+  (java_overload CustomTextBox "onEventRaw" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "boolean")))))
 (fn CustomTextBox.keyPressed [self keyCode]
   (self:keyPressedByDevice keyCode 0)
   (values))
-(java_overload CustomTextBox "keyPressed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CustomTextBox "keyPressed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CustomTextBox.keyReleased [self keyCode]
   (self:keyReleasedByDevice keyCode 0)
   (values))
-(java_overload CustomTextBox "keyReleased" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CustomTextBox "keyReleased" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CustomTextBox.keyRepeated [self keyCode]
   (self:keyRepeatedByDevice keyCode 0)
   (values))
-(java_overload CustomTextBox "keyRepeated" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CustomTextBox "keyRepeated" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CustomTextBox.keyPressedByDevice [self keyCode deviceId]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (. (CommonSeps.getInstance) "SPACE")) "appendint" keyCode)) self self.gameInputStrings.KEY_PRESSED)
@@ -298,11 +303,13 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.gameInputStrings.KEY_PRESSED e))))
-(java_overload CustomTextBox "keyPressedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload CustomTextBox "keyPressedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn CustomTextBox.keyReleasedByDevice [self keyCode deviceId] nil)
-(java_overload CustomTextBox "keyReleasedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload CustomTextBox "keyReleasedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn CustomTextBox.paint [self graphics]
   (graphics:setColor self.backgroundColor)
   (graphics:fillRect 0 0 (self.displayInfo:getLastWidth) (self.displayInfo:getLastHeight))
@@ -313,13 +320,15 @@
   (self:paintXY graphics 8 (+ (: (graphics:getFont) "getHeight") 2))
   ((java_super GameCommandCanvas "paint" 1) self graphics)
   (values))
-(java_overload CustomTextBox "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload CustomTextBox "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn CustomTextBox.paintXY [self graphics x y]
   (self.textFieldItem:paintXY graphics x y)
   (values))
-(java_overload CustomTextBox "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CustomTextBox "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn CustomTextBox.getTextFieldItem [self]
   self.textFieldItem)
 (java_overload CustomTextBox "getTextFieldItem" 0)

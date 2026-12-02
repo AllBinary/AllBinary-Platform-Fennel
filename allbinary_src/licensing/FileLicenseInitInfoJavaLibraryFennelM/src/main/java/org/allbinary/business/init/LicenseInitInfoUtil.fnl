@@ -143,14 +143,22 @@
           (var iData (AbDataInputStream.new iFile))
           (var initInfo (LicenseInitInfo.new))
           (var decodedByteArray (DatabaseEncoder.decode (iData:readUTF)))
-          (var licenseIdDecoded (string.char (table.unpack decodedByteArray)))
+          (var licenseIdDecoded ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) decodedByteArray))
           (initInfo:setLicenseId (: (WeakCrypt.new 1) "decrypt" licenseIdDecoded))
           (var numberOfLicenseServers (iData:readInt))
           (var NEXT_FILE (tostring (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "NEXT")) "append" " License Server From File: ")))
           (var licenseServerDecoded nil)
           (for [index 0 (- numberOfLicenseServers 1)]
             (set decodedByteArray (DatabaseEncoder.decode (iData:readUTF)))
-            (set licenseServerDecoded (string.char (table.unpack decodedByteArray)))
+            (set licenseServerDecoded ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) decodedByteArray))
             (initInfo:setServer (: (WeakCrypt.new 3) "decrypt" licenseServerDecoded) index)
             (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") NEXT_FILE) ((. (require "allbinary_java") "to_string") (initInfo:getServer index))) self METHOD_NAME))
           (do

@@ -258,8 +258,9 @@
   (var font (graphics:getFont))
   (set self.totalWidth (font:stringWidth self.TOTAL))
   (set self.textLine2Y (+ self.y (font:getHeight))))
-(java_overload MultiSelectPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MultiSelectPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn MultiSelectPaintable.update [self list_jf]
   (self:clear)
   (var size (list_jf:size))
@@ -278,8 +279,9 @@
       (do
         (stringBuffer:append COMMA_SEP))))
   (set self.rootNamesString (tostring stringBuffer)))
-(java_overload MultiSelectPaintable "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload MultiSelectPaintable "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn MultiSelectPaintable.clear [self]
   (self.rootNameList:clear)
   (values))
@@ -292,7 +294,8 @@
   (graphics:drawChars self.totalCharArray 0 (: (self:getPrimitiveLongUtil) "getCurrentTotalDigits") (+ self.textX self.totalWidth) self.y 0)
   (graphics:drawString self.rootNamesString self.textX self.textLine2Y 0)
   (values))
-(java_overload MultiSelectPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload MultiSelectPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 MultiSelectPaintable
 

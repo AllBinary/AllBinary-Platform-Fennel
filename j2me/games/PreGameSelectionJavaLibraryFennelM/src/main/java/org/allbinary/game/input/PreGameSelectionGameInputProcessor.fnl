@@ -217,8 +217,9 @@
 (set PreGameSelectionGameInputProcessor.javaClassName "org.allbinary.game.input.PreGameSelectionGameInputProcessor")
 (setmetatable PreGameSelectionGameInputProcessor {"__index" Processor})
 (set PreGameSelectionGameInputProcessor.java_implements " GameInputProcessorInterface PlayerGameInputCompositeInterface ")
-(set PreGameSelectionGameInputProcessor.java_interfaces (fn []
-      [GameInputProcessorInterface PlayerGameInputCompositeInterface]))
+(do
+  (set PreGameSelectionGameInputProcessor.java_interfaces (fn []
+      [GameInputProcessorInterface PlayerGameInputCompositeInterface])))
 (var PreGameSelectionRunnable {})
 (set PreGameSelectionRunnable.__index PreGameSelectionRunnable)
 (set PreGameSelectionRunnable.className "PreGameSelectionRunnable")
@@ -299,8 +300,8 @@
 (java_overload PreGameSelectionGameInputProcessor "process" 0)
 (fn PreGameSelectionGameInputProcessor.onInput [self list_jf]
   (var size (list_jf:size))
-  (var jf_brk_31 false)
-  (for [index 0 (- size 1) &until jf_brk_31]
+  (var jf_brk_32 false)
+  (for [index 0 (- size 1) &until jf_brk_32]
     (var anyType (list_jf:get index))
     (var key (GameKeyEventUtil.getKey anyType))
     (if (or (or (or (rawequal key Canvas.LEFT) (rawequal key Canvas.RIGHT)) (rawequal key Canvas.UP)) (rawequal key Canvas.DOWN))
@@ -309,7 +310,7 @@
           (do
             (: (SecondaryPlayerQueueFactory.getInstance) "add" (SelectSound.getInstance))
             (: (: (self:getPreGameSelectorPaintable) "getPreGameSelectionForm") "processInputKey" key)
-            (set jf_brk_31 true)))) (rawequal key Canvas.KEY_NUM0)
+            (set jf_brk_32 true)))) (rawequal key Canvas.KEY_NUM0)
       (do
         (var selectedIndex (: (self.preGameSelectorPaintable:getPreGameSelectionForm) "getSelectedIndex"))
         (if (or (< selectedIndex self.lockedIndex) (not (pick-values 1 (: (LockedUtil.getInstance) "isLocked"))))
@@ -318,19 +319,21 @@
               (do
                 (self.abRunnable:setRunning true)
                 (: (ThreadObjectUtil.getInstance) "processThread" self.abRunnable)))
-            (set jf_brk_31 true))
+            (set jf_brk_32 true))
           (do
             (: (LockedFeatureNotificationUtil.getInstance) "fire"))))))
   (list_jf:clear)
   (values))
-(java_overload PreGameSelectionGameInputProcessor "onInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload PreGameSelectionGameInputProcessor "onInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn PreGameSelectionGameInputProcessor.getPreGameSelectorPaintable [self]
   self.preGameSelectorPaintable)
 (java_overload PreGameSelectionGameInputProcessor "getPreGameSelectorPaintable" 0)
 (fn PreGameSelectionGameInputProcessor.processInput [self layerManager] nil)
-(java_overload PreGameSelectionGameInputProcessor "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload PreGameSelectionGameInputProcessor "processInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn PreGameSelectionGameInputProcessor.initInputProcessors [self] nil)
 (java_overload PreGameSelectionGameInputProcessor "initInputProcessors" 0)
 (fn PreGameSelectionGameInputProcessor.getName [self]

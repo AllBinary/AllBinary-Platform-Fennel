@@ -232,8 +232,9 @@
 (set EditGlobalsValidationView.javaClassName "views.business.context.modules.storefront.customizer.includes.globals.EditGlobalsValidationView")
 (setmetatable EditGlobalsValidationView {"__index" GlobalsView})
 (set EditGlobalsValidationView.java_implements " ValidationComponentInterface ")
-(set EditGlobalsValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditGlobalsValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditGlobalsValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn EditGlobalsValidationView._jinit [self transformInfoInterface]
@@ -291,8 +292,9 @@
 (java_overload EditGlobalsValidationView "toValidationInfoDoc" 0)
 (fn EditGlobalsValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload EditGlobalsValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditGlobalsValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditGlobalsValidationView.getTransformInfoInterface [self]
   ((java_super GlobalsView "getTransformInfoInterface" 0) self))
 (java_overload EditGlobalsValidationView "getTransformInfoInterface" 0)

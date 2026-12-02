@@ -77,8 +77,9 @@
 (set MotionRectangleConstraints.className "MotionRectangleConstraints")
 (set MotionRectangleConstraints.javaClassName "org.allbinary.input.automation.module.MotionRectangleConstraints")
 (set MotionRectangleConstraints.java_implements " MotionRectangleConstraintsInterface ")
-(set MotionRectangleConstraints.java_interfaces (fn []
-      [MotionRectangleConstraintsInterface]))
+(do
+  (set MotionRectangleConstraints.java_interfaces (fn []
+      [MotionRectangleConstraintsInterface])))
 (fn MotionRectangleConstraints._init_fields [self]
   (if (= self.minDimension nil)
     (do

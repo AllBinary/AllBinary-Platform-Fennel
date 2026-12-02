@@ -211,8 +211,9 @@
 (set CssStyleValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.includes.style.css.template.retail.CssStyleValidation")
 (setmetatable CssStyleValidation {"__index" Validation})
 (set CssStyleValidation.java_implements " DomNodeInterface ")
-(set CssStyleValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set CssStyleValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn CssStyleValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.cssStyleElementVector nil)
@@ -313,8 +314,9 @@
 (java_overload CssStyleValidation "toValidationInfoDoc" 0)
 (fn CssStyleValidation.toValidationInfoNode [self document]
   nil)
-(java_overload CssStyleValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload CssStyleValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn CssStyleValidation.toXmlNode [self document]
   (var node (document:createElement (. (StylesData.getInstance) "NAME")))
   (var styleNode (document:createElement (. (StyleData.getInstance) "NAME")))
@@ -324,7 +326,8 @@
     (var styleDomNodeInterface (self.cssStyleElementVector:get i))
     (styleNode:appendChild (styleDomNodeInterface:toXmlNode document)))
   node)
-(java_overload CssStyleValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload CssStyleValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 CssStyleValidation
 

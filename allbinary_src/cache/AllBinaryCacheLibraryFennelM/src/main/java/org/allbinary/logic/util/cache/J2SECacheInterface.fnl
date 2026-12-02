@@ -54,8 +54,9 @@
 (set J2SECacheInterface.className "J2SECacheInterface")
 (set J2SECacheInterface.javaClassName "org.allbinary.logic.util.cache.J2SECacheInterface")
 (setmetatable J2SECacheInterface {"__index" AutomaticCacheInterface})
-(set J2SECacheInterface.java_interfaces (fn []
-      [AutomaticCacheInterface]))
+(do
+  (set J2SECacheInterface.java_interfaces (fn []
+      [AutomaticCacheInterface])))
 (fn J2SECacheInterface.keySet [self]
   (error "abstract method keySet")
   (values))

@@ -211,8 +211,9 @@
   self)
 (fn CommandTag.setCommand [self command]
   (set self.command command))
-(java_overload CommandTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload CommandTag "setCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn CommandTag.getCommand [self]
   self.command)
 (java_overload CommandTag "getCommand" 0)

@@ -182,8 +182,9 @@
 (set Category.className "Category")
 (set Category.javaClassName "org.allbinary.business.category.Category")
 (set Category.java_implements " CategoryInterface ")
-(set Category.java_interfaces (fn []
-      [CategoryInterface]))
+(do
+  (set Category.java_interfaces (fn []
+      [CategoryInterface])))
 (fn Category._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -293,8 +294,8 @@
   (var removalVector (BasicArrayListD.new))
   (var bool_return false)
   (var size (self.childCategoryVector:size))
-  (var jf_brk_39 false)
-  (for [index 0 (- size 1) &until jf_brk_39]
+  (var jf_brk_40 false)
+  (for [index 0 (- size 1) &until jf_brk_40]
     (var anyType (self.childCategoryVector:get index))
     (if (rawequal self.PROPERTIES (self.typeVector:get index))
       (do
@@ -303,7 +304,7 @@
           (do
             (removalVector:add categoryPropertiesInterface)
             (set bool_return true)
-            (set jf_brk_39 true)))) (rawequal self.CATEGORY (self.typeVector:get index))
+            (set jf_brk_40 true)))) (rawequal self.CATEGORY (self.typeVector:get index))
       (do
         (var existingCategoryInterface anyType)
         (var categoryPropertiesInterface (existingCategoryInterface:getProperties))
@@ -311,7 +312,7 @@
           (do
             (removalVector:add existingCategoryInterface)
             (set bool_return true)
-            (set jf_brk_39 true))))))
+            (set jf_brk_40 true))))))
   (self:removal removalVector)
   bool_return)
 (fn Category.isLeaf [self]
@@ -332,27 +333,27 @@
 (fn Category.setHierarchy [self categoryHierarchyInterface]
   (set self.categoryHierarchyInterface categoryHierarchyInterface))
 (fn Category.isValid [self]
-  (var jf_ret_45 false)
-  (var jf_val_45 nil)
+  (var jf_ret_46 false)
+  (var jf_val_46 nil)
   (if (not (pick-values 1 (self.categoryPropertiesInterface:isValid)))
     (do
       false)
     (do
       (var size (self.childCategoryVector:size))
-      (for [index 0 (- size 1) &until jf_ret_45]
+      (for [index 0 (- size 1) &until jf_ret_46]
         (var anyType (self.childCategoryVector:get index))
         (if (rawequal self.PROPERTIES (self.typeVector:get index))
           (do
             (var categoryPropertiesInterface anyType)
             (if (not (pick-values 1 (categoryPropertiesInterface:isValid)))
               (do
-                (set jf_ret_45 true) (set jf_val_45 false)))) (rawequal self.CATEGORY (self.typeVector:get index))
+                (set jf_ret_46 true) (set jf_val_46 false)))) (rawequal self.CATEGORY (self.typeVector:get index))
           (do
             (var categoryInterface anyType)
             (if (not (pick-values 1 (categoryInterface:isValid)))
               (do
-                (set jf_ret_45 true) (set jf_val_45 false))))))
-      (if jf_ret_45 jf_val_45
+                (set jf_ret_46 true) (set jf_val_46 false))))))
+      (if jf_ret_46 jf_val_46
         (do
         true)))))
 (fn Category.toValidationInfoDoc [self]

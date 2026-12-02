@@ -80,7 +80,11 @@
     (when (not jf_brk_13)
       (buffer:write ch)))
   (var decrypted (cryptInterface:decrypt (buffer:toByteArray)))
-  (var decryptedString (string.char (table.unpack decrypted)))
+  (var decryptedString ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) decrypted))
   (var index (- (or (string.find decryptedString self.XML_START 1 true) 0) 1))
   (if (> index 0)
     (do

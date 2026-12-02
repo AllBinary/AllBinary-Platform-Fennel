@@ -214,7 +214,8 @@
   self)
 (fn PreGameLockableFormPaintableFactory.getInstanceItemPaintable [self paintableForm]
   (PreGameLockablePaintable.new paintableForm self.lockedIndex))
-(java_overload PreGameLockableFormPaintableFactory "getInstanceItemPaintable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PaintableForm")))))
+(do
+  (java_overload PreGameLockableFormPaintableFactory "getInstanceItemPaintable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PaintableForm"))))))
 PreGameLockableFormPaintableFactory
 

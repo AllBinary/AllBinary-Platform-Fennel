@@ -59,8 +59,9 @@
 (set ContextConfigurationDomDocumentMapping.className "ContextConfigurationDomDocumentMapping")
 (set ContextConfigurationDomDocumentMapping.javaClassName "org.allbinary.business.context.configuration.ContextConfigurationDomDocumentMapping")
 (set ContextConfigurationDomDocumentMapping.java_implements " DomDocumentMappingInterface ")
-(set ContextConfigurationDomDocumentMapping.java_interfaces (fn []
-      [DomDocumentMappingInterface]))
+(do
+  (set ContextConfigurationDomDocumentMapping.java_interfaces (fn []
+      [DomDocumentMappingInterface])))
 (fn ContextConfigurationDomDocumentMapping._init_fields [self]
   (if (= self.contextConfigurationInterface nil)
     (do

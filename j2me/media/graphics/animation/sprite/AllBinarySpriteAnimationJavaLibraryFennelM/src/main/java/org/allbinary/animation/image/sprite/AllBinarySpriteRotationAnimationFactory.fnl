@@ -206,8 +206,9 @@
 (set AllBinarySpriteRotationAnimationFactory.javaClassName "org.allbinary.animation.image.sprite.AllBinarySpriteRotationAnimationFactory")
 (setmetatable AllBinarySpriteRotationAnimationFactory {"__index" BaseImageAnimationFactory})
 (set AllBinarySpriteRotationAnimationFactory.java_implements " ProceduralAnimationInterfaceFactoryInterface ")
-(set AllBinarySpriteRotationAnimationFactory.java_interfaces (fn []
-      [ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set AllBinarySpriteRotationAnimationFactory.java_interfaces (fn []
+      [ProceduralAnimationInterfaceFactoryInterface])))
 (fn AllBinarySpriteRotationAnimationFactory._init_fields [self]
   (set self.animationFactorySpriteScaleUtil (AnimationFactorySpriteScaleUtil.getInstance)))
 (fn AllBinarySpriteRotationAnimationFactory.createWHDY [image dx dy animationBehaviorFactory]
@@ -242,14 +243,16 @@
 (fn AllBinarySpriteRotationAnimationFactory.init [self dx dy]
   (set self.animationFactoryInitializationVisitor.dx dx)
   (set self.animationFactoryInitializationVisitor.dy dy))
-(java_overload AllBinarySpriteRotationAnimationFactory "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinarySpriteRotationAnimationFactory "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinarySpriteRotationAnimationFactory.initWH [self dx dy]
   (self:init dx dy)
   (set self.animationFactoryInitializationVisitor.dx (+ self.animationFactoryInitializationVisitor.dx (/ (- self.animationFactoryInitializationVisitor.width) 5)))
   (set self.animationFactoryInitializationVisitor.dy (+ self.animationFactoryInitializationVisitor.dy (/ (- self.animationFactoryInitializationVisitor.height) 5))))
-(java_overload AllBinarySpriteRotationAnimationFactory "initWH" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinarySpriteRotationAnimationFactory "initWH" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AllBinarySpriteRotationAnimationFactory.getInstance [self instanceId]
   (var sprite (self.animationFactorySpriteScaleUtil:createImage (self:getImage) self.animationFactoryInitializationVisitor.width self.animationFactoryInitializationVisitor.height self.scaleProperties.scaleWidth self.scaleProperties.scaleHeight))
   (if (or (not (rawequal self.animationFactoryInitializationVisitor.dx 0)) (not (rawequal self.animationFactoryInitializationVisitor.dy 0)))
@@ -257,11 +260,13 @@
       (AllBinaryAdjustedSpriteRotationAnimation.new sprite (self:getImage) self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (AllBinarySpriteRotationAnimation.new sprite (self:getImage) (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload AllBinarySpriteRotationAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinarySpriteRotationAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinarySpriteRotationAnimationFactory.getInstanceAnimation [self animationInterface]
   (self:getInstance 0))
-(java_overload AllBinarySpriteRotationAnimationFactory "getInstanceAnimation" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Animation")))))
+(do
+  (java_overload AllBinarySpriteRotationAnimationFactory "getInstanceAnimation" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Animation"))))))
 AllBinarySpriteRotationAnimationFactory
 

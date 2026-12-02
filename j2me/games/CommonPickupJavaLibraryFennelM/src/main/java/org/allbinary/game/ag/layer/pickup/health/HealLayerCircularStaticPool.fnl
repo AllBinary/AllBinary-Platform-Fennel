@@ -242,7 +242,8 @@
   (var healthInterface (healthInterfaceCompositeInterface:getHealthInterface))
   (healLayer:visit healthInterface)
   (values))
-(java_overload HealLayerCircularStaticPool "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload HealLayerCircularStaticPool "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 HealLayerCircularStaticPool
 

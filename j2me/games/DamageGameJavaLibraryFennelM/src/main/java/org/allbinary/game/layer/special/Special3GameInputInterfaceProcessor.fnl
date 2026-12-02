@@ -208,7 +208,8 @@
 (fn Special3GameInputInterfaceProcessor.processEvent [self allbinaryLayerManager gameKeyEvent]
   (self.specialGameInputInterface:special3 allbinaryLayerManager gameKeyEvent)
   (values))
-(java_overload Special3GameInputInterfaceProcessor "processEvent" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))))
+(do
+  (java_overload Special3GameInputInterfaceProcessor "processEvent" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
 Special3GameInputInterfaceProcessor
 

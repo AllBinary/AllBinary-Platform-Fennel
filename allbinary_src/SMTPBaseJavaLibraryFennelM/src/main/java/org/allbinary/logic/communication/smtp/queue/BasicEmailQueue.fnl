@@ -202,8 +202,9 @@
 (set BasicEmailQueue.javaClassName "org.allbinary.logic.communication.smtp.queue.BasicEmailQueue")
 (setmetatable BasicEmailQueue {"__index" BasicQueue})
 (set BasicEmailQueue.java_implements " EmailQueueInterface ")
-(set BasicEmailQueue.java_interfaces (fn []
-      [EmailQueueInterface]))
+(do
+  (set BasicEmailQueue.java_interfaces (fn []
+      [EmailQueueInterface])))
 (fn BasicEmailQueue._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn BasicEmailQueue._jinit [self]
@@ -223,8 +224,9 @@
   (self:offer emailInterface)
   (self:post emailInterface)
   true)
-(java_overload BasicEmailQueue "offer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EmailInterface")))))
+(do
+  (java_overload BasicEmailQueue "offer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EmailInterface"))))))
 (fn BasicEmailQueue.remove_j1 [self emailInterface]
   (self:remove emailInterface)
   (values))
@@ -253,8 +255,9 @@
     (do
       (self:remove emailInterface)
       (self:processAllUnsent))))
-(java_overload BasicEmailQueue "post" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EmailInterface")))))
+(do
+  (java_overload BasicEmailQueue "post" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EmailInterface"))))))
 (fn BasicEmailQueue.processAllUnsent [self]
   (var size (self.queueVector:size))
   (for [index 0 (- size 1)]
@@ -290,8 +293,9 @@
         (do
           try_value)
         (values)))))
-(java_overload BasicEmailQueue "send" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EmailInterface")))))
+(do
+  (java_overload BasicEmailQueue "send" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EmailInterface"))))))
 (set BasicEmailQueue.instance_f (BasicEmailQueue.new))
 (set BasicEmailQueue.basicEmailQueue nil)
 BasicEmailQueue

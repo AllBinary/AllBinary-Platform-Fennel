@@ -56,8 +56,9 @@
 (set CustomItemsEntityInterface.className "CustomItemsEntityInterface")
 (set CustomItemsEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.inventory.item.customs.CustomItemsEntityInterface")
 (setmetatable CustomItemsEntityInterface {"__index" BasicDataTableInterface})
-(set CustomItemsEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set CustomItemsEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn CustomItemsEntityInterface.delete [self value]
   (error "abstract method delete")
   (values))

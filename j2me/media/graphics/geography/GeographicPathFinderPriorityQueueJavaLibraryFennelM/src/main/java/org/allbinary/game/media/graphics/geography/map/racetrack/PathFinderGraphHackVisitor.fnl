@@ -209,22 +209,27 @@
   (self:fixEnd graph endPathFindingNodeList)
   (self:fixOverPassEdges graph)
   (values))
-(java_overload PathFinderGraphHackVisitor "visit" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and true (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "visit" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and true (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.fixStart [self graph startPathFindingNodeList] nil)
-(java_overload PathFinderGraphHackVisitor "fixStart" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "fixStart" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.fixEnd [self graph endPathFindingNodeList] nil)
-(java_overload PathFinderGraphHackVisitor "fixEnd" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "fixEnd" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.fixOverPassEdges [self graph] nil)
 (java_overload PathFinderGraphHackVisitor "fixOverPassEdges" 1)
 (fn PathFinderGraphHackVisitor.fixPath [self startPathFindingNodeList endPathFindingNodeList pathList] nil)
-(java_overload PathFinderGraphHackVisitor "fixPath" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "fixPath" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.removeOverPassEdges [self pathList] nil)
-(java_overload PathFinderGraphHackVisitor "removeOverPassEdges" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload PathFinderGraphHackVisitor "removeOverPassEdges" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn PathFinderGraphHackVisitor.isValid [self graphPath]
   false)
 (java_overload PathFinderGraphHackVisitor "isValid" 1)

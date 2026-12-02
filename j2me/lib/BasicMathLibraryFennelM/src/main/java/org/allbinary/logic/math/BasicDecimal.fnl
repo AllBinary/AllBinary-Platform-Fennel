@@ -140,8 +140,9 @@
   self.scaled)
 (fn BasicDecimal.toString [self]
   (tostring self.units))
-(set BasicDecimal.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicDecimal.__tostring (fn [self]
+      (self:toString))))
 (fn BasicDecimal.getScaledFactor [self]
   self.factor)
 (fn BasicDecimal.getScaledFactorValue [self]

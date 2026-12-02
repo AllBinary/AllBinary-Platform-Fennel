@@ -266,8 +266,9 @@
 (set OrderHistoryEntity.javaClassName "org.allbinary.data.tables.user.commerce.inventory.order.OrderHistoryEntity")
 (setmetatable OrderHistoryEntity {"__index" AbSqlBean})
 (set OrderHistoryEntity.java_implements " OrderHistoryEntityInterface ")
-(set OrderHistoryEntity.java_interfaces (fn []
-      [OrderHistoryEntityInterface]))
+(do
+  (set OrderHistoryEntity.java_interfaces (fn []
+      [OrderHistoryEntityInterface])))
 (fn OrderHistoryEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "orderhistory"))
@@ -436,8 +437,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "setStatus" e))))))
-(java_overload OrderHistoryEntity "setStatus" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload OrderHistoryEntity "setStatus" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn OrderHistoryEntity.setPaymentMethod [self orderId paymentMethod]
   (var (try_ok try_error try_value) (pcall (fn []
       (var calendar (Calendar.getInstance))
@@ -456,8 +458,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "setPaymentMethod" e))))))
-(java_overload OrderHistoryEntity "setPaymentMethod" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload OrderHistoryEntity "setPaymentMethod" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn OrderHistoryEntity.getStoreOrders [self storeFrontInterface]
   (var orderReviewVector (BasicArrayListD.new))
   (var whereHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -469,8 +472,9 @@
     (var orderReview (OrderHistory.new (Basket.new) orderReviewHashMap))
     (orderReviewVector:add orderReview))
   orderReviewVector)
-(java_overload OrderHistoryEntity "getStoreOrders" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface")))))
+(do
+  (java_overload OrderHistoryEntity "getStoreOrders" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface"))))))
 (fn OrderHistoryEntity.getOrders_j1 [self userName]
   (var orderReviewVector (BasicArrayListD.new))
   (var whereHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -534,8 +538,9 @@
       orderHistory)
     (do
       nil)))
-(java_overload OrderHistoryEntity "getOrder" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderHistoryEntity "getOrder" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderHistoryEntity.createTableStatement [self]
   (var entryData (EntryData.getInstance))
   (var stringBuffer (StringMaker.new))
@@ -638,7 +643,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (error e 0))))
-(java_overload OrderHistoryEntity "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))) (or (= java_a2 nil) (java_is java_a2 "HashMap")))))
+(do
+  (java_overload OrderHistoryEntity "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))) (or (= java_a2 nil) (java_is java_a2 "HashMap"))))))
 OrderHistoryEntity
 

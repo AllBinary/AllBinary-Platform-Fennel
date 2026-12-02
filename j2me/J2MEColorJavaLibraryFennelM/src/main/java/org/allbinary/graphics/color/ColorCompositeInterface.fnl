@@ -56,8 +56,9 @@
 (set ColorCompositeInterface.className "ColorCompositeInterface")
 (set ColorCompositeInterface.javaClassName "org.allbinary.graphics.color.ColorCompositeInterface")
 (setmetatable ColorCompositeInterface {"__index" BasicColorCompositeSetterInterface})
-(set ColorCompositeInterface.java_interfaces (fn []
-      [BasicColorCompositeSetterInterface]))
+(do
+  (set ColorCompositeInterface.java_interfaces (fn []
+      [BasicColorCompositeSetterInterface])))
 (fn ColorCompositeInterface.getBasicColorP [self]
   (error "abstract method getBasicColorP")
   (values))

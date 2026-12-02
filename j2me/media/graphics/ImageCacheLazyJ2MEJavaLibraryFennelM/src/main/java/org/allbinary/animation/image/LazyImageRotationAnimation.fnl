@@ -352,36 +352,42 @@
 (fn LazyImageRotationAnimation.setScale [self scaleX scaleY]
   (self.animation:setScale scaleX scaleY)
   (values))
-(java_overload LazyImageRotationAnimation "setScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload LazyImageRotationAnimation "setScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn LazyImageRotationAnimation.getAnimationBehavior [self]
   (self.animation:getAnimationBehavior))
 (java_overload LazyImageRotationAnimation "getAnimationBehavior" 0)
 (tset LazyImageRotationAnimation "set" (fn [self gl]
   (: self.animation "set" gl)
   (values)))
-(java_overload LazyImageRotationAnimation "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload LazyImageRotationAnimation "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 (fn LazyImageRotationAnimation.setAlpha [self alpha]
   (self.animation:setAlpha alpha)
   (values))
-(java_overload LazyImageRotationAnimation "setAlpha" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload LazyImageRotationAnimation "setAlpha" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn LazyImageRotationAnimation.setDx [self dx]
   (self.animation:setDx dx)
   (values))
-(java_overload LazyImageRotationAnimation "setDx" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload LazyImageRotationAnimation "setDx" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn LazyImageRotationAnimation.setDy [self dy]
   (self.animation:setDy dy)
   (values))
-(java_overload LazyImageRotationAnimation "setDy" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload LazyImageRotationAnimation "setDy" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn LazyImageRotationAnimation.setMaxScale [self maxScaleX maxScaleY]
   (self.animation:setMaxScale maxScaleX maxScaleY)
   (values))
-(java_overload LazyImageRotationAnimation "setMaxScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload LazyImageRotationAnimation "setMaxScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn LazyImageRotationAnimation.nextRotation [self]
   (var rotationAnimation self.animation)
   (rotationAnimation:nextRotation)
@@ -415,8 +421,9 @@
 (fn LazyImageRotationAnimation.changeBasicColor [self basicColor]
   (self.animation:changeBasicColor basicColor)
   (values))
-(java_overload LazyImageRotationAnimation "changeBasicColor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload LazyImageRotationAnimation "changeBasicColor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn LazyImageRotationAnimation.getBasicColorP [self]
   (self.animation:getBasicColorP))
 (java_overload LazyImageRotationAnimation "getBasicColorP" 0)
@@ -449,8 +456,9 @@
 (fn LazyImageRotationAnimation.setFrame [self index]
   (self.animation:setFrame index)
   (values))
-(java_overload LazyImageRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload LazyImageRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn LazyImageRotationAnimation.getFrame [self]
   (self.animation:getFrame))
 (java_overload LazyImageRotationAnimation "getFrame" 0)
@@ -470,8 +478,9 @@
 (fn LazyImageRotationAnimation.setSequence [self sequence_jf]
   (self.animation:setSequence sequence_jf)
   (values))
-(java_overload LazyImageRotationAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload LazyImageRotationAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn LazyImageRotationAnimation.getSequence [self]
   (self.animation:getSequence))
 (java_overload LazyImageRotationAnimation "getSequence" 0)
@@ -489,8 +498,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.PROCESS e))))
-(java_overload LazyImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload LazyImageRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn LazyImageRotationAnimation.paintThreedXYZ [self graphics x y z]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.animation:paintThreedXYZ graphics x y z)
@@ -502,15 +512,17 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.PROCESS e))))
-(java_overload LazyImageRotationAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload LazyImageRotationAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn LazyImageRotationAnimation.toString [self]
   (var commonSeps (CommonSeps.getInstance))
   (var image (self.animationInterfaceFactoryInterface:getImage))
   (tostring (: (: (: (: (: (: (: (StringMaker.new) "append" (tostring RotationAnimation)) "append" commonSeps.SPACE) "append" (image:getName)) "append" commonSeps.SPACE) "appendint" (java_int (image:getWidth))) "append" commonSeps.SPACE) "appendint" (java_int (image:getHeight)))))
 (java_overload LazyImageRotationAnimation "toString" 0)
-(set LazyImageRotationAnimation.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set LazyImageRotationAnimation.__tostring (fn [self]
+      (self:toString))))
 (set LazyImageRotationAnimation.SET_REAL_ANIMATION "setRealAnimation")
 LazyImageRotationAnimation
 

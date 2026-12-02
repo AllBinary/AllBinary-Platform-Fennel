@@ -145,8 +145,9 @@
 (set PixelDelta.className "PixelDelta")
 (set PixelDelta.javaClassName "org.allbinary.media.image.comparison.pixel.PixelDelta")
 (set PixelDelta.java_implements " CacheableInterface ")
-(set PixelDelta.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set PixelDelta.java_interfaces (fn []
+      [CacheableInterface])))
 (fn PixelDelta._init_fields [self]
   (if (= self.point nil)
     (do
@@ -181,7 +182,8 @@
   (set self.colorDelta colorDelta))
 (fn PixelDelta.toString [self]
   (tostring (: (: (: (: (StringMaker.new) "append" "PixelDelta: Point: ") "append" (tostring self.point)) "append" (. (CommonSeps.getInstance) "SPACE")) "append" (tostring self.colorDelta))))
-(set PixelDelta.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PixelDelta.__tostring (fn [self]
+      (self:toString))))
 PixelDelta
 

@@ -205,25 +205,30 @@
   (. (StringUtil.getInstance) "EMPTY_STRING"))
 (java_overload ABTextFieldItem "getLabel" 0)
 (fn ABTextFieldItem.setLabel [self label] nil)
-(java_overload ABTextFieldItem "setLabel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload ABTextFieldItem "setLabel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn ABTextFieldItem.getString [self]
   (. (StringUtil.getInstance) "EMPTY_STRING"))
 (java_overload ABTextFieldItem "getString" 0)
 (fn ABTextFieldItem.setString [self string_] nil)
-(java_overload ABTextFieldItem "setString" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload ABTextFieldItem "setString" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn ABTextFieldItem.setFocus [self state] nil)
-(java_overload ABTextFieldItem "setFocus" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload ABTextFieldItem "setFocus" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn ABTextFieldItem.getFontHeight [self]
   (self.font:getHeight))
 (java_overload ABTextFieldItem "getFontHeight" 0)
 (fn ABTextFieldItem.setBackgroundBasicColorP [self basicColor] nil)
-(java_overload ABTextFieldItem "setBackgroundBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload ABTextFieldItem "setBackgroundBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn ABTextFieldItem.setForegroundBasicColorP [self basicColor] nil)
-(java_overload ABTextFieldItem "setForegroundBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload ABTextFieldItem "setForegroundBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 ABTextFieldItem
 

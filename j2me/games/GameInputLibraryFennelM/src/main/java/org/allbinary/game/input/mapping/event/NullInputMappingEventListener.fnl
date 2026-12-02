@@ -55,8 +55,9 @@
 (set NullInputMappingEventListener.className "NullInputMappingEventListener")
 (set NullInputMappingEventListener.javaClassName "org.allbinary.game.input.mapping.event.NullInputMappingEventListener")
 (set NullInputMappingEventListener.java_implements " InputMappingEventListenerInterface ")
-(set NullInputMappingEventListener.java_interfaces (fn []
-      [InputMappingEventListenerInterface]))
+(do
+  (set NullInputMappingEventListener.java_interfaces (fn []
+      [InputMappingEventListenerInterface])))
 (fn NullInputMappingEventListener._jinit [self]
   self)
 (fn NullInputMappingEventListener.new []

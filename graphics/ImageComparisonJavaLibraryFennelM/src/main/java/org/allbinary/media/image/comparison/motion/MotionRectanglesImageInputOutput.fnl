@@ -181,8 +181,9 @@
 (set MotionRectanglesImageInputOutput.className "MotionRectanglesImageInputOutput")
 (set MotionRectanglesImageInputOutput.javaClassName "org.allbinary.media.image.comparison.motion.MotionRectanglesImageInputOutput")
 (set MotionRectanglesImageInputOutput.java_implements " ImageIOInterface ")
-(set MotionRectanglesImageInputOutput.java_interfaces (fn []
-      [ImageIOInterface]))
+(do
+  (set MotionRectanglesImageInputOutput.java_interfaces (fn []
+      [ImageIOInterface])))
 (fn MotionRectanglesImageInputOutput._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.NUMBER_OF_IMAGES 1))

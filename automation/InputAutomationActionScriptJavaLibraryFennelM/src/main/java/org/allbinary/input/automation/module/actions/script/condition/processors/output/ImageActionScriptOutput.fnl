@@ -260,8 +260,9 @@
 (set ImageActionScriptOutput.javaClassName "org.allbinary.input.automation.module.actions.script.condition.processors.output.ImageActionScriptOutput")
 (setmetatable ImageActionScriptOutput {"__index" BasicProfileActionScriptOutput})
 (set ImageActionScriptOutput.java_implements " ImageActionScriptOutputInterface ")
-(set ImageActionScriptOutput.java_interfaces (fn []
-      [ImageActionScriptOutputInterface]))
+(do
+  (set ImageActionScriptOutput.java_interfaces (fn []
+      [ImageActionScriptOutputInterface])))
 (fn ImageActionScriptOutput._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.saved false)
@@ -335,13 +336,15 @@
   (newNode:appendChild (: (self:getImageTypes) "toXmlNode" document))
   (node:appendChild newNode)
   node)
-(java_overload ImageActionScriptOutput "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ImageActionScriptOutput "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn ImageActionScriptOutput.process [self frame]
   (ImageActionScriptOutputProcessor.process self frame)
   (values))
-(java_overload ImageActionScriptOutput "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload ImageActionScriptOutput "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn ImageActionScriptOutput.showDialog [self]
   (: (self.actionScriptOutputJPanel:getCapturedImageActionJDialog) "setVisible" true)
   (values))
@@ -351,15 +354,17 @@
 (java_overload ImageActionScriptOutput "isSaved" 0)
 (fn ImageActionScriptOutput.setSaved [self saved]
   (set self.saved saved))
-(java_overload ImageActionScriptOutput "setSaved" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload ImageActionScriptOutput "setSaved" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn ImageActionScriptOutput.isDisplay [self]
   self.display)
 (java_overload ImageActionScriptOutput "isDisplay" 0)
 (fn ImageActionScriptOutput.setDisplay [self display]
   (set self.display display))
-(java_overload ImageActionScriptOutput "setDisplay" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload ImageActionScriptOutput "setDisplay" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn ImageActionScriptOutput.future_toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append " Is Save: ")
@@ -379,8 +384,9 @@
 (java_overload ImageActionScriptOutput "getImageTypes" 0)
 (fn ImageActionScriptOutput.setImageTypes [self imageTypes]
   (set self.imageTypes imageTypes))
-(java_overload ImageActionScriptOutput "setImageTypes" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageTypes")))))
+(do
+  (java_overload ImageActionScriptOutput "setImageTypes" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageTypes"))))))
 (set ImageActionScriptOutput.NAME "Captures")
 ImageActionScriptOutput
 

@@ -66,8 +66,9 @@
 (set CustomUriTransformView.className "CustomUriTransformView")
 (set CustomUriTransformView.javaClassName "views.CustomUriTransformView")
 (set CustomUriTransformView.java_implements " TransformInterface ")
-(set CustomUriTransformView.java_interfaces (fn []
-      [TransformInterface]))
+(do
+  (set CustomUriTransformView.java_interfaces (fn []
+      [TransformInterface])))
 (fn CustomUriTransformView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

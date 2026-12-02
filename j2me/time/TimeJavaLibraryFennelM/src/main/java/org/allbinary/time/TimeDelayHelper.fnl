@@ -158,7 +158,8 @@
       (tostring (: (: (: (: (: (: (StringMaker.new) "append" commonLabels.START) "appendlong" self.startTime) "append" commonLabels.CURRENT) "appendlong" currentTime) "append" commonLabels.ELAPSED) "append" elapsedAsString)))
     (do
       (. (StringUtil.getInstance) "EMPTY_STRING"))))
-(set TimeDelayHelper.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TimeDelayHelper.__tostring (fn [self]
+      (self:toString))))
 TimeDelayHelper
 

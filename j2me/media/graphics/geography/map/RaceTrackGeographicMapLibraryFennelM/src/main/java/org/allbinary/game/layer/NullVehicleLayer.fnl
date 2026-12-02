@@ -82,8 +82,9 @@
 (set NullVehicleLayer.className "NullVehicleLayer")
 (set NullVehicleLayer.javaClassName "org.allbinary.game.layer.NullVehicleLayer")
 (set NullVehicleLayer.java_implements " VehicleLayerInterface ")
-(set NullVehicleLayer.java_interfaces (fn []
-      [VehicleLayerInterface]))
+(do
+  (set NullVehicleLayer.java_interfaces (fn []
+      [VehicleLayerInterface])))
 (fn NullVehicleLayer._jinit [self]
   self)
 (fn NullVehicleLayer.new []

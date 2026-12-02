@@ -358,8 +358,9 @@
 (set UnitLayer.javaClassName "org.allbinary.game.layer.unit.UnitLayer")
 (setmetatable UnitLayer {"__index" AdvancedRTSGameLayer})
 (set UnitLayer.java_implements " BuildingEventListenerInterface TrackingEventListenerInterface ")
-(set UnitLayer.java_interfaces (fn []
-      [BuildingEventListenerInterface TrackingEventListenerInterface]))
+(do
+  (set UnitLayer.java_interfaces (fn []
+      [BuildingEventListenerInterface TrackingEventListenerInterface])))
 (fn UnitLayer._init_fields [self]
   (set self.basicColorFactory (BasicColorFactory.getInstance))
   (set self.groupCommonFactory (GroupCommonFactory.getInstance))
@@ -455,8 +456,9 @@
   ((java_super AdvancedRTSGameLayer "setAllBinaryGameLayerManager" 1) self allBinaryGameLayerManager)
   (self.initPathAnimation:setAllBinaryGameLayerManager allBinaryGameLayerManager)
   (values))
-(java_overload UnitLayer "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload UnitLayer "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn UnitLayer.updateWaypointBehavior [self geographicMapInterface]
   (var hashtable (: (StdUtil.getInstance) "createHashtable"))
   (hashtable:put self.groupCommonFactory.ID (self:getGroupInterface))
@@ -474,8 +476,9 @@
   ((java_super AdvancedRTSGameLayer "updateWaypointBehavior" 1) self geographicMapInterface)
   (self:initRangeHack)
   (values))
-(java_overload UnitLayer "updateWaypointBehavior" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap")))))
+(do
+  (java_overload UnitLayer "updateWaypointBehavior" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))))))
 (fn UnitLayer.construct [self rtsPlayerLayerInterface]
   ((java_super AdvancedRTSGameLayer "construct" 1) self rtsPlayerLayerInterface)
   (: (TrackingEventHandler.getInstance) "addListenerInterface" self)
@@ -485,8 +488,9 @@
   (self:updateSensorGeographicMapCellPositionList)
   (: (self:getUnitWaypointBehavior) "setLastPathGeographicMapCellPosition" (: (self:getUnitWaypointBehavior) "getCurrentPathGeographicMapCellPosition"))
   (values))
-(java_overload UnitLayer "construct" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))))
+(do
+  (java_overload UnitLayer "construct" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
 (fn UnitLayer.updateSensorGeographicMapCellPositionList [self]
   (if (: (VisibleCellPositionsSingleton.getInstance) "shouldProcess")
     (do
@@ -550,8 +554,9 @@
         (do
           (set self.rtsLogHelper (RTSLayerLogHelper.getInstance))))
       (set self.rtsLayer2LogHelper (RTSLayer2LogHelper.getInstance)))))
-(java_overload UnitLayer "setSelected" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload UnitLayer "setSelected" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn UnitLayer.setClosestGeographicMapCellHistory [self pathsList]
   (self.rtsLogHelper:setClosestGeographicMapCellHistory self pathsList)
   (var closestIndex (- 1))
@@ -570,13 +575,15 @@
       (var geographicMapCellPositionBasicArrayList (pathsList:get closestIndex))
       (var geographicMapCellPosition (geographicMapCellPositionBasicArrayList:get 0))
       (self:teleportTo geographicMapCellPosition))))
-(java_overload UnitLayer "setClosestGeographicMapCellHistory" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload UnitLayer "setClosestGeographicMapCellHistory" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn UnitLayer.init [self geographicMapCellHistory geographicMapCellPositionBasicArrayList]
   (geographicMapCellHistory:trackAll geographicMapCellPositionBasicArrayList)
   (values))
-(java_overload UnitLayer "init" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellHistory"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload UnitLayer "init" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellHistory"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn UnitLayer.onMovement [self trackingEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (var layerInterface (trackingEvent:getLayerInterface))
@@ -591,15 +598,17 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "onMovement" e))))
-(java_overload UnitLayer "onMovement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent")))))
+(do
+  (java_overload UnitLayer "onMovement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent"))))))
 (fn UnitLayer.onMovementFound [self trackingEvent]
   (var layerInterface (trackingEvent:getLayerInterface))
   (if (not (rawequal (. (layerInterface:getGroupInterface) 1) (. (self:getGroupInterface) 1)))
     (do
       (: (: (self:getUnitWaypointBehavior) "getPossibleTargetList") "add" layerInterface))))
-(java_overload UnitLayer "onMovementFound" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent")))))
+(do
+  (java_overload UnitLayer "onMovementFound" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent"))))))
 (fn UnitLayer.initRangeHack [self]
   (var basicWeaponPart (. (self:getPartInterfaceArray) 1))
   (var weaponProperties (basicWeaponPart:getWeaponProperties))
@@ -635,14 +644,16 @@
   (self.captionAnimationHelper:tick)
   (: (self:getUnitWaypointBehavior) "processTick" allBinaryLayerManager)
   (values))
-(java_overload UnitLayer "processBuiltTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload UnitLayer "processBuiltTick" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn UnitLayer.teleportTo [self geographicMapCellPosition]
   (var point (geographicMapCellPosition:getMidPoint))
   (self:setPosition (- (point:getX) (self:getHalfWidth)) (- (point:getY) (self:getHalfHeight)) self.z)
   (values))
-(java_overload UnitLayer "teleportTo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload UnitLayer "teleportTo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn UnitLayer.getCurrentGeographicMapCellPosition [self]
   (var geographicMapCompositeInterface self.allBinaryGameLayerManagerP)
   (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
@@ -659,8 +670,9 @@
       (self:fireAll layerManager))
     (do
       (self:reload))))
-(java_overload UnitLayer "fire" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))))
+(do
+  (java_overload UnitLayer "fire" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
 (fn UnitLayer.left [self]
   (self.initResourceAnimation:previousRotation)
   (self.decalAnimation:previousRotation)
@@ -706,13 +718,15 @@
   (self:groundFriction)
   (self:move)
   (values))
-(java_overload UnitLayer "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload UnitLayer "processInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn UnitLayer.accelerate [self accelerate]
   (: (: (self:getVehicleProperties) "getVelocityProperties") "addVelocityi" (accelerate:getUnscaled) (java_int (: (self.rotationAnimationInterfaceP:getAngleInfoP) "getAngle")) 90)
   (values))
-(java_overload UnitLayer "accelerate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal")))))
+(do
+  (java_overload UnitLayer "accelerate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicDecimal"))))))
 (fn UnitLayer.fireAll [self layerManager]
   (var angleInfo (self.rotationAnimationInterfaceP:getAngleInfoP))
   (var angle (java_int (+ (angleInfo:getAngle) self.slightAngle)))
@@ -720,8 +734,9 @@
   (var salvoInterface (. (self:getPartInterfaceArray) 1))
   (salvoInterface:process layerManager angle 90)
   (values))
-(java_overload UnitLayer "fireAll" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload UnitLayer "fireAll" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn UnitLayer.downgrade [self]
   (if (> (self:getLevel) 1)
     (do
@@ -746,14 +761,16 @@
   (self.rtsLogHelper:trackTo self nextUnvisitedPathGeographicMapCellPosition dx dy reason)
   (self:trackToDXY dx dy)
   (values))
-(java_overload UnitLayer "trackTo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload UnitLayer "trackTo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn UnitLayer.trackToDXY [self dx dy]
   (var angleOfTarget 0)
   (self:trackToDXYTargetAngle dx dy angleOfTarget)
   (values))
-(java_overload UnitLayer "trackToDXY" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload UnitLayer "trackToDXY" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn UnitLayer.turnTo [self dx dy targetAngle]
   (var targetAngle targetAngle)
   (var waypointBehaviorBase self.waypointBehaviorBase)
@@ -824,8 +841,9 @@
         (do
           (self.rtsLogHelper:noRotation self)
           false)))))
-(java_overload UnitLayer "turnTo" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload UnitLayer "turnTo" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn UnitLayer.handleDeltalX [self dx dy]
   (var waypointBehaviorBase self.waypointBehaviorBase)
   (var nextUnvisitedPathGeographicMapCellPosition (waypointBehaviorBase:getNextUnvisitedPathGeographicMapCellPosition))
@@ -838,8 +856,9 @@
       (set self.steeringInsideGeographicMapCellPosition nextUnvisitedPathGeographicMapCellPosition)))
   (self.rtsLogHelper:handle self self.movementAngle)
   (values))
-(java_overload UnitLayer "handleDeltalX" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload UnitLayer "handleDeltalX" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn UnitLayer.handleDeltalY [self dx dy]
   (var waypointBehaviorBase self.waypointBehaviorBase)
   (var nextUnvisitedPathGeographicMapCellPosition (waypointBehaviorBase:getNextUnvisitedPathGeographicMapCellPosition))
@@ -852,8 +871,9 @@
       (set self.steeringInsideGeographicMapCellPosition nextUnvisitedPathGeographicMapCellPosition)))
   (self.rtsLogHelper:handle self self.movementAngle)
   (values))
-(java_overload UnitLayer "handleDeltalY" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload UnitLayer "handleDeltalY" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn UnitLayer.trackToDXYTargetAngle [self dx dy targetAngle]
   (var list_jf (: (self:getUnitWaypointBehavior) "getSteeringVisitorList"))
   (if (> (list_jf:size) 0)
@@ -867,8 +887,9 @@
       (self:fireOrMove)) (not (pick-values 1 (self:turnTo dx dy targetAngle)))
     (do
       (self:fireOrMove))))
-(java_overload UnitLayer "trackToDXYTargetAngle" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload UnitLayer "trackToDXYTargetAngle" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn UnitLayer.fireOrMove [self]
   (var gameKeyEventFactory (GameKeyEventFactory.getInstance))
   (if (: (self:getUnitWaypointBehavior) "needToMove")
@@ -948,14 +969,16 @@
       (self.captionAnimationHelper:paintXY graphics viewX viewY)
       (self.pathAnimation:paintXY graphics viewX viewY)
       (self.resourceAnimation:paintXY graphics viewX viewY))))
-(java_overload UnitLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload UnitLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn UnitLayer.onBuildingEvent [self event]
   (var buildingLayer (event:getRtsLayer))
   (: (self:getUnitWaypointBehavior) "moveAwayFromBuilding" buildingLayer)
   (values))
-(java_overload UnitLayer "onBuildingEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent")))))
+(do
+  (java_overload UnitLayer "onBuildingEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent"))))))
 (fn UnitLayer.getVehicleProperties [self]
   self.vehicleProperties)
 (java_overload UnitLayer "getVehicleProperties" 0)
@@ -965,12 +988,14 @@
   (if (> damage 0)
     (do
       (: (self:getHealthInterface) "damage" damage))))
-(java_overload UnitLayer "damage" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload UnitLayer "damage" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn UnitLayer.getDamage [self damageType]
   0)
-(java_overload UnitLayer "getDamage" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload UnitLayer "getDamage" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn UnitLayer.setDestroyed [self destroyed]
   (self.logUtil:putF self.commonStrings.START self "setDestroyed")
   ((java_super AdvancedRTSGameLayer "setDestroyed" 1) self destroyed)
@@ -995,8 +1020,9 @@
                 (do
                   (self.shakeListener:onLargeShakeEvent)
                   (self.vibration:vibrate (* self.duration 4) 0 0))))))))))
-(java_overload UnitLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload UnitLayer "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn UnitLayer.getLoad [self]
   self.resourceLoad)
 (java_overload UnitLayer "getLoad" 0)
@@ -1010,20 +1036,23 @@
     (do
       (self:clearResourceAnimation)))
   (set self.resourceLoad resource))
-(java_overload UnitLayer "setLoad" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload UnitLayer "setLoad" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn UnitLayer.addLoad [self resource]
   (set self.resourceLoad (+ self.resourceLoad resource)))
-(java_overload UnitLayer "addLoad" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload UnitLayer "addLoad" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn UnitLayer.handleCost [self ownerLayer]
   (if (> (self:getLoad) 0)
     (do
       (self.CAPITAL_EVENT:setValue (self:getLoad))
       (: (CapitalEventHandlerFactory.getInstance (. (ownerLayer:getGroupInterface) 1)) "fireEvent" self.CAPITAL_EVENT)
       (self:setLoad 0))))
-(java_overload UnitLayer "handleCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload UnitLayer "handleCost" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn UnitLayer.createHudPaintable [self]
   (var rtsLayerHudPaintable (RTSLayerHudPaintable.getInstance))
   (rtsLayerHudPaintable:setBasicColorP (self.allBinaryGameLayerManagerP:getForegroundBasicColor))

@@ -174,8 +174,9 @@
 (set RootCategoryPropertiesAbstract.className "RootCategoryPropertiesAbstract")
 (set RootCategoryPropertiesAbstract.javaClassName "org.allbinary.business.category.properties.root.RootCategoryPropertiesAbstract")
 (set RootCategoryPropertiesAbstract.java_implements " RootCategoryPropertiesInterface ")
-(set RootCategoryPropertiesAbstract.java_interfaces (fn []
-      [RootCategoryPropertiesInterface]))
+(do
+  (set RootCategoryPropertiesAbstract.java_interfaces (fn []
+      [RootCategoryPropertiesInterface])))
 (fn RootCategoryPropertiesAbstract._init_fields [self]
   (set self.category (. (CategoryData.getInstance) "ROOTCATEGORY"))
   (set self.fileName (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") self.category) ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")))) ((. (require "allbinary_java") "to_string") (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION")))))

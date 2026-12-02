@@ -82,8 +82,9 @@
 (set BasicRandomAIFactory.className "BasicRandomAIFactory")
 (set BasicRandomAIFactory.javaClassName "org.allbinary.game.ag.ai.tactical.BasicRandomAIFactory")
 (set BasicRandomAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set BasicRandomAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set BasicRandomAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn BasicRandomAIFactory._jinit [self]
   self)
 (fn BasicRandomAIFactory.new []

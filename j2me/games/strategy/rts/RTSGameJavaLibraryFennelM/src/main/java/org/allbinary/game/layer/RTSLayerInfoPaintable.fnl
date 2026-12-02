@@ -215,16 +215,19 @@
 (fn RTSLayerInfoPaintable.paint [self graphics]
   (self.initUpdatePaintable:paint graphics)
   (values))
-(java_overload RTSLayerInfoPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload RTSLayerInfoPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn RTSLayerInfoPaintable.updateRTSLayerInfoInit [self hudPaintable]
   (set self.initUpdatePaintable hudPaintable))
-(java_overload RTSLayerInfoPaintable "updateRTSLayerInfoInit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "InitUpdatePaintable")))))
+(do
+  (java_overload RTSLayerInfoPaintable "updateRTSLayerInfoInit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "InitUpdatePaintable"))))))
 (fn RTSLayerInfoPaintable.updateRTSLayerInfoSelection [self hudPaintable]
   (hudPaintable:updateSelectionInfo)
   (set self.initUpdatePaintable hudPaintable))
-(java_overload RTSLayerInfoPaintable "updateRTSLayerInfoSelection" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "SelectionHudPaintable")))))
+(do
+  (java_overload RTSLayerInfoPaintable "updateRTSLayerInfoSelection" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "SelectionHudPaintable"))))))
 RTSLayerInfoPaintable
 

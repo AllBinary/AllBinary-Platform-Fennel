@@ -365,7 +365,8 @@
         (do
           try_value)
         (values)))))
-(java_overload AbDatabaseManagement "addDb" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload AbDatabaseManagement "addDb" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 AbDatabaseManagement
 

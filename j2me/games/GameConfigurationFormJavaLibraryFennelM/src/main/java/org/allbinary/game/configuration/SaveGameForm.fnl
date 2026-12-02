@@ -227,8 +227,9 @@
   (self:addCommand gameCommandsFactory.CLOSE_AND_SHOW_GAME_CANVAS)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload SaveGameForm "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload SaveGameForm "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (set SaveGameForm.FORM (CommandForm.getNullCommandForm))
 SaveGameForm
 

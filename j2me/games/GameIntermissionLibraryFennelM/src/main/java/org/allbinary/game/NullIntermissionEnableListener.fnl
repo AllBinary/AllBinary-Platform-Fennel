@@ -53,8 +53,9 @@
 (set NullIntermissionEnableListener.className "NullIntermissionEnableListener")
 (set NullIntermissionEnableListener.javaClassName "org.allbinary.game.NullIntermissionEnableListener")
 (set NullIntermissionEnableListener.java_implements " IntermissionEnableListenerInterface ")
-(set NullIntermissionEnableListener.java_interfaces (fn []
-      [IntermissionEnableListenerInterface]))
+(do
+  (set NullIntermissionEnableListener.java_interfaces (fn []
+      [IntermissionEnableListenerInterface])))
 (fn NullIntermissionEnableListener.getInstance []
   NullIntermissionEnableListener.SINGLETON)
 (fn NullIntermissionEnableListener._jinit [self]

@@ -74,7 +74,8 @@
   (stringBuffer:append self.LAST)
   (stringBuffer:appendint self.lastPage)
   (tostring stringBuffer))
-(set InventorySearchLoopInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set InventorySearchLoopInfo.__tostring (fn [self]
+      (self:toString))))
 InventorySearchLoopInfo
 

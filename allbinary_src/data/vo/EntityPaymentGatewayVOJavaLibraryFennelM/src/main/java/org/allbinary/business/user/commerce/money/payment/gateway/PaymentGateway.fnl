@@ -152,8 +152,9 @@
 (set PaymentGateway.className "PaymentGateway")
 (set PaymentGateway.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGateway")
 (set PaymentGateway.java_implements " PaymentGatewayInterface ")
-(set PaymentGateway.java_interfaces (fn []
-      [PaymentGatewayInterface]))
+(do
+  (set PaymentGateway.java_interfaces (fn []
+      [PaymentGatewayInterface])))
 (fn PaymentGateway._init_fields [self]
   (if (= self.storeName nil)
     (do

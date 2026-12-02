@@ -214,8 +214,9 @@
 (set TransformInfoHttp.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoHttp")
 (setmetatable TransformInfoHttp {"__index" TransformInfo})
 (set TransformInfoHttp.java_implements " TransformInfoHttpInterface ")
-(set TransformInfoHttp.java_interfaces (fn []
-      [TransformInfoHttpInterface]))
+(do
+  (set TransformInfoHttp.java_interfaces (fn []
+      [TransformInfoHttpInterface])))
 (fn TransformInfoHttp._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.abContext nil)
@@ -316,8 +317,9 @@
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
     (do
       (self.logUtil:putF (self:log) self "set()")))))
-(java_overload TransformInfoHttp "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload TransformInfoHttp "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn TransformInfoHttp.getWeblisketSession [self]
   (self.abContext:getWeblisketSession))
 (java_overload TransformInfoHttp "getWeblisketSession" 0)

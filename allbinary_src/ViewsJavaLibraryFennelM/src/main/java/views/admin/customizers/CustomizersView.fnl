@@ -246,8 +246,9 @@
 (set CustomizersView.javaClassName "views.admin.customizers.CustomizersView")
 (setmetatable CustomizersView {"__index" HttpStoreComponentView})
 (set CustomizersView.java_implements " DomNodeInterface ")
-(set CustomizersView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set CustomizersView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn CustomizersView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -296,8 +297,9 @@
         (do
           try_value)
         (values)))))
-(java_overload CustomizersView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload CustomizersView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn CustomizersView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

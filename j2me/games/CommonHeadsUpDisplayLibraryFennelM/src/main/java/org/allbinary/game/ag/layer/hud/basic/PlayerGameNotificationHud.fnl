@@ -246,8 +246,9 @@
 (set PlayerGameNotificationHud.javaClassName "org.allbinary.game.ag.layer.hud.basic.PlayerGameNotificationHud")
 (setmetatable PlayerGameNotificationHud {"__index" GameNotificationHud})
 (set PlayerGameNotificationHud.java_implements " UpdateMyFontInterface ")
-(set PlayerGameNotificationHud.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set PlayerGameNotificationHud.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn PlayerGameNotificationHud._init_fields [self]
   (set self.gameTickTimeDelayHelper (GameTickTimeDelayHelperFactory.getInstance))
   (set self.EMPTY_STRING (. (StringUtil.getInstance) "EMPTY_STRING"))
@@ -296,15 +297,17 @@
       (var logUtil (LogUtil.getInstance))
       (var commonStrings (CommonStrings.getInstance))
       (logUtil:put commonStrings.EXCEPTION self commonStrings.UPDATE e))))
-(java_overload PlayerGameNotificationHud "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PlayerGameNotificationHud "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PlayerGameNotificationHud.getPoint [self x y]
   (set self.point (CustomGPoint.getInstance3 0 0))
   (self.point:setX x)
   (self.point:setY y)
   self.point)
-(java_overload PlayerGameNotificationHud "getPoint" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload PlayerGameNotificationHud "getPoint" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn PlayerGameNotificationHud.add [self string_ seconds basicColor permanent]
   (if permanent
     (do
@@ -316,8 +319,9 @@
       (self.circularIndexUtil:setSize (self.permanentGameNotification:getSize)))
     (do
       (self.gameNotification:add string_ seconds basicColor))))
-(java_overload PlayerGameNotificationHud "add" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (math.type java_a2) "integer"))) (or (= java_a3 nil) (java_is java_a3 "BasicColor"))) (or (= java_a4 nil) (= (type java_a4) "boolean")))))
+(do
+  (java_overload PlayerGameNotificationHud "add" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (math.type java_a2) "integer"))) (or (= java_a3 nil) (java_is java_a3 "BasicColor"))) (or (= java_a4 nil) (= (type java_a4) "boolean"))))))
 (fn PlayerGameNotificationHud.processTick [self]
   (if (self.timeDelayHelper:isTime self.gameTickTimeDelayHelper.startTime)
     (do
@@ -377,7 +381,8 @@
   (self.myFontProcessor:process graphics)
   ((java_super GameNotificationHud "paintString" 2) self graphics self.string_)
   (values))
-(java_overload PlayerGameNotificationHud "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PlayerGameNotificationHud "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 PlayerGameNotificationHud
 

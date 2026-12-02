@@ -61,8 +61,9 @@
 (set FileTableMapping.className "FileTableMapping")
 (set FileTableMapping.javaClassName "org.allbinary.data.tree.dom.FileTableMapping")
 (set FileTableMapping.java_implements " TableMappingInterface ")
-(set FileTableMapping.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set FileTableMapping.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn FileTableMapping._init_fields [self]
   (if (= self.file nil)
     (do

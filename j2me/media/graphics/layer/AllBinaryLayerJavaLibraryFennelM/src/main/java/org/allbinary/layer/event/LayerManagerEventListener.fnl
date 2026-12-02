@@ -55,8 +55,9 @@
 (set LayerManagerEventListener.className "LayerManagerEventListener")
 (set LayerManagerEventListener.javaClassName "org.allbinary.layer.event.LayerManagerEventListener")
 (set LayerManagerEventListener.java_implements " LayerManagerEventListenerInterface ")
-(set LayerManagerEventListener.java_interfaces (fn []
-      [LayerManagerEventListenerInterface]))
+(do
+  (set LayerManagerEventListener.java_interfaces (fn []
+      [LayerManagerEventListenerInterface])))
 (fn LayerManagerEventListener._jinit [self]
   self)
 (fn LayerManagerEventListener.new []

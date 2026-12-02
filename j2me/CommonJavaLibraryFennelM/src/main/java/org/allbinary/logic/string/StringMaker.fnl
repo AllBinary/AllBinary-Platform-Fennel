@@ -189,7 +189,8 @@
           (do
             (tset parts (+ (length parts) 1) (string.char (band item 0xFF))))))
       (table.concat parts)) self.charArray 0 self.currentLength))
-(set StringMaker.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set StringMaker.__tostring (fn [self]
+      (self:toString))))
 StringMaker
 

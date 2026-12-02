@@ -54,8 +54,9 @@
 (set MotionGestureEventListener.className "MotionGestureEventListener")
 (set MotionGestureEventListener.javaClassName "org.allbinary.input.motion.gesture.observer.MotionGestureEventListener")
 (setmetatable MotionGestureEventListener {"__index" BaseMotionGestureEventListener})
-(set MotionGestureEventListener.java_interfaces (fn []
-      [BaseMotionGestureEventListener]))
+(do
+  (set MotionGestureEventListener.java_interfaces (fn []
+      [BaseMotionGestureEventListener])))
 (fn MotionGestureEventListener.onPressedMotionGestureEvent [self ev]
   (error "abstract method onPressedMotionGestureEvent")
   (values))

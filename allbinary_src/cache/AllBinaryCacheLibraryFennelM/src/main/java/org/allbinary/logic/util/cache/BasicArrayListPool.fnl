@@ -228,8 +228,9 @@
       (self:add anyType)))
   (usedList:clear)
   (values))
-(java_overload BasicArrayListPool "addAll" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload BasicArrayListPool "addAll" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn BasicArrayListPool.releaseUsedBackToPool [self usedList]
   (do
     (var index (usedList:size))
@@ -241,7 +242,8 @@
         (do
           (usedList:removeAt index)
           (self:add list_jf))))))
-(java_overload BasicArrayListPool "releaseUsedBackToPool" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload BasicArrayListPool "releaseUsedBackToPool" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 BasicArrayListPool
 

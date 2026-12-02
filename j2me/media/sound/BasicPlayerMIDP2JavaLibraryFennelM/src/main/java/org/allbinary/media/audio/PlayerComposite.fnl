@@ -86,8 +86,9 @@
 (set PlayerComposite.className "PlayerComposite")
 (set PlayerComposite.javaClassName "org.allbinary.media.audio.PlayerComposite")
 (set PlayerComposite.java_implements " Controllable Player ")
-(set PlayerComposite.java_interfaces (fn []
-      [Controllable Player]))
+(do
+  (set PlayerComposite.java_interfaces (fn []
+      [Controllable Player])))
 (fn PlayerComposite._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

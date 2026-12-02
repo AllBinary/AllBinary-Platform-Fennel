@@ -229,8 +229,9 @@
 (set GameAdState.javaClassName "org.allbinary.game.GameAdState")
 (setmetatable GameAdState {"__index" GameAdStateBase})
 (set GameAdState.java_implements " VirtualKeyboardEventListenerInterface ")
-(set GameAdState.java_interfaces (fn []
-      [VirtualKeyboardEventListenerInterface]))
+(do
+  (set GameAdState.java_interfaces (fn []
+      [VirtualKeyboardEventListenerInterface])))
 (fn GameAdState._jinit [self adConfiguration]
   (java_super_init GameAdStateBase self adConfiguration)
   (: (VirtualKeyboardEventHandler.getInstance) "addListenerInterface" self)
@@ -240,12 +241,14 @@
   (GameAdState._jinit self ...)
   self)
 (fn GameAdState.onVirtualKeyboardEvent [self virtualKeyboardEvent] nil)
-(java_overload GameAdState "onVirtualKeyboardEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "VirtualKeyboardEvent")))))
+(do
+  (java_overload GameAdState "onVirtualKeyboardEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "VirtualKeyboardEvent"))))))
 (fn GameAdState.onEvent [self eventObject]
   ((java_super GameAdStateBase "onEvent" 1) self eventObject)
   (values))
-(java_overload GameAdState "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload GameAdState "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 GameAdState
 

@@ -83,8 +83,9 @@
 (set BaseGameInitialization.className "BaseGameInitialization")
 (set BaseGameInitialization.javaClassName "org.allbinary.game.init.BaseGameInitialization")
 (set BaseGameInitialization.java_implements " GameInitializationInterface ")
-(set BaseGameInitialization.java_interfaces (fn []
-      [GameInitializationInterface]))
+(do
+  (set BaseGameInitialization.java_interfaces (fn []
+      [GameInitializationInterface])))
 (fn BaseGameInitialization._init_fields [self]
   (if (= self.resourceInitializationArray nil)
     (do

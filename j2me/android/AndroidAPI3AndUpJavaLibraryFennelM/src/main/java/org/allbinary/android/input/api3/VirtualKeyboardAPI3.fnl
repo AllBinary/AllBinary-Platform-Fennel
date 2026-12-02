@@ -205,8 +205,9 @@
 (set VirtualKeyboardAPI3.javaClassName "org.allbinary.android.input.api3.VirtualKeyboardAPI3")
 (setmetatable VirtualKeyboardAPI3 {"__index" VirtualKeyboard})
 (set VirtualKeyboardAPI3.java_implements " VirtualKeyboardEventListenerInterface ")
-(set VirtualKeyboardAPI3.java_interfaces (fn []
-      [VirtualKeyboardEventListenerInterface]))
+(do
+  (set VirtualKeyboardAPI3.java_interfaces (fn []
+      [VirtualKeyboardEventListenerInterface])))
 (fn VirtualKeyboardAPI3._init_fields [self]
   (if (= self.virtualKeyboard nil)
     (do
@@ -237,8 +238,9 @@
 (fn VirtualKeyboardAPI3.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload VirtualKeyboardAPI3 "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload VirtualKeyboardAPI3 "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn VirtualKeyboardAPI3.onVirtualKeyboardEvent [self virtualKeyboardEvent]
   (var isShow (virtualKeyboardEvent:getSource))
   (if isShow
@@ -246,8 +248,9 @@
       (self:showVirtualKeyboard))
     (do
       (self:hideVirtualKeyboard))))
-(java_overload VirtualKeyboardAPI3 "onVirtualKeyboardEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "VirtualKeyboardEvent")))))
+(do
+  (java_overload VirtualKeyboardAPI3 "onVirtualKeyboardEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "VirtualKeyboardEvent"))))))
 (fn VirtualKeyboardAPI3.forceHide [self]
   (self:hideVirtualKeyboard)
   (values))

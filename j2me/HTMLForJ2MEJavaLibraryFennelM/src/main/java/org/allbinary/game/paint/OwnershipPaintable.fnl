@@ -206,8 +206,9 @@
 (set OwnershipPaintable.javaClassName "org.allbinary.game.paint.OwnershipPaintable")
 (setmetatable OwnershipPaintable {"__index" Paintable})
 (set OwnershipPaintable.java_implements " UpdateMyFontInterface ")
-(set OwnershipPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set OwnershipPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn OwnershipPaintable._init_fields [self]
   (set self.displayInfo (DisplayInfoSingleton.getInstance))
   (set self.myFontProcessor (UpdateMyFontProcessor.new self))
@@ -236,13 +237,15 @@
   (set self.COPYRIGHT_Y (* 2 (font:getHeight)))
   (set self.beginWidth (// (pick-values 1 (font:stringWidth self.COPYRIGHT)) (lshift 1 1)))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload OwnershipPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload OwnershipPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn OwnershipPaintable.setBasicColorP [self basicColor]
   (set self.basicColor basicColor)
   (set self.color ((. (require "allbinary_java") "number_value") basicColor "intValue")))
-(java_overload OwnershipPaintable "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload OwnershipPaintable "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn OwnershipPaintable.getBasicColorP [self]
   self.basicColor)
 (java_overload OwnershipPaintable "getBasicColorP" 0)
@@ -253,7 +256,8 @@
   (var height (self.displayInfo:getLastHeight))
   (graphics:drawString self.COPYRIGHT (- halfWidth self.beginWidth) (- height self.COPYRIGHT_Y) self.anchor)
   (values))
-(java_overload OwnershipPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload OwnershipPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 OwnershipPaintable
 

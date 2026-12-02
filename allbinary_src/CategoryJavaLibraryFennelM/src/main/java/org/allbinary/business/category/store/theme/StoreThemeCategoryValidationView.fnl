@@ -200,8 +200,9 @@
 (set StoreThemeCategoryValidationView.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategoryValidationView")
 (setmetatable StoreThemeCategoryValidationView {"__index" StoreThemeCategoryView})
 (set StoreThemeCategoryValidationView.java_implements " ValidationInterface ")
-(set StoreThemeCategoryValidationView.java_interfaces (fn []
-      [ValidationInterface]))
+(do
+  (set StoreThemeCategoryValidationView.java_interfaces (fn []
+      [ValidationInterface])))
 (fn StoreThemeCategoryValidationView._jinit [self categoryInterface]
   (java_super_init StoreThemeCategoryView self categoryInterface)
   self)
@@ -217,8 +218,9 @@
 (java_overload StoreThemeCategoryValidationView "toValidationInfoDoc" 0)
 (fn StoreThemeCategoryValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload StoreThemeCategoryValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload StoreThemeCategoryValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn StoreThemeCategoryValidationView.validationInfo [self]
   "Error")
 (java_overload StoreThemeCategoryValidationView "validationInfo" 0)

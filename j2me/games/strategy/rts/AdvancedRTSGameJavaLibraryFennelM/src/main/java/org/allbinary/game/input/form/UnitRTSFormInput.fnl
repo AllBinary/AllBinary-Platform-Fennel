@@ -279,8 +279,9 @@
   (self.noMoneyGameNotificationEvent:setBasicColorP (geographicMapInterface:getForegroundBasicColor))
   (self.newUnitGameNotificationEvent:setBasicColorP (geographicMapInterface:getForegroundBasicColor))
   (values))
-(java_overload UnitRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload UnitRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn UnitRTSFormInput.processGameSpecific [self associatedRtsLayer rtsPlayerLayerInterface layerManager item itemIndex]
   ((java_super RTSFormInput "process" 1) self layerManager)
   (var associatedRtsLayer2 associatedRtsLayer)
@@ -303,8 +304,9 @@
   (rtsLayer:setPosition (- (cellPoint:getX) (rtsLayer:getHalfWidth)) (- (cellPoint:getY) (rtsLayer:getHalfHeight)) (rtsLayer:getZP))
   (self:attemptBuild associatedRtsLayer2 rtsPlayerLayerInterface layerManager rtsLayer itemIndex)
   (values))
-(java_overload UnitRTSFormInput "processGameSpecific" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "ABCustomItem"))) (= (type java_a5) "number"))))
+(do
+  (java_overload UnitRTSFormInput "processGameSpecific" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "ABCustomItem"))) (= (type java_a5) "number")))))
 (fn UnitRTSFormInput.attemptBuild [self associatedRtsLayer rtsPlayerLayerInterface layerManager layerInterface itemIndex]
   (var cost (layerInterface:getCost))
   (var capital (rtsPlayerLayerInterface:getCapital))
@@ -335,8 +337,9 @@
       (if (not (pick-values 1 (rtsPlayerLayerInterface:implmentsArtificialIntelligenceCompositeInterface)))
         (do
           (: (GameNotificationEventHandler.getInstance) "fireEvent" self.noMoneyGameNotificationEvent))))))
-(java_overload UnitRTSFormInput "attemptBuild" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "RTSLayer"))) (= (type java_a5) "number"))))
+(do
+  (java_overload UnitRTSFormInput "attemptBuild" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "RTSLayer"))) (= (type java_a5) "number")))))
 (set UnitRTSFormInput.DECAL_ID (: (SmallIntegerSingletonFactory.getInstance) "getAt" 23))
 UnitRTSFormInput
 

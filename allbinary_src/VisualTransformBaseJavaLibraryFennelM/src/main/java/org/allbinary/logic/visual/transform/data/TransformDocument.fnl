@@ -62,8 +62,9 @@
 (set TransformDocument.className "TransformDocument")
 (set TransformDocument.javaClassName "org.allbinary.logic.visual.transform.data.TransformDocument")
 (set TransformDocument.java_implements " TransformDocumentInterface ")
-(set TransformDocument.java_interfaces (fn []
-      [TransformDocumentInterface]))
+(do
+  (set TransformDocument.java_interfaces (fn []
+      [TransformDocumentInterface])))
 (fn TransformDocument._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

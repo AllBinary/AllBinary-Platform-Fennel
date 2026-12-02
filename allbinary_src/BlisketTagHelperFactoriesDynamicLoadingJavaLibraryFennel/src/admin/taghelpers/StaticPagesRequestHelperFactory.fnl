@@ -57,8 +57,9 @@
 (set StaticPagesRequestHelperFactory.className "StaticPagesRequestHelperFactory")
 (set StaticPagesRequestHelperFactory.javaClassName "admin.taghelpers.StaticPagesRequestHelperFactory")
 (set StaticPagesRequestHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set StaticPagesRequestHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set StaticPagesRequestHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn StaticPagesRequestHelperFactory._jinit [self]
   self)
 (fn StaticPagesRequestHelperFactory.new [...]

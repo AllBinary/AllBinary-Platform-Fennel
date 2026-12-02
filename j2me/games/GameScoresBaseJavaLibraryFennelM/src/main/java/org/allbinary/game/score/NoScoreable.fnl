@@ -205,11 +205,13 @@
   (NoScoreable._jinit self ...)
   self)
 (fn NoScoreable.addPoints [self points] nil)
-(java_overload NoScoreable "addPoints" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload NoScoreable "addPoints" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn NoScoreable.removePoints [self points] nil)
-(java_overload NoScoreable "removePoints" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload NoScoreable "removePoints" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (set NoScoreable.SINGLETON (NoScoreable.new))
 NoScoreable
 

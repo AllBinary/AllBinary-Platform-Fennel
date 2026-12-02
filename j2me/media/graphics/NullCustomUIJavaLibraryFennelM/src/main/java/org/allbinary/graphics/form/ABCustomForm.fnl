@@ -243,37 +243,44 @@
   0)
 (java_overload ABCustomForm "size" 0)
 (fn ABCustomForm.setSelectedIndex [self index] nil)
-(java_overload ABCustomForm "setSelectedIndex" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ABCustomForm "setSelectedIndex" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ABCustomForm.getSelectedIndex [self]
   0)
 (java_overload ABCustomForm "getSelectedIndex" 0)
 (fn ABCustomForm.deleteAll [self] nil)
 (java_overload ABCustomForm "deleteAll" 0)
 (fn ABCustomForm.delete [self itemNum] nil)
-(java_overload ABCustomForm "delete" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ABCustomForm "delete" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ABCustomForm.append [self item]
   (- 1))
-(java_overload ABCustomForm "append" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ABCustomItem")))))
+(do
+  (java_overload ABCustomForm "append" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ABCustomItem"))))))
 (fn ABCustomForm.insert [self itemNum item] nil)
-(java_overload ABCustomForm "insert" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem")))))
+(do
+  (java_overload ABCustomForm "insert" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))))))
 (tset ABCustomForm "set" (fn [self itemNum item] nil))
-(java_overload ABCustomForm "set" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem")))))
+(do
+  (java_overload ABCustomForm "set" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))))))
 (fn ABCustomForm.get [self itemNum]
   (ABCustomItem.getNullInstance))
-(java_overload ABCustomForm "get" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ABCustomForm "get" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ABCustomForm.getWidth [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
 (java_overload ABCustomForm "getWidth" 0)
 (fn ABCustomForm.paint [self graphics] nil)
-(java_overload ABCustomForm "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ABCustomForm "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn ABCustomForm.getTitle [self]
   (. (StringUtil.getInstance) "EMPTY_STRING"))
 (java_overload ABCustomForm "getTitle" 0)

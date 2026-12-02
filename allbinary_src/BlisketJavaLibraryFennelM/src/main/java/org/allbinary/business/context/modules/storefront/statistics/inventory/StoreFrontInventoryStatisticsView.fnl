@@ -59,8 +59,9 @@
 (set StoreFrontInventoryStatisticsView.className "StoreFrontInventoryStatisticsView")
 (set StoreFrontInventoryStatisticsView.javaClassName "org.allbinary.business.context.modules.storefront.statistics.inventory.StoreFrontInventoryStatisticsView")
 (set StoreFrontInventoryStatisticsView.java_implements " DomNodeInterface ")
-(set StoreFrontInventoryStatisticsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StoreFrontInventoryStatisticsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StoreFrontInventoryStatisticsView._init_fields [self]
   (if (= self.storeFrontInventoryStatisticsInterface nil)
     (do

@@ -232,8 +232,9 @@
 (set NewValidationView.javaClassName "views.admin.inventory.download.NewValidationView")
 (setmetatable NewValidationView {"__index" DownloadableInventoryItemView})
 (set NewValidationView.java_implements " ValidationComponentInterface ")
-(set NewValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set NewValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn NewValidationView._jinit [self transformInfoInterface]
   (java_super_init DownloadableInventoryItemView self transformInfoInterface (. (StringUtil.getInstance) "EMPTY_STRING"))
   (set self.itemInterface (BasicItem.new))
@@ -265,8 +266,9 @@
 (java_overload NewValidationView "toValidationInfoDoc" 0)
 (fn NewValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload NewValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload NewValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn NewValidationView.validationInfo [self]
   "Error Creating New Downloadable Item")
 (java_overload NewValidationView "validationInfo" 0)

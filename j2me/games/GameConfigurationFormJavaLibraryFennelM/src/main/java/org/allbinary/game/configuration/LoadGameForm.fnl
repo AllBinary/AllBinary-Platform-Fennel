@@ -260,8 +260,9 @@
   (self:addCommand gameCommandsFactory.CLOSE_AND_SHOW_GAME_CANVAS)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload LoadGameForm "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload LoadGameForm "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn LoadGameForm.update [self]
   (var list_jf (: (GamePersistanceSingleton.getInstance) "getIds"))
   (self:deleteAll)
@@ -282,8 +283,9 @@
       (choiceGroup:setSelectedIndex 0 true)))
   (self.meUtil:appendItem self choiceGroup)
   (values))
-(java_overload LoadGameForm "add" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload LoadGameForm "add" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn LoadGameForm.getChoiceGroup [self list_jf name option]
   (var METHOD_NAME "getChoiceGroup")
   (var ADDING_CHOICE "Adding Choice: ")
@@ -294,8 +296,9 @@
     (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" ADDING_CHOICE) "append" (tostring anyType))) self METHOD_NAME)
     (choiceGroup:append (tostring anyType) NullImage.NULL_IMAGE))
   choiceGroup)
-(java_overload LoadGameForm "getChoiceGroup" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload LoadGameForm "getChoiceGroup" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn LoadGameForm.getSelectedId [self]
   (if self.areChoices
     (do

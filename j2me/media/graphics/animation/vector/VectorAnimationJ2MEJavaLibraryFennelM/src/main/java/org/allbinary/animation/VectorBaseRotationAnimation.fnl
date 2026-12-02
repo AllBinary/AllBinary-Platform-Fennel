@@ -232,8 +232,9 @@
 (set VectorBaseRotationAnimation.javaClassName "org.allbinary.animation.VectorBaseRotationAnimation")
 (setmetatable VectorBaseRotationAnimation {"__index" RotationAnimation})
 (set VectorBaseRotationAnimation.java_implements " VectorAnimationInterface ")
-(set VectorBaseRotationAnimation.java_interfaces (fn []
-      [VectorAnimationInterface]))
+(do
+  (set VectorBaseRotationAnimation.java_interfaces (fn []
+      [VectorAnimationInterface])))
 (fn VectorBaseRotationAnimation._init_fields [self]
   (set self.currentPoints (. (NullUtil.getInstance) "NULL_INT_ARRAY_ARRAY_ARRAY")))
 (fn VectorBaseRotationAnimation._jinit [self angleInfo currentPoints basicColor animationBehavior]
@@ -255,8 +256,9 @@
 (fn VectorBaseRotationAnimation.setFrame [self index]
   (self.circularIndexUtil:setIndex index)
   (values))
-(java_overload VectorBaseRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VectorBaseRotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VectorBaseRotationAnimation.nextFrame [self]
   (self.circularIndexUtil:next)
   (values))
@@ -269,8 +271,9 @@
   (or self.currentPoints.n (length self.currentPoints)))
 (java_overload VectorBaseRotationAnimation "getSize" 0)
 (fn VectorBaseRotationAnimation.setSequence [self sequence_jf] nil)
-(java_overload VectorBaseRotationAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload VectorBaseRotationAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn VectorBaseRotationAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload VectorBaseRotationAnimation "getSequence" 0)
@@ -303,24 +306,28 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "paintVectors" e))))
-(java_overload VectorBaseRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload VectorBaseRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn VectorBaseRotationAnimation.getPoints [self frame]
   (. self.currentPoints (+ frame 1)))
-(java_overload VectorBaseRotationAnimation "getPoints" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VectorBaseRotationAnimation "getPoints" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VectorBaseRotationAnimation.setPoints [self currentPoints]
   (set self.currentPoints currentPoints)
   (set self.circularIndexUtil (CircularIndexUtil.createInstance (or self.currentPoints.n (length self.currentPoints)))))
-(java_overload VectorBaseRotationAnimation "setPoints" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload VectorBaseRotationAnimation "setPoints" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn VectorBaseRotationAnimation.getBasicColorP [self]
   ((java_super RotationAnimation "getBasicColorP" 0) self))
 (java_overload VectorBaseRotationAnimation "getBasicColorP" 0)
 (fn VectorBaseRotationAnimation.setBasicColorP [self basicColor]
   ((java_super RotationAnimation "setBasicColorP" 1) self basicColor)
   (values))
-(java_overload VectorBaseRotationAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload VectorBaseRotationAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 VectorBaseRotationAnimation
 

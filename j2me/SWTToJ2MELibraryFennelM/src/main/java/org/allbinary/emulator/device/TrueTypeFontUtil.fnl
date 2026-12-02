@@ -321,8 +321,9 @@
     (do
       try_value)
     (values)))
-(java_overload TrueTypeFontUtil "getFontBitmapGL" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "BasicColor")))))
+(do
+  (java_overload TrueTypeFontUtil "getFontBitmapGL" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "BasicColor"))))))
 (fn TrueTypeFontUtil.saveFontAtlasAsFile [self]
   (var image (self:getFontBitmap nil self.cellSize (. (BasicColorFactory.getInstance) "WHITE")))
   (var imageLoader (ImageLoader.new))
@@ -389,8 +390,9 @@
     (set y (- y (// cellSize (lshift 1 2))))
     (graphics:drawChar (. self.characterArray 1) x y 0))
   image)
-(java_overload TrueTypeFontUtil "getFontBitmap" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "BasicColor")))))
+(do
+  (java_overload TrueTypeFontUtil "getFontBitmap" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "BasicColor"))))))
 (fn TrueTypeFontUtil.getFontWidths [self filename fontSize]
   (var commonStrings (CommonStrings.getInstance))
   (for [index 0 (- self.size_f 1)]
@@ -422,8 +424,9 @@
             (tset self._characterWidth (+ index 1) (- (. self._characterWidth (+ index 1)) 2))))))
     (tset self._characterWidth (+ index 1) (java_int (* (. self._characterWidth (+ index 1)) self.widthScale))))
   self._characterWidth)
-(java_overload TrueTypeFontUtil "getFontWidths" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number"))))
+(do
+  (java_overload TrueTypeFontUtil "getFontWidths" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")))))
 (set TrueTypeFontUtil.instance_f (TrueTypeFontUtil.new))
 TrueTypeFontUtil
 

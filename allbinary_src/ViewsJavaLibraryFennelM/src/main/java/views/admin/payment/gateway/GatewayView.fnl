@@ -248,8 +248,9 @@
   (if (: (StringValidationUtil.getInstance) "isEmpty" (: (self:getPaymentGatewayPrimaryKey) "getName"))
     (do
       (: (self:getPaymentGatewayPrimaryKey) "setName" (: (self:getWeblisketSession) "getPaymentMethod")))))
-(java_overload GatewayView "getFormData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest")))))
+(do
+  (java_overload GatewayView "getFormData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))))))
 (fn GatewayView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var paymentGatewayInterface (: (PaymentGatewayEntityFactory.getInstance) "getPaymentGatewayInterface" (: (self:getPaymentGatewayPrimaryKey) "getStoreName") (: (BasicPaymentTypeUtil.getInstance) "get" (: (self:getPaymentGatewayPrimaryKey) "getName"))))

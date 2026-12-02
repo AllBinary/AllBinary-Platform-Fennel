@@ -86,8 +86,9 @@
 (set WaypointBase.className "WaypointBase")
 (set WaypointBase.javaClassName "org.allbinary.game.layer.waypoint.WaypointBase")
 (set WaypointBase.java_implements " EventListenerInterface ")
-(set WaypointBase.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set WaypointBase.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn WaypointBase._init_fields [self]
   (set self.connectedWaypointList (BasicArrayListD.new))
   (if (= self.sound nil)

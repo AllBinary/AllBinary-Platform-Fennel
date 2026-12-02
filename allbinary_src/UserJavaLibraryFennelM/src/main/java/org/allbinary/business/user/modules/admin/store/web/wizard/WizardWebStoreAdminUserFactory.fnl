@@ -143,8 +143,9 @@
 (set WizardWebStoreAdminUserFactory.className "WizardWebStoreAdminUserFactory")
 (set WizardWebStoreAdminUserFactory.javaClassName "org.allbinary.business.user.modules.admin.store.web.wizard.WizardWebStoreAdminUserFactory")
 (set WizardWebStoreAdminUserFactory.java_implements " UserFactoryInterface ")
-(set WizardWebStoreAdminUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set WizardWebStoreAdminUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn WizardWebStoreAdminUserFactory._jinit [self]
   self)
 (fn WizardWebStoreAdminUserFactory.new [...]

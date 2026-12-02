@@ -235,8 +235,9 @@
 (fn GameKey.toString [self]
   (tostring (: (: (StringMaker.new) "append" "GameKey ") "append" (tostring Input))))
 (java_overload GameKey "toString" 0)
-(set GameKey.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameKey.__tostring (fn [self]
+      (self:toString))))
 (set GameKey.NULL_GAME_KEY (GameKey.new (- 1) (. (StringUtil.getInstance) "NULL_STRING")))
 GameKey
 

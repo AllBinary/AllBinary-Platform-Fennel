@@ -236,8 +236,9 @@
 (java_overload InputAutomationTypeJPanel "getInputAutomationTypeJComboBox" 0)
 (fn InputAutomationTypeJPanel.setInputAutomationTypeJComboBox [self inputAutomationTypeJComboBox]
   (set self.inputAutomationTypeJComboBox inputAutomationTypeJComboBox))
-(java_overload InputAutomationTypeJPanel "setInputAutomationTypeJComboBox" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JComboBox")))))
+(do
+  (java_overload InputAutomationTypeJPanel "setInputAutomationTypeJComboBox" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JComboBox"))))))
 (fn InputAutomationTypeJPanel.initComponents [self]
   (set self.inputAutomationTypeJComboBox (JComboBox.new))
   (set self.jLabel1 (JLabel.new))

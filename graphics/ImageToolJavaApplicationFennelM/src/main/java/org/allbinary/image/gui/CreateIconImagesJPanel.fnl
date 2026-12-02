@@ -229,8 +229,9 @@
 (set CreateIconImagesJPanel.javaClassName "org.allbinary.image.gui.CreateIconImagesJPanel")
 (setmetatable CreateIconImagesJPanel {"__index" JPanel})
 (set CreateIconImagesJPanel.java_implements " ImageProcessorInputCompositeInterface ")
-(set CreateIconImagesJPanel.java_interfaces (fn []
-      [ImageProcessorInputCompositeInterface]))
+(do
+  (set CreateIconImagesJPanel.java_interfaces (fn []
+      [ImageProcessorInputCompositeInterface])))
 (fn CreateIconImagesJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -315,8 +316,9 @@
 (java_overload CreateIconImagesJPanel "getImageProcessorInput" 0)
 (fn CreateIconImagesJPanel.setImageProcessorInput [self imageProcessorInput]
   (set self.imageProcessorInput imageProcessorInput))
-(java_overload CreateIconImagesJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload CreateIconImagesJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 (fn CreateIconImagesJPanel.initComponents [self]
   (set self.aboveJButton (JButton.new))
   (self.aboveJButton:setText "Process")
@@ -338,7 +340,8 @@
 (fn CreateIconImagesJPanel.aboveJButtonActionPerformed [self evt]
   (self:process)
   (values))
-(java_overload CreateIconImagesJPanel "aboveJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload CreateIconImagesJPanel "aboveJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 CreateIconImagesJPanel
 

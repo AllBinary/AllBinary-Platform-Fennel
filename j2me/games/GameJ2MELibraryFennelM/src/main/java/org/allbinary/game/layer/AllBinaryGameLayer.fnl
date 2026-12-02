@@ -267,8 +267,9 @@
 (set AllBinaryGameLayer.javaClassName "org.allbinary.game.layer.AllBinaryGameLayer")
 (setmetatable AllBinaryGameLayer {"__index" AllBinaryLayer})
 (set AllBinaryGameLayer.java_implements " ViewPositionEventListenerInterface OpenGLSurfaceChangedInterface ")
-(set AllBinaryGameLayer.java_interfaces (fn []
-      [ViewPositionEventListenerInterface OpenGLSurfaceChangedInterface]))
+(do
+  (set AllBinaryGameLayer.java_interfaces (fn []
+      [ViewPositionEventListenerInterface OpenGLSurfaceChangedInterface])))
 (fn AllBinaryGameLayer._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.basicSetColorUtil (BasicColorSetUtil.getInstance))
@@ -292,8 +293,9 @@
 (tset AllBinaryGameLayer "set" (fn [self gl]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values)))
-(java_overload AllBinaryGameLayer "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload AllBinaryGameLayer "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 (fn AllBinaryGameLayer.move [self] nil)
 (java_overload AllBinaryGameLayer "move" 0)
 (fn AllBinaryGameLayer.getGameKeyEventList [self]
@@ -302,18 +304,21 @@
 (fn AllBinaryGameLayer.processInput [self allBinaryLayerManager]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload AllBinaryGameLayer "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload AllBinaryGameLayer "processInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn AllBinaryGameLayer.processTick [self allBinaryLayerManager]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload AllBinaryGameLayer "processTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload AllBinaryGameLayer "processTick" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn AllBinaryGameLayer.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload AllBinaryGameLayer "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload AllBinaryGameLayer "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn AllBinaryGameLayer.onViewPositionChangeEvent [self]
   (self:onChangeEvent self.viewPositionEvent)
   (values))
@@ -324,13 +329,15 @@
       (self:setVisible true))
     (do
       (self:setVisible false))))
-(java_overload AllBinaryGameLayer "onChangeEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ViewPositionEvent")))))
+(do
+  (java_overload AllBinaryGameLayer "onChangeEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ViewPositionEvent"))))))
 (fn AllBinaryGameLayer.paintFirst [self graphics]
   (self.paintable:paint graphics)
   (values))
-(java_overload AllBinaryGameLayer "paintFirst" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AllBinaryGameLayer "paintFirst" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AllBinaryGameLayer.paintDebug [self graphics]
   (var viewPosition (self:getViewPosition))
   (var viewX (viewPosition:getX))
@@ -338,19 +345,22 @@
   (self.basicSetColorUtil:setBasicColorP graphics self.RED)
   (graphics:drawRect viewX viewY (self:getWidth) (self:getHeight))
   (values))
-(java_overload AllBinaryGameLayer "paintDebug" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AllBinaryGameLayer "paintDebug" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AllBinaryGameLayer.setWidth [self width]
   ((java_super AllBinaryLayer "setLayerWidth" 1) self width)
   (self:setHalfWidth (// width (lshift 1 1)))
   (values))
-(java_overload AllBinaryGameLayer "setWidth" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryGameLayer "setWidth" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AllBinaryGameLayer.setHeight [self height]
   ((java_super AllBinaryLayer "setLayerHeight" 1) self height)
   (self:setHalfHeight (// height (lshift 1 1)))
   (values))
-(java_overload AllBinaryGameLayer "setHeight" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AllBinaryGameLayer "setHeight" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 AllBinaryGameLayer
 

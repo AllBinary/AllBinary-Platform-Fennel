@@ -224,7 +224,8 @@
   (set self.OBJECT_ARRAY (java_new_array nil total))
   (for [localIndex 0 (- total 1)]
     (tset self.OBJECT_ARRAY (+ localIndex 1) (allbinaryLayerFactoryInterface:getInstance))))
-(java_overload AllBinaryLayerCircularPool "initAllBinaryLayerCircularPool" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerFactoryInterface"))) (= (type java_a2) "number"))))
+(do
+  (java_overload AllBinaryLayerCircularPool "initAllBinaryLayerCircularPool" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerFactoryInterface"))) (= (type java_a2) "number")))))
 AllBinaryLayerCircularPool
 

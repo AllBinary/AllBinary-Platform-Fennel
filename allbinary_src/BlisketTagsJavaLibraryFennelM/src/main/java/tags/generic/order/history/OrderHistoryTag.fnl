@@ -269,8 +269,9 @@
   self)
 (fn OrderHistoryTag.setStatus [self value]
   (set self.status value))
-(java_overload OrderHistoryTag "setStatus" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderHistoryTag "setStatus" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderHistoryTag.setOrderStatus [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (OrderHistoryHelperFactory.new) "getInstance" (self:getPropertiesHashMap) self.pageContext))

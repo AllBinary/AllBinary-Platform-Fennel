@@ -223,7 +223,8 @@
   (var weaponLayer (self.weaponLayerCircularStaticPool:getInstanceWeaponLayer (self:getOwnerLayerInterface) (self.relativeRelationship:getX) (self.relativeRelationship:getY) (self.relativeRelationship:getZ) angle otherAngle weaponProperties scoreableInterface))
   (allbinaryLayerManager:append weaponLayer)
   (values))
-(java_overload BasicProjectileWeaponPart "processScore" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "WeaponProperties"))) (or (= java_a5 nil) (java_is java_a5 "ScoreableInterface")))))
+(do
+  (java_overload BasicProjectileWeaponPart "processScore" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "WeaponProperties"))) (or (= java_a5 nil) (java_is java_a5 "ScoreableInterface"))))))
 BasicProjectileWeaponPart
 

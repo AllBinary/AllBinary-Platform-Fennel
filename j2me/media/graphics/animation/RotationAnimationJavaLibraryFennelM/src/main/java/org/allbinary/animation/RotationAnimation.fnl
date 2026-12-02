@@ -233,8 +233,9 @@
 (set RotationAnimation.javaClassName "org.allbinary.animation.RotationAnimation")
 (setmetatable RotationAnimation {"__index" IndexedAnimation})
 (set RotationAnimation.java_implements " RotationAnimationInterface ")
-(set RotationAnimation.java_interfaces (fn []
-      [RotationAnimationInterface]))
+(do
+  (set RotationAnimation.java_interfaces (fn []
+      [RotationAnimationInterface])))
 (fn RotationAnimation._init_fields [self]
   (set self.frameUtil (FrameUtil.getInstance))
   (set self.directionUtil (DirectionUtil.getInstance))
@@ -275,29 +276,34 @@
   (var newFrame (self.circularIndexUtil:getIndex))
   (self.angleInfo:adjustAngle newFrame)
   (values))
-(java_overload RotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RotationAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RotationAnimation.setFrameByDirection [self direction]
   (var angle (self.directionUtil:getFrameAngle direction))
   (self:adjustFrameToAngle angle)
   (values))
-(java_overload RotationAnimation "setFrameByDirection" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Direction")))))
+(do
+  (java_overload RotationAnimation "setFrameByDirection" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Direction"))))))
 (fn RotationAnimation.setFrameToAngle [self angle]
   (self:adjustFrameToAngle angle)
   (values))
-(java_overload RotationAnimation "setFrameToAngle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Angle")))))
+(do
+  (java_overload RotationAnimation "setFrameToAngle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Angle"))))))
 (fn RotationAnimation.adjustFrameToAngle [self angle]
   (self:adjustFrame (angle:getValue))
   (values))
-(java_overload RotationAnimation "adjustFrameToAngle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Angle")))))
+(do
+  (java_overload RotationAnimation "adjustFrameToAngle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Angle"))))))
 (fn RotationAnimation.adjustFrame [self angle]
   (self:setFrame (self.frameUtil:getFrameForAngle angle (java_int (: (self.angleInfo:getAngleIncrementInfo) "getAngleIncrement"))))
   (values))
-(java_overload RotationAnimation "adjustFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RotationAnimation "adjustFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RotationAnimation.getFrame [self]
   (self.circularIndexUtil:getIndex))
 (java_overload RotationAnimation "getFrame" 0)
@@ -310,7 +316,8 @@
 (fn RotationAnimation.toString [self]
   (tostring (: (: (: (: (: (StringMaker.new) "append" (tostring IndexedAnimation)) "append" "circularIndexUtil: ") "append" (tostring self.circularIndexUtil)) "append" "angleInfo: ") "append" (tostring self.angleInfo))))
 (java_overload RotationAnimation "toString" 0)
-(set RotationAnimation.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set RotationAnimation.__tostring (fn [self]
+      (self:toString))))
 RotationAnimation
 

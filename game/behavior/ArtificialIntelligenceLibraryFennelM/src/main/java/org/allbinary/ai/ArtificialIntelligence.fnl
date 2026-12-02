@@ -54,8 +54,9 @@
 (set ArtificialIntelligence.className "ArtificialIntelligence")
 (set ArtificialIntelligence.javaClassName "org.allbinary.ai.ArtificialIntelligence")
 (set ArtificialIntelligence.java_implements " ArtificialIntelligenceInterface ")
-(set ArtificialIntelligence.java_interfaces (fn []
-      [ArtificialIntelligenceInterface]))
+(do
+  (set ArtificialIntelligence.java_interfaces (fn []
+      [ArtificialIntelligenceInterface])))
 (fn ArtificialIntelligence.getInstance []
   ArtificialIntelligence.instance_f)
 (fn ArtificialIntelligence._jinit [self]

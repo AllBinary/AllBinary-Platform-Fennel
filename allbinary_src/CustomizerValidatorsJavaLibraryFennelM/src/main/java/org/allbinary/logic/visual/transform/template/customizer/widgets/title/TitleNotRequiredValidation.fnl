@@ -206,8 +206,9 @@
 (set TitleNotRequiredValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.widgets.title.TitleNotRequiredValidation")
 (setmetatable TitleNotRequiredValidation {"__index" TitleView})
 (set TitleNotRequiredValidation.java_implements " ValidationInterface ")
-(set TitleNotRequiredValidation.java_interfaces (fn []
-      [ValidationInterface]))
+(do
+  (set TitleNotRequiredValidation.java_interfaces (fn []
+      [ValidationInterface])))
 (fn TitleNotRequiredValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn TitleNotRequiredValidation._jinit [self ...]
@@ -305,7 +306,8 @@
 (java_overload TitleNotRequiredValidation "toValidationInfoDoc" 0)
 (fn TitleNotRequiredValidation.toValidationInfoNode [self document]
   nil)
-(java_overload TitleNotRequiredValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TitleNotRequiredValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 TitleNotRequiredValidation
 

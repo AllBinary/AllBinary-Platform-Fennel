@@ -58,8 +58,9 @@
 (set RandomPatrolAIFactory.className "RandomPatrolAIFactory")
 (set RandomPatrolAIFactory.javaClassName "org.allbinary.game.ag.ai.scroller.RandomPatrolAIFactory")
 (set RandomPatrolAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set RandomPatrolAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set RandomPatrolAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn RandomPatrolAIFactory._jinit [self]
   self)
 (fn RandomPatrolAIFactory.new []

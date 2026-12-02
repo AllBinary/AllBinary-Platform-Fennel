@@ -240,8 +240,9 @@
 (set TransactionEntity.javaClassName "org.allbinary.data.tables.user.commerce.money.payment.transaction.TransactionEntity")
 (setmetatable TransactionEntity {"__index" AbSqlBean})
 (set TransactionEntity.java_implements " TransactionEntityInterface ")
-(set TransactionEntity.java_interfaces (fn []
-      [TransactionEntityInterface]))
+(do
+  (set TransactionEntity.java_interfaces (fn []
+      [TransactionEntityInterface])))
 (fn TransactionEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "vtrans"))
@@ -272,8 +273,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "remove" e))))))
-(java_overload TransactionEntity "remove" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload TransactionEntity "remove" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn TransactionEntity.add [self userName orderNumber paymentTransactionInterface]
   (var (try_ok try_error try_value) (pcall (fn []
       (var values_jf (BasicArrayListD.new))
@@ -297,8 +299,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "add" e))))))
-(java_overload TransactionEntity "add" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "PaymentTransactionInterface")))))
+(do
+  (java_overload TransactionEntity "add" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "PaymentTransactionInterface"))))))
 (fn TransactionEntity.createTableStatement [self]
   (var paymentTransactionKeysFactory (PaymentTransactionKeysFactory.getInstance))
   (var stringBuffer (StringMaker.new))

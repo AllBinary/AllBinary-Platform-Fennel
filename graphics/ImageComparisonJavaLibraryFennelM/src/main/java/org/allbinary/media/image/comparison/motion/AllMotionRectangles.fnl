@@ -239,14 +239,15 @@
   (for [index 0 (- size 1)]
     (var pixelDelta (vector:get index))
     (self:addPixelDeltaToAMotionRectangle pixelDelta)))
-(java_overload AllMotionRectangles "createMotionRectangles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageComparisonResult")))))
+(do
+  (java_overload AllMotionRectangles "createMotionRectangles" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageComparisonResult"))))))
 (fn AllMotionRectangles.addPixelDeltaToExistingMotionRectangle [self pixelDelta]
-  (var jf_ret_29 false)
-  (var jf_val_29 nil)
+  (var jf_ret_30 false)
+  (var jf_val_30 nil)
   (var vector (self:getVector))
   (var size (vector:size))
-  (for [index 0 (- size 1) &until jf_ret_29]
+  (for [index 0 (- size 1) &until jf_ret_30]
     (var motionRectangle (vector:get index))
     (if (self:shouldPixelDeltaPartOfMotionRectangle motionRectangle pixelDelta)
       (do
@@ -259,12 +260,13 @@
           (do
             (set newHeight (. (motionRectangle:getRectangle) "height"))))
         (: (motionRectangle:getRectangle) "setSize" newWidth newHeight)
-        (set jf_ret_29 true) (set jf_val_29 true))))
-  (if jf_ret_29 jf_val_29
+        (set jf_ret_30 true) (set jf_val_30 true))))
+  (if jf_ret_30 jf_val_30
     (do
     false)))
-(java_overload AllMotionRectangles "addPixelDeltaToExistingMotionRectangle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PixelDelta")))))
+(do
+  (java_overload AllMotionRectangles "addPixelDeltaToExistingMotionRectangle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PixelDelta"))))))
 (fn AllMotionRectangles.addPixelDeltaToAMotionRectangle [self pixelDelta]
   (if (not (pick-values 1 (self:addPixelDeltaToExistingMotionRectangle pixelDelta)))
     (do
@@ -272,8 +274,9 @@
       (var motionRectangle (MotionRectangle.new newRectangle))
       (: (motionRectangle:getPixelDeltaVector) "add" pixelDelta)
       (: (self:getVector) "add" motionRectangle))))
-(java_overload AllMotionRectangles "addPixelDeltaToAMotionRectangle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PixelDelta")))))
+(do
+  (java_overload AllMotionRectangles "addPixelDeltaToAMotionRectangle" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PixelDelta"))))))
 (fn AllMotionRectangles.shouldPixelDeltaPartOfMotionRectangle [self motionRectangle pixelDelta]
   (var isPixelLeftOfTheRectangle false)
   (if (> (. (motionRectangle:getRectangle) "y") (: (pixelDelta:getPoint) "getY"))
@@ -287,8 +290,9 @@
       (self:isPixelDeltaLikelyPartOfMotionRectangle motionRectangle pixelDelta))
     (do
       false)))
-(java_overload AllMotionRectangles "shouldPixelDeltaPartOfMotionRectangle" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangle"))) (or (= java_a2 nil) (java_is java_a2 "PixelDelta")))))
+(do
+  (java_overload AllMotionRectangles "shouldPixelDeltaPartOfMotionRectangle" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangle"))) (or (= java_a2 nil) (java_is java_a2 "PixelDelta"))))))
 (fn AllMotionRectangles.isPixelDeltaLikelyPartOfMotionRectangle [self motionRectangle pixelDelta]
   (var maxX (+ (. (motionRectangle:getRectangle) "x") (. (motionRectangle:getRectangle) "width")))
   (var maxY (+ (. (motionRectangle:getRectangle) "y") (. (motionRectangle:getRectangle) "height")))
@@ -299,8 +303,9 @@
       true)
     (do
       false)))
-(java_overload AllMotionRectangles "isPixelDeltaLikelyPartOfMotionRectangle" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangle"))) (or (= java_a2 nil) (java_is java_a2 "PixelDelta")))))
+(do
+  (java_overload AllMotionRectangles "isPixelDeltaLikelyPartOfMotionRectangle" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangle"))) (or (= java_a2 nil) (java_is java_a2 "PixelDelta"))))))
 (set AllMotionRectangles.NAME "allMotionRectangles_")
 AllMotionRectangles
 

@@ -216,13 +216,15 @@
   (tset self "length" (tostring length_jf))
   (self:addAttribute self.MAXLENGTH (. self "length"))
   (values))
-(java_overload HtmlLengthInput "setMaxLength" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload HtmlLengthInput "setMaxLength" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn HtmlLengthInput.setSize [self size]
   (set self.size_f (tostring size))
   (self:addAttribute self.MAXLENGTH self.size_f)
   (values))
-(java_overload HtmlLengthInput "setSize" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload HtmlLengthInput "setSize" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 HtmlLengthInput
 

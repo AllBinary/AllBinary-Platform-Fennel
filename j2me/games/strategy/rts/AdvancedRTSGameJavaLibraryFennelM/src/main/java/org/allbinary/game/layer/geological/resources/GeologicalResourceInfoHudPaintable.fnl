@@ -247,8 +247,9 @@
   ((java_super WaypointInfoHudPaintable "updateMeasurement" 1) self graphics)
   (var font (graphics:getFont))
   (set self.fontHeight (* 2 (font:getHeight))))
-(java_overload GeologicalResourceInfoHudPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GeologicalResourceInfoHudPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn GeologicalResourceInfoHudPaintable.updateSelectionInfo [self]
   ((java_super WaypointInfoHudPaintable "updateSelectionInfo" 0) self)
   (var rtsLayer self.rtsLayerP)
@@ -268,8 +269,9 @@
   ((java_super WaypointInfoHudPaintable "paint" 1) self graphics)
   (self.keyvalueDrawString:paint graphics (+ self.y self.fontHeight))
   (values))
-(java_overload GeologicalResourceInfoHudPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload GeologicalResourceInfoHudPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (set GeologicalResourceInfoHudPaintable.RESOURCES "Resources: ")
 GeologicalResourceInfoHudPaintable
 

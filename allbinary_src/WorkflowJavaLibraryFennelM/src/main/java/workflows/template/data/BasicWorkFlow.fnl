@@ -65,8 +65,9 @@
 (set BasicWorkFlow.className "BasicWorkFlow")
 (set BasicWorkFlow.javaClassName "workflows.template.data.BasicWorkFlow")
 (set BasicWorkFlow.java_implements " WorkFlowInterface ")
-(set BasicWorkFlow.java_interfaces (fn []
-      [WorkFlowInterface]))
+(do
+  (set BasicWorkFlow.java_interfaces (fn []
+      [WorkFlowInterface])))
 (fn BasicWorkFlow._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

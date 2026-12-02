@@ -53,7 +53,8 @@
 (set MagicGameObjectInterface.className "MagicGameObjectInterface")
 (set MagicGameObjectInterface.javaClassName "org.allbinary.input.automation.module.game.MagicGameObjectInterface")
 (setmetatable MagicGameObjectInterface {"__index" MeteredGameObjectInterface})
-(set MagicGameObjectInterface.java_interfaces (fn []
-      [MeteredGameObjectInterface]))
+(do
+  (set MagicGameObjectInterface.java_interfaces (fn []
+      [MeteredGameObjectInterface])))
 MagicGameObjectInterface
 

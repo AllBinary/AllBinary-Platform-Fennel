@@ -85,8 +85,9 @@
 (set InputAutomationRobotBundleActivator.className "InputAutomationRobotBundleActivator")
 (set InputAutomationRobotBundleActivator.javaClassName "org.allbinary.input.automation.robot.osgi.InputAutomationRobotBundleActivator")
 (set InputAutomationRobotBundleActivator.java_implements " BundleActivator ")
-(set InputAutomationRobotBundleActivator.java_interfaces (fn []
-      [BundleActivator]))
+(do
+  (set InputAutomationRobotBundleActivator.java_interfaces (fn []
+      [BundleActivator])))
 (fn InputAutomationRobotBundleActivator._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

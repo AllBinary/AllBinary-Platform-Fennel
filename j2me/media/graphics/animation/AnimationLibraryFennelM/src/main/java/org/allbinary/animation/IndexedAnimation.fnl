@@ -225,8 +225,9 @@
 (set IndexedAnimation.javaClassName "org.allbinary.animation.IndexedAnimation")
 (setmetatable IndexedAnimation {"__index" Animation})
 (set IndexedAnimation.java_implements " IndexedAnimationInterface ")
-(set IndexedAnimation.java_interfaces (fn []
-      [IndexedAnimationInterface]))
+(do
+  (set IndexedAnimation.java_interfaces (fn []
+      [IndexedAnimationInterface])))
 (fn IndexedAnimation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -251,8 +252,9 @@
   (values))
 (java_overload IndexedAnimation "reset" 0)
 (fn IndexedAnimation.setFrame [self index] nil)
-(java_overload IndexedAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload IndexedAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn IndexedAnimation.getFrame [self]
   0)
 (java_overload IndexedAnimation "getFrame" 0)
@@ -273,8 +275,9 @@
       false)))
 (java_overload IndexedAnimation "isLastFrame" 0)
 (fn IndexedAnimation.setSequence [self sequence_jf] nil)
-(java_overload IndexedAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload IndexedAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn IndexedAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload IndexedAnimation "getSequence" 0)
@@ -283,8 +286,9 @@
   (self:setDx (indexedAnimation:getDx))
   (self:setDy (indexedAnimation:getDy))
   (values))
-(java_overload IndexedAnimation "setState" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "IndexedAnimation")))))
+(do
+  (java_overload IndexedAnimation "setState" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "IndexedAnimation"))))))
 (fn IndexedAnimation.getWidth [self]
   0)
 (java_overload IndexedAnimation "getWidth" 0)

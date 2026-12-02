@@ -221,8 +221,9 @@
 (set CanvasImageJPanel.javaClassName "org.allbinary.image.gui.CanvasImageJPanel")
 (setmetatable CanvasImageJPanel {"__index" JPanel})
 (set CanvasImageJPanel.java_implements " ImageProcessedVisitor ")
-(set CanvasImageJPanel.java_interfaces (fn []
-      [ImageProcessedVisitor]))
+(do
+  (set CanvasImageJPanel.java_interfaces (fn []
+      [ImageProcessedVisitor])))
 (fn CanvasImageJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -398,26 +399,31 @@
   (values))
 (java_overload CanvasImageJPanel "initComponents" 0)
 (fn CanvasImageJPanel.writeOverOriginalJCheckBoxActionPerformed [self evt] nil)
-(java_overload CanvasImageJPanel "writeOverOriginalJCheckBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload CanvasImageJPanel "writeOverOriginalJCheckBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn CanvasImageJPanel.generateJButtonActionPerformed [self evt]
   (self:process)
   (values))
-(java_overload CanvasImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload CanvasImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn CanvasImageJPanel.widthReductionTextFieldActionPerformed [self evt] nil)
-(java_overload CanvasImageJPanel "widthReductionTextFieldActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload CanvasImageJPanel "widthReductionTextFieldActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn CanvasImageJPanel.widthReductionTextField1ActionPerformed [self evt] nil)
-(java_overload CanvasImageJPanel "widthReductionTextField1ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload CanvasImageJPanel "widthReductionTextField1ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn CanvasImageJPanel.getImageProcessorInput [self]
   self.imageProcessorInput)
 (java_overload CanvasImageJPanel "getImageProcessorInput" 0)
 (fn CanvasImageJPanel.setImageProcessorInput [self imageProcessorInput]
   (set self.imageProcessorInput imageProcessorInput))
-(java_overload CanvasImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload CanvasImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 (fn CanvasImageJPanel.visit [self generatedBufferedImage name index]
   (self.logUtil:putF self.commonStrings.VISIT self self.commonStrings.VISIT)
   (set self.result generatedBufferedImage)
@@ -432,7 +438,8 @@
   (var isWritten (ImageIO.write self.result self.imageStrings.PNG file))
   (self.logUtil:putF (tostring (: (: (: (: (StringMaker.new) "append" "File: ") "append" (: (StringUtil.getInstance) "toString" file)) "append" " Wrote: ") "appendboolean" isWritten)) self self.commonStrings.RUN)
   (values))
-(java_overload CanvasImageJPanel "visit" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload CanvasImageJPanel "visit" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 CanvasImageJPanel
 

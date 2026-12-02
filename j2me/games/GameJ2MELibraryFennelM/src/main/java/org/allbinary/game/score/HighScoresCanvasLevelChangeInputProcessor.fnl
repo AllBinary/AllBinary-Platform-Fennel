@@ -208,8 +208,9 @@
 (set HighScoresCanvasLevelChangeInputProcessor.javaClassName "org.allbinary.game.score.HighScoresCanvasLevelChangeInputProcessor")
 (setmetatable HighScoresCanvasLevelChangeInputProcessor {"__index" HighScoresCanvasInputProcessor})
 (set HighScoresCanvasLevelChangeInputProcessor.java_implements " UpdateMyFontInterface ")
-(set HighScoresCanvasLevelChangeInputProcessor.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set HighScoresCanvasLevelChangeInputProcessor.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn HighScoresCanvasLevelChangeInputProcessor._init_fields [self]
   (set self.displayInfoSingleton (DisplayInfoSingleton.getInstance))
   (set self.INSTRUCTIONS "(Right = Next Track, Left = Previous Track)")
@@ -228,8 +229,9 @@
   (var font (graphics:getFont))
   (set self.fontHeight (font:getHeight))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload HighScoresCanvasLevelChangeInputProcessor "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HighScoresCanvasLevelChangeInputProcessor "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HighScoresCanvasLevelChangeInputProcessor.open [self]
   (: (GameKeyEventHandler.getInstance) "addListener" self)
   (values))
@@ -259,7 +261,8 @@
   (var topScoresWidth (// (pick-values 1 (: (graphics:getFont) "stringWidth" self.INSTRUCTIONS)) (lshift 1 1)))
   (graphics:drawString self.INSTRUCTIONS (- (// width (lshift 1 1)) topScoresWidth) (* self.fontHeight 2) self.anchor)
   (values))
-(java_overload HighScoresCanvasLevelChangeInputProcessor "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HighScoresCanvasLevelChangeInputProcessor "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 HighScoresCanvasLevelChangeInputProcessor
 

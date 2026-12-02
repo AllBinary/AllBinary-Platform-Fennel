@@ -146,8 +146,9 @@
 (set TimeCreatedView.className "TimeCreatedView")
 (set TimeCreatedView.javaClassName "org.allbinary.business.time.created.TimeCreatedView")
 (set TimeCreatedView.java_implements " DomNodeInterface ")
-(set TimeCreatedView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set TimeCreatedView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn TimeCreatedView._init_fields [self]
   (if (= self.timeCreated nil)
     (do

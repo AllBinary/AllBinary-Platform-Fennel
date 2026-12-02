@@ -56,8 +56,9 @@
 (set AdvertisementCampaignInternalEntityInterface.className "AdvertisementCampaignInternalEntityInterface")
 (set AdvertisementCampaignInternalEntityInterface.javaClassName "org.allbinary.data.tables.advertisement.campaign.internal.AdvertisementCampaignInternalEntityInterface")
 (setmetatable AdvertisementCampaignInternalEntityInterface {"__index" BasicDataTableInterface})
-(set AdvertisementCampaignInternalEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set AdvertisementCampaignInternalEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn AdvertisementCampaignInternalEntityInterface.delete [self value]
   (error "abstract method delete")
   (values))

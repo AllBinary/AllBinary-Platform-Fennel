@@ -192,19 +192,24 @@
   (ShaderOpenGLProcessor._jinit self ...)
   self)
 (fn ShaderOpenGLProcessor.process0 [self gl] nil)
-(java_overload ShaderOpenGLProcessor "process0" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload ShaderOpenGLProcessor "process0" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 (fn ShaderOpenGLProcessor.process1 [self gl] nil)
-(java_overload ShaderOpenGLProcessor "process1" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload ShaderOpenGLProcessor "process1" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 (fn ShaderOpenGLProcessor.process [self gl] nil)
-(java_overload ShaderOpenGLProcessor "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload ShaderOpenGLProcessor "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 (fn ShaderOpenGLProcessor.process2 [self gl] nil)
-(java_overload ShaderOpenGLProcessor "process2" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload ShaderOpenGLProcessor "process2" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 (fn ShaderOpenGLProcessor.process3 [self gl] nil)
-(java_overload ShaderOpenGLProcessor "process3" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload ShaderOpenGLProcessor "process3" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 ShaderOpenGLProcessor
 

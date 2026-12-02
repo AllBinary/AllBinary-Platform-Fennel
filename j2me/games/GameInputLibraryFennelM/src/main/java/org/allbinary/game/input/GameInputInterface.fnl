@@ -54,8 +54,9 @@
 (set GameInputInterface.className "GameInputInterface")
 (set GameInputInterface.javaClassName "org.allbinary.game.input.GameInputInterface")
 (setmetatable GameInputInterface {"__index" NamedInterface})
-(set GameInputInterface.java_interfaces (fn []
-      [NamedInterface]))
+(do
+  (set GameInputInterface.java_interfaces (fn []
+      [NamedInterface])))
 (fn GameInputInterface.processInput [self layerManager]
   (error "abstract method processInput")
   (values))

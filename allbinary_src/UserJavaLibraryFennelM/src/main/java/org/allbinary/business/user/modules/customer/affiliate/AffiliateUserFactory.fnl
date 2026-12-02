@@ -143,8 +143,9 @@
 (set AffiliateUserFactory.className "AffiliateUserFactory")
 (set AffiliateUserFactory.javaClassName "org.allbinary.business.user.modules.customer.affiliate.AffiliateUserFactory")
 (set AffiliateUserFactory.java_implements " UserFactoryInterface ")
-(set AffiliateUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set AffiliateUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn AffiliateUserFactory._jinit [self]
   self)
 (fn AffiliateUserFactory.new [...]

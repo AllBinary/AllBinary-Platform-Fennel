@@ -219,11 +219,13 @@
   (NullCanvas._jinit self ...)
   self)
 (fn NullCanvas.setFullScreenMode [self mode] nil)
-(java_overload NullCanvas "setFullScreenMode" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload NullCanvas "setFullScreenMode" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn NullCanvas.sizeChanged [self w h] nil)
-(java_overload NullCanvas "sizeChanged" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload NullCanvas "sizeChanged" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn NullCanvas.getCommandStack [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
@@ -231,19 +233,23 @@
 (fn NullCanvas.isCommand [self command]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload NullCanvas "isCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Command")))))
+(do
+  (java_overload NullCanvas "isCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Command"))))))
 (fn NullCanvas.addCommand [self command] nil)
-(java_overload NullCanvas "addCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Command")))))
+(do
+  (java_overload NullCanvas "addCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Command"))))))
 (fn NullCanvas.removeCommand [self command] nil)
-(java_overload NullCanvas "removeCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Command")))))
+(do
+  (java_overload NullCanvas "removeCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Command"))))))
 (fn NullCanvas.removeAllCommands [self] nil)
 (java_overload NullCanvas "removeAllCommands" 0)
 (fn NullCanvas.setCommandListener [self l] nil)
-(java_overload NullCanvas "setCommandListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload NullCanvas "setCommandListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn NullCanvas.getCustomCommandListener [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
@@ -261,24 +267,29 @@
 (fn NullCanvas.process [self] nil)
 (java_overload NullCanvas "process" 0)
 (fn NullCanvas.paint [self graphics] nil)
-(java_overload NullCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload NullCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn NullCanvas.destroy [self] nil)
 (java_overload NullCanvas "destroy" 0)
 (fn NullCanvas.setPaused [self isPaused]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload NullCanvas "setPaused" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload NullCanvas "setPaused" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn NullCanvas.pointerDragged [self x y] nil)
-(java_overload NullCanvas "pointerDragged" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload NullCanvas "pointerDragged" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn NullCanvas.pointerPressed [self x y] nil)
-(java_overload NullCanvas "pointerPressed" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload NullCanvas "pointerPressed" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn NullCanvas.pointerReleased [self x y] nil)
-(java_overload NullCanvas "pointerReleased" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload NullCanvas "pointerReleased" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (set NullCanvas.NULL_CANVAS (NullCanvas.new))
 NullCanvas
 

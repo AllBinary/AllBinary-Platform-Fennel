@@ -277,8 +277,9 @@
 (set PCClipWavPlayer.javaClassName "org.allbinary.media.audio.PCClipWavPlayer")
 (setmetatable PCClipWavPlayer {"__index" BasicPlayer})
 (set PCClipWavPlayer.java_implements " LineListener ")
-(set PCClipWavPlayer.java_interfaces (fn []
-      [LineListener]))
+(do
+  (set PCClipWavPlayer.java_interfaces (fn []
+      [LineListener])))
 (fn PCClipWavPlayer._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.audioInputStream nil)
@@ -372,8 +373,9 @@
   (clip:addLineListener self)
   (clip:open audioInputStream)
   clip)
-(java_overload PCClipWavPlayer "create" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AudioInputStream")))))
+(do
+  (java_overload PCClipWavPlayer "create" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AudioInputStream"))))))
 (fn PCClipWavPlayer.stop [self]
   (: (MusicThreadPool.getInstance) "runTask" ((fn []
       (var java_outer_self self)
@@ -400,16 +402,18 @@
 (java_overload PCClipWavPlayer "stop2" 0)
 (fn PCClipWavPlayer.getControl [self controlType]
   (NullControl.new))
-(java_overload PCClipWavPlayer "getControl" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload PCClipWavPlayer "getControl" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn PCClipWavPlayer.getControls [self]
   (java_new_array nil 0))
 (java_overload PCClipWavPlayer "getControls" 0)
 (fn PCClipWavPlayer.setVolume [self leftVolume rightVolume]
   (self:setVolumeF (/ (+ leftVolume 0.0) 100.0))
   (values))
-(java_overload PCClipWavPlayer "setVolume" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload PCClipWavPlayer "setVolume" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn PCClipWavPlayer.getVolume [self]
   (var masterGainFloatControl (self.clip:getControl FloatControl.Type.MASTER_GAIN))
   (+ (^ 10.0 (/ (masterGainFloatControl:getValue) 20.0)) 0.0))
@@ -421,8 +425,9 @@
   (var masterGainFloatControl (self.clip:getControl FloatControl.Type.MASTER_GAIN))
   (masterGainFloatControl:setValue (* 20.0 (+ ((. (require "java.lang.Math") "log10") volume) 0.0)))
   (values))
-(java_overload PCClipWavPlayer "setVolumeF" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload PCClipWavPlayer "setVolumeF" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn PCClipWavPlayer.getDuration [self]
   (/ (self.clip:getMicrosecondLength) 1000))
 (java_overload PCClipWavPlayer "getDuration" 0)
@@ -433,7 +438,8 @@
       (for [index 0 (- size 1)]
         (var listener (self.listenersList:get size))
         (listener:playerUpdate self PlayerListener.END_OF_MEDIA nil)))))
-(java_overload PCClipWavPlayer "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LineEvent")))))
+(do
+  (java_overload PCClipWavPlayer "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "LineEvent"))))))
 PCClipWavPlayer
 

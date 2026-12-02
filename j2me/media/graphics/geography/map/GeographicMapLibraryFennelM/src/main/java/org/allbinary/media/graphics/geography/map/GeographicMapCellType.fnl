@@ -115,8 +115,9 @@
   self.type)
 (fn GeographicMapCellType.toString [self]
   (tostring (: (SmallIntegerSingletonFactory.getInstance) "getAt" self.type)))
-(set GeographicMapCellType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GeographicMapCellType.__tostring (fn [self]
+      (self:toString))))
 (set GeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY (java_new_array nil 0))
 (set GeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE (GeographicMapCellType.new (. (require "java.lang.Integer") "MIN_VALUE") 0))
 GeographicMapCellType

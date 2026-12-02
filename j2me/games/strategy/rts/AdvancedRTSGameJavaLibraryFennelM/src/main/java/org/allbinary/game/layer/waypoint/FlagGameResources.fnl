@@ -264,8 +264,9 @@
   (BasicGameResources.stringBuffer:append string_)
   (BasicGameResources.stringBuffer:append self.ICON_SIZE)
   (set self.RESOURCE_ICON_BUILD (tostring BasicGameResources.stringBuffer)))
-(java_overload FlagGameResources "append" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload FlagGameResources "append" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (set FlagGameResources.ICON "_icon")
 (set FlagGameResources.BUILD "_build")
 (set FlagGameResources.DESTROY "_destroy")

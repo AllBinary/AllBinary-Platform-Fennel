@@ -245,8 +245,9 @@
 (fn HtmlSelect.addOption [self key]
   (self.options:add key)
   (values))
-(java_overload HtmlSelect "addOption" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload HtmlSelect "addOption" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn HtmlSelect.addOptions [self fileName]
   (var (try_ok try_error try_value) (pcall (fn []
       (var lineReader (LineReader.new fileName))
@@ -260,19 +261,22 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self:addOption "Error"))))
-(java_overload HtmlSelect "addOptions" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload HtmlSelect "addOptions" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn HtmlSelect.setSelected [self selected]
   (set self.selected selected))
-(java_overload HtmlSelect "setSelected" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload HtmlSelect "setSelected" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn HtmlSelect.isMultiple [self]
   self.isMultipleSelect)
 (java_overload HtmlSelect "isMultiple" 0)
 (fn HtmlSelect.setMultiple [self value]
   (set self.isMultipleSelect value))
-(java_overload HtmlSelect "setMultiple" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload HtmlSelect "setMultiple" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn HtmlSelect.getOptions [self]
   (var stringUtil (StringUtil.getInstance))
   (var result stringUtil.EMPTY_STRING)
@@ -319,7 +323,8 @@
   (set result (.. result (tostring self.after)))
   result)
 (java_overload HtmlSelect "toString" 0)
-(set HtmlSelect.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HtmlSelect.__tostring (fn [self]
+      (self:toString))))
 HtmlSelect
 

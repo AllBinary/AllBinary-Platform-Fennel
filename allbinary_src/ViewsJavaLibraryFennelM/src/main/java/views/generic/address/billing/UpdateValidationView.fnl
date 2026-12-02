@@ -229,8 +229,9 @@
 (set UpdateValidationView.javaClassName "views.generic.address.billing.UpdateValidationView")
 (setmetatable UpdateValidationView {"__index" BillingAddressView})
 (set UpdateValidationView.java_implements " ValidationComponentInterface ")
-(set UpdateValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set UpdateValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn UpdateValidationView._jinit [self transformInfoInterface]
   (java_super_init BillingAddressView self transformInfoInterface)
   self)
@@ -254,8 +255,9 @@
 (java_overload UpdateValidationView "toValidationInfoDoc" 0)
 (fn UpdateValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload UpdateValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload UpdateValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn UpdateValidationView.getTransformInfoInterface [self]
   ((java_super BillingAddressView "getTransformInfoInterface" 0) self))
 (java_overload UpdateValidationView "getTransformInfoInterface" 0)

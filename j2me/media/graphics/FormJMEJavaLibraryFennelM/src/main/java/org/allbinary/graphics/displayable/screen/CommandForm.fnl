@@ -239,8 +239,9 @@
 (set CommandForm.javaClassName "org.allbinary.graphics.displayable.screen.CommandForm")
 (setmetatable CommandForm {"__index" Form})
 (set CommandForm.java_implements " MyCommandInterface MenuListener ")
-(set CommandForm.java_interfaces (fn []
-      [MyCommandInterface MenuListener]))
+(do
+  (set CommandForm.java_interfaces (fn []
+      [MyCommandInterface MenuListener])))
 (fn CommandForm._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -273,8 +274,9 @@
   (CommandForm._jinit self ...)
   self)
 (fn CommandForm.initCommands [self cmdListener] nil)
-(java_overload CommandForm "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload CommandForm "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn CommandForm.open [self]
   (self.logUtil:putF self.commonStrings.START self "open")
   (values))
@@ -294,8 +296,9 @@
   (self.commandStack:push command)
   ((java_super Form "addCommand" 1) self command)
   (values))
-(java_overload CommandForm "addCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Command")))))
+(do
+  (java_overload CommandForm "addCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Command"))))))
 (fn CommandForm.removeAllCommands [self]
   (var size (self.commandStack:size))
   (for [index 0 (- size 1)]

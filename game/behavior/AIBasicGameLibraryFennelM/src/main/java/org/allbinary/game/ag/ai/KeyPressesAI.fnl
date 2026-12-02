@@ -263,8 +263,9 @@
     (do
       (for [index 0 (- (or self.keys.n (length self.keys)) 1)]
         ((java_super BasicAI "processKeyAI" 1) self ((. (require "allbinary_java") "number_value") (. self.keys (+ index 1)) "intValue"))))))
-(java_overload KeyPressesAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload KeyPressesAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn KeyPressesAI.toggle [self]
   (if (self:isOn)
     (do
@@ -282,8 +283,9 @@
 (java_overload KeyPressesAI "enable" 0)
 (fn KeyPressesAI.setOn [self on]
   (set self.on on))
-(java_overload KeyPressesAI "setOn" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload KeyPressesAI "setOn" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn KeyPressesAI.isOn [self]
   self.on)
 (java_overload KeyPressesAI "isOn" 0)

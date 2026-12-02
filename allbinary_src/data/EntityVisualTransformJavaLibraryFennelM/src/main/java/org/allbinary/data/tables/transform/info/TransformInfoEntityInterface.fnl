@@ -58,8 +58,9 @@
 (set TransformInfoEntityInterface.className "TransformInfoEntityInterface")
 (set TransformInfoEntityInterface.javaClassName "org.allbinary.data.tables.transform.info.TransformInfoEntityInterface")
 (setmetatable TransformInfoEntityInterface {"__index" BasicDataTableInterface})
-(set TransformInfoEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set TransformInfoEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn TransformInfoEntityInterface.get [self name propertiesHashMap pageContext]
   (error "abstract method get")
   (values))

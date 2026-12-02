@@ -55,8 +55,9 @@
 (set SpecialGameInputInterface.className "SpecialGameInputInterface")
 (set SpecialGameInputInterface.javaClassName "org.allbinary.game.layer.special.SpecialGameInputInterface")
 (setmetatable SpecialGameInputInterface {"__index" PaintableInterface})
-(set SpecialGameInputInterface.java_interfaces (fn []
-      [PaintableInterface]))
+(do
+  (set SpecialGameInputInterface.java_interfaces (fn []
+      [PaintableInterface])))
 (fn SpecialGameInputInterface.up [self]
   (error "abstract method up")
   (values))

@@ -61,8 +61,9 @@
 (set AdvertisementArea.className "AdvertisementArea")
 (set AdvertisementArea.javaClassName "org.allbinary.business.advertisement.area.AdvertisementArea")
 (set AdvertisementArea.java_implements " AdvertisementAreaInterface ")
-(set AdvertisementArea.java_interfaces (fn []
-      [AdvertisementAreaInterface]))
+(do
+  (set AdvertisementArea.java_interfaces (fn []
+      [AdvertisementAreaInterface])))
 (fn AdvertisementArea._init_fields [self]
   (if (= self.name_f nil)
     (do

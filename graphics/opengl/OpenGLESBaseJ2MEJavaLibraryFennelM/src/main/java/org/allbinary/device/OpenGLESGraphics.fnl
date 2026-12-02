@@ -69,8 +69,9 @@
 (set OpenGLESGraphics.className "OpenGLESGraphics")
 (set OpenGLESGraphics.javaClassName "org.allbinary.device.OpenGLESGraphics")
 (set OpenGLESGraphics.java_implements " OpenGLSurfaceChangedInterface GraphicsInterface ")
-(set OpenGLESGraphics.java_interfaces (fn []
-      [OpenGLSurfaceChangedInterface GraphicsInterface]))
+(do
+  (set OpenGLESGraphics.java_interfaces (fn []
+      [OpenGLSurfaceChangedInterface GraphicsInterface])))
 (fn OpenGLESGraphics._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.gl NullGL10.NULL_GL10))

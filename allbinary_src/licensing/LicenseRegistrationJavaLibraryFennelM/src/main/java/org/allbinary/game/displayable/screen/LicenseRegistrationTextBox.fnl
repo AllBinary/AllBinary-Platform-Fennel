@@ -257,8 +257,9 @@
   (self:addCommand LicenseRegistrationTextBox.SUBMIT_COMMAND)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload LicenseRegistrationTextBox "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload LicenseRegistrationTextBox "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn LicenseRegistrationTextBox.open [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var virtualKeyboardEventHandler (VirtualKeyboardEventHandler.getInstance))
@@ -297,8 +298,9 @@
   ((java_super CustomTextBox "paint" 1) self graphics)
   (self.paintable:paint graphics)
   (values))
-(java_overload LicenseRegistrationTextBox "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload LicenseRegistrationTextBox "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn LicenseRegistrationTextBox.submit [self]
   (var commandListener (self:getCustomCommandListener))
   (commandListener:commandAction LicenseRegistrationTextBox.SUBMIT_COMMAND self)

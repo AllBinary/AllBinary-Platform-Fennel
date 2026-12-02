@@ -243,19 +243,22 @@
     (do
       (: (self:getInputMapping) "addMapping" (self:getDefault))
       (self:save abeClientInformation))))
-(java_overload J2MEGameInputMapping "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload J2MEGameInputMapping "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 (fn J2MEGameInputMapping.isDelete [self input]
   (if (rawequal input (. (GameKeyFactory.getInstance) "GAME_D"))
     (do
       true)
     (do
       false)))
-(java_overload J2MEGameInputMapping "isDelete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload J2MEGameInputMapping "isDelete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn J2MEGameInputMapping.isSystemInput [self input]
   false)
-(java_overload J2MEGameInputMapping "isSystemInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload J2MEGameInputMapping "isSystemInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 J2MEGameInputMapping
 

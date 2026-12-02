@@ -248,19 +248,22 @@
     (do
       (: (self:getInputMapping) "addMapping" (self:getDefault))
       (self:save abeClientInformation))))
-(java_overload PCGameInputMapping "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload PCGameInputMapping "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 (fn PCGameInputMapping.isDelete [self input]
   (if (rawequal input (. (PCKeyFactory.getInstance) "DEL"))
     (do
       true)
     (do
       false)))
-(java_overload PCGameInputMapping "isDelete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload PCGameInputMapping "isDelete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 (fn PCGameInputMapping.isSystemInput [self input]
   false)
-(java_overload PCGameInputMapping "isSystemInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Input")))))
+(do
+  (java_overload PCGameInputMapping "isSystemInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Input"))))))
 PCGameInputMapping
 

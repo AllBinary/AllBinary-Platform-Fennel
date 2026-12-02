@@ -221,12 +221,14 @@
 (java_overload DestroyedEvent "getLayerInterface" 0)
 (fn DestroyedEvent.setAllBinaryGameCanvas [self allBinaryGameCanvas]
   (set self.allBinaryGameCanvas allBinaryGameCanvas))
-(java_overload DestroyedEvent "setAllBinaryGameCanvas" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas")))))
+(do
+  (java_overload DestroyedEvent "setAllBinaryGameCanvas" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameCanvas"))))))
 (fn DestroyedEvent.setLayerInterfaceForCircularStaticPool [self allBinaryLayerInterface]
   (set self.allBinaryLayerInterface allBinaryLayerInterface))
-(java_overload DestroyedEvent "setLayerInterfaceForCircularStaticPool" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer")))))
+(do
+  (java_overload DestroyedEvent "setLayerInterfaceForCircularStaticPool" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))))))
 (fn DestroyedEvent.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "DestroyedEvent: \n")
@@ -236,7 +238,8 @@
   (stringBuffer:append (: (StringUtil.getInstance) "toString" (self:getAllBinaryGameCanvas)))
   (tostring stringBuffer))
 (java_overload DestroyedEvent "toString" 0)
-(set DestroyedEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set DestroyedEvent.__tostring (fn [self]
+      (self:toString))))
 DestroyedEvent
 

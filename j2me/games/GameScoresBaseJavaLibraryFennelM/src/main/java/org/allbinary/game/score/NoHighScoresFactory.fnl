@@ -233,8 +233,9 @@
   (self.logUtil:putF "Getting No HighScores" self "fetchHighScores")
   (highScoresResultsListener:setHighScoresArray self.NO_HIGH_SCORES)
   (values))
-(java_overload NoHighScoresFactory "fetchHighScores" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameInfo"))) (or (= java_a2 nil) (java_is java_a2 "HighScoresResultsListener")))))
+(do
+  (java_overload NoHighScoresFactory "fetchHighScores" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameInfo"))) (or (= java_a2 nil) (java_is java_a2 "HighScoresResultsListener"))))))
 (fn NoHighScoresFactory.createHighScoresHelper [self]
   (HighScoresHelperBase.new))
 (java_overload NoHighScoresFactory "createHighScoresHelper" 0)

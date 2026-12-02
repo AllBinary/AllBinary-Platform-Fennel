@@ -232,8 +232,9 @@
 (set RotationImageJPanel.javaClassName "org.allbinary.image.gui.RotationImageJPanel")
 (setmetatable RotationImageJPanel {"__index" JPanel})
 (set RotationImageJPanel.java_implements " ImageProcessedVisitor ")
-(set RotationImageJPanel.java_interfaces (fn []
-      [ImageProcessedVisitor]))
+(do
+  (set RotationImageJPanel.java_interfaces (fn []
+      [ImageProcessedVisitor])))
 (fn RotationImageJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -365,18 +366,21 @@
 (fn RotationImageJPanel.generateJButtonActionPerformed [self evt]
   (self:process)
   (values))
-(java_overload RotationImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload RotationImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn RotationImageJPanel.totalAngleJComboBoxActionPerformed [self evt] nil)
-(java_overload RotationImageJPanel "totalAngleJComboBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload RotationImageJPanel "totalAngleJComboBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn RotationImageJPanel.getImageProcessorInput [self]
   self.imageProcessorInput)
 (java_overload RotationImageJPanel "getImageProcessorInput" 0)
 (fn RotationImageJPanel.setImageProcessorInput [self imageProcessorInput]
   (set self.imageProcessorInput imageProcessorInput))
-(java_overload RotationImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload RotationImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 (fn RotationImageJPanel.visit [self generatedBufferedImage name index]
   (set self.result generatedBufferedImage)
   (: (self:getParent) "repaint")
@@ -390,7 +394,8 @@
   (var isWritten (ImageIO.write self.result self.imageStrings.PNG file))
   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "File: ") ((. (require "allbinary_java") "to_string") file))) ((. (require "allbinary_java") "to_string") " Wrote: "))) ((. (require "allbinary_java") "to_string") isWritten)) self self.commonStrings.RUN)
   (values))
-(java_overload RotationImageJPanel "visit" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload RotationImageJPanel "visit" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 RotationImageJPanel
 

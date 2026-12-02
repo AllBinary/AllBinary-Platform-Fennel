@@ -54,8 +54,9 @@
 (set DamageTechnology.className "DamageTechnology")
 (set DamageTechnology.javaClassName "org.allbinary.game.rts.technology.DamageTechnology")
 (set DamageTechnology.java_implements " RTSInterface ")
-(set DamageTechnology.java_interfaces (fn []
-      [RTSInterface]))
+(do
+  (set DamageTechnology.java_interfaces (fn []
+      [RTSInterface])))
 (fn DamageTechnology._init_fields [self]
   (if (= self.level nil)
     (do

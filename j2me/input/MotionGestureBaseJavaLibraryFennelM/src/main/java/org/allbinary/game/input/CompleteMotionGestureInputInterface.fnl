@@ -53,7 +53,8 @@
 (set CompleteMotionGestureInputInterface.className "CompleteMotionGestureInputInterface")
 (set CompleteMotionGestureInputInterface.javaClassName "org.allbinary.game.input.CompleteMotionGestureInputInterface")
 (setmetatable CompleteMotionGestureInputInterface {"__index" NamedInterface})
-(set CompleteMotionGestureInputInterface.java_interfaces (fn []
-      [NamedInterface]))
+(do
+  (set CompleteMotionGestureInputInterface.java_interfaces (fn []
+      [NamedInterface])))
 CompleteMotionGestureInputInterface
 

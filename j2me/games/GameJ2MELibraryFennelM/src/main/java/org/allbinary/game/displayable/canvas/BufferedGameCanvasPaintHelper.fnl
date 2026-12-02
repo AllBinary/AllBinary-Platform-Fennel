@@ -267,8 +267,9 @@
   (set self.previousImage (. self.offScreenImage (+ (self.drawCircularIndexUtil:getIndex) 1)))
   (graphics:drawImage self.previousImage 0 0 self.anchor)
   (values))
-(java_overload BufferedGameCanvasPaintHelper "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BufferedGameCanvasPaintHelper "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (set BufferedGameCanvasPaintHelper.MAX_IMAGES 4)
 BufferedGameCanvasPaintHelper
 

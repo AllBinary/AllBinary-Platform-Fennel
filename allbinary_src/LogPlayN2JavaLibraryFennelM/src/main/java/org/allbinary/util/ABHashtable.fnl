@@ -263,13 +263,15 @@
 (fn ABHashtable.toString [self]
   (tostring Hashtable))
 (java_overload ABHashtable "toString" 0)
-(set ABHashtable.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ABHashtable.__tostring (fn [self]
+      (self:toString))))
 (fn ABHashtable.equals [self obj]
   ((java_super Hashtable "equals" 1) self obj))
 (java_overload ABHashtable "equals" 1)
-(set ABHashtable.__eq (fn [self other]
-      (self:equals other)))
+(do
+  (set ABHashtable.__eq (fn [self other]
+      (self:equals other))))
 (fn ABHashtable.hashCode [self]
   ((java_super Hashtable "hashCode" 0) self))
 (java_overload ABHashtable "hashCode" 0)

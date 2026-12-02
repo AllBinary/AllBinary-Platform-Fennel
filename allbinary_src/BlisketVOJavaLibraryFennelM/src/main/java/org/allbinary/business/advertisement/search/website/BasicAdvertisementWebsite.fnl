@@ -53,8 +53,9 @@
 (set BasicAdvertisementWebsite.className "BasicAdvertisementWebsite")
 (set BasicAdvertisementWebsite.javaClassName "org.allbinary.business.advertisement.search.website.BasicAdvertisementWebsite")
 (set BasicAdvertisementWebsite.java_implements " AdvertisementWebsiteInterface ")
-(set BasicAdvertisementWebsite.java_interfaces (fn []
-      [AdvertisementWebsiteInterface]))
+(do
+  (set BasicAdvertisementWebsite.java_interfaces (fn []
+      [AdvertisementWebsiteInterface])))
 (fn BasicAdvertisementWebsite._init_fields [self]
   (if (= self.websiteId nil)
     (do
@@ -69,7 +70,8 @@
   self)
 (fn BasicAdvertisementWebsite.toString [self]
   self.websiteId)
-(set BasicAdvertisementWebsite.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicAdvertisementWebsite.__tostring (fn [self]
+      (self:toString))))
 BasicAdvertisementWebsite
 

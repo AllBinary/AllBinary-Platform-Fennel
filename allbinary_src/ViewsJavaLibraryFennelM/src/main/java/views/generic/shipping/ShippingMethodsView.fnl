@@ -247,8 +247,9 @@
 (set ShippingMethodsView.javaClassName "views.generic.shipping.ShippingMethodsView")
 (setmetatable ShippingMethodsView {"__index" HttpStoreComponentView})
 (set ShippingMethodsView.java_implements " DomNodeInterface ")
-(set ShippingMethodsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set ShippingMethodsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn ShippingMethodsView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.shippingMethods nil)
@@ -314,8 +315,9 @@
     (do
       try_value)
     (values)))
-(java_overload ShippingMethodsView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ShippingMethodsView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn ShippingMethodsView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

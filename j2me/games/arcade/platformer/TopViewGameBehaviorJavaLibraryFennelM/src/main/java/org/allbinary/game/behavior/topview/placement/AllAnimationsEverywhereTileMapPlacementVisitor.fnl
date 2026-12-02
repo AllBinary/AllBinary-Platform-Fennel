@@ -213,7 +213,8 @@
       (tset (. mapData (+ index 1)) (+ (+ index2 4) 1) 65)
       (tset (. mapData (+ index 1)) (+ (+ index2 5) 1) 81)
       (tset (. mapData (+ index 1)) (+ (+ index2 6) 1) 97))))
-(java_overload AllAnimationsEverywhereTileMapPlacementVisitor "visit" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "TiledMap"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table")))))))
+(do
+  (java_overload AllAnimationsEverywhereTileMapPlacementVisitor "visit" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "TiledMap"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))))))
 AllAnimationsEverywhereTileMapPlacementVisitor
 

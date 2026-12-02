@@ -222,24 +222,29 @@
   (var commonStrings (CommonStrings.getInstance))
   (PreLogUtil.put (tostring touchScreenFactory) self commonStrings.PROCESS)
   (values))
-(java_overload ActivityFractureUtilAPI5 "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Activity")))))
+(do
+  (java_overload ActivityFractureUtilAPI5 "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))))))
 (fn ActivityFractureUtilAPI5.isTouch [self activity]
   (self:isFeature activity self.FEATURE_TOUCHSCREEN))
-(java_overload ActivityFractureUtilAPI5 "isTouch" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Activity")))))
+(do
+  (java_overload ActivityFractureUtilAPI5 "isTouch" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))))))
 (fn ActivityFractureUtilAPI5.isMultiTouch [self activity]
   (self:isFeature activity self.FEATURE_TOUCHSCREEN_MULTITOUCH))
-(java_overload ActivityFractureUtilAPI5 "isMultiTouch" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Activity")))))
+(do
+  (java_overload ActivityFractureUtilAPI5 "isMultiTouch" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))))))
 (fn ActivityFractureUtilAPI5.isMultiTouchDistinct [self activity]
   (self:isFeature activity self.FEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT))
-(java_overload ActivityFractureUtilAPI5 "isMultiTouchDistinct" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Activity")))))
+(do
+  (java_overload ActivityFractureUtilAPI5 "isMultiTouchDistinct" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))))))
 (fn ActivityFractureUtilAPI5.isFeature [self activity property]
   (: (activity:getPackageManager) "hasSystemFeature" property))
-(java_overload ActivityFractureUtilAPI5 "isFeature" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload ActivityFractureUtilAPI5 "isFeature" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (set ActivityFractureUtilAPI5.instance5 (ActivityFractureUtilAPI5.new))
 ActivityFractureUtilAPI5
 

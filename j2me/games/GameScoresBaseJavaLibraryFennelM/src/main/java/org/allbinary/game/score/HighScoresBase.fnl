@@ -78,8 +78,9 @@
 (set HighScoresBase.className "HighScoresBase")
 (set HighScoresBase.javaClassName "org.allbinary.game.score.HighScoresBase")
 (set HighScoresBase.java_implements " HighScoresFactoryInterface ")
-(set HighScoresBase.java_interfaces (fn []
-      [HighScoresFactoryInterface]))
+(do
+  (set HighScoresBase.java_interfaces (fn []
+      [HighScoresFactoryInterface])))
 (fn HighScoresBase._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance)))
 (fn HighScoresBase._jinit [self]

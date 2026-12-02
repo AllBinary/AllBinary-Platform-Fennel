@@ -56,8 +56,9 @@
 (set TransformInfoHttpInterface.className "TransformInfoHttpInterface")
 (set TransformInfoHttpInterface.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoHttpInterface")
 (setmetatable TransformInfoHttpInterface {"__index" TransformInfoInterface})
-(set TransformInfoHttpInterface.java_interfaces (fn []
-      [TransformInfoInterface]))
+(do
+  (set TransformInfoHttpInterface.java_interfaces (fn []
+      [TransformInfoInterface])))
 (fn TransformInfoHttpInterface.getWeblisketSession [self]
   (error "abstract method getWeblisketSession")
   (values))

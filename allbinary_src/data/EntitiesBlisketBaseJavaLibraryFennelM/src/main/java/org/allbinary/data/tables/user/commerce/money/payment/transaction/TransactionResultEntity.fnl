@@ -241,8 +241,9 @@
 (set TransactionResultEntity.javaClassName "org.allbinary.data.tables.user.commerce.money.payment.transaction.TransactionResultEntity")
 (setmetatable TransactionResultEntity {"__index" AbSqlBean})
 (set TransactionResultEntity.java_implements " TransactionResultEntityInterface ")
-(set TransactionResultEntity.java_interfaces (fn []
-      [TransactionResultEntityInterface]))
+(do
+  (set TransactionResultEntity.java_interfaces (fn []
+      [TransactionResultEntityInterface])))
 (fn TransactionResultEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "vresults"))
@@ -273,8 +274,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "remove" e))))))
-(java_overload TransactionResultEntity "remove" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload TransactionResultEntity "remove" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn TransactionResultEntity.add [self userName orderNumber transactionResultInterface]
   (var (try_ok try_error try_value) (pcall (fn []
       (var values_jf (BasicArrayListD.new))
@@ -298,8 +300,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "add" e))))))
-(java_overload TransactionResultEntity "add" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "TransactionResultInterface")))))
+(do
+  (java_overload TransactionResultEntity "add" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "TransactionResultInterface"))))))
 (fn TransactionResultEntity.getTransactionResultInterface [self orderNumber]
   (var (try_ok try_error try_value) (pcall (fn []
       (var resultHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -332,8 +335,9 @@
         (do
           try_value)
         (values)))))
-(java_overload TransactionResultEntity "getTransactionResultInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransactionResultEntity "getTransactionResultInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransactionResultEntity.createTableStatement [self]
   (var paymentTransactionKeysFactory (PaymentTransactionKeysFactory.getInstance))
   (var stringBuffer (StringMaker.new))

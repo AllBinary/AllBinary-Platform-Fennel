@@ -77,8 +77,9 @@
 (set NullAllBinaryGameCanvas.className "NullAllBinaryGameCanvas")
 (set NullAllBinaryGameCanvas.javaClassName "org.allbinary.game.displayable.canvas.NullAllBinaryGameCanvas")
 (set NullAllBinaryGameCanvas.java_implements " AllBinaryGameCanvasInterface ")
-(set NullAllBinaryGameCanvas.java_interfaces (fn []
-      [AllBinaryGameCanvasInterface]))
+(do
+  (set NullAllBinaryGameCanvas.java_interfaces (fn []
+      [AllBinaryGameCanvasInterface])))
 (fn NullAllBinaryGameCanvas._jinit [self]
   self)
 (fn NullAllBinaryGameCanvas.new []

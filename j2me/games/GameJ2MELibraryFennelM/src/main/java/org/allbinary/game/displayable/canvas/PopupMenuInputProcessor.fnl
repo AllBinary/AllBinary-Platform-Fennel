@@ -229,8 +229,9 @@
   self)
 (fn PopupMenuInputProcessor.init [self rectangle]
   (set self.rectangle rectangle))
-(java_overload PopupMenuInputProcessor "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle")))))
+(do
+  (java_overload PopupMenuInputProcessor "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))))))
 (fn PopupMenuInputProcessor.processInput [self key]
   (if (rawequal key Canvas.KEY_STAR)
     (do
@@ -239,8 +240,9 @@
       1)
     (do
       0)))
-(java_overload PopupMenuInputProcessor "processInput" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload PopupMenuInputProcessor "processInput" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn PopupMenuInputProcessor.processInputList [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var motionInputsIndex (self:processMotionInputs))
@@ -248,15 +250,15 @@
       (var size (list_jf:size))
       (var key 0)
       (var gameKeyEvent nil)
-      (var jf_brk_28 false)
-      (for [index 0 (- size 1) &until jf_brk_28]
+      (var jf_brk_30 false)
+      (for [index 0 (- size 1) &until jf_brk_30]
         (set gameKeyEvent (. list_jf.objectArray (+ index 1)))
         (if (not (rawequal gameKeyEvent nil))
           (do
             (set key (gameKeyEvent:getKey))
             (if (rawequal (self:processInput key) 1)
               (do
-                (set jf_brk_28 true))))))
+                (set jf_brk_30 true))))))
       (self:clear)
       (if (or (> size 0) (>= motionInputsIndex 0))
         (do
@@ -306,7 +308,8 @@
                 (do
                   (var gameCanvas (self:getCanvas))
                   (gameCanvas:toggleMenu))))))))))
-(java_overload PopupMenuInputProcessor "processMotionInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent")))))
+(do
+  (java_overload PopupMenuInputProcessor "processMotionInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent"))))))
 PopupMenuInputProcessor
 

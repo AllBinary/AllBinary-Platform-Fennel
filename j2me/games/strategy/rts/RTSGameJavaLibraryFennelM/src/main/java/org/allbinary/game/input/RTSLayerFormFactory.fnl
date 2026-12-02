@@ -76,8 +76,9 @@
 (set RTSLayerFormFactory.className "RTSLayerFormFactory")
 (set RTSLayerFormFactory.javaClassName "org.allbinary.game.input.RTSLayerFormFactory")
 (set RTSLayerFormFactory.java_implements " RTSLayerFormFactoryInterface ")
-(set RTSLayerFormFactory.java_interfaces (fn []
-      [RTSLayerFormFactoryInterface]))
+(do
+  (set RTSLayerFormFactory.java_interfaces (fn []
+      [RTSLayerFormFactoryInterface])))
 (fn RTSLayerFormFactory._jinit [self]
   self)
 (fn RTSLayerFormFactory.new []

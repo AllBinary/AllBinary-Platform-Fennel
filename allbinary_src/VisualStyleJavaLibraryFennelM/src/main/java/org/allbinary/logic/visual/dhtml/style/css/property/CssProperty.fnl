@@ -153,8 +153,9 @@
 (set CssProperty.className "CssProperty")
 (set CssProperty.javaClassName "org.allbinary.logic.visual.dhtml.style.css.property.CssProperty")
 (set CssProperty.java_implements " DomNodeInterface ")
-(set CssProperty.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set CssProperty.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn CssProperty._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.propertyName nil)

@@ -54,8 +54,9 @@
 (set WorkAreaJPanelInterface.className "WorkAreaJPanelInterface")
 (set WorkAreaJPanelInterface.javaClassName "org.allbinary.graphics.j2me.workarea.WorkAreaJPanelInterface")
 (setmetatable WorkAreaJPanelInterface {"__index" KeyListener})
-(set WorkAreaJPanelInterface.java_interfaces (fn []
-      [KeyListener]))
+(do
+  (set WorkAreaJPanelInterface.java_interfaces (fn []
+      [KeyListener])))
 (fn WorkAreaJPanelInterface.getName [self]
   (error "abstract method getName")
   (values))

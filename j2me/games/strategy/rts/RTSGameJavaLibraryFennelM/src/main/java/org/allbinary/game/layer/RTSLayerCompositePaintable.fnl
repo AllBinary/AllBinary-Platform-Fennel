@@ -228,25 +228,29 @@
       (self:setDownGradeCost (tostring (: (: (StringMaker.new) "append" self.DOWNGRADE) "appendint" (java_int (rtsLayer:getDowngradeCost))))))
     (do
       (self:setDownGradeCost (. (StringUtil.getInstance) "EMPTY_STRING")))))
-(java_overload RTSLayerCompositePaintable "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer")))))
+(do
+  (java_overload RTSLayerCompositePaintable "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer"))))))
 (fn RTSLayerCompositePaintable.paint [self graphics]
   (graphics:drawString (self:getDownGradeCost) self.upgradableRTSLayerHudPaintable.textX self.upgradableRTSLayerHudPaintable.costY1 0)
   (graphics:drawString (self:getUpgradeCost) self.upgradableRTSLayerHudPaintable.textX self.upgradableRTSLayerHudPaintable.costY 0)
   (values))
-(java_overload RTSLayerCompositePaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload RTSLayerCompositePaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn RTSLayerCompositePaintable.setUpgradeCost [self upgradeCost]
   (set self.upgradeCost upgradeCost))
-(java_overload RTSLayerCompositePaintable "setUpgradeCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload RTSLayerCompositePaintable "setUpgradeCost" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn RTSLayerCompositePaintable.getUpgradeCost [self]
   self.upgradeCost)
 (java_overload RTSLayerCompositePaintable "getUpgradeCost" 0)
 (fn RTSLayerCompositePaintable.setDownGradeCost [self downGradeCost]
   (set self.downGradeCost downGradeCost))
-(java_overload RTSLayerCompositePaintable "setDownGradeCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload RTSLayerCompositePaintable "setDownGradeCost" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn RTSLayerCompositePaintable.getDownGradeCost [self]
   self.downGradeCost)
 (java_overload RTSLayerCompositePaintable "getDownGradeCost" 0)

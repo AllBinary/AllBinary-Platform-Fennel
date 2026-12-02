@@ -218,8 +218,9 @@
       (set index (- index 1))
       index)) 0)
       (: (. self.paintableArray (+ index 1)) "paint" graphics))))
-(java_overload PaintableLayerComposite "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PaintableLayerComposite "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PaintableLayerComposite.paintThreed [self graphics]
   (var paintableInterface nil)
   (do
@@ -229,7 +230,8 @@
       index)) 0)
       (set paintableInterface (. self.paintableArray (+ index 1)))
       (paintableInterface:paintThreed graphics))))
-(java_overload PaintableLayerComposite "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PaintableLayerComposite "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 PaintableLayerComposite
 

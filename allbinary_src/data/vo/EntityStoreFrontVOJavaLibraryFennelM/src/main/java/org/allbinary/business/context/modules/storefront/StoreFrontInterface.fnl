@@ -55,8 +55,9 @@
 (set StoreFrontInterface.className "StoreFrontInterface")
 (set StoreFrontInterface.javaClassName "org.allbinary.business.context.modules.storefront.StoreFrontInterface")
 (setmetatable StoreFrontInterface {"__index" TableMappingInterface})
-(set StoreFrontInterface.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set StoreFrontInterface.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn StoreFrontInterface.isNameValid [self]
   (error "abstract method isNameValid")
   (values))

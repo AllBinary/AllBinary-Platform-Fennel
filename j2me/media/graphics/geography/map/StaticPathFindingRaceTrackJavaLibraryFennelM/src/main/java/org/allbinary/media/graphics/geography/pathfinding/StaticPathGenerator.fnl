@@ -70,8 +70,9 @@
 (set StaticPathGenerator.className "StaticPathGenerator")
 (set StaticPathGenerator.javaClassName "org.allbinary.media.graphics.geography.pathfinding.StaticPathGenerator")
 (set StaticPathGenerator.java_implements " PathGeneratorInterface ")
-(set StaticPathGenerator.java_interfaces (fn []
-      [PathGeneratorInterface]))
+(do
+  (set StaticPathGenerator.java_interfaces (fn []
+      [PathGeneratorInterface])))
 (fn StaticPathGenerator._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicArrayListUtil (BasicArrayListUtil.getInstance)))

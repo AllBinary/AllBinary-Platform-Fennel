@@ -260,13 +260,15 @@
       ((java_super CollidableDestroyableDamageableBehavior "collide" 2) self ownerLayer collidableInterfaceCompositeInterface))
     (do
       (self:collideVehicle ownerLayer collidableInterfaceCompositeInterface))))
-(java_overload CollidableVehicleBehavior "collide" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableVehicleBehavior "collide" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableVehicleBehavior.collideInterface [self ownerLayer collidableInterfaceCompositeInterface]
   (ForcedLogUtil.log "Don't Use Interface Version It Is Slower" self)
   (values))
-(java_overload CollidableVehicleBehavior "collideInterface" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface")))))
+(do
+  (java_overload CollidableVehicleBehavior "collideInterface" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableInterfaceCompositeInterface"))))))
 (fn CollidableVehicleBehavior.collideVehicle [self ownerLayer vehiclePropertiesCompositeInterface]
   (var ownerVehicleLayerInterface ownerLayer)
   (var ownerVehicleProperties (ownerVehicleLayerInterface:getVehicleProperties))
@@ -286,13 +288,15 @@
   (self:collideFriction ownerVehicleLayerInterface)
   (self:collideFriction vehiclePropertiesCompositeInterface)
   (set self.totalImpactVelocity (+ impactVelocityX impactVelocityY)))
-(java_overload CollidableVehicleBehavior "collideVehicle" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "VehiclePropertiesCompositeInterface")))))
+(do
+  (java_overload CollidableVehicleBehavior "collideVehicle" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "VehiclePropertiesCompositeInterface"))))))
 (fn CollidableVehicleBehavior.collideFriction [self vehiclePropertiesCompositeInterface]
   (var vehicleFrictionProperties (: (vehiclePropertiesCompositeInterface:getVehicleProperties) "getVehicleFrictionProperties"))
   (: (: (vehiclePropertiesCompositeInterface:getVehicleProperties) "getVehicleFrictionProperties") "friction" (: (vehiclePropertiesCompositeInterface:getVehicleProperties) "getVelocityProperties") (vehicleFrictionProperties:getCrashFrictionNominator))
   (values))
-(java_overload CollidableVehicleBehavior "collideFriction" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "VehiclePropertiesCompositeInterface")))))
+(do
+  (java_overload CollidableVehicleBehavior "collideFriction" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "VehiclePropertiesCompositeInterface"))))))
 CollidableVehicleBehavior
 

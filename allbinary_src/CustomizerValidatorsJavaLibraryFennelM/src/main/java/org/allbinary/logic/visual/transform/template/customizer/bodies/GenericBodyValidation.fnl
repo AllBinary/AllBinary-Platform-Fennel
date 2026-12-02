@@ -213,8 +213,9 @@
 (set GenericBodyValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.bodies.GenericBodyValidation")
 (setmetatable GenericBodyValidation {"__index" Validation})
 (set GenericBodyValidation.java_implements " DomNodeInterface ")
-(set GenericBodyValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set GenericBodyValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn GenericBodyValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.body nil)
@@ -262,8 +263,9 @@
   self)
 (fn GenericBodyValidation.getFormData [self hashMap]
   (set self.body (hashMap:get (. (BodyData.getInstance) "NAME"))))
-(java_overload GenericBodyValidation "getFormData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload GenericBodyValidation "getFormData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn GenericBodyValidation.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var isValid true)
@@ -325,12 +327,14 @@
 (java_overload GenericBodyValidation "toValidationInfoDoc" 0)
 (fn GenericBodyValidation.toValidationInfoNode [self document]
   nil)
-(java_overload GenericBodyValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GenericBodyValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn GenericBodyValidation.toXmlNode [self document]
   (var node (ModDomHelper.createNameValueNodes document (. (BodyData.getInstance) "NAME") self.body))
   node)
-(java_overload GenericBodyValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GenericBodyValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 GenericBodyValidation
 

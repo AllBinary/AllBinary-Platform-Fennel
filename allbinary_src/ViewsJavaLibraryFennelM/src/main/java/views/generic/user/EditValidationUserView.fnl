@@ -234,8 +234,9 @@
 (set EditValidationUserView.javaClassName "views.generic.user.EditValidationUserView")
 (setmetatable EditValidationUserView {"__index" UserView})
 (set EditValidationUserView.java_implements " ValidationComponentInterface ")
-(set EditValidationUserView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditValidationUserView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditValidationUserView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.userName nil)
@@ -330,8 +331,9 @@
 (java_overload EditValidationUserView "toValidationInfoDoc" 0)
 (fn EditValidationUserView.toValidationInfoNode [self document]
   nil)
-(java_overload EditValidationUserView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditValidationUserView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditValidationUserView.getTransformInfoInterface [self]
   ((java_super UserView "getTransformInfoInterface" 0) self))
 (java_overload EditValidationUserView "getTransformInfoInterface" 0)

@@ -246,8 +246,9 @@
   (set self.storeName value)
   (: (self:getPropertiesHashMap) "put" (. (StoreFrontData.getInstance) "NAME") self.storeName)
   (values))
-(java_overload StoreValidationTransformTag "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StoreValidationTransformTag "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StoreValidationTransformTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAG"))

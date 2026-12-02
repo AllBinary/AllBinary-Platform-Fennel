@@ -264,15 +264,17 @@
 (java_overload GenericProfileActionJPanel "getGenericProfileAction" 0)
 (fn GenericProfileActionJPanel.setGenericProfileAction [self genericProfileAction]
   (set self.genericProfileAction genericProfileAction))
-(java_overload GenericProfileActionJPanel "setGenericProfileAction" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileAction")))))
+(do
+  (java_overload GenericProfileActionJPanel "setGenericProfileAction" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileAction"))))))
 (fn GenericProfileActionJPanel.getGenericProfileActionScriptJPanel [self]
   self.genericProfileActionScriptJPanel)
 (java_overload GenericProfileActionJPanel "getGenericProfileActionScriptJPanel" 0)
 (fn GenericProfileActionJPanel.setGenericProfileActionScriptJPanel [self genericProfileActionScriptJPanel]
   (set self.genericProfileActionScriptJPanel genericProfileActionScriptJPanel))
-(java_overload GenericProfileActionJPanel "setGenericProfileActionScriptJPanel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActionScriptJPanel")))))
+(do
+  (java_overload GenericProfileActionJPanel "setGenericProfileActionScriptJPanel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActionScriptJPanel"))))))
 (fn GenericProfileActionJPanel.initComponents [self]
   (set self.genericProfileActionScriptJScrollPane (JScrollPane.new))
   (set self.blankProfileActionScriptJPanel (JPanel.new))
@@ -331,21 +333,24 @@
   (: (: (self:getGenericProfileAction) "getGenericProfileActionScript") "addCondition" (TimeIntervalActionScriptCondition.new))
   (self:updateProfileActionUI)
   (values))
-(java_overload GenericProfileActionJPanel "newTimeIntervalJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericProfileActionJPanel "newTimeIntervalJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericProfileActionJPanel.newAlwaysJButtonActionPerformed [self evt]
   (self.logUtil:putF "New EveryTime Action Condition" self "newEveryTimeJButtonActionPerformed")
   (: (: (self:getGenericProfileAction) "getGenericProfileActionScript") "addCondition" (AlwaysActionScriptCondition.new))
   (self:updateProfileActionUI)
   (values))
-(java_overload GenericProfileActionJPanel "newAlwaysJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericProfileActionJPanel "newAlwaysJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn GenericProfileActionJPanel.newColorAtJButtonActionPerformed [self evt]
   (self.logUtil:putF "New Color At Action Condition" self "newColorAtJButtonActionPerformed")
   (: (: (self:getGenericProfileAction) "getGenericProfileActionScript") "addCondition" (ColorAtActionScriptCondition.new))
   (self:updateProfileActionUI)
   (values))
-(java_overload GenericProfileActionJPanel "newColorAtJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload GenericProfileActionJPanel "newColorAtJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 GenericProfileActionJPanel
 

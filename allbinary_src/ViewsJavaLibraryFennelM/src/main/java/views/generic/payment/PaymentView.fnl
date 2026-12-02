@@ -236,8 +236,9 @@
 (set PaymentView.javaClassName "views.generic.payment.PaymentView")
 (setmetatable PaymentView {"__index" HttpStoreComponentView})
 (set PaymentView.java_implements " DomNodeInterface ")
-(set PaymentView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set PaymentView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn PaymentView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn PaymentView._jinit [self transformInfoInterface]
@@ -273,8 +274,9 @@
     (do
       try_value)
     (values)))
-(java_overload PaymentView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload PaymentView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn PaymentView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

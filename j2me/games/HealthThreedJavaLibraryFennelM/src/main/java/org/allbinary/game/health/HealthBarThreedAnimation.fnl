@@ -290,8 +290,9 @@
   (self:updateColor)
   (self:updateSize)
   (values))
-(java_overload HealthBarThreedAnimation "onHealthChange" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload HealthBarThreedAnimation "onHealthChange" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn HealthBarThreedAnimation.paintThreedXYZ [self graphics x y z]
   (var openGLESGraphics graphics)
   (var gl (openGLESGraphics:getGl10))
@@ -302,7 +303,8 @@
   (set positionNumber3d.y (+ (viewPosition:getZ) (self.allbinaryLayer:getHeight)))
   (self.object3dProcessor:drawObject gl self.rectangle)
   (values))
-(java_overload HealthBarThreedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload HealthBarThreedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 HealthBarThreedAnimation
 

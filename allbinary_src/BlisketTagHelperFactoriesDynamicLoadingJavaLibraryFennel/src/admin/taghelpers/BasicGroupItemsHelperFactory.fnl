@@ -57,8 +57,9 @@
 (set BasicGroupItemsHelperFactory.className "BasicGroupItemsHelperFactory")
 (set BasicGroupItemsHelperFactory.javaClassName "admin.taghelpers.BasicGroupItemsHelperFactory")
 (set BasicGroupItemsHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set BasicGroupItemsHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set BasicGroupItemsHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn BasicGroupItemsHelperFactory._jinit [self]
   self)
 (fn BasicGroupItemsHelperFactory.new [...]

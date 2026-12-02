@@ -66,8 +66,9 @@
 (set BaseSoundsFactory.className "BaseSoundsFactory")
 (set BaseSoundsFactory.javaClassName "org.allbinary.media.audio.BaseSoundsFactory")
 (set BaseSoundsFactory.java_implements " SoundsFactoryInterface ")
-(set BaseSoundsFactory.java_interfaces (fn []
-      [SoundsFactoryInterface]))
+(do
+  (set BaseSoundsFactory.java_interfaces (fn []
+      [SoundsFactoryInterface])))
 (fn BaseSoundsFactory._init_fields [self]
   (if (= self.initialized nil)
     (do

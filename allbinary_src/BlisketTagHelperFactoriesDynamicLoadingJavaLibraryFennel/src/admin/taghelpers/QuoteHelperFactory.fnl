@@ -57,8 +57,9 @@
 (set QuoteHelperFactory.className "QuoteHelperFactory")
 (set QuoteHelperFactory.javaClassName "admin.taghelpers.QuoteHelperFactory")
 (set QuoteHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set QuoteHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set QuoteHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn QuoteHelperFactory._jinit [self]
   self)
 (fn QuoteHelperFactory.new [...]

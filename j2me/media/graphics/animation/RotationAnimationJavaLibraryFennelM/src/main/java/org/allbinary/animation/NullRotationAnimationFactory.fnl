@@ -70,8 +70,9 @@
 (set NullRotationAnimationFactory.className "NullRotationAnimationFactory")
 (set NullRotationAnimationFactory.javaClassName "org.allbinary.animation.NullRotationAnimationFactory")
 (set NullRotationAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface ")
-(set NullRotationAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set NullRotationAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface ProceduralAnimationInterfaceFactoryInterface])))
 (fn NullRotationAnimationFactory._init_fields [self]
   (set self.NULL_ROTATION_ANIMATION_ARRAY (java_new_array nil 0))
   (set self.NULL_ANIMATION (NullRotationAnimation2.new)))

@@ -59,8 +59,9 @@
 (set VectorAnimationInterfaceFactory.className "VectorAnimationInterfaceFactory")
 (set VectorAnimationInterfaceFactory.javaClassName "org.allbinary.animation.VectorAnimationInterfaceFactory")
 (set VectorAnimationInterfaceFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set VectorAnimationInterfaceFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set VectorAnimationInterfaceFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn VectorAnimationInterfaceFactory._init_fields [self]
   (if (= self.currentPoints nil)
     (do

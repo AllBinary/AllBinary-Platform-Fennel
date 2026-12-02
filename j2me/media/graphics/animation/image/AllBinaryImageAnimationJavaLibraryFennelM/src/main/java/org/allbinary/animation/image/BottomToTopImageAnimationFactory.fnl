@@ -210,7 +210,8 @@
 (fn BottomToTopImageAnimationFactory.getInstance [self instanceId]
   (var scaledImage (self.animationFactoryImageScaleUtil:createImage (self:getImage) self.animationFactoryInitializationVisitor.width self.animationFactoryInitializationVisitor.height self.scaleProperties.scaleWidth self.scaleProperties.scaleHeight))
   (BottomToTopImageAnimation.new scaledImage (self.animationBehaviorFactory:getOrCreateInstance)))
-(java_overload BottomToTopImageAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BottomToTopImageAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 BottomToTopImageAnimationFactory
 

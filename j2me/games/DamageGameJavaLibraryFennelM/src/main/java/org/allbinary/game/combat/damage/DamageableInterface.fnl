@@ -53,8 +53,9 @@
 (set DamageableInterface.className "DamageableInterface")
 (set DamageableInterface.javaClassName "org.allbinary.game.combat.damage.DamageableInterface")
 (setmetatable DamageableInterface {"__index" NamedInterface})
-(set DamageableInterface.java_interfaces (fn []
-      [NamedInterface]))
+(do
+  (set DamageableInterface.java_interfaces (fn []
+      [NamedInterface])))
 (fn DamageableInterface.damage [self damage damageType]
   (error "abstract method damage")
   (values))

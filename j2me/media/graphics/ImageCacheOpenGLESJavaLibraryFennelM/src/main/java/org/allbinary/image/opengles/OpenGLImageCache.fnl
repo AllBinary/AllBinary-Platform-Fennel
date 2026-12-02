@@ -257,8 +257,9 @@
       (if (not (rawequal openGLESImage OpenGLESImage.NULL_OPENGL_IMAGE))
         (do
           (: openGLESImage "set" gl))))))
-(java_overload OpenGLImageCache "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))))
+(do
+  (java_overload OpenGLImageCache "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
 (fn OpenGLImageCache.createImage [self caller width height]
   (var width width)
   (var height height)
@@ -277,8 +278,9 @@
       (do
         (: (. self "list") "add" image))))
   image)
-(java_overload OpenGLImageCache "createImage" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload OpenGLImageCache "createImage" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn OpenGLImageCache.createImageFromInputStream [self key inputStream]
   (var cachedImage (self.imageCache:getWithKey key))
   (var image (self.preResourceImageUtil:encapsulate cachedImage))
@@ -287,8 +289,9 @@
       (do
         (: (. self "list") "add" image))))
   image)
-(java_overload OpenGLImageCache "createImageFromInputStream" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a2 nil) (java_is java_a2 "InputStream")))))
+(do
+  (java_overload OpenGLImageCache "createImageFromInputStream" 2 (fn [java_a1 java_a2]
+      (and true (or (= java_a2 nil) (java_is java_a2 "InputStream"))))))
 (fn OpenGLImageCache.getGlP [self]
   self.gl)
 (java_overload OpenGLImageCache "getGlP" 0)
@@ -308,7 +311,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.INIT e))))
-(java_overload OpenGLImageCache "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Image")))))
+(do
+  (java_overload OpenGLImageCache "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Image"))))))
 OpenGLImageCache
 

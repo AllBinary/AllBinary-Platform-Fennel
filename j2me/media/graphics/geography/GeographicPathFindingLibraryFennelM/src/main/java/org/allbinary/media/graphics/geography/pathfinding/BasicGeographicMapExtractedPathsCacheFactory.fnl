@@ -210,8 +210,9 @@
         (: (. self "list") "add" (BasicArrayListS.new maxPaths)))
       (set self.maxConcurrentPaths maxConcurrentPaths)))
   (set self.maxPaths maxPaths))
-(java_overload BasicGeographicMapExtractedPathsCacheFactory "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload BasicGeographicMapExtractedPathsCacheFactory "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn BasicGeographicMapExtractedPathsCacheFactory.getPaths [self]
   (if (> (: (. self "list") "size") 0)
     (do
@@ -225,8 +226,9 @@
   (list_jf:clear)
   (: (. self "list") "add" list_jf)
   (values))
-(java_overload BasicGeographicMapExtractedPathsCacheFactory "release" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload BasicGeographicMapExtractedPathsCacheFactory "release" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (set BasicGeographicMapExtractedPathsCacheFactory.instance_f (BasicGeographicMapExtractedPathsCacheFactory.new))
 BasicGeographicMapExtractedPathsCacheFactory
 

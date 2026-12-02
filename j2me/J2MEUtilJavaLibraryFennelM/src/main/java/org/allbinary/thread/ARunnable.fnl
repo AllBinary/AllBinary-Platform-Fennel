@@ -55,8 +55,9 @@
 (set ARunnable.className "ARunnable")
 (set ARunnable.javaClassName "org.allbinary.thread.ARunnable")
 (set ARunnable.java_implements " Runnable ")
-(set ARunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set ARunnable.java_interfaces (fn []
+      [Runnable])))
 (fn ARunnable._jinit [self]
   self)
 (fn ARunnable.new []

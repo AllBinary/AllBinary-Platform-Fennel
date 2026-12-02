@@ -238,8 +238,9 @@
   ((java_super HighScoresHelperBase "setHighScoresArray" 1) self highScoresArrayP)
   (self.circularIndexUtil:setSize (or self.highScoresArrayP.n (length self.highScoresArrayP)))
   (values))
-(java_overload HighScoresHelper "setHighScoresArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload HighScoresHelper "setHighScoresArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn HighScoresHelper.getNextHighScores [self]
   (var highScores (. self.highScoresArrayP (+ (self.circularIndexUtil:getIndex) 1)))
   (var index 0)

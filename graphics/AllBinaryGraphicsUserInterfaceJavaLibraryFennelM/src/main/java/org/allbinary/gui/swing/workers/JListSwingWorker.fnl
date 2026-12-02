@@ -226,14 +226,16 @@
 (java_overload JListSwingWorker "getJList" 0)
 (fn JListSwingWorker.setJList [self jList]
   (set self.jList jList))
-(java_overload JListSwingWorker "setJList" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JList")))))
+(do
+  (java_overload JListSwingWorker "setJList" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JList"))))))
 (fn JListSwingWorker.getListModel [self]
   self.listModel)
 (java_overload JListSwingWorker "getListModel" 0)
 (fn JListSwingWorker.setListModel [self listModel]
   (set self.listModel listModel))
-(java_overload JListSwingWorker "setListModel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ListModel")))))
+(do
+  (java_overload JListSwingWorker "setListModel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ListModel"))))))
 JListSwingWorker
 

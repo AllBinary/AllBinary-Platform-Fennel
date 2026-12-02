@@ -68,8 +68,9 @@
   self.name_f)
 (fn GameMode.toString [self]
   (self:getName))
-(set GameMode.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameMode.__tostring (fn [self]
+      (self:toString))))
 (set GameMode.NONE (GameMode.new (. (StringUtil.getInstance) "NULL_STRING")))
 (set GameMode.SERVER (GameMode.new "Server"))
 (set GameMode.CLIENT (GameMode.new "Client"))

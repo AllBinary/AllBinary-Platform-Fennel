@@ -216,7 +216,8 @@
       (graphics:setColor ((. (require "allbinary_java") "number_value") (stringComponent:getForegroundBasicColor) "intValue"))))
   (graphics:drawString (self:getLabel) (+ x 2) y 0)
   (values))
-(java_overload SelectableTextItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload SelectableTextItem "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 SelectableTextItem
 

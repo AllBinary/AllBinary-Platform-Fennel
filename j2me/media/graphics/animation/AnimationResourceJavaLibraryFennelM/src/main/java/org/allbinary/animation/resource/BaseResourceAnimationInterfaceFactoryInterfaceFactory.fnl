@@ -85,8 +85,9 @@
 (set BaseResourceAnimationInterfaceFactoryInterfaceFactory.className "BaseResourceAnimationInterfaceFactoryInterfaceFactory")
 (set BaseResourceAnimationInterfaceFactoryInterfaceFactory.javaClassName "org.allbinary.animation.resource.BaseResourceAnimationInterfaceFactoryInterfaceFactory")
 (set BaseResourceAnimationInterfaceFactoryInterfaceFactory.java_implements " FeatureResourceAnimationInterfaceFactoryInterface ")
-(set BaseResourceAnimationInterfaceFactoryInterfaceFactory.java_interfaces (fn []
-      [FeatureResourceAnimationInterfaceFactoryInterface]))
+(do
+  (set BaseResourceAnimationInterfaceFactoryInterfaceFactory.java_interfaces (fn []
+      [FeatureResourceAnimationInterfaceFactoryInterface])))
 (fn BaseResourceAnimationInterfaceFactoryInterfaceFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -169,8 +170,9 @@
       false)))
 (fn BaseResourceAnimationInterfaceFactoryInterfaceFactory.toString [self]
   (tostring (: (: (: (: (StringMaker.new) "append" (or (. (getmetatable self) "javaClassName") (. (getmetatable self) "className"))) "append" (. (CommonSeps.getInstance) "SEMICOLON")) "append" (. (CommonSeps.getInstance) "SPACE")) "append" self.name_f)))
-(set BaseResourceAnimationInterfaceFactoryInterfaceFactory.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BaseResourceAnimationInterfaceFactoryInterfaceFactory.__tostring (fn [self]
+      (self:toString))))
 (fn BaseResourceAnimationInterfaceFactoryInterfaceFactory.getHashtable [self]
   self.hashtable)
 (fn BaseResourceAnimationInterfaceFactoryInterfaceFactory.getRectangleHashtable [self]

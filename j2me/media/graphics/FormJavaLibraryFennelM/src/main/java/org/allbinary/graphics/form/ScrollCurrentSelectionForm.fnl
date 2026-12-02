@@ -263,8 +263,9 @@
 (set ScrollCurrentSelectionForm.javaClassName "org.allbinary.graphics.form.ScrollCurrentSelectionForm")
 (setmetatable ScrollCurrentSelectionForm {"__index" ScrollSelectionForm})
 (set ScrollCurrentSelectionForm.java_implements " UpdateMyFontInterface ")
-(set ScrollCurrentSelectionForm.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set ScrollCurrentSelectionForm.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn ScrollCurrentSelectionForm._init_fields [self]
   (if (= self.moveForSmallScreen nil)
     (do
@@ -306,12 +307,14 @@
     (do
       (self.logUtil:putF formTypeFactory.UNK self self.commonStrings.INIT)))
   (set self.myFontProcessor self.updateMyFontProcessor))
-(java_overload ScrollCurrentSelectionForm "init" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))) (or (= java_a2 nil) (java_is java_a2 "FormType")))))
+(do
+  (java_overload ScrollCurrentSelectionForm "init" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))) (or (= java_a2 nil) (java_is java_a2 "FormType"))))))
 (fn ScrollCurrentSelectionForm.updateMeasurement [self graphics]
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload ScrollCurrentSelectionForm "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ScrollCurrentSelectionForm "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn ScrollCurrentSelectionForm.processTempHorizontalForm [self]
   (set self.dx (+ (- self.x 30) (// (pick-values 1 (self.rectangle:getWidth)) (lshift 1 1))))
   (set self.dy self.y))
@@ -357,20 +360,24 @@
 (java_overload ScrollCurrentSelectionForm "processVerticalForm" 0)
 (fn ScrollCurrentSelectionForm.getXTempHorizontalForm [self index item dx dy]
   (self:getDiffX item))
-(java_overload ScrollCurrentSelectionForm "getXTempHorizontalForm" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload ScrollCurrentSelectionForm "getXTempHorizontalForm" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn ScrollCurrentSelectionForm.getXHorizontalForm [self index item dx dy]
   0)
-(java_overload ScrollCurrentSelectionForm "getXHorizontalForm" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload ScrollCurrentSelectionForm "getXHorizontalForm" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn ScrollCurrentSelectionForm.getXVerticalForm [self index item dx dy]
   (+ (self:getDiffX item) self.halfBorder))
-(java_overload ScrollCurrentSelectionForm "getXVerticalForm" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload ScrollCurrentSelectionForm "getXVerticalForm" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "ABCustomItem"))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn ScrollCurrentSelectionForm.getDiffX [self item]
   (// (- self.maxWidth (item:getMinimumWidth)) (lshift 1 1)))
-(java_overload ScrollCurrentSelectionForm "getDiffX" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ABCustomItem")))))
+(do
+  (java_overload ScrollCurrentSelectionForm "getDiffX" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ABCustomItem"))))))
 (fn ScrollCurrentSelectionForm.getDx [self]
   self.dx)
 (java_overload ScrollCurrentSelectionForm "getDx" 0)
@@ -411,7 +418,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.canvasStrings.PAINT e))))
-(java_overload ScrollCurrentSelectionForm "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload ScrollCurrentSelectionForm "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 ScrollCurrentSelectionForm
 

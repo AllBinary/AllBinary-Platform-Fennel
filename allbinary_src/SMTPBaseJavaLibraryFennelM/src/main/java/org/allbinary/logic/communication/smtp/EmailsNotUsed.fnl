@@ -65,8 +65,9 @@
 (set EmailsNotUsed.className "EmailsNotUsed")
 (set EmailsNotUsed.javaClassName "org.allbinary.logic.communication.smtp.EmailsNotUsed")
 (set EmailsNotUsed.java_implements " DomNodeInterface ")
-(set EmailsNotUsed.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set EmailsNotUsed.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn EmailsNotUsed._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

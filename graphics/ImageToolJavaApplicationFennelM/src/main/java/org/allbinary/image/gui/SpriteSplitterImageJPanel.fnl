@@ -237,8 +237,9 @@
 (set SpriteSplitterImageJPanel.javaClassName "org.allbinary.image.gui.SpriteSplitterImageJPanel")
 (setmetatable SpriteSplitterImageJPanel {"__index" JPanel})
 (set SpriteSplitterImageJPanel.java_implements " ImageProcessedVisitor ")
-(set SpriteSplitterImageJPanel.java_interfaces (fn []
-      [ImageProcessedVisitor]))
+(do
+  (set SpriteSplitterImageJPanel.java_interfaces (fn []
+      [ImageProcessedVisitor])))
 (fn SpriteSplitterImageJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -478,39 +479,47 @@
   (values))
 (java_overload SpriteSplitterImageJPanel "initComponents" 0)
 (fn SpriteSplitterImageJPanel.writeOverOriginalJCheckBoxActionPerformed [self evt] nil)
-(java_overload SpriteSplitterImageJPanel "writeOverOriginalJCheckBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload SpriteSplitterImageJPanel "writeOverOriginalJCheckBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn SpriteSplitterImageJPanel.generateJButtonActionPerformed [self evt]
   (self:process)
   (values))
-(java_overload SpriteSplitterImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload SpriteSplitterImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn SpriteSplitterImageJPanel.spriteTypeJComboBoxActionPerformed [self evt]
   (var spriteSplitterUtil (SpriteSplitterUtil.getInstance))
   (self.jLabel1:setText (. spriteSplitterUtil.ANIMATIONS_LABELS (+ (self.spriteTypeJComboBox:getSelectedIndex) 1)))
   (self.jLabel2:setText (. spriteSplitterUtil.ANIMATIONS_LABELS (+ (+ (self.spriteTypeJComboBox:getSelectedIndex) 1) 1)))
   (values))
-(java_overload SpriteSplitterImageJPanel "spriteTypeJComboBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload SpriteSplitterImageJPanel "spriteTypeJComboBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn SpriteSplitterImageJPanel.totalAnimationsJComboBoxActionPerformed [self evt] nil)
-(java_overload SpriteSplitterImageJPanel "totalAnimationsJComboBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload SpriteSplitterImageJPanel "totalAnimationsJComboBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn SpriteSplitterImageJPanel.totalFramesJComboBoxActionPerformed [self evt] nil)
-(java_overload SpriteSplitterImageJPanel "totalFramesJComboBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload SpriteSplitterImageJPanel "totalFramesJComboBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn SpriteSplitterImageJPanel.widthReductionTextFieldActionPerformed [self evt] nil)
-(java_overload SpriteSplitterImageJPanel "widthReductionTextFieldActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload SpriteSplitterImageJPanel "widthReductionTextFieldActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn SpriteSplitterImageJPanel.increaseWidthTextFieldActionPerformed [self evt] nil)
-(java_overload SpriteSplitterImageJPanel "increaseWidthTextFieldActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload SpriteSplitterImageJPanel "increaseWidthTextFieldActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn SpriteSplitterImageJPanel.getImageProcessorInput [self]
   self.imageProcessorInput)
 (java_overload SpriteSplitterImageJPanel "getImageProcessorInput" 0)
 (fn SpriteSplitterImageJPanel.setImageProcessorInput [self imageProcessorInput]
   (set self.imageProcessorInput imageProcessorInput))
-(java_overload SpriteSplitterImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload SpriteSplitterImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 (fn SpriteSplitterImageJPanel.visit [self generatedBufferedImage name index]
   (self.logUtil:putF self.commonStrings.VISIT self self.commonStrings.VISIT)
   (set self.result generatedBufferedImage)
@@ -525,7 +534,8 @@
   (var isWritten (ImageIO.write self.result self.imageStrings.PNG file))
   (self.logUtil:putF (tostring (: (: (: (: (StringMaker.new) "append" "File: ") "append" (: (StringUtil.getInstance) "toString" file)) "append" " Wrote: ") "appendboolean" isWritten)) self self.commonStrings.RUN)
   (values))
-(java_overload SpriteSplitterImageJPanel "visit" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload SpriteSplitterImageJPanel "visit" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "BufferedImage"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 SpriteSplitterImageJPanel
 

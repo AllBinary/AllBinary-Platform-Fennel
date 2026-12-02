@@ -60,8 +60,9 @@
 (set KeyPressesAIFactory.className "KeyPressesAIFactory")
 (set KeyPressesAIFactory.javaClassName "org.allbinary.game.ag.ai.KeyPressesAIFactory")
 (set KeyPressesAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set KeyPressesAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set KeyPressesAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn KeyPressesAIFactory._jinit [self]
   self)
 (fn KeyPressesAIFactory.new []

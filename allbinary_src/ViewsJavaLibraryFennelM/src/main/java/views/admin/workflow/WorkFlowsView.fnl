@@ -237,8 +237,9 @@
 (set WorkFlowsView.javaClassName "views.admin.workflow.WorkFlowsView")
 (setmetatable WorkFlowsView {"__index" HttpStoreComponentView})
 (set WorkFlowsView.java_implements " DomNodeInterface ")
-(set WorkFlowsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set WorkFlowsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn WorkFlowsView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.workFlowsVector nil)
@@ -300,7 +301,8 @@
         (do
           try_value)
         (values)))))
-(java_overload WorkFlowsView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload WorkFlowsView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 WorkFlowsView
 

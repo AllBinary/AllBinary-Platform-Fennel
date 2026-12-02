@@ -312,8 +312,9 @@
 (set RTSLayer.javaClassName "org.allbinary.game.layer.RTSLayer")
 (setmetatable RTSLayer {"__index" MultiPlayerGameLayer})
 (set RTSLayer.java_implements " TickableInterface GameInputInterface GameKeyEventSourceInterface RTSInterface PathFindingLayerInterface ")
-(set RTSLayer.java_interfaces (fn []
-      [TickableInterface GameInputInterface GameKeyEventSourceInterface RTSInterface PathFindingLayerInterface]))
+(do
+  (set RTSLayer.java_interfaces (fn []
+      [TickableInterface GameInputInterface GameKeyEventSourceInterface RTSInterface PathFindingLayerInterface])))
 (fn RTSLayer._init_fields [self]
   (set self.debug_f true)
   (set self.showMoreCaptionStates self.debug_f)
@@ -423,19 +424,22 @@
   (viewPosition2:setTiledLayer tiledLayer)
   (self:updateWaypointBehavior geographicMapInterface)
   (values))
-(java_overload RTSLayer "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload RTSLayer "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn RTSLayer.updateWaypointBehavior [self geographicMapInterface]
   (self.geographicMapCellPositionAreaBase:update geographicMapInterface)
   (values))
-(java_overload RTSLayer "updateWaypointBehavior" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap")))))
+(do
+  (java_overload RTSLayer "updateWaypointBehavior" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))))))
 (fn RTSLayer.construct [self rtsPlayerLayerInterface]
   (: (ViewPositionEventHandler.getInstance) "addListener" self)
   (set self.animationInterface self.buildAnimationInterface)
   (set self.hackVerticleBuild 0))
-(java_overload RTSLayer "construct" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))))
+(do
+  (java_overload RTSLayer "construct" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
 (fn RTSLayer.select [self]
   (set self.rangeAnimation self.initRangeAnimation)
   (set self.sensorRangeAnimation self.initSensorRangeAnimation)
@@ -451,8 +455,9 @@
 (java_overload RTSLayer "deselect" 0)
 (fn RTSLayer.setSelected [self selected]
   (set self.selected selected))
-(java_overload RTSLayer "setSelected" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload RTSLayer "setSelected" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn RTSLayer.isSelected [self]
   self.selected)
 (java_overload RTSLayer "isSelected" 0)
@@ -468,8 +473,9 @@
 (java_overload RTSLayer "initInputProcessors" 0)
 (fn RTSLayer.processBuiltTick [self allBinaryLayerManager]
   (set self.animationInterface self.indexedButShouldBeRotationAnimationInterface))
-(java_overload RTSLayer "processBuiltTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload RTSLayer "processBuiltTick" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn RTSLayer.processTick [self allBinaryLayerManager]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (self:isCompleted)
@@ -484,19 +490,23 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "processTick" e))))
-(java_overload RTSLayer "processTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload RTSLayer "processTick" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn RTSLayer.processInput [self layerManager] nil)
-(java_overload RTSLayer "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload RTSLayer "processInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn RTSLayer.reload [self] nil)
 (java_overload RTSLayer "reload" 0)
 (fn RTSLayer.onMovement [self trackingEvent] nil)
-(java_overload RTSLayer "onMovement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent")))))
+(do
+  (java_overload RTSLayer "onMovement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent"))))))
 (fn RTSLayer.onMovementFound [self trackingEvent] nil)
-(java_overload RTSLayer "onMovementFound" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent")))))
+(do
+  (java_overload RTSLayer "onMovementFound" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TrackingEvent"))))))
 (fn RTSLayer.paint [self graphics]
   ((java_super MultiPlayerGameLayer "paintFirst" 1) self graphics)
   (var viewPosition (self:getViewPosition))
@@ -504,11 +514,13 @@
   (var viewY (viewPosition:getY))
   (: (self:getAnimationInterface) "paintXY" graphics viewX viewY)
   (values))
-(java_overload RTSLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload RTSLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn RTSLayer.damage [self damage damageType] nil)
-(java_overload RTSLayer "damage" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload RTSLayer "damage" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn RTSLayer.getSourceId [self]
   RTSLayer.id)
 (java_overload RTSLayer "getSourceId" 0)
@@ -568,8 +580,9 @@
 (java_overload RTSLayer "getLevel" 0)
 (fn RTSLayer.setLevel [self level]
   (set self.level level))
-(java_overload RTSLayer "setLevel" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RTSLayer "setLevel" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RTSLayer.getVerticleBuildAnimationInterface [self]
   self.verticleBuildAnimationInterface)
 (java_overload RTSLayer "getVerticleBuildAnimationInterface" 0)
@@ -578,15 +591,17 @@
 (java_overload RTSLayer "getAnimationInterface" 0)
 (fn RTSLayer.setAnimationInterface [self animationInterface]
   (set self.animationInterface animationInterface))
-(java_overload RTSLayer "setAnimationInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Animation")))))
+(do
+  (java_overload RTSLayer "setAnimationInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Animation"))))))
 (fn RTSLayer.setTarget [self targetGameLayer]
   (var anotherTargetDistance (self.layerDistanceUtil:getDistance self targetGameLayer))
   (var waypointBehaviorBase (self:getWaypointBehavior))
   (waypointBehaviorBase:setTargetWithDistance targetGameLayer anotherTargetDistance)
   (values))
-(java_overload RTSLayer "setTarget" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayer "setTarget" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayer.createHudPaintable [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
@@ -600,15 +615,17 @@
 (java_overload RTSLayer "getMaxLevel" 0)
 (fn RTSLayer.setMaxLevel [self maxLevel]
   (set self.maxLevel maxLevel))
-(java_overload RTSLayer "setMaxLevel" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RTSLayer "setMaxLevel" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RTSLayer.getHealthInterface [self]
   self.healthInterface)
 (java_overload RTSLayer "getHealthInterface" 0)
 (fn RTSLayer.setHealthInterface [self healthInterface]
   (set self.healthInterface healthInterface))
-(java_overload RTSLayer "setHealthInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Health")))))
+(do
+  (java_overload RTSLayer "setHealthInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Health"))))))
 (fn RTSLayer.getRTSFormInput [self]
   self.rtsFormInput)
 (java_overload RTSLayer "getRTSFormInput" 0)
@@ -621,8 +638,9 @@
     (do
       (: (DestroyedLayerProcessor.getInstance) "add" self)
       (: (ViewPositionEventHandler.getInstance) "removeListener" self))))
-(java_overload RTSLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload RTSLayer "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn RTSLayer.getEndGeographicMapCellPositionList [self]
   (self.geographicMapCellPositionAreaBase:getOccupyingGeographicMapCellPositionList))
 (java_overload RTSLayer "getEndGeographicMapCellPositionList" 0)
@@ -633,8 +651,9 @@
   true)
 (java_overload RTSLayer "shouldHandleStartSameAsEnd" 0)
 (fn RTSLayer.handleCost [self ownerLayer] nil)
-(java_overload RTSLayer "handleCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayer "handleCost" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayer.getWaypointBehavior [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
@@ -666,8 +685,9 @@
   self.showMoreCaptionStates)
 (java_overload RTSLayer "isShowMoreCaptionStates" 0)
 (fn RTSLayer.init [self geographicMapCellHistory geographicMapCellPositionBasicArrayList] nil)
-(java_overload RTSLayer "init" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellHistory"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload RTSLayer "init" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellHistory"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn RTSLayer.getCurrentGeographicMapCellPosition [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
@@ -679,27 +699,33 @@
 (fn RTSLayer.getMoveOutOfBuildAreaPath [self geographicMapCellPosition]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload RTSLayer "getMoveOutOfBuildAreaPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload RTSLayer "getMoveOutOfBuildAreaPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn RTSLayer.setClosestGeographicMapCellHistory [self pathsList] nil)
-(java_overload RTSLayer "setClosestGeographicMapCellHistory" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload RTSLayer "setClosestGeographicMapCellHistory" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn RTSLayer.teleportTo [self geographicMapCellPosition] nil)
-(java_overload RTSLayer "teleportTo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload RTSLayer "teleportTo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn RTSLayer.setLoad [self resource] nil)
-(java_overload RTSLayer "setLoad" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RTSLayer "setLoad" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RTSLayer.getSurroundingGeographicMapCellPositionList [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
 (java_overload RTSLayer "getSurroundingGeographicMapCellPositionList" 0)
 (fn RTSLayer.trackTo [self reason] nil)
-(java_overload RTSLayer "trackTo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload RTSLayer "trackTo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn RTSLayer.trackToDXY [self dx dy] nil)
-(java_overload RTSLayer "trackToDXY" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload RTSLayer "trackToDXY" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn RTSLayer.isWaypointListEmptyOrOnlyTargets [self]
   false)
 (java_overload RTSLayer "isWaypointListEmptyOrOnlyTargets" 0)
@@ -709,8 +735,9 @@
 (java_overload RTSLayer "getTrackingEvent" 0)
 (fn RTSLayer.buildingChase [self allbinaryLayer cellPosition]
   false)
-(java_overload RTSLayer "buildingChase" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition")))))
+(do
+  (java_overload RTSLayer "buildingChase" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))))))
 (fn RTSLayer.allStop [self] nil)
 (java_overload RTSLayer "allStop" 0)
 (fn RTSLayer.getMinStaticType []
@@ -738,12 +765,14 @@
 (fn RTSLayer.setFrame [self index]
   (: (self:getRotationAnimationInterface) "setFrame" index)
   (values))
-(java_overload RTSLayer "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RTSLayer "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RTSLayer.setRotationAnimationInterface [self rotationAnimationInterface]
   (set self.indexedButShouldBeRotationAnimationInterface rotationAnimationInterface))
-(java_overload RTSLayer "setRotationAnimationInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RotationAnimation")))))
+(do
+  (java_overload RTSLayer "setRotationAnimationInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RotationAnimation"))))))
 (set RTSLayer.id 0)
 (set RTSLayer.MAIN_INDEX 0)
 (set RTSLayer.SECONDARY_INDEX 1)

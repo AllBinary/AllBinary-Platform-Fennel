@@ -242,8 +242,9 @@
   (var path path)
   (set path path)
   (set self.isWebappPathSet true))
-(java_overload WebAppUrlGlobals "setWebappPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload WebAppUrlGlobals "setWebappPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn WebAppUrlGlobals.getTestHtmlPath [self]
   (: (InitInfo.getInstance) "getTestHtmlPath"))
 (java_overload WebAppUrlGlobals "getTestHtmlPath" 0)

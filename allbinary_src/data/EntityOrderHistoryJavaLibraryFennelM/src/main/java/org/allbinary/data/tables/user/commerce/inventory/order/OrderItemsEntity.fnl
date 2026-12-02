@@ -254,8 +254,9 @@
 (set OrderItemsEntity.javaClassName "org.allbinary.data.tables.user.commerce.inventory.order.OrderItemsEntity")
 (setmetatable OrderItemsEntity {"__index" AbSqlBean})
 (set OrderItemsEntity.java_implements " OrderItemsEntityInterface ")
-(set OrderItemsEntity.java_interfaces (fn []
-      [OrderItemsEntityInterface]))
+(do
+  (set OrderItemsEntity.java_interfaces (fn []
+      [OrderItemsEntityInterface])))
 (fn OrderItemsEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicItemData (BasicItemData.getInstance))
@@ -357,21 +358,22 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "setStatus" e))))))
-(java_overload OrderItemsEntity "setStatus" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (= (type java_a3) "string")))))
+(do
+  (java_overload OrderItemsEntity "setStatus" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (= (type java_a3) "string"))))))
 (fn OrderItemsEntity.isEverythingShipped [self orderId]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_32 false)
-      (var jf_pack_32 nil)
+      (var jf_ret_34 false)
+      (var jf_pack_34 nil)
       (var itemStatusVector ((java_super AbSqlBean "getColumnWhere" 3) self OrderHistoryData.STATUS OrderData.ID orderId))
       (var size (itemStatusVector:size))
-      (for [index 0 (- size 1) &until jf_ret_32]
+      (for [index 0 (- size 1) &until jf_ret_34]
         (var status (itemStatusVector:get index))
         (if (not (rawequal (or (or (and (< status OrderHistoryData.SHIPPED) (- 1)) (and (> status OrderHistoryData.SHIPPED) 1)) 0) 0))
           (do
             (do
-              (set jf_ret_32 true) (set jf_pack_32 (table.pack "__jreturn" false))))))
-      (if jf_ret_32 (if jf_pack_32 (table.unpack jf_pack_32 1 jf_pack_32.n))
+              (set jf_ret_34 true) (set jf_pack_34 (table.pack "__jreturn" false))))))
+      (if jf_ret_34 (if jf_pack_34 (table.unpack jf_pack_34 1 jf_pack_34.n))
         (do
         (do
           (values "__jreturn" true)))))))
@@ -390,8 +392,9 @@
         (do
           try_value)
         (values)))))
-(java_overload OrderItemsEntity "isEverythingShipped" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderItemsEntity "isEverythingShipped" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderItemsEntity.getBasketReview [self orderId]
   (var (try_ok try_error try_value) (pcall (fn []
       (var basketReview (BasketReview.new))
@@ -436,8 +439,9 @@
         (do
           try_value)
         (values)))))
-(java_overload OrderItemsEntity "getBasketReview" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderItemsEntity "getBasketReview" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderItemsEntity.createTableStatement [self]
   (var entryData (EntryData.getInstance))
   (var stringBuffer (StringMaker.new))

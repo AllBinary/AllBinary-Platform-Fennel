@@ -143,8 +143,9 @@
 (set PaymentStoreAdminUserFactory.className "PaymentStoreAdminUserFactory")
 (set PaymentStoreAdminUserFactory.javaClassName "org.allbinary.business.user.modules.admin.store.payment.PaymentStoreAdminUserFactory")
 (set PaymentStoreAdminUserFactory.java_implements " UserFactoryInterface ")
-(set PaymentStoreAdminUserFactory.java_interfaces (fn []
-      [UserFactoryInterface]))
+(do
+  (set PaymentStoreAdminUserFactory.java_interfaces (fn []
+      [UserFactoryInterface])))
 (fn PaymentStoreAdminUserFactory._jinit [self]
   self)
 (fn PaymentStoreAdminUserFactory.new [...]

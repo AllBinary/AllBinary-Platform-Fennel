@@ -248,13 +248,15 @@
 (tset PositionWidget "set" (fn [self position]
   (set self.position position)
   (set self.positionString (PositionWidget.toString (self:get)))))
-(java_overload PositionWidget "set" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload PositionWidget "set" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn PositionWidget.paint [self graphics]
   ((java_super BasicHud "paintString" 2) self graphics self.positionString)
   (values))
-(java_overload PositionWidget "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PositionWidget "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PositionWidget.toString [position]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (tostring position))

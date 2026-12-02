@@ -47,8 +47,9 @@
 (set TerrainEventListener.className "TerrainEventListener")
 (set TerrainEventListener.javaClassName "org.allbinary.game.terrain.TerrainEventListener")
 (set TerrainEventListener.java_implements " TerrainEventListenerInterface ")
-(set TerrainEventListener.java_interfaces (fn []
-      [TerrainEventListenerInterface]))
+(do
+  (set TerrainEventListener.java_interfaces (fn []
+      [TerrainEventListenerInterface])))
 (fn TerrainEventListener._init_fields [self]
   (tset self "list" (BasicArrayListD.new)))
 (fn TerrainEventListener._jinit [self]

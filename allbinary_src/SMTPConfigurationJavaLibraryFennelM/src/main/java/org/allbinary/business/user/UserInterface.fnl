@@ -58,8 +58,9 @@
 (set UserInterface.className "UserInterface")
 (set UserInterface.javaClassName "org.allbinary.business.user.UserInterface")
 (setmetatable UserInterface {"__index" TableMappingInterface})
-(set UserInterface.java_interfaces (fn []
-      [TableMappingInterface ValidationInterface]))
+(do
+  (set UserInterface.java_interfaces (fn []
+      [TableMappingInterface ValidationInterface])))
 (fn UserInterface.setUserName [self value]
   (error "abstract method setUserName")
   (values))

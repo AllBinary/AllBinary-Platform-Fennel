@@ -232,8 +232,9 @@
 (set EditCssStyleValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.includes.style.css.template.retail.EditCssStyleValidation")
 (setmetatable EditCssStyleValidation {"__index" CssStyleValidation})
 (set EditCssStyleValidation.java_implements " ValidationInterface DomNodeInterface ")
-(set EditCssStyleValidation.java_interfaces (fn []
-      [ValidationInterface DomNodeInterface]))
+(do
+  (set EditCssStyleValidation.java_interfaces (fn []
+      [ValidationInterface DomNodeInterface])))
 (fn EditCssStyleValidation._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -275,8 +276,9 @@
 (java_overload EditCssStyleValidation "toValidationInfoDoc" 0)
 (fn EditCssStyleValidation.toValidationInfoNode [self document]
   nil)
-(java_overload EditCssStyleValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditCssStyleValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditCssStyleValidation.toXmlNode [self document]
   (var node (document:createElement (. (StylesData.getInstance) "NAME")))
   (var styleNode (document:createElement (. (StyleData.getInstance) "NAME")))
@@ -287,7 +289,8 @@
     (var styleDomNodeInterface (self.cssStyleElementVector:get i))
     (styleNode:appendChild (styleDomNodeInterface:toXmlNode document)))
   node)
-(java_overload EditCssStyleValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditCssStyleValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 EditCssStyleValidation
 

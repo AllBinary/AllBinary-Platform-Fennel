@@ -248,8 +248,9 @@
   (if (not (pick-values 1 (: (. self "list") "contains" playerGameInput)))
     (do
       (: (. self "list") "add" playerGameInput))))
-(java_overload PressGameKeyEventHandler "addListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PlayerGameInput")))))
+(do
+  (java_overload PressGameKeyEventHandler "addListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PlayerGameInput"))))))
 (fn PressGameKeyEventHandler.removeAllListeners [self]
   (: (. self "list") "clear")
   ((java_super BasicEventHandler "removeAllListeners" 0) self)
@@ -259,8 +260,9 @@
   (: (. self "list") "remove" eventListenerInterface)
   ((java_super BasicEventHandler "removeListener" 1) self eventListenerInterface)
   (values))
-(java_overload PressGameKeyEventHandler "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload PressGameKeyEventHandler "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn PressGameKeyEventHandler.fireEvent [self eventObject]
   (do
     (var index (: (. self "list") "size"))
@@ -280,14 +282,16 @@
           (self.logUtil:put self.commonStrings.EXCEPTION self (. (EventStrings.getInstance) "FIRE_EVENT") e)))))
   ((java_super BasicEventHandler "fireEvent" 1) self eventObject)
   (values))
-(java_overload PressGameKeyEventHandler "fireEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload PressGameKeyEventHandler "fireEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn PressGameKeyEventHandler.process [self eventObject eventListenerInterface]
   (var pressGameKeyEventListenerInterface eventListenerInterface)
   (pressGameKeyEventListenerInterface:onPressGameKeyEvent eventObject)
   (values))
-(java_overload PressGameKeyEventHandler "process" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface")))))
+(do
+  (java_overload PressGameKeyEventHandler "process" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))) (or (= java_a2 nil) (java_is java_a2 "EventListenerInterface"))))))
 (set PressGameKeyEventHandler.instance_f (PressGameKeyEventHandler.new))
 PressGameKeyEventHandler
 

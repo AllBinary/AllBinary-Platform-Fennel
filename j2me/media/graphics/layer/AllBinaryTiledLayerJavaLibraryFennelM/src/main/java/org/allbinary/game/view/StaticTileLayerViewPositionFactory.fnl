@@ -55,8 +55,9 @@
 (set StaticTileLayerViewPositionFactory.className "StaticTileLayerViewPositionFactory")
 (set StaticTileLayerViewPositionFactory.javaClassName "org.allbinary.game.view.StaticTileLayerViewPositionFactory")
 (set StaticTileLayerViewPositionFactory.java_implements " ViewPositionFactoryInterface ")
-(set StaticTileLayerViewPositionFactory.java_interfaces (fn []
-      [ViewPositionFactoryInterface]))
+(do
+  (set StaticTileLayerViewPositionFactory.java_interfaces (fn []
+      [ViewPositionFactoryInterface])))
 (fn StaticTileLayerViewPositionFactory._jinit [self]
   self)
 (fn StaticTileLayerViewPositionFactory.new []

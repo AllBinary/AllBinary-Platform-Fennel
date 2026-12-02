@@ -250,8 +250,9 @@
   self)
 (fn QuoteRequestTag.setStoreName [self storeName]
   (set self.storeName storeName))
-(java_overload QuoteRequestTag "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload QuoteRequestTag "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn QuoteRequestTag.email [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (QuoteHelperFactory.new) "getInstance" (self:getPropertiesHashMap) self.pageContext))

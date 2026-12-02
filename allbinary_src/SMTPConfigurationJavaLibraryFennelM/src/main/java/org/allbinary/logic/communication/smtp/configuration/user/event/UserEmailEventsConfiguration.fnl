@@ -152,8 +152,9 @@
 (set UserEmailEventsConfiguration.className "UserEmailEventsConfiguration")
 (set UserEmailEventsConfiguration.javaClassName "org.allbinary.logic.communication.smtp.configuration.user.event.UserEmailEventsConfiguration")
 (set UserEmailEventsConfiguration.java_implements " UserEmailEventsConfigurationInterface ")
-(set UserEmailEventsConfiguration.java_interfaces (fn []
-      [UserEmailEventsConfigurationInterface]))
+(do
+  (set UserEmailEventsConfiguration.java_interfaces (fn []
+      [UserEmailEventsConfigurationInterface])))
 (fn UserEmailEventsConfiguration._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

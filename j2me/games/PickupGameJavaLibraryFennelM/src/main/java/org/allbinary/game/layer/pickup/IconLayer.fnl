@@ -218,13 +218,15 @@
 (fn IconLayer.paint [self graphics]
   (self.animationInterface:paintXY graphics self.x self.y)
   (values))
-(java_overload IconLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload IconLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn IconLayer.paintThreed [self graphics]
   (self.animationInterface:paintThreedXYZ graphics self.x self.y self.z)
   (values))
-(java_overload IconLayer "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload IconLayer "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn IconLayer.getAnimationInterface [self]
   self.animationInterface)
 (java_overload IconLayer "getAnimationInterface" 0)

@@ -142,8 +142,9 @@
 (set FtpConfiguration.className "FtpConfiguration")
 (set FtpConfiguration.javaClassName "org.allbinary.logic.communication.ftp.configuration.FtpConfiguration")
 (set FtpConfiguration.java_implements " FtpConfigurationInterface ")
-(set FtpConfiguration.java_interfaces (fn []
-      [FtpConfigurationInterface]))
+(do
+  (set FtpConfiguration.java_interfaces (fn []
+      [FtpConfigurationInterface])))
 (fn FtpConfiguration._init_fields [self]
   (if (= self.ftpServer nil)
     (do

@@ -54,8 +54,9 @@
 (set CountedPickedUpLayerInterfaceFactoryInterface.className "CountedPickedUpLayerInterfaceFactoryInterface")
 (set CountedPickedUpLayerInterfaceFactoryInterface.javaClassName "org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactoryInterface")
 (setmetatable CountedPickedUpLayerInterfaceFactoryInterface {"__index" PickedUpLayerInterfaceFactoryInterface})
-(set CountedPickedUpLayerInterfaceFactoryInterface.java_interfaces (fn []
-      [PickedUpLayerInterfaceFactoryInterface LayerInterfaceFactoryInterface]))
+(do
+  (set CountedPickedUpLayerInterfaceFactoryInterface.java_interfaces (fn []
+      [PickedUpLayerInterfaceFactoryInterface LayerInterfaceFactoryInterface])))
 (fn CountedPickedUpLayerInterfaceFactoryInterface.getId [self]
   (error "abstract method getId")
   (values))

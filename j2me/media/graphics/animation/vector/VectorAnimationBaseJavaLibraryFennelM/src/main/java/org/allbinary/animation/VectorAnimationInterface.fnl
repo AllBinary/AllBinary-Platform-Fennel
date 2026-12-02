@@ -54,8 +54,9 @@
 (set VectorAnimationInterface.className "VectorAnimationInterface")
 (set VectorAnimationInterface.javaClassName "org.allbinary.animation.VectorAnimationInterface")
 (setmetatable VectorAnimationInterface {"__index" IndexedAnimationInterface})
-(set VectorAnimationInterface.java_interfaces (fn []
-      [IndexedAnimationInterface ColorCompositeInterface]))
+(do
+  (set VectorAnimationInterface.java_interfaces (fn []
+      [IndexedAnimationInterface ColorCompositeInterface])))
 (fn VectorAnimationInterface.getPoints [self frame]
   (error "abstract method getPoints")
   (values))

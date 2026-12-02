@@ -257,8 +257,9 @@
     (do
     (error ((. (require "java.lang.Exception") "new") (tostring (: (: (StringMaker.new) "append" "Not available for current feature selection or Resource: ") "append" resource))) 0)
     (values))))
-(java_overload FeaturedResourceRelativeRelationshipFactory "getRelativeRelationshipList" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer")))))
+(do
+  (java_overload FeaturedResourceRelativeRelationshipFactory "getRelativeRelationshipList" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))))))
 (fn FeaturedResourceRelativeRelationshipFactory.duplicate [self list_jf layer]
   (var pointFactory (PointFactory.getInstance))
   (var newList (BasicArrayListD.new))
@@ -267,8 +268,9 @@
     (var relativeRelationship (. list_jf.objectArray (+ index 1)))
     (newList:add (RelativeLayerRelationship.new layer (pointFactory:createXY (relativeRelationship:getX) (relativeRelationship:getY)) (: (BasicArrayListUtil.getInstance) "getImmutableInstance"))))
   newList)
-(java_overload FeaturedResourceRelativeRelationshipFactory "duplicate" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer")))))
+(do
+  (java_overload FeaturedResourceRelativeRelationshipFactory "duplicate" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))))))
 (set FeaturedResourceRelativeRelationshipFactory.INSTANCE (FeaturedResourceRelativeRelationshipFactory.new))
 FeaturedResourceRelativeRelationshipFactory
 

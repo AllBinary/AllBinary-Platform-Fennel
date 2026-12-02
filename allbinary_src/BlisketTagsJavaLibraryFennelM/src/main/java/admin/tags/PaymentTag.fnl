@@ -255,8 +255,9 @@
   self)
 (fn PaymentTag.setStoreName [self value]
   (set self.storeName value))
-(java_overload PaymentTag "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload PaymentTag "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn PaymentTag.select [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (PaymentHelperFactory.new) "getInstance" (self:getPropertiesHashMap) self.pageContext))
@@ -279,8 +280,8 @@
 (java_overload PaymentTag "select" 0)
 (fn PaymentTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_29 false)
-      (var jf_pack_29 nil)
+      (var jf_ret_30 false)
+      (var jf_pack_30 nil)
       (if (self:isEnabled)
         (do
           (set self.propertiesHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -294,11 +295,11 @@
                     (do
                       (: (self.pageContext:getOut) "print" (.. ((. (require "allbinary_java") "to_string") output) ((. (require "allbinary_java") "to_string") "<br />")))))
                   (do
-                    (set jf_ret_29 true) (set jf_pack_29 (table.pack "__jreturn" self.EVAL_BODY_INCLUDE))))
+                    (set jf_ret_30 true) (set jf_pack_30 (table.pack "__jreturn" self.EVAL_BODY_INCLUDE))))
                 (do
                   (do
-                    (set jf_ret_29 true) (set jf_pack_29 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))))
-      (if jf_ret_29 (if jf_pack_29 (table.unpack jf_pack_29 1 jf_pack_29.n))
+                    (set jf_ret_30 true) (set jf_pack_30 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))))
+      (if jf_ret_30 (if jf_pack_30 (table.unpack jf_pack_30 1 jf_pack_30.n))
         (do
         (do
           (values "__jreturn" self.SKIP_BODY)))))))

@@ -228,12 +228,14 @@
   self)
 (fn NumberTextFieldItemValidator.isNumberValid [self value]
   (. (BooleanFactory.getInstance) "TRUE"))
-(java_overload NumberTextFieldItemValidator "isNumberValid" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NumberTextFieldItemValidator "isNumberValid" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NumberTextFieldItemValidator.toNumberVector [self value]
   (BasicArrayListD.new))
-(java_overload NumberTextFieldItemValidator "toNumberVector" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload NumberTextFieldItemValidator "toNumberVector" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn NumberTextFieldItemValidator.isValid [self]
   (var result (. (BooleanFactory.getInstance) "TRUE"))
   (var string_ (self.textFieldItem:getString))

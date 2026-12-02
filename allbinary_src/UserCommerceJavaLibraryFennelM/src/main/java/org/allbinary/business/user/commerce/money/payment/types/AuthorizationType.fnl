@@ -65,7 +65,8 @@
   self)
 (fn AuthorizationType.toString [self]
   self.name_f)
-(set AuthorizationType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AuthorizationType.__tostring (fn [self]
+      (self:toString))))
 AuthorizationType
 

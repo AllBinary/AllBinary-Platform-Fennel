@@ -260,8 +260,9 @@
       true)
     (do
       false)))
-(java_overload RaceTrackGeographicMapCellTypeFactory "isPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellType")))))
+(do
+  (java_overload RaceTrackGeographicMapCellTypeFactory "isPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellType"))))))
 (set RaceTrackGeographicMapCellTypeFactory.instanceC (RaceTrackGeographicMapCellTypeFactory.new))
 RaceTrackGeographicMapCellTypeFactory
 

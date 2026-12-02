@@ -290,8 +290,9 @@
   ((java_super CommandForm "close" 0) self)
   (self:save abeClientInformation)
   (values))
-(java_overload GameOptionsForm "closeClientInformation" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload GameOptionsForm "closeClientInformation" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 (fn GameOptionsForm.addTextFieldsIfSimulated [self]
   (var key (. (OrientationData.getInstance) "ORIENTATION_SENSOR_INPUT"))
   (var hashtable (: (GameFeatureChoiceGroups.getExclusiveInstance) "get"))
@@ -341,8 +342,9 @@
   (self:addCommand gameCommandsFactory.DEFAULT_OPTIONS)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload GameOptionsForm "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload GameOptionsForm "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn GameOptionsForm.save [self abeClientInformation]
   (var size (self:size))
   (var item nil)
@@ -367,7 +369,8 @@
   (for [index 0 (- size2 1)]
     (set integer (. list_jf.objectArray (+ index 1)))
     (keyValuePersistance:delete abeClientInformation ((. (require "allbinary_java") "number_value") integer "intValue"))))
-(java_overload GameOptionsForm "save" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload GameOptionsForm "save" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 GameOptionsForm
 

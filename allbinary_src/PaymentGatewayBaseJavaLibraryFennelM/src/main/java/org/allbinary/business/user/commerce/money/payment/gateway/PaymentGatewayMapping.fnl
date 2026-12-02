@@ -57,8 +57,9 @@
 (set PaymentGatewayMapping.className "PaymentGatewayMapping")
 (set PaymentGatewayMapping.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayMapping")
 (set PaymentGatewayMapping.java_implements " TableMappingInterface ")
-(set PaymentGatewayMapping.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set PaymentGatewayMapping.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn PaymentGatewayMapping._init_fields [self]
   (if (= self.paymentGatewayInterface nil)
     (do

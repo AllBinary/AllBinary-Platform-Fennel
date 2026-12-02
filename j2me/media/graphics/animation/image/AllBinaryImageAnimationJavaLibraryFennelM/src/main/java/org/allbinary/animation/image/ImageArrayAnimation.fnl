@@ -232,8 +232,9 @@
 (fn ImageArrayAnimation.setFrame [self index]
   (self.circularIndexUtil:setIndex index)
   (values))
-(java_overload ImageArrayAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageArrayAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ImageArrayAnimation.getFrame [self]
   (self.circularIndexUtil:getIndex))
 (java_overload ImageArrayAnimation "getFrame" 0)
@@ -241,15 +242,17 @@
   self.totalFrames)
 (java_overload ImageArrayAnimation "getSize" 0)
 (fn ImageArrayAnimation.setSequence [self sequence_jf] nil)
-(java_overload ImageArrayAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload ImageArrayAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn ImageArrayAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload ImageArrayAnimation "getSequence" 0)
 (fn ImageArrayAnimation.getImage [self index]
   (. self.imageArray (+ index 1)))
-(java_overload ImageArrayAnimation "getImage" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageArrayAnimation "getImage" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn ImageArrayAnimation.getImageArray [self]
   self.imageArray)
 (java_overload ImageArrayAnimation "getImageArray" 0)
@@ -257,12 +260,14 @@
   (set self.imageArray imageArray)
   (set self.totalFrames (or imageArray.n (length imageArray)))
   (set self.circularIndexUtil (CircularIndexUtil.createInstance self.totalFrames)))
-(java_overload ImageArrayAnimation "setImageArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload ImageArrayAnimation "setImageArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn ImageArrayAnimation.paintXY [self graphics x y]
   (graphics:drawImage (. self.imageArray (+ (self.circularIndexUtil:getIndex) 1)) x y self.anchor)
   (values))
-(java_overload ImageArrayAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageArrayAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 ImageArrayAnimation
 

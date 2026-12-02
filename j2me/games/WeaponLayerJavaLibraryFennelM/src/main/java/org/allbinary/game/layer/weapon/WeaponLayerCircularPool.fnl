@@ -239,7 +239,8 @@
   (weaponLayer:initXYZ x y z)
   (weaponLayer:init sourceLayerInterface angle otherAngle weaponProperties scoreable)
   weaponLayer)
-(java_overload WeaponLayerCircularPool "getInstanceWeaponLayer" 8 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8]
-      (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (or (= java_a7 nil) (java_is java_a7 "WeaponProperties"))) (or (= java_a8 nil) (java_is java_a8 "ScoreableInterface")))))
+(do
+  (java_overload WeaponLayerCircularPool "getInstanceWeaponLayer" 8 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6 java_a7 java_a8]
+      (and (and (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")) (= (type java_a6) "number")) (or (= java_a7 nil) (java_is java_a7 "WeaponProperties"))) (or (= java_a8 nil) (java_is java_a8 "ScoreableInterface"))))))
 WeaponLayerCircularPool
 

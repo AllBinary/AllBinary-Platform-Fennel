@@ -43,8 +43,9 @@
 (set CompleteMotionGestureInputEventListener.className "CompleteMotionGestureInputEventListener")
 (set CompleteMotionGestureInputEventListener.javaClassName "org.allbinary.game.input.CompleteMotionGestureInputEventListener")
 (set CompleteMotionGestureInputEventListener.java_implements " CompleteMotionGestureInputEventListenerInterface ")
-(set CompleteMotionGestureInputEventListener.java_interfaces (fn []
-      [CompleteMotionGestureInputEventListenerInterface]))
+(do
+  (set CompleteMotionGestureInputEventListener.java_interfaces (fn []
+      [CompleteMotionGestureInputEventListenerInterface])))
 (fn CompleteMotionGestureInputEventListener._jinit [self]
   self)
 (fn CompleteMotionGestureInputEventListener.new []

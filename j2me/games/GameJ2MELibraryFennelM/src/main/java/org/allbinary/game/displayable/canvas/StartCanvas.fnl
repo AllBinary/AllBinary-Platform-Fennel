@@ -337,8 +337,9 @@
 (set StartCanvas.javaClassName "org.allbinary.game.displayable.canvas.StartCanvas")
 (setmetatable StartCanvas {"__index" RunnableCanvas})
 (set StartCanvas.java_implements " GameCanvasRunnableInterface MenuListener DisplayChangeEventListener ")
-(set StartCanvas.java_interfaces (fn []
-      [GameCanvasRunnableInterface MenuListener DisplayChangeEventListener]))
+(do
+  (set StartCanvas.java_interfaces (fn []
+      [GameCanvasRunnableInterface MenuListener DisplayChangeEventListener])))
 (fn StartCanvas._init_fields [self]
   (set self.basicColorFactory (BasicColorFactory.getInstance))
   (set self.features (Features.getInstance))
@@ -408,8 +409,9 @@
 (fn StartCanvas.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload StartCanvas "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload StartCanvas "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn StartCanvas.onDisplayChangeEvent [self displayChangeEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (var scrollSelectionForm (self:getMenuForm))
@@ -427,8 +429,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.canvasStrings.ON_DISPLAY_CHANGE_EVENT e))))
-(java_overload StartCanvas "onDisplayChangeEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent")))))
+(do
+  (java_overload StartCanvas "onDisplayChangeEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent"))))))
 (fn StartCanvas.getCustomCommands [self]
   (var gameCommandsFactory (GameCommandsFactory.getInstance))
   (if (J2MEUtil.isHTML)
@@ -474,8 +477,9 @@
   (CustomGameMenuUtil.add self)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload StartCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload StartCanvas "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn StartCanvas.initPostPaint [self] nil)
 (java_overload StartCanvas "initPostPaint" 0)
 (fn StartCanvas.mediaInit [self]
@@ -485,8 +489,9 @@
 (fn StartCanvas.itemStateChanged [self item]
   (ForcedLogUtil.log self.commonStrings.NOT_IMPLEMENTED self)
   (values))
-(java_overload StartCanvas "itemStateChanged" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Item")))))
+(do
+  (java_overload StartCanvas "itemStateChanged" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Item"))))))
 (fn StartCanvas.initMenu [self]
   (self:close)
   (self:open)
@@ -508,34 +513,40 @@
 (fn StartCanvas.keyPressed [self keyCode]
   (self:keyPressedByDevice keyCode 0)
   (values))
-(java_overload StartCanvas "keyPressed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload StartCanvas "keyPressed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn StartCanvas.keyReleased [self keyCode]
   (self:keyReleasedByDevice keyCode 0)
   (values))
-(java_overload StartCanvas "keyReleased" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload StartCanvas "keyReleased" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn StartCanvas.keyRepeated [self keyCode]
   (self:keyRepeatedByDevice keyCode 0)
   (values))
-(java_overload StartCanvas "keyRepeated" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload StartCanvas "keyRepeated" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn StartCanvas.keyPressedByDevice [self keyCode deviceId]
   (self:addGameKeyEvent keyCode false)
   (values))
-(java_overload StartCanvas "keyPressedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload StartCanvas "keyPressedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn StartCanvas.keyReleasedByDevice [self keyCode deviceId]
   (self:removeGameKeyEvent keyCode false)
   (values))
-(java_overload StartCanvas "keyReleasedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload StartCanvas "keyReleasedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn StartCanvas.keyRepeatedByDevice [self keyCode deviceId]
   (if self.isSingleKeyRepeatableProcessing
     (do
       (self:addGameKeyEvent keyCode true))))
-(java_overload StartCanvas "keyRepeatedByDevice" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload StartCanvas "keyRepeatedByDevice" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn StartCanvas.addGameKeyEvent [self keyCode repeated]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameKey (self.inputToGameKeyMapping:getInstanceForCanvas self keyCode))
@@ -552,8 +563,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put "Key Event Error" self self.gameInputStrings.ADD_KEY_EVENT e))))
-(java_overload StartCanvas "addGameKeyEvent" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "boolean"))))
+(do
+  (java_overload StartCanvas "addGameKeyEvent" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "boolean")))))
 (fn StartCanvas.removeGameKeyEvent [self keyCode repeated]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameKey (self.inputToGameKeyMapping:getInstanceForCanvas self keyCode))
@@ -570,8 +582,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put "Key Event Error" self self.gameInputStrings.REMOVE_KEY_EVENT e))))
-(java_overload StartCanvas "removeGameKeyEvent" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "boolean"))))
+(do
+  (java_overload StartCanvas "removeGameKeyEvent" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "boolean")))))
 (fn StartCanvas.pause [self]
   (self:close)
   (self:setPaused true)
@@ -596,8 +609,9 @@
 (fn StartCanvas.setLoadStateHashtable [self hashtable]
   (self.logUtil:putF "Trying to continue a demo lol - only continue a game canvas not the demo" self "setLoadStateHashtable")
   (values))
-(java_overload StartCanvas "setLoadStateHashtable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable")))))
+(do
+  (java_overload StartCanvas "setLoadStateHashtable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable"))))))
 (fn StartCanvas.getLoadStateHashtable [self]
   (self.logUtil:putF "Trying to continue a demo lol - only continue a game canvas not the demo" self "getLoadStateHashtable")
   self.stdUtil.NULL_TABLE)
@@ -607,8 +621,9 @@
   self.stdUtil.NULL_TABLE)
 (java_overload StartCanvas "getCurrentStateHashtable" 0)
 (fn StartCanvas.setHighScoreSubmitted [self isNotUsed] nil)
-(java_overload StartCanvas "setHighScoreSubmitted" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload StartCanvas "setHighScoreSubmitted" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn StartCanvas.paint [self graphics]
   (self.paintableInterface:paint graphics)
   (self.paintedSpecialAnimationInterface:paintXY graphics 0 0)
@@ -617,14 +632,16 @@
   (self.overlayPaintable:paint graphics)
   (self.progressPaintable:paint graphics)
   (values))
-(java_overload StartCanvas "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload StartCanvas "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn StartCanvas.paintThreed [self graphics]
   (self.paintableInterface:paintThreed graphics)
   (self.paintedSpecialAnimationInterface:paintThreedXYZ graphics 0 0 0)
   (values))
-(java_overload StartCanvas "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload StartCanvas "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn StartCanvas.processGameOver [self]
   (self.logUtil:putF "Not Implemented since not a game" self "setGameOver")
   (values))
@@ -672,13 +689,15 @@
 (fn StartCanvas.createGameLayerManager [self randomValue]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload StartCanvas "createGameLayerManager" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload StartCanvas "createGameLayerManager" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn StartCanvas.createRunnable [self randomLevel]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload StartCanvas "createRunnable" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload StartCanvas "createRunnable" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn StartCanvas.createCanvas [self]
   (set self.highScoresPaintable (NullPaintable.getInstance))
   (var randomLevel (self:getNextRandom)))
@@ -760,8 +779,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.SET_RUNNING e))))
-(java_overload StartCanvas "setRunning" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload StartCanvas "setRunning" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn StartCanvas.end_ [self]
   (var progressCanvas (ProgressCanvasFactory.getInstance))
   (self.baseGameStatistics:add (tostring (: (: (: (StringMaker.new) "append" StartCanvas.BOT_GAME_STATS) "append" (tostring self.baseGameStatistics)) "append" (. (CommonSeps.getInstance) "NEW_LINE"))))
@@ -775,8 +795,9 @@
   (values))
 (java_overload StartCanvas "end_" 0)
 (fn StartCanvas.setGameState [self gameState] nil)
-(java_overload StartCanvas "setGameState" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameState")))))
+(do
+  (java_overload StartCanvas "setGameState" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameState"))))))
 (fn StartCanvas.getGameState [self]
   self.gameStateFactory.PLAYING_GAME_STATE)
 (java_overload StartCanvas "getGameState" 0)
@@ -785,8 +806,9 @@
 (java_overload StartCanvas "getState" 0)
 (fn StartCanvas.setState [self state]
   (set self.state state))
-(java_overload StartCanvas "setState" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload StartCanvas "setState" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn StartCanvas.isHighScoreSubmitted [self]
   (self.logUtil:putF "Wow the AI got a high score!" self "isHighScoreSubmitted")
   false)
@@ -797,22 +819,25 @@
 (fn StartCanvas.setSpecialAnimationInterface [self specialAnimationInterface]
   (specialAnimationInterface:setFrame 0)
   (set self.specialAnimationInterface specialAnimationInterface))
-(java_overload StartCanvas "setSpecialAnimationInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "SpecialAnimation")))))
+(do
+  (java_overload StartCanvas "setSpecialAnimationInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "SpecialAnimation"))))))
 (fn StartCanvas.getSpecialAnimationInterface [self]
   self.specialAnimationInterface)
 (java_overload StartCanvas "getSpecialAnimationInterface" 0)
 (fn StartCanvas.setPaintableInterface [self paintableInterface]
   (set self.paintableInterface paintableInterface))
-(java_overload StartCanvas "setPaintableInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PaintableInterface")))))
+(do
+  (java_overload StartCanvas "setPaintableInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PaintableInterface"))))))
 (fn StartCanvas.getPaintableInterface [self]
   self.paintableInterface)
 (java_overload StartCanvas "getPaintableInterface" 0)
 (fn StartCanvas.setDefaultPaintableInterface [self defaultPaintableInterface]
   (set self.defaultPaintableInterface defaultPaintableInterface))
-(java_overload StartCanvas "setDefaultPaintableInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Paintable")))))
+(do
+  (java_overload StartCanvas "setDefaultPaintableInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Paintable"))))))
 (fn StartCanvas.getDefaultPaintableInterface [self]
   self.defaultPaintableInterface)
 (java_overload StartCanvas "getDefaultPaintableInterface" 0)
@@ -821,8 +846,9 @@
 (java_overload StartCanvas "getHighScoresFactoryInterface" 0)
 (fn StartCanvas.setMenuInputProcessor [self menuInputProcessor]
   (set self.menuInputProcessor menuInputProcessor))
-(java_overload StartCanvas "setMenuInputProcessor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicMenuInputProcessor")))))
+(do
+  (java_overload StartCanvas "setMenuInputProcessor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicMenuInputProcessor"))))))
 (fn StartCanvas.getMenuInputProcessor [self]
   self.menuInputProcessor)
 (java_overload StartCanvas "getMenuInputProcessor" 0)
@@ -831,8 +857,9 @@
 (java_overload StartCanvas "getMenuForm" 0)
 (fn StartCanvas.setMenuForm [self menuForm]
   (set self.menuForm menuForm))
-(java_overload StartCanvas "setMenuForm" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ScrollSelectionForm")))))
+(do
+  (java_overload StartCanvas "setMenuForm" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ScrollSelectionForm"))))))
 (fn StartCanvas.isInitialized [self]
   self.initialized)
 (java_overload StartCanvas "isInitialized" 0)
@@ -841,15 +868,17 @@
 (java_overload StartCanvas "getOverlayPaintable" 0)
 (fn StartCanvas.setBasicGameDemoPaintable [self basicGameDemoPaintable]
   (set self.basicGameDemoPaintable basicGameDemoPaintable))
-(java_overload StartCanvas "setBasicGameDemoPaintable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StatePaintable")))))
+(do
+  (java_overload StartCanvas "setBasicGameDemoPaintable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StatePaintable"))))))
 (fn StartCanvas.getBasicGameDemoPaintable [self]
   self.basicGameDemoPaintable)
 (java_overload StartCanvas "getBasicGameDemoPaintable" 0)
 (fn StartCanvas.setTempWait [self tempWait]
   (set self.tempWait tempWait))
-(java_overload StartCanvas "setTempWait" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload StartCanvas "setTempWait" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn StartCanvas.getTempWait [self]
   self.tempWait)
 (java_overload StartCanvas "getTempWait" 0)

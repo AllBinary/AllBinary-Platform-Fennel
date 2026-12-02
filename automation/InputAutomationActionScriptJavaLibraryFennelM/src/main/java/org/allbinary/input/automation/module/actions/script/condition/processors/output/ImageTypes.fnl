@@ -230,7 +230,8 @@
       (do
         (stringBuffer:append ", "))))
   (tostring stringBuffer))
-(set ImageTypes.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ImageTypes.__tostring (fn [self]
+      (self:toString))))
 ImageTypes
 

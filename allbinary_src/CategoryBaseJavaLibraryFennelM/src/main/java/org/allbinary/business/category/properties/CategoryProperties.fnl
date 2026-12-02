@@ -183,8 +183,9 @@
 (set CategoryProperties.className "CategoryProperties")
 (set CategoryProperties.javaClassName "org.allbinary.business.category.properties.CategoryProperties")
 (set CategoryProperties.java_implements " CategoryPropertiesInterface ")
-(set CategoryProperties.java_interfaces (fn []
-      [CategoryPropertiesInterface]))
+(do
+  (set CategoryProperties.java_interfaces (fn []
+      [CategoryPropertiesInterface])))
 (fn CategoryProperties._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.category nil)
@@ -241,12 +242,12 @@
   (if (not (rawequal self (nextParentCategoryInterface:getProperties)))
     (do
       (var depthIndex 0)
-      (var jf_brk_32 false)
-      (while (and (not jf_brk_32) (not (rawequal nextParentCategoryInterface nil)))
+      (var jf_brk_33 false)
+      (while (and (not jf_brk_33) (not (rawequal nextParentCategoryInterface nil)))
         (if (: (nextParentCategoryInterface:getProperties) "isRealRoot")
           (do
-            (set jf_brk_32 true)))
-        (when (not jf_brk_32)
+            (set jf_brk_33 true)))
+        (when (not jf_brk_33)
           (if (: (nextParentCategoryInterface:getProperties) "isRoot")
             (do
               (list_jf:addAt 0 (tostring (nextParentCategoryInterface:getPath))))
@@ -255,8 +256,8 @@
               (list_jf:addAt 0 (tostring (: (pathStringBuffer:append abPathData.SEPARATOR) "append" (: (nextParentCategoryInterface:getProperties) "getValue"))))))
           (if (rawequal nextParentCategoryInterface (: (nextParentCategoryInterface:getHierarchy) "getParent"))
             (do
-              (set jf_brk_32 true)))
-          (when (not jf_brk_32)
+              (set jf_brk_33 true)))
+          (when (not jf_brk_33)
             (set nextParentCategoryInterface (: (nextParentCategoryInterface:getHierarchy) "getParent"))
             (set depthIndex (+ depthIndex 1))
             (if (> depthIndex CategoryProperties.MAXDEPTH)

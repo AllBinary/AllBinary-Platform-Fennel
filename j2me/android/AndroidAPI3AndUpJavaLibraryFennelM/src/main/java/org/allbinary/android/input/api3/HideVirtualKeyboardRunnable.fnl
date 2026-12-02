@@ -62,8 +62,9 @@
 (set HideVirtualKeyboardRunnable.className "HideVirtualKeyboardRunnable")
 (set HideVirtualKeyboardRunnable.javaClassName "org.allbinary.android.input.api3.HideVirtualKeyboardRunnable")
 (set HideVirtualKeyboardRunnable.java_implements " Runnable ")
-(set HideVirtualKeyboardRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set HideVirtualKeyboardRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn HideVirtualKeyboardRunnable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.activity nil)

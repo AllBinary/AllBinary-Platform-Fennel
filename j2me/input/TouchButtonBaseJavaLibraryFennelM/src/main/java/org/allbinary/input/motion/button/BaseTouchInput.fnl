@@ -68,7 +68,8 @@
   (self.basicArrayListUtil:getImmutableInstance))
 (fn BaseTouchInput.toString [self]
   (or (. (getmetatable self) "javaClassName") (. (getmetatable self) "className")))
-(set BaseTouchInput.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BaseTouchInput.__tostring (fn [self]
+      (self:toString))))
 BaseTouchInput
 

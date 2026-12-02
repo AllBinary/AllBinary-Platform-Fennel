@@ -285,8 +285,9 @@
               (set self.nextIndex (+ self.nextIndex 1))))
           (: (. self.listOfList (+ foundIndex 1)) "add" image)))))
   image)
-(java_overload ImageCache "get" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageCache "get" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn ImageCache.getWithKey [self key]
   (var image (self:getImage key))
   (if (rawequal image NullImage.NULL_IMAGE)

@@ -198,8 +198,9 @@
 (set GenericProfileActions.className "GenericProfileActions")
 (set GenericProfileActions.javaClassName "org.allbinary.input.automation.module.generic.configuration.profile.actions.GenericProfileActions")
 (set GenericProfileActions.java_implements " DomNodeInterface DomDocumentMappingInterface ")
-(set GenericProfileActions.java_interfaces (fn []
-      [DomNodeInterface DomDocumentMappingInterface]))
+(do
+  (set GenericProfileActions.java_interfaces (fn []
+      [DomNodeInterface DomDocumentMappingInterface])))
 (fn GenericProfileActions._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonFileStrings (CommonDataFileStrings.getInstance))
@@ -278,7 +279,11 @@
 (fn GenericProfileActions.fileInit [self fileInputStream]
   (var bytes (java_typed_array "B" (java_new_array 0 100000)))
   (var length_jf (fileInputStream:read bytes))
-  (var data (string.char (table.unpack bytes)))
+  (var data ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) bytes))
   (var endIndex (data:lastIndexOf ">"))
   (var document (DomDocumentHelper.create (string.sub data (+ 0 1) (+ endIndex 1))))
   (var nameNodeList (document:getElementsByTagName GenericProfileActionsData.NAME))

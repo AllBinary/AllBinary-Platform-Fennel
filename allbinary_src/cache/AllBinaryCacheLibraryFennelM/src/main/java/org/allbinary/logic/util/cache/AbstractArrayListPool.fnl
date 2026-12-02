@@ -79,8 +79,9 @@
 (set AbstractArrayListPool.className "AbstractArrayListPool")
 (set AbstractArrayListPool.javaClassName "org.allbinary.logic.util.cache.AbstractArrayListPool")
 (set AbstractArrayListPool.java_implements " PoolInterface ")
-(set AbstractArrayListPool.java_interfaces (fn []
-      [PoolInterface]))
+(do
+  (set AbstractArrayListPool.java_interfaces (fn []
+      [PoolInterface])))
 (fn AbstractArrayListPool._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.buffers (BasicArrayListD.new))

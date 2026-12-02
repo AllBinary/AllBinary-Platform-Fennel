@@ -235,8 +235,9 @@
 (set BillingAddressView.javaClassName "views.generic.address.billing.BillingAddressView")
 (setmetatable BillingAddressView {"__index" HttpStoreComponentView})
 (set BillingAddressView.java_implements " DomNodeInterface ")
-(set BillingAddressView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set BillingAddressView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn BillingAddressView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.request nil)
@@ -277,8 +278,9 @@
     (do
       try_value)
     (values)))
-(java_overload BillingAddressView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BillingAddressView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn BillingAddressView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (self:addDomNodeInterface (StatesView.new))

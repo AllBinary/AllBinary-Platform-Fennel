@@ -65,8 +65,9 @@
   self)
 (fn CreditCardType.toString [self]
   self.name_f)
-(set CreditCardType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CreditCardType.__tostring (fn [self]
+      (self:toString))))
 (set CreditCardType.MAXLEN 19)
 CreditCardType
 

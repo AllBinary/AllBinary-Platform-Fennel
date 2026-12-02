@@ -93,8 +93,9 @@
 (set WindowsHardware.className "WindowsHardware")
 (set WindowsHardware.javaClassName "org.allbinary.logic.system.hardware.windows.WindowsHardware")
 (set WindowsHardware.java_implements " HardwareInterface ")
-(set WindowsHardware.java_interfaces (fn []
-      [HardwareInterface]))
+(do
+  (set WindowsHardware.java_interfaces (fn []
+      [HardwareInterface])))
 (fn WindowsHardware._init_fields [self]
   (if (= self.componentInterfaceVector nil)
     (do
@@ -215,8 +216,9 @@
     (hardwareBuffer:append (tostring componentInterface))
     (hardwareBuffer:append (. (CommonSeps.getInstance) "NEW_LINE")))
   (tostring hardwareBuffer))
-(set WindowsHardware.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set WindowsHardware.__tostring (fn [self]
+      (self:toString))))
 (fn WindowsHardware.compareTo [self hardwareInterface]
   true)
 (fn WindowsHardware.difference [self hardwareInterface]

@@ -263,8 +263,9 @@
 (set EditValidationView.javaClassName "views.admin.inventory.download.EditValidationView")
 (setmetatable EditValidationView {"__index" DownloadableInventoryItemView})
 (set EditValidationView.java_implements " ValidationComponentInterface ")
-(set EditValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditValidationView._init_fields [self]
   (if (= self.downloadItemId nil)
     (do
@@ -287,8 +288,8 @@
   (set self.downloadItemId (hashMap:get DownloadItemData.ID)))
 (java_overload EditValidationView "getFormData" 0)
 (fn EditValidationView.isValid [self]
-  (var jf_ret_31 false)
-  (var jf_val_31 nil)
+  (var jf_ret_32 false)
+  (var jf_val_32 nil)
   (if (or (rawequal self.id nil) (not (pick-values 1 (: (StringValidationUtil.getInstance) "isNumber" self.id))))
     (do
       false)
@@ -305,12 +306,12 @@
               (var vector (downloadItemsEntity:getForItem self.id self.downloadItemId))
               (if (not (rawequal (vector:size) 1))
                 (do
-                  (set jf_ret_31 true) (set jf_val_31 false)))
-              (when (not jf_ret_31)
+                  (set jf_ret_32 true) (set jf_val_32 false)))
+              (when (not jf_ret_32)
                 (set self.downloadableItem (vector:get 0))))
             (do
-              (set jf_ret_31 true) (set jf_val_31 false)))
-          (if jf_ret_31 jf_val_31
+              (set jf_ret_32 true) (set jf_val_32 false)))
+          (if jf_ret_32 jf_val_32
             (do
             true)))))))
 (java_overload EditValidationView "isValid" 0)
@@ -319,8 +320,9 @@
 (java_overload EditValidationView "toValidationInfoDoc" 0)
 (fn EditValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload EditValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditValidationView.validationInfo [self]
   (var stringBuffer (StringMaker.new))
   (if (or (rawequal self.id nil) (not (pick-values 1 (: (StringValidationUtil.getInstance) "isNumber" self.id))))

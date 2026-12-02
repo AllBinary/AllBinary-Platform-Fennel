@@ -196,7 +196,8 @@
   self.contentBase)
 (fn EmailInfo.toString [self]
   (.. ((. (require "allbinary_java") "to_string") "Email Info: \n ") ((. (require "allbinary_java") "to_string") (tostring (self:getBasicEmailInfo)))))
-(set EmailInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set EmailInfo.__tostring (fn [self]
+      (self:toString))))
 EmailInfo
 

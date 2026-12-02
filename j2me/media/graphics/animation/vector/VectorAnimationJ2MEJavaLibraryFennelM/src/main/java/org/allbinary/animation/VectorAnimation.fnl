@@ -244,8 +244,9 @@
 (set VectorAnimation.javaClassName "org.allbinary.animation.VectorAnimation")
 (setmetatable VectorAnimation {"__index" IndexedAnimation})
 (set VectorAnimation.java_implements " VectorAnimationInterface ")
-(set VectorAnimation.java_interfaces (fn []
-      [VectorAnimationInterface]))
+(do
+  (set VectorAnimation.java_interfaces (fn []
+      [VectorAnimationInterface])))
 (fn VectorAnimation._init_fields [self]
   (set self.currentPoints (. (NullUtil.getInstance) "NULL_INT_ARRAY_ARRAY_ARRAY"))
   (set self.circularIndexUtil (CircularIndexUtil.createInstance 0)))
@@ -275,8 +276,9 @@
   (if changed
     (do
       (self:updateModifiers))))
-(java_overload VectorAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload VectorAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn VectorAnimation.changeBasicColor [self basicColor]
   (var changed false)
   (if (or (rawequal (self:getChangeBasicColor) nil) (not (rawequal ((. (require "allbinary_java") "number_value") (self:getChangeBasicColor) "intValue") ((. (require "allbinary_java") "number_value") basicColor "intValue"))))
@@ -286,8 +288,9 @@
   (if changed
     (do
       (self:updateModifiers))))
-(java_overload VectorAnimation "changeBasicColor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload VectorAnimation "changeBasicColor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn VectorAnimation.setAlpha [self alpha]
   (var changed false)
   (if (not (rawequal self.alphaP alpha))
@@ -297,14 +300,17 @@
   (if changed
     (do
       (self:updateModifiers))))
-(java_overload VectorAnimation "setAlpha" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VectorAnimation "setAlpha" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VectorAnimation.setScale [self scaleX scaleY] nil)
-(java_overload VectorAnimation "setScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload VectorAnimation "setScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn VectorAnimation.setMaxScale [self maxScaleX maxScaleY] nil)
-(java_overload VectorAnimation "setMaxScale" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload VectorAnimation "setMaxScale" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn VectorAnimation.updateModifiers [self] nil)
 (java_overload VectorAnimation "updateModifiers" 0)
 (fn VectorAnimation.getAnimationSize [self]
@@ -314,8 +320,9 @@
   (or self.currentPoints.n (length self.currentPoints)))
 (java_overload VectorAnimation "getSize" 0)
 (fn VectorAnimation.setSequence [self sequence_jf] nil)
-(java_overload VectorAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload VectorAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn VectorAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload VectorAnimation "getSequence" 0)
@@ -355,31 +362,36 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "paintVectors" e))))
-(java_overload VectorAnimation "paintVectors" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload VectorAnimation "paintVectors" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn VectorAnimation.paintXY [self graphics x y]
   (self.basicSetColorUtil:setBasicColorP graphics self.basicColor)
   (self:paintVectors graphics x y)
   (values))
-(java_overload VectorAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload VectorAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn VectorAnimation.getFrame [self]
   (self.circularIndexUtil:getIndex))
 (java_overload VectorAnimation "getFrame" 0)
 (fn VectorAnimation.setFrame [self index]
   (self.circularIndexUtil:setIndex index)
   (values))
-(java_overload VectorAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VectorAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VectorAnimation.getPoints [self frame]
   (. self.currentPoints (+ frame 1)))
-(java_overload VectorAnimation "getPoints" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload VectorAnimation "getPoints" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn VectorAnimation.setPoints [self currentPoints]
   (set self.currentPoints currentPoints)
   (set self.circularIndexUtil (CircularIndexUtil.createInstance (or currentPoints.n (length currentPoints)))))
-(java_overload VectorAnimation "setPoints" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload VectorAnimation "setPoints" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (fn VectorAnimation.getBasicColorP [self]
   ((java_super IndexedAnimation "getBasicColorP" 0) self))
 (java_overload VectorAnimation "getBasicColorP" 0)

@@ -101,7 +101,11 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (var decrypted (self.abCrypt:decrypt (DatabaseEncoder.decode value)))
       (do
-        (values "__jreturn" (string.char (table.unpack decrypted)))))))
+        (values "__jreturn" ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) decrypted))))))
   (if (not try_ok)
     (do
       (var e try_error)

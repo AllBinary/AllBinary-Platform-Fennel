@@ -229,13 +229,15 @@
 (fn OneRowSpriteIndexedAnimationFactory.init [self dx dy]
   (set self.animationFactoryInitializationVisitor.dx dx)
   (set self.animationFactoryInitializationVisitor.dy dy))
-(java_overload OneRowSpriteIndexedAnimationFactory "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload OneRowSpriteIndexedAnimationFactory "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn OneRowSpriteIndexedAnimationFactory.initW [self dx]
   (self:init dx 0)
   (set self.animationFactoryInitializationVisitor.dx (+ self.animationFactoryInitializationVisitor.dx (- (// self.animationFactoryInitializationVisitor.width (lshift 1 2))))))
-(java_overload OneRowSpriteIndexedAnimationFactory "initW" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload OneRowSpriteIndexedAnimationFactory "initW" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn OneRowSpriteIndexedAnimationFactory.getInstance [self instanceId]
   (var sprite (self.animationFactorySpriteScaleUtil:createImage (self:getImage) self.animationFactoryInitializationVisitor.width self.animationFactoryInitializationVisitor.height self.scaleProperties.scaleWidth self.scaleProperties.scaleHeight))
   (if (or (not (rawequal self.animationFactoryInitializationVisitor.dx 0)) (not (rawequal self.animationFactoryInitializationVisitor.dy 0)))
@@ -243,7 +245,8 @@
       (AdjustedSpriteIndexedAnimation.new sprite (self:getImage) (. (BasicColorUtil.getInstance) "ZERO_ARRAY") self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (SpriteIndexedAnimation.new sprite (self:getImage) (. (BasicColorUtil.getInstance) "ZERO_ARRAY") (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload OneRowSpriteIndexedAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload OneRowSpriteIndexedAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 OneRowSpriteIndexedAnimationFactory
 

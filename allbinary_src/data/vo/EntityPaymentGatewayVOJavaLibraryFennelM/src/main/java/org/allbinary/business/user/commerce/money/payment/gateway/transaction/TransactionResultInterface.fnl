@@ -56,8 +56,9 @@
 (fn TransactionResultInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set TransactionResultInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TransactionResultInterface.__tostring (fn [self]
+      (self:toString))))
 (fn TransactionResultInterface.getValues [self]
   (error "abstract method getValues")
   (values))

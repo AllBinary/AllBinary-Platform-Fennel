@@ -269,8 +269,9 @@
       ((java_super BasicAI "processKeyAI" 1) self Canvas.KEY_NUM0)) (rawequal self.currentRelativeAngle 180)
     (do
       ((java_super BasicAI "processKeyAI" 1) self Canvas.KEY_POUND))))
-(java_overload LurchAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload LurchAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn LurchAI.reverse [self]
   (if (rawequal self.currentRelativeAngle 180)
     (do

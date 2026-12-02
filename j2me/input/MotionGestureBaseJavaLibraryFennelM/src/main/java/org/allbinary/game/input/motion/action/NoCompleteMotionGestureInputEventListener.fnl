@@ -209,11 +209,13 @@
 (fn NoCompleteMotionGestureInputEventListener.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload NoCompleteMotionGestureInputEventListener "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload NoCompleteMotionGestureInputEventListener "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn NoCompleteMotionGestureInputEventListener.onCompleteMotionGestureInputEvent [self completeMotionGestureInputEvent] nil)
-(java_overload NoCompleteMotionGestureInputEventListener "onCompleteMotionGestureInputEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEvent")))))
+(do
+  (java_overload NoCompleteMotionGestureInputEventListener "onCompleteMotionGestureInputEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEvent"))))))
 (fn NoCompleteMotionGestureInputEventListener.getInstance []
   NoCompleteMotionGestureInputEventListener.instance_f)
 (set NoCompleteMotionGestureInputEventListener.instance_f (NoCompleteMotionGestureInputEventListener.new))

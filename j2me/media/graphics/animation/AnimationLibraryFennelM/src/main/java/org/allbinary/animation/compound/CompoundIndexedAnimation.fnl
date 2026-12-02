@@ -203,8 +203,9 @@
 (set CompoundIndexedAnimation.javaClassName "org.allbinary.animation.compound.CompoundIndexedAnimation")
 (setmetatable CompoundIndexedAnimation {"__index" IndexedAnimation})
 (set CompoundIndexedAnimation.java_implements " CompoundAnimationInterface ")
-(set CompoundIndexedAnimation.java_interfaces (fn []
-      [CompoundAnimationInterface]))
+(do
+  (set CompoundIndexedAnimation.java_interfaces (fn []
+      [CompoundAnimationInterface])))
 (fn CompoundIndexedAnimation._init_fields [self]
   (if (= self.circularIndexUtil nil)
     (do
@@ -226,8 +227,9 @@
   (var indexedAnimation (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)))
   (indexedAnimation:setFrame index)
   (values))
-(java_overload CompoundIndexedAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CompoundIndexedAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CompoundIndexedAnimation.getFrame [self]
   (var indexedAnimation (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)))
   (indexedAnimation:getFrame))
@@ -242,8 +244,9 @@
   (values))
 (java_overload CompoundIndexedAnimation "previousFrame" 0)
 (fn CompoundIndexedAnimation.setSequence [self sequence_jf] nil)
-(java_overload CompoundIndexedAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload CompoundIndexedAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn CompoundIndexedAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload CompoundIndexedAnimation "getSequence" 0)
@@ -254,13 +257,15 @@
 (fn CompoundIndexedAnimation.paintXY [self graphics x y]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "paintXY" graphics x y)
   (values))
-(java_overload CompoundIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CompoundIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn CompoundIndexedAnimation.paintThreedXYZ [self graphics x y z]
   (: (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)) "paintThreedXYZ" graphics x y z)
   (values))
-(java_overload CompoundIndexedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload CompoundIndexedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn CompoundIndexedAnimation.getCurrentAnimation [self]
   (. self.animationInterfaceArray (+ (self.circularIndexUtil:getIndex) 1)))
 (java_overload CompoundIndexedAnimation "getCurrentAnimation" 0)
@@ -281,15 +286,17 @@
   (self.circularIndexUtil:setIndex index)
   (self:setFrame frame)
   (values))
-(java_overload CompoundIndexedAnimation "setAnimation" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CompoundIndexedAnimation "setAnimation" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CompoundIndexedAnimation.getAnimationInterfaceArray [self]
   self.animationInterfaceArray)
 (java_overload CompoundIndexedAnimation "getAnimationInterfaceArray" 0)
 (fn CompoundIndexedAnimation.setAnimationInterfaceArray [self animationInterfaceArray]
   (set self.animationInterfaceArray animationInterfaceArray))
-(java_overload CompoundIndexedAnimation "setAnimationInterfaceArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload CompoundIndexedAnimation "setAnimationInterfaceArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 (tset CompoundIndexedAnimation "set" (fn [self gl]
   (do
     (var index (or self.animationInterfaceArray.n (length self.animationInterfaceArray)))
@@ -297,7 +304,8 @@
       (set index (- index 1))
       index)) 0)
       (: (. self.animationInterfaceArray (+ index 1)) "set" gl)))))
-(java_overload CompoundIndexedAnimation "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload CompoundIndexedAnimation "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 CompoundIndexedAnimation
 

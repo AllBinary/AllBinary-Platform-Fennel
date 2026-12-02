@@ -281,8 +281,9 @@
 (set Waypoint.javaClassName "org.allbinary.game.layer.waypoint.Waypoint")
 (setmetatable Waypoint {"__index" WaypointBase})
 (set Waypoint.java_implements " BuildingEventListenerInterface ")
-(set Waypoint.java_interfaces (fn []
-      [BuildingEventListenerInterface]))
+(do
+  (set Waypoint.java_interfaces (fn []
+      [BuildingEventListenerInterface])))
 (fn Waypoint._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicArrayListUtil (BasicArrayListUtil.getInstance))
@@ -312,8 +313,9 @@
   (set self.paths (java_new_array nil (tiledLayer:getColumns) (tiledLayer:getRows)))
   (self:clearPaths)
   (values))
-(java_overload Waypoint "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))))
+(do
+  (java_overload Waypoint "setAllBinaryGameLayerManager" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
 (fn Waypoint.releaseCachedPaths [self]
   (do
     (var columnIndex (or self.paths.n (length self.paths)))
@@ -332,8 +334,9 @@
 (java_overload Waypoint "releaseCachedPaths" 0)
 (fn Waypoint.getPathsListFromCacheOnly [self geographicMapCellPosition]
   (. (. self.paths (+ (geographicMapCellPosition:getColumn) 1)) (+ (geographicMapCellPosition:getRow) 1)))
-(java_overload Waypoint "getPathsListFromCacheOnly" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload Waypoint "getPathsListFromCacheOnly" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn Waypoint.getPathsListRunnable [self geographicMapCellPosition]
   (var pathsList (. (. self.paths (+ (geographicMapCellPosition:getColumn) 1)) (+ (geographicMapCellPosition:getRow) 1)))
   (if (rawequal pathsList (self.basicArrayListUtil:getImmutableInstance))
@@ -341,24 +344,26 @@
       (set pathsList (self:createPaths geographicMapCellPosition))
       (tset (. self.paths (+ (geographicMapCellPosition:getColumn) 1)) (+ (geographicMapCellPosition:getRow) 1) pathsList)))
   pathsList)
-(java_overload Waypoint "getPathsListRunnable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload Waypoint "getPathsListRunnable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn Waypoint.getEndGeographicMapCellPosition [self startGeographicMapCellPosition]
   (var endGeographicMapCellPosition (self.basicArrayListUtil:getRandom self.endList))
   (if (rawequal startGeographicMapCellPosition endGeographicMapCellPosition)
     (do
-      (var jf_brk_45 false)
-      (for [index (- (self.endList:size) 1) 0 (- 1) &until jf_brk_45]
+      (var jf_brk_49 false)
+      (for [index (- (self.endList:size) 1) 0 (- 1) &until jf_brk_49]
         (set endGeographicMapCellPosition (self.endList:get index))
         (if (not (rawequal startGeographicMapCellPosition endGeographicMapCellPosition))
           (do
-            (set jf_brk_45 true))))))
+            (set jf_brk_49 true))))))
   endGeographicMapCellPosition)
-(java_overload Waypoint "getEndGeographicMapCellPosition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload Waypoint "getEndGeographicMapCellPosition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn Waypoint.createPaths [self startGeographicMapCellPosition]
-  (var jf_ret_47 false)
-  (var jf_pack_47 nil)
+  (var jf_ret_52 false)
+  (var jf_pack_52 nil)
   (if (rawequal (self.endList:size) 0)
     (do
       (self.basicArrayListUtil:getImmutableInstance))
@@ -372,10 +377,10 @@
             (do
               (if (self.ownerLayer:shouldHandleStartSameAsEnd)
                 (do
-                  (set jf_ret_47 true) (set jf_pack_47 (table.pack (self.basicArrayListUtil:getImmutableInstance))))
+                  (set jf_ret_52 true) (set jf_pack_52 (table.pack (self.basicArrayListUtil:getImmutableInstance))))
                 (do
                   (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Start should not be End: ") ((. (require "allbinary_java") "to_string") (self.endList:size)))) 0)))))
-          (if jf_ret_47 (if jf_pack_47 (table.unpack jf_pack_47 1 jf_pack_47.n))
+          (if jf_ret_52 (if jf_pack_52 (table.unpack jf_pack_52 1 jf_pack_52.n))
             (do
             (var geographicMapCompositeInterface self.allBinaryGameLayerManagerP)
             (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
@@ -392,18 +397,21 @@
               (do
                 (error ((. (require "java.lang.Exception") "new") "Path may have been cleared by clearing caching") 0)))
             list_jf)))))))
-(java_overload Waypoint "createPaths" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload Waypoint "createPaths" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn Waypoint.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload Waypoint "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload Waypoint "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn Waypoint.onBuildingEvent [self event]
   (self:clearPaths)
   (values))
-(java_overload Waypoint "onBuildingEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent")))))
+(do
+  (java_overload Waypoint "onBuildingEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent"))))))
 (fn Waypoint.clearPaths [self]
   (do
     (var columnIndex (or self.paths.n (length self.paths)))
@@ -431,8 +439,8 @@
       (if (> size 0)
         (do
           (var unitWaypointBehavior (unitLayer:getWaypointBehavior))
-          (var jf_brk_60 false)
-          (while (and (not jf_brk_60) (> (: (self:getConnectedWaypointList) "size") 0))
+          (var jf_brk_68 false)
+          (while (and (not jf_brk_68) (> (: (self:getConnectedWaypointList) "size") 0))
             (var rtsLayer (: (self:getConnectedWaypointList) "get" 0))
             (if (rtsLayer:isDestroyed)
               (do
@@ -440,8 +448,9 @@
               (do
                 (unitLayer:handleCost self.ownerLayer)
                 (unitWaypointBehavior:insertWaypoint 0 rtsLayer)
-                (set jf_brk_60 true)))))))))
-(java_overload Waypoint "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+                (set jf_brk_68 true)))))))))
+(do
+  (java_overload Waypoint "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 Waypoint
 

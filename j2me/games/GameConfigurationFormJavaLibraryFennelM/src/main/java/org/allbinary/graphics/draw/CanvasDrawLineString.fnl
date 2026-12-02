@@ -58,8 +58,9 @@
 (set CanvasDrawLineString.className "CanvasDrawLineString")
 (set CanvasDrawLineString.javaClassName "org.allbinary.graphics.draw.CanvasDrawLineString")
 (set CanvasDrawLineString.java_implements " UpdateMyFontInterface ")
-(set CanvasDrawLineString.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set CanvasDrawLineString.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn CanvasDrawLineString._init_fields [self]
   (set self.drawStringUtil (DrawStringUtil.getInstance))
   (set self.myFontProcessor (UpdateMyFontProcessor.new self))

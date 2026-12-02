@@ -203,8 +203,9 @@
 (set CssElementValidation.javaClassName "org.allbinary.logic.visual.dhtml.style.css.CssElementValidation")
 (setmetatable CssElementValidation {"__index" CssElementView})
 (set CssElementValidation.java_implements " ValidationInterface ")
-(set CssElementValidation.java_interfaces (fn []
-      [ValidationInterface]))
+(do
+  (set CssElementValidation.java_interfaces (fn []
+      [ValidationInterface])))
 (fn CssElementValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn CssElementValidation._jinit [self ...]
@@ -284,7 +285,8 @@
 (java_overload CssElementValidation "toValidationInfoDoc" 0)
 (fn CssElementValidation.toValidationInfoNode [self document]
   nil)
-(java_overload CssElementValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload CssElementValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 CssElementValidation
 

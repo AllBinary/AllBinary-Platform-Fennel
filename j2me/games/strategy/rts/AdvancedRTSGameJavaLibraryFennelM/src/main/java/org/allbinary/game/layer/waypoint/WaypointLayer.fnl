@@ -254,14 +254,16 @@
   (set self.percentCompleteP 100)
   (self:initVisibility rtsPlayerLayerInterface)
   (values))
-(java_overload WaypointLayer "construct" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))))
+(do
+  (java_overload WaypointLayer "construct" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
 (fn WaypointLayer.paint [self graphics]
   (if (self:isVisible)
     (do
       ((java_super AdvancedRTSGameLayer "paint" 1) self graphics))))
-(java_overload WaypointLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload WaypointLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn WaypointLayer.processTick [self allBinaryLayerManager]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.indexedButShouldBeRotationAnimationInterface:nextFrame)
@@ -273,22 +275,26 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "processTick" e))))
-(java_overload WaypointLayer "processTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload WaypointLayer "processTick" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn WaypointLayer.damage [self damage damageType] nil)
-(java_overload WaypointLayer "damage" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload WaypointLayer "damage" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn WaypointLayer.getDamage [self damageType]
   0)
-(java_overload WaypointLayer "getDamage" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload WaypointLayer "getDamage" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn WaypointLayer.setDestroyed [self destroyed]
   ((java_super AdvancedRTSGameLayer "setDestroyed" 1) self destroyed)
   (if (self:isDestroyed)
     (do
       (: (WaypointCellPositionHistory.getInstance) "removeLayer" self))))
-(java_overload WaypointLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload WaypointLayer "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn WaypointLayer.getType [self]
   (WaypointLayer.getStaticType))
 (java_overload WaypointLayer "getType" 0)

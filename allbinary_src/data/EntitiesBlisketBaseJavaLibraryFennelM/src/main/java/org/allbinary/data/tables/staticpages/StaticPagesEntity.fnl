@@ -238,8 +238,9 @@
 (set StaticPagesEntity.javaClassName "org.allbinary.data.tables.staticpages.StaticPagesEntity")
 (setmetatable StaticPagesEntity {"__index" AbSqlBean})
 (set StaticPagesEntity.java_implements " StaticPagesEntityInterface ")
-(set StaticPagesEntity.java_interfaces (fn []
-      [StaticPagesEntityInterface]))
+(do
+  (set StaticPagesEntity.java_interfaces (fn []
+      [StaticPagesEntityInterface])))
 (fn StaticPagesEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicItemData (BasicItemData.getInstance))
@@ -268,21 +269,24 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload StaticPagesEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload StaticPagesEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn StaticPagesEntity.getFile [self store keywords]
   (var whereHashMap (: (StdUtil.getInstance) "createHashMap"))
   (whereHashMap:put (. (StoreFrontData.getInstance) "NAME") store)
   (whereHashMap:put self.basicItemData.KEYWORDS keywords)
   (var file ((java_super AbSqlBean "getField" 2) self whereHashMap SearchData.PAGE))
   file)
-(java_overload StaticPagesEntity "getFile" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload StaticPagesEntity "getFile" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn StaticPagesEntity.delete [self keywords]
   ((java_super AbSqlBean "deleteWhere" 2) self self.basicItemData.KEYWORDS keywords)
   (values))
-(java_overload StaticPagesEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StaticPagesEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StaticPagesEntity.dropTable [self]
   (var returnStr ((java_super AbSqlBean "dropTable" 0) self))
   returnStr)
@@ -290,8 +294,9 @@
 (fn StaticPagesEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self self.basicItemData.KEYWORDS (updatedValues:get self.basicItemData.KEYWORDS) updatedValues)
   (values))
-(java_overload StaticPagesEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload StaticPagesEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn StaticPagesEntity.createTableStatement [self]
   (var stringBuffer (StringMaker.new))
   (: (: (: (: (: (: (: (: (: (: (: (: (: (stringBuffer:append self.sqlStrings.CREATE_TABLE) "append" self.TABLENAME) "append" self.sqlStrings.START) "append" (. (StoreFrontData.getInstance) "NAME")) "append" self.sqlTypeStrings.SIXTY_CHAR_COLUMN_NOT_NULL) "append" self.basicItemData.KEYWORDS) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL) "append" SearchData.PAGE) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL) "append" self.sqlStrings.PRIMARY_KEY) "append" (. (StoreFrontData.getInstance) "NAME")) "append" (. (CommonSeps.getInstance) "COMMA_SEP")) "append" self.basicItemData.KEYWORDS) "append" self.sqlStrings.END)

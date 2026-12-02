@@ -131,8 +131,9 @@
 (set GL10.className "GL10")
 (set GL10.javaClassName "javax.microedition.khronos.opengles.GL10")
 (setmetatable GL10 {"__index" GL})
-(set GL10.java_interfaces (fn []
-      [GL]))
+(do
+  (set GL10.java_interfaces (fn []
+      [GL])))
 (fn GL10.glActiveTexture [self texture]
   (error "abstract method glActiveTexture")
   (values))

@@ -59,8 +59,9 @@
 (set ContextConfigurationTableMapping.className "ContextConfigurationTableMapping")
 (set ContextConfigurationTableMapping.javaClassName "org.allbinary.business.context.configuration.ContextConfigurationTableMapping")
 (set ContextConfigurationTableMapping.java_implements " TableMappingInterface ")
-(set ContextConfigurationTableMapping.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set ContextConfigurationTableMapping.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn ContextConfigurationTableMapping._init_fields [self]
   (if (= self.contextConfigurationInterface nil)
     (do

@@ -64,8 +64,9 @@
 (set StoreFrontView.className "StoreFrontView")
 (set StoreFrontView.javaClassName "org.allbinary.business.context.modules.storefront.StoreFrontView")
 (set StoreFrontView.java_implements " DomNodeInterface ")
-(set StoreFrontView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StoreFrontView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StoreFrontView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.storeFrontInterface nil)

@@ -266,7 +266,8 @@
   (for [index (- totalColumns 1) 0 (- 1)]
     (for [rowIndex (- totalRows 1) 0 (- 1)]
       (: (. (. self.paintableTable (+ index 1)) (+ rowIndex 1)) "paint" graphics))))
-(java_overload TouchButtonsMappingPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload TouchButtonsMappingPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 TouchButtonsMappingPaintable
 

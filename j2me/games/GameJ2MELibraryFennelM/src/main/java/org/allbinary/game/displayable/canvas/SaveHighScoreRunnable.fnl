@@ -58,8 +58,9 @@
 (set SaveHighScoreRunnable.className "SaveHighScoreRunnable")
 (set SaveHighScoreRunnable.javaClassName "org.allbinary.game.displayable.canvas.SaveHighScoreRunnable")
 (set SaveHighScoreRunnable.java_implements " Runnable ")
-(set SaveHighScoreRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set SaveHighScoreRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn SaveHighScoreRunnable._init_fields [self]
   (set self.progressCanvas (ProgressCanvasFactory.getInstance))
   (if (= self.isLast nil)

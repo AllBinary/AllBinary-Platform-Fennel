@@ -57,8 +57,9 @@
 (set BaseAnimationInterfaceFactoryInterfaceComposite.className "BaseAnimationInterfaceFactoryInterfaceComposite")
 (set BaseAnimationInterfaceFactoryInterfaceComposite.javaClassName "org.allbinary.animation.BaseAnimationInterfaceFactoryInterfaceComposite")
 (set BaseAnimationInterfaceFactoryInterfaceComposite.java_implements " AnimationInterfaceFactoryInterface ")
-(set BaseAnimationInterfaceFactoryInterfaceComposite.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set BaseAnimationInterfaceFactoryInterfaceComposite.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn BaseAnimationInterfaceFactoryInterfaceComposite._init_fields [self]
   (if (= self.basicAnimationInterfaceFactoryInterfaceArray nil)
     (do

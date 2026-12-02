@@ -245,8 +245,9 @@
 (set BasketView.javaClassName "views.generic.basket.BasketView")
 (setmetatable BasketView {"__index" HttpStoreComponentView})
 (set BasketView.java_implements " DomNodeInterface ")
-(set BasketView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set BasketView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn BasketView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.request nil)
@@ -316,8 +317,9 @@
     (do
       try_value)
     (values)))
-(java_overload BasketView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BasketView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn BasketView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))

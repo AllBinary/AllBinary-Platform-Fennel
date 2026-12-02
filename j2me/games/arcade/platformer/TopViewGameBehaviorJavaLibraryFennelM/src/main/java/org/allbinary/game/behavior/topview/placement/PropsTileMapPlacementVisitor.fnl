@@ -256,42 +256,44 @@
                   (tset (. mapData (+ index 1)) (+ index2 1) 81)) (rawequal randomInt 3)
                 (do
                   (tset (. mapData (+ index 1)) (+ index2 1) 97))))))))))
-(java_overload PropsTileMapPlacementVisitor "visit" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "TiledMap"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table")))))))
+(do
+  (java_overload PropsTileMapPlacementVisitor "visit" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "TiledMap"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))))))
 (fn PropsTileMapPlacementVisitor.visit2 [self mapArray mapData index index2]
-  (var jf_ret_26 false)
-  (var jf_val_26 nil)
+  (var jf_ret_27 false)
+  (var jf_val_27 nil)
   (var commonStrings (CommonStrings.getInstance))
   (var countX 0)
   (var countY 0)
   (var index3 (- index 1))
-  (for [index4 (- index2 1) (+ 0 1) (- 1) &until jf_ret_26]
+  (for [index4 (- index2 1) (+ 0 1) (- 1) &until jf_ret_27]
     (set index3 (- index3 1))
     (if (or (< index3 0) (< index4 0))
       (do
-        (set jf_ret_26 true)))
-    (when (not jf_ret_26)
+        (set jf_ret_27 true)))
+    (when (not jf_ret_27)
       (if (or (not (rawequal (. (. mapArray (+ index3 1)) (+ index4 1)) 14)) (not (rawequal (. (. mapData (+ index3 1)) (+ index4 1)) 0)))
         (do
           (if (and (> countX 10) (> countY 10))
             (do
-              (for [index5 (+ index3 1) (- (- index 1) 1) &until jf_ret_26]
-                (for [index6 (+ index4 1) (- (- index2 1) 1) &until jf_ret_26]
+              (for [index5 (+ index3 1) (- (- index 1) 1) &until jf_ret_27]
+                (for [index6 (+ index4 1) (- (- index2 1) 1) &until jf_ret_27]
                   (if (or (not (rawequal (. (. mapArray (+ index5 1)) (+ index6 1)) 14)) (not (rawequal (. (. mapData (+ index5 1)) (+ index6 1)) 0)))
                     (do
-                      (set jf_ret_26 true)))))
-              (when (not jf_ret_26)
+                      (set jf_ret_27 true)))))
+              (when (not jf_ret_27)
                 (var x (- index (pick-values 1 (java_idiv countX 2))))
                 (var y (- index2 (pick-values 1 (java_idiv countY 2))))
                 (if (and (and (and (>= x 0) (>= y 0)) (< x (or mapData.n (length mapData)))) (< y (or (. (. mapData 1) "n") (length (. mapData 1)))))
                   nil))))
-          (when (not jf_ret_26)
-            (set jf_ret_26 true))))
-      (when (not jf_ret_26)
+          (when (not jf_ret_27)
+            (set jf_ret_27 true))))
+      (when (not jf_ret_27)
         (set countY (+ countY 1))
         (set countX (+ countX 1)))))
-  (if jf_ret_26 jf_val_26))
-(java_overload PropsTileMapPlacementVisitor "visit2" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+  (if jf_ret_27 jf_val_27))
+(do
+  (java_overload PropsTileMapPlacementVisitor "visit2" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 PropsTileMapPlacementVisitor
 

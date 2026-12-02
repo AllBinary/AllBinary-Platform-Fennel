@@ -234,8 +234,9 @@
 (set EditGenericBodyValidationView.javaClassName "views.business.context.modules.storefront.customizer.bodies.generic.EditGenericBodyValidationView")
 (setmetatable EditGenericBodyValidationView {"__index" GenericBodyCustomizerView})
 (set EditGenericBodyValidationView.java_implements " ValidationComponentInterface ")
-(set EditGenericBodyValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditGenericBodyValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditGenericBodyValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn EditGenericBodyValidationView._jinit [self transformInfoInterface]
@@ -296,8 +297,9 @@
 (java_overload EditGenericBodyValidationView "toValidationInfoDoc" 0)
 (fn EditGenericBodyValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload EditGenericBodyValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditGenericBodyValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditGenericBodyValidationView.getTransformInfoInterface [self]
   ((java_super GenericBodyCustomizerView "getTransformInfoInterface" 0) self))
 (java_overload EditGenericBodyValidationView "getTransformInfoInterface" 0)

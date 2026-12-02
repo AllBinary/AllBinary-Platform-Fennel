@@ -65,8 +65,9 @@
 (set GameMotionGestureListener.className "GameMotionGestureListener")
 (set GameMotionGestureListener.javaClassName "org.allbinary.input.motion.gesture.observer.GameMotionGestureListener")
 (set GameMotionGestureListener.java_implements " MotionGestureEventListener ")
-(set GameMotionGestureListener.java_interfaces (fn []
-      [MotionGestureEventListener]))
+(do
+  (set GameMotionGestureListener.java_interfaces (fn []
+      [MotionGestureEventListener])))
 (fn GameMotionGestureListener._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

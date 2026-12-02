@@ -89,8 +89,9 @@
 (set ImageCaptionIndexedAnimationFactory.className "ImageCaptionIndexedAnimationFactory")
 (set ImageCaptionIndexedAnimationFactory.javaClassName "org.allbinary.animation.image.sprite.ImageCaptionIndexedAnimationFactory")
 (set ImageCaptionIndexedAnimationFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set ImageCaptionIndexedAnimationFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set ImageCaptionIndexedAnimationFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn ImageCaptionIndexedAnimationFactory._init_fields [self]
   (set self.animationFactoryImageScaleUtil (AnimationFactoryImageScaleUtil.getInstance))
   (set self.animationFactorySpriteScaleUtil (AnimationFactorySpriteScaleUtil.getInstance))

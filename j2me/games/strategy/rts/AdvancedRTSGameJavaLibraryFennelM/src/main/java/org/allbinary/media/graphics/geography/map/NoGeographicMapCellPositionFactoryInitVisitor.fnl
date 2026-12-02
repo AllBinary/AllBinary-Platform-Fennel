@@ -55,8 +55,9 @@
 (set NoGeographicMapCellPositionFactoryInitVisitor.className "NoGeographicMapCellPositionFactoryInitVisitor")
 (set NoGeographicMapCellPositionFactoryInitVisitor.javaClassName "org.allbinary.media.graphics.geography.map.NoGeographicMapCellPositionFactoryInitVisitor")
 (set NoGeographicMapCellPositionFactoryInitVisitor.java_implements " GeographicMapCellPositionFactoryInitVisitorInterface ")
-(set NoGeographicMapCellPositionFactoryInitVisitor.java_interfaces (fn []
-      [GeographicMapCellPositionFactoryInitVisitorInterface]))
+(do
+  (set NoGeographicMapCellPositionFactoryInitVisitor.java_interfaces (fn []
+      [GeographicMapCellPositionFactoryInitVisitorInterface])))
 (fn NoGeographicMapCellPositionFactoryInitVisitor._jinit [self]
   self)
 (fn NoGeographicMapCellPositionFactoryInitVisitor.new []

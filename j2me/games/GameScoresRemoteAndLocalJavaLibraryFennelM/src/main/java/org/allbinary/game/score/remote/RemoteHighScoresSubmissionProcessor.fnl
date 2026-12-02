@@ -68,8 +68,9 @@
 (set RemoteHighScoresSubmissionProcessor.className "RemoteHighScoresSubmissionProcessor")
 (set RemoteHighScoresSubmissionProcessor.javaClassName "org.allbinary.game.score.remote.RemoteHighScoresSubmissionProcessor")
 (set RemoteHighScoresSubmissionProcessor.java_implements " RemoteHighScoresSubmissionProcessorInterface ")
-(set RemoteHighScoresSubmissionProcessor.java_interfaces (fn []
-      [RemoteHighScoresSubmissionProcessorInterface]))
+(do
+  (set RemoteHighScoresSubmissionProcessor.java_interfaces (fn []
+      [RemoteHighScoresSubmissionProcessorInterface])))
 (fn RemoteHighScoresSubmissionProcessor._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

@@ -120,8 +120,9 @@
   (stringBuffer:append " Modifiable: ")
   (stringBuffer:appendboolean (self:isModifiable))
   (tostring stringBuffer))
-(set GameConfiguration.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameConfiguration.__tostring (fn [self]
+      (self:toString))))
 (fn GameConfiguration.setModifiable [self modifiable]
   (set self.modifiable modifiable))
 (fn GameConfiguration.isModifiable [self]

@@ -212,25 +212,29 @@
   SimulatedBuildingPropertiesFactory.instanceC)
 (fn SimulatedBuildingPropertiesFactory.getEfficiencyPerLevel [self buildingLayer]
   0)
-(java_overload SimulatedBuildingPropertiesFactory "getEfficiencyPerLevel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer")))))
+(do
+  (java_overload SimulatedBuildingPropertiesFactory "getEfficiencyPerLevel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer"))))))
 (fn SimulatedBuildingPropertiesFactory.getDamageFloaters [self buildingLayer]
   (var damageFloaters (DamageFloaters.getInstance))
   (set self.damageFloatersPaintableInterface damageFloaters)
   damageFloaters)
-(java_overload SimulatedBuildingPropertiesFactory "getDamageFloaters" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer")))))
+(do
+  (java_overload SimulatedBuildingPropertiesFactory "getDamageFloaters" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer"))))))
 (fn SimulatedBuildingPropertiesFactory.getHealthBar [self buildingLayer]
   (NullPaintable.getInstance))
-(java_overload SimulatedBuildingPropertiesFactory "getHealthBar" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer")))))
+(do
+  (java_overload SimulatedBuildingPropertiesFactory "getHealthBar" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer"))))))
 (fn SimulatedBuildingPropertiesFactory.getHashtable [self]
   (. (StdUtil.getInstance) "NULL_TABLE"))
 (java_overload SimulatedBuildingPropertiesFactory "getHashtable" 0)
 (fn SimulatedBuildingPropertiesFactory.getTrackingEvent [self buildingLayer]
   (TrackingEvent.new (TrackingEventHandler.getInstance)))
-(java_overload SimulatedBuildingPropertiesFactory "getTrackingEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer")))))
+(do
+  (java_overload SimulatedBuildingPropertiesFactory "getTrackingEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer"))))))
 (set SimulatedBuildingPropertiesFactory.instanceC (SimulatedBuildingPropertiesFactory.new))
 SimulatedBuildingPropertiesFactory
 

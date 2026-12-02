@@ -58,8 +58,9 @@
 (set UpDownVectorAIFactory.className "UpDownVectorAIFactory")
 (set UpDownVectorAIFactory.javaClassName "org.allbinary.game.ag.ai.UpDownVectorAIFactory")
 (set UpDownVectorAIFactory.java_implements " ArtificialIntelligenceInterfaceFactoryInterface ")
-(set UpDownVectorAIFactory.java_interfaces (fn []
-      [ArtificialIntelligenceInterfaceFactoryInterface]))
+(do
+  (set UpDownVectorAIFactory.java_interfaces (fn []
+      [ArtificialIntelligenceInterfaceFactoryInterface])))
 (fn UpDownVectorAIFactory._jinit [self]
   self)
 (fn UpDownVectorAIFactory.new []

@@ -283,8 +283,9 @@
 (fn WorkAreaJTreeJPanel.add [self treeNode]
   (self.rootTreeNode:add treeNode)
   (values))
-(java_overload WorkAreaJTreeJPanel "add" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MutableTreeNode")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "add" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MutableTreeNode"))))))
 (fn WorkAreaJTreeJPanel.updateTree [self]
   (set self.workAreaJTree (JTree.new self.rootTreeNode))
   (self.workAreaJTree:addMouseListener ((fn []
@@ -308,16 +309,16 @@
         (basicArrayList:add (self:getNode (. treePathArray (+ index 1)))))))
   basicArrayList)
 (fn WorkAreaJTreeJPanel.getNode_j1_2 [self treePath]
-  (var jf_ret_32 false)
-  (var jf_val_32 nil)
+  (var jf_ret_33 false)
+  (var jf_val_33 nil)
   (if (not (rawequal treePath nil))
     (do
       (var obj (treePath:getPath))
       (if (not (rawequal obj nil))
         (do
           (var node (. obj (+ (- (or obj.n (length obj)) 1) 1)))
-          (set jf_ret_32 true) (set jf_val_32 node)))))
-  (if jf_ret_32 jf_val_32
+          (set jf_ret_33 true) (set jf_val_33 node)))))
+  (if jf_ret_33 jf_val_33
     (do
     nil)))
 (fn WorkAreaJTreeJPanel.getNode [self ...]
@@ -354,18 +355,21 @@
   (self.highlightedBasicArrayList:add node)
   (MyGraphicItemEventService.fire (MyGraphicItemEvent.new (MyGraphicItemEventSource.new MyGraphicItemEventService.SELECT node)))
   (values))
-(java_overload WorkAreaJTreeJPanel "selectGraphicItem" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DefaultMutableTreeNode")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "selectGraphicItem" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DefaultMutableTreeNode"))))))
 (fn WorkAreaJTreeJPanel.removeGraphicItem [self node]
   (MyGraphicItemEventService.fire (MyGraphicItemEvent.new (MyGraphicItemEventSource.new MyGraphicItemEventService.DELETE node)))
   (values))
-(java_overload WorkAreaJTreeJPanel "removeGraphicItem" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DefaultMutableTreeNode")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "removeGraphicItem" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DefaultMutableTreeNode"))))))
 (fn WorkAreaJTreeJPanel.removeCanvas [self node]
   (MyCanvasEventService.fire (MyCanvasEvent.new (MyCanvasEventSource.new MyCanvasEventService.DELETE node)))
   (values))
-(java_overload WorkAreaJTreeJPanel "removeCanvas" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DefaultMutableTreeNode")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "removeCanvas" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DefaultMutableTreeNode"))))))
 (fn WorkAreaJTreeJPanel.remove [self treePath]
   (var node (self:getNode treePath))
   (if (not (rawequal node nil))
@@ -378,8 +382,9 @@
   (var parent (node:getParent))
   (parent:remove node)
   (values))
-(java_overload WorkAreaJTreeJPanel "remove" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "TreePath")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "remove" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "TreePath"))))))
 (fn WorkAreaJTreeJPanel.copy_j0 [self]
   (var treePath (self.workAreaJTree:getSelectionPath))
   (self:copy treePath)
@@ -423,8 +428,9 @@
           (MyCanvasEventService.fire (MyCanvasEvent.new (MyCanvasEventSource.new MyCanvasEventService.ROTATE angle node))))
         (do
           (MyGraphicItemEventService.fire (MyGraphicItemEvent.new (MyGraphicItemEventSource.new MyGraphicItemEventService.ROTATE angle node))))))))
-(java_overload WorkAreaJTreeJPanel "rotate" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "TreePath"))) (= (type java_a2) "number"))))
+(do
+  (java_overload WorkAreaJTreeJPanel "rotate" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "TreePath"))) (= (type java_a2) "number")))))
 (fn WorkAreaJTreeJPanel.getRootTreeNode [self]
   self.rootTreeNode)
 (java_overload WorkAreaJTreeJPanel "getRootTreeNode" 0)
@@ -540,8 +546,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "rotateJMenuItemMousePressed" e))))
-(java_overload WorkAreaJTreeJPanel "rotateJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "rotateJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn WorkAreaJTreeJPanel.workAreaJTreeMousePressed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var selectedTreePathArray (self.workAreaJTree:getSelectionPaths))
@@ -574,14 +581,17 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "workAreaJTreeMousePressed" e))))
-(java_overload WorkAreaJTreeJPanel "workAreaJTreeMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "workAreaJTreeMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn WorkAreaJTreeJPanel.itemJPopupMenuPopupMenuWillBecomeInvisible [self evt] nil)
-(java_overload WorkAreaJTreeJPanel "itemJPopupMenuPopupMenuWillBecomeInvisible" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PopupMenuEvent")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "itemJPopupMenuPopupMenuWillBecomeInvisible" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PopupMenuEvent"))))))
 (fn WorkAreaJTreeJPanel.itemJPopupMenuPopupMenuWillBecomeVisible [self evt] nil)
-(java_overload WorkAreaJTreeJPanel "itemJPopupMenuPopupMenuWillBecomeVisible" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PopupMenuEvent")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "itemJPopupMenuPopupMenuWillBecomeVisible" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PopupMenuEvent"))))))
 (fn WorkAreaJTreeJPanel.copyJMenuItemMousePressed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:copy)
@@ -593,8 +603,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "copyJMenuItemMousePressed" e))))
-(java_overload WorkAreaJTreeJPanel "copyJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "copyJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn WorkAreaJTreeJPanel.deleteJMenuItemMousePressed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var selectedTreePathArray (self.workAreaJTree:getSelectionPaths))
@@ -611,10 +622,12 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "deleteJMenuItemMousePressed" e))))
-(java_overload WorkAreaJTreeJPanel "deleteJMenuItemMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "deleteJMenuItemMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn WorkAreaJTreeJPanel.workAreaPropertiesJPanelMousePressed [self evt] nil)
-(java_overload WorkAreaJTreeJPanel "workAreaPropertiesJPanelMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload WorkAreaJTreeJPanel "workAreaPropertiesJPanelMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 WorkAreaJTreeJPanel
 

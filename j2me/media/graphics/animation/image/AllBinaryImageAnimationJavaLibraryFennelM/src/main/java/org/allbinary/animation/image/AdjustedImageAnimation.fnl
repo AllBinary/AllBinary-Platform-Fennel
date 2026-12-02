@@ -246,24 +246,28 @@
   (self:setDx dx)
   (self:setDy dy)
   (values))
-(java_overload AdjustedImageAnimation "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AdjustedImageAnimation "init" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AdjustedImageAnimation.paintXY [self graphics x y]
   ((java_super ImageAnimation "paintXY" 3) self graphics (+ x self.dx) (+ y self.dy))
   (values))
-(java_overload AdjustedImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AdjustedImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AdjustedImageAnimation.setDx [self dx]
   (set self.dx dx))
-(java_overload AdjustedImageAnimation "setDx" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AdjustedImageAnimation "setDx" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AdjustedImageAnimation.getDx [self]
   self.dx)
 (java_overload AdjustedImageAnimation "getDx" 0)
 (fn AdjustedImageAnimation.setDy [self dy]
   (set self.dy dy))
-(java_overload AdjustedImageAnimation "setDy" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AdjustedImageAnimation "setDy" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AdjustedImageAnimation.getDy [self]
   self.dy)
 (java_overload AdjustedImageAnimation "getDy" 0)

@@ -56,8 +56,9 @@
 (set ColorRange.className "ColorRange")
 (set ColorRange.javaClassName "org.allbinary.media.image.analysis.ColorRange")
 (set ColorRange.java_implements " ColorRangeInterface ")
-(set ColorRange.java_interfaces (fn []
-      [ColorRangeInterface]))
+(do
+  (set ColorRange.java_interfaces (fn []
+      [ColorRangeInterface])))
 (fn ColorRange._init_fields [self]
   (if (= self.minRed nil)
     (do
@@ -140,7 +141,8 @@
   (stringBuffer:append "getMaxBlue(): ")
   (stringBuffer:appendint (self:getMaxBlue))
   (tostring stringBuffer))
-(set ColorRange.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ColorRange.__tostring (fn [self]
+      (self:toString))))
 ColorRange
 

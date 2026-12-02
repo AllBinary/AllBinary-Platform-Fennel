@@ -250,8 +250,9 @@
   ((java_super SelectionHudPaintable "updateMeasurement" 1) self graphics)
   (var font (graphics:getFont))
   (set self.textLine2Y (+ self.y (font:getHeight))))
-(java_overload WaypointInfoHudPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload WaypointInfoHudPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn WaypointInfoHudPaintable.updateSelectionInfo [self]
   (var rtsLayer self.rtsLayerP)
   (self:setName (rtsLayer:getName))
@@ -261,8 +262,9 @@
 (java_overload WaypointInfoHudPaintable "updateSelectionInfo" 0)
 (fn WaypointInfoHudPaintable.setRtsLayer [self rtsLayer]
   (set self.rtsLayerP rtsLayer))
-(java_overload WaypointInfoHudPaintable "setRtsLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer")))))
+(do
+  (java_overload WaypointInfoHudPaintable "setRtsLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer"))))))
 (fn WaypointInfoHudPaintable.getRtsLayer [self]
   self.rtsLayerP)
 (java_overload WaypointInfoHudPaintable "getRtsLayer" 0)
@@ -271,7 +273,8 @@
   (self.keyvalueDrawString:paint graphics self.textLine2Y)
   (: (self:getAnimationInterface) "paintXY" graphics self.imageX self.y)
   (values))
-(java_overload WaypointInfoHudPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload WaypointInfoHudPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 WaypointInfoHudPaintable
 

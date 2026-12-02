@@ -82,7 +82,8 @@
   (stringBuffer:append " Id: ")
   (stringBuffer:appendint (self:getId))
   (tostring stringBuffer))
-(set Input.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Input.__tostring (fn [self]
+      (self:toString))))
 Input
 

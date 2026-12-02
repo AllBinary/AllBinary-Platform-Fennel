@@ -260,8 +260,9 @@
   ((java_super ImageSegmentAnimation "setFrame" 1) self index)
   (self:update)
   (values))
-(java_overload RightToLeftImageAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RightToLeftImageAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RightToLeftImageAnimation.update [self]
   (set self.startWidth (/ (* (self:getDrawWidth) (self:getFrame)) (self:getSize)))
   (set self.currentWidth (- (self:getDrawWidth) self.startWidth)))
@@ -269,7 +270,8 @@
 (fn RightToLeftImageAnimation.paintXY [self graphics x y]
   (graphics:drawRegion (self:getImage) self.startWidth (self:getStartY) self.currentWidth (self:getDrawHeight) Sprite.TRANS_NONE (+ x self.startWidth) y self.anchor)
   (values))
-(java_overload RightToLeftImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload RightToLeftImageAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 RightToLeftImageAnimation
 

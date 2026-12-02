@@ -74,8 +74,9 @@
 (set BasicPlayer.className "BasicPlayer")
 (set BasicPlayer.javaClassName "org.allbinary.media.audio.BasicPlayer")
 (set BasicPlayer.java_implements " Player Controllable2 ")
-(set BasicPlayer.java_interfaces (fn []
-      [Player Controllable2]))
+(do
+  (set BasicPlayer.java_interfaces (fn []
+      [Player Controllable2])))
 (fn BasicPlayer._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.listenersList (BasicArrayListD.new))

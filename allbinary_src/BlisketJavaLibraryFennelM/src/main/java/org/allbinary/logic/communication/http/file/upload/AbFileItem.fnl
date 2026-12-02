@@ -179,8 +179,9 @@
 (set AbFileItem.className "AbFileItem")
 (set AbFileItem.javaClassName "org.allbinary.logic.communication.http.file.upload.AbFileItem")
 (set AbFileItem.java_implements " FileItem ")
-(set AbFileItem.java_interfaces (fn []
-      [FileItem]))
+(do
+  (set AbFileItem.java_interfaces (fn []
+      [FileItem])))
 (fn AbFileItem._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -217,7 +218,11 @@
 (fn AbFileItem.get [self]
   self.byteArray)
 (fn AbFileItem.getString_j1 [self encoding]
-  (string.char (table.unpack self.byteArray encoding)))
+  ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) self.byteArray encoding))
 (fn AbFileItem.getString_j0 [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (do

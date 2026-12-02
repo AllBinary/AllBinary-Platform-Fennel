@@ -230,8 +230,9 @@
 (set CategoryModifierTree.javaClassName "org.allbinary.data.tree.category.CategoryModifierTree")
 (setmetatable CategoryModifierTree {"__index" CategoryPrivateTree})
 (set CategoryModifierTree.java_implements " CategoryModifierTreeInterface ")
-(set CategoryModifierTree.java_interfaces (fn []
-      [CategoryModifierTreeInterface]))
+(do
+  (set CategoryModifierTree.java_interfaces (fn []
+      [CategoryModifierTreeInterface])))
 (fn CategoryModifierTree._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -273,8 +274,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "insert" e))))))
-(java_overload CategoryModifierTree "insert" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CategoryInterface"))) (or (= java_a2 nil) (java_is java_a2 "CategoryInterface")))))
+(do
+  (java_overload CategoryModifierTree "insert" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CategoryInterface"))) (or (= java_a2 nil) (java_is java_a2 "CategoryInterface"))))))
 (fn CategoryModifierTree.delete [self parentCategoryInterface existingChildCategoryInterface]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (parentCategoryInterface:isValid)
@@ -296,7 +298,8 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload CategoryModifierTree "delete" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CategoryInterface"))) (or (= java_a2 nil) (java_is java_a2 "CategoryInterface")))))
+(do
+  (java_overload CategoryModifierTree "delete" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CategoryInterface"))) (or (= java_a2 nil) (java_is java_a2 "CategoryInterface"))))))
 CategoryModifierTree
 

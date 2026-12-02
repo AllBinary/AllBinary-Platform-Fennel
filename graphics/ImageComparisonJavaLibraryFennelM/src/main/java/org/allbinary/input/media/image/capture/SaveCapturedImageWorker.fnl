@@ -208,8 +208,9 @@
 (set SaveCapturedImageWorker.javaClassName "org.allbinary.input.media.image.capture.SaveCapturedImageWorker")
 (setmetatable SaveCapturedImageWorker {"__index" BasicEventHandler})
 (set SaveCapturedImageWorker.java_implements " CapturedImageWorkerResultsListener ")
-(set SaveCapturedImageWorker.java_interfaces (fn []
-      [CapturedImageWorkerResultsListener]))
+(do
+  (set SaveCapturedImageWorker.java_interfaces (fn []
+      [CapturedImageWorkerResultsListener])))
 (fn SaveCapturedImageWorker._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -230,19 +231,22 @@
 (java_overload SaveCapturedImageWorker "isRunning" 0)
 (fn SaveCapturedImageWorker.setRunning [self running]
   (set self.running running))
-(java_overload SaveCapturedImageWorker "setRunning" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload SaveCapturedImageWorker "setRunning" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn SaveCapturedImageWorker.onCaptureEvent [self capturedImageEvent]
   (self.capturedImageWorkerResultsEventVector:add capturedImageEvent)
   (self:run)
   (values))
-(java_overload SaveCapturedImageWorker "onCaptureEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CapturedImageWorkerResultsEvent")))))
+(do
+  (java_overload SaveCapturedImageWorker "onCaptureEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CapturedImageWorkerResultsEvent"))))))
 (fn SaveCapturedImageWorker.onEvent [self allBinaryEventObject]
   (self:onCaptureEvent allBinaryEventObject)
   (values))
-(java_overload SaveCapturedImageWorker "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload SaveCapturedImageWorker "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn SaveCapturedImageWorker.run [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self self.commonStrings.RUN)

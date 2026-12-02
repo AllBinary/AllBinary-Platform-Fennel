@@ -54,8 +54,9 @@
 (set PickedUpLayerInterface.className "PickedUpLayerInterface")
 (set PickedUpLayerInterface.javaClassName "org.allbinary.game.layer.pickup.PickedUpLayerInterface")
 (setmetatable PickedUpLayerInterface {"__index" LayerInterface})
-(set PickedUpLayerInterface.java_interfaces (fn []
-      [LayerInterface]))
+(do
+  (set PickedUpLayerInterface.java_interfaces (fn []
+      [LayerInterface])))
 (fn PickedUpLayerInterface.getPickedUpLayerInterfaceFactoryInterface [self]
   (error "abstract method getPickedUpLayerInterfaceFactoryInterface")
   (values))

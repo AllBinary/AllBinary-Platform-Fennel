@@ -170,8 +170,9 @@
 (set TransformInfoObjectConfigAndManipulatorFactoryBase.className "TransformInfoObjectConfigAndManipulatorFactoryBase")
 (set TransformInfoObjectConfigAndManipulatorFactoryBase.javaClassName "org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigAndManipulatorFactoryBase")
 (set TransformInfoObjectConfigAndManipulatorFactoryBase.java_implements " TransformInfoObjectConfigAndManipulatorFactoryInterface ")
-(set TransformInfoObjectConfigAndManipulatorFactoryBase.java_interfaces (fn []
-      [TransformInfoObjectConfigAndManipulatorFactoryInterface]))
+(do
+  (set TransformInfoObjectConfigAndManipulatorFactoryBase.java_interfaces (fn []
+      [TransformInfoObjectConfigAndManipulatorFactoryInterface])))
 (fn TransformInfoObjectConfigAndManipulatorFactoryBase._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance)))
 (fn TransformInfoObjectConfigAndManipulatorFactoryBase._jinit [self]

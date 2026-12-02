@@ -64,8 +64,9 @@
 (set StatesView.className "StatesView")
 (set StatesView.javaClassName "views.generic.address.StatesView")
 (set StatesView.java_implements " DomNodeInterface ")
-(set StatesView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StatesView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StatesView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance)))

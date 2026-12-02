@@ -58,8 +58,9 @@
 (set CategoryPropertiesView.className "CategoryPropertiesView")
 (set CategoryPropertiesView.javaClassName "org.allbinary.business.category.properties.CategoryPropertiesView")
 (set CategoryPropertiesView.java_implements " DomNodeInterface ")
-(set CategoryPropertiesView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set CategoryPropertiesView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn CategoryPropertiesView._init_fields [self]
   (if (= self.categoryPropertiesInterface nil)
     (do

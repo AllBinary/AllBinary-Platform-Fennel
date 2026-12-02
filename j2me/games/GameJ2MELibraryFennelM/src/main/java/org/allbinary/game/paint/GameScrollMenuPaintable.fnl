@@ -206,8 +206,9 @@
 (set GameScrollMenuPaintable.javaClassName "org.allbinary.game.paint.GameScrollMenuPaintable")
 (setmetatable GameScrollMenuPaintable {"__index" BasicGameDemoPaintable})
 (set GameScrollMenuPaintable.java_implements " ColorChangeListener ")
-(set GameScrollMenuPaintable.java_interfaces (fn []
-      [ColorChangeListener]))
+(do
+  (set GameScrollMenuPaintable.java_interfaces (fn []
+      [ColorChangeListener])))
 (fn GameScrollMenuPaintable._jinit [self mainDemoStatePaintable ownershipPaintable helpPaintableInterface basicColor]
   (java_super_init BasicGameDemoPaintable self mainDemoStatePaintable ownershipPaintable helpPaintableInterface)
   (self:setColor basicColor)
@@ -220,11 +221,13 @@
 (fn GameScrollMenuPaintable.setState [self state]
   (self:setCurrentStatePaintable (self:getMainDemoStatePaintable))
   (values))
-(java_overload GameScrollMenuPaintable "setState" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameScrollMenuPaintable "setState" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameScrollMenuPaintable.onEvent [self eventObject] nil)
-(java_overload GameScrollMenuPaintable "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload GameScrollMenuPaintable "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn GameScrollMenuPaintable.setColor [self basicColor]
   (var mainGameDemoStatePaintable (self:getMainDemoStatePaintable))
   (var formPaintable (mainGameDemoStatePaintable:getMenuPaintableInterface))
@@ -239,7 +242,8 @@
     (if (not (rawequal stringComponent nil))
       (do
         (stringComponent:setForegroundBasicColor basicColor)))))
-(java_overload GameScrollMenuPaintable "setColor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload GameScrollMenuPaintable "setColor" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 GameScrollMenuPaintable
 

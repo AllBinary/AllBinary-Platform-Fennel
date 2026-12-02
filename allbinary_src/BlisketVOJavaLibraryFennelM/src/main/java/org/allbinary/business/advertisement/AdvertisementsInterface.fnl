@@ -103,7 +103,8 @@
 (fn AdvertisementsInterface.toString [self]
   (error "abstract method toString")
   (values))
-(set AdvertisementsInterface.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AdvertisementsInterface.__tostring (fn [self]
+      (self:toString))))
 AdvertisementsInterface
 

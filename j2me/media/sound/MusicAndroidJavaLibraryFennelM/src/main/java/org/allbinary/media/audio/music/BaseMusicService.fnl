@@ -284,8 +284,9 @@
 (fn BaseMusicService.onBind [self intent]
   (self.logUtil:putF self.commonStrings.START self self.commonStateStrings.BIND)
   nil)
-(java_overload BaseMusicService "onBind" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Intent")))))
+(do
+  (java_overload BaseMusicService "onBind" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Intent"))))))
 (fn BaseMusicService.onCreate [self]
   (self.logUtil:putF self.commonStrings.START self self.commonStateStrings.CREATE)
   (values))
@@ -322,16 +323,18 @@
   (self:onStartCommandIntent intent)
   (self.logUtil:putF self.commonStrings.START self self.commonStateStrings.START)
   (values))
-(java_overload BaseMusicService "onStart" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Intent"))) (= (type java_a2) "number"))))
+(do
+  (java_overload BaseMusicService "onStart" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Intent"))) (= (type java_a2) "number")))))
 (fn BaseMusicService.onStartCommand [self intent flags startId]
   (self:onStartCommandIntent intent)
   Service.START_STICKY)
-(java_overload BaseMusicService "onStartCommand" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Intent"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload BaseMusicService "onStartCommand" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Intent"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn BaseMusicService.onStartCommandIntent [self intent]
-  (var jf_ret_46 false)
-  (var jf_val_46 nil)
+  (var jf_ret_49 false)
+  (var jf_val_49 nil)
   (self.logUtil:putF self.commonStrings.START self self.commonStateStrings.ON_START_COMMAND)
   (var musicStrings (MusicStrings.getInstance))
   (if (not (rawequal intent nil))
@@ -341,17 +344,17 @@
       (if (rawequal command 1)
         (do
           (self:pause)
-          (set jf_ret_46 true)) (rawequal command 2)
+          (set jf_ret_49 true)) (rawequal command 2)
         (do
           (self:resume)
-          (set jf_ret_46 true))
+          (set jf_ret_49 true))
         (do
           (set self.songId (intent:getIntExtra musicStrings.SONG_EXTRA (- 1)))
           (set self.leftVolume (intent:getIntExtra musicStrings.LEFT_VOLUME (- 1)))
           (set self.rightVolume (intent:getIntExtra musicStrings.RIGHT_VOLUME (- 1))))))
     (do
       (error ((. (require "java.lang.RuntimeException") "new") "Started service without intent") 0)))
-  (if jf_ret_46 jf_val_46
+  (if jf_ret_49 jf_val_49
     (do
     (if (not (rawequal self.songId (- 1)))
       (do
@@ -368,7 +371,8 @@
             (self:start)
             (values))))
       (values)))))
-(java_overload BaseMusicService "onStartCommandIntent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Intent")))))
+(do
+  (java_overload BaseMusicService "onStartCommandIntent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Intent"))))))
 BaseMusicService
 

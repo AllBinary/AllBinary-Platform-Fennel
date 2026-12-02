@@ -57,8 +57,9 @@
 (set NoHardware.className "NoHardware")
 (set NoHardware.javaClassName "org.allbinary.logic.system.hardware.NoHardware")
 (set NoHardware.java_implements " HardwareInterface ")
-(set NoHardware.java_interfaces (fn []
-      [HardwareInterface]))
+(do
+  (set NoHardware.java_interfaces (fn []
+      [HardwareInterface])))
 (fn NoHardware._jinit [self]
   self)
 (fn NoHardware.new []
@@ -69,8 +70,9 @@
   (NoHardwareComponent.getInstance))
 (fn NoHardware.toString [self]
   "No Hardware")
-(set NoHardware.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set NoHardware.__tostring (fn [self]
+      (self:toString))))
 (fn NoHardware.compareTo [self hardwareInterface]
   true)
 (fn NoHardware.difference [self hardwareInterface]

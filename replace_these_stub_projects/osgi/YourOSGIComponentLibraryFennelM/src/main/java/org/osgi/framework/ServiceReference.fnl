@@ -41,8 +41,9 @@
 (set ServiceReference.className "ServiceReference")
 (set ServiceReference.javaClassName "org.osgi.framework.ServiceReference")
 (setmetatable ServiceReference {"__index" Comparable})
-(set ServiceReference.java_interfaces (fn []
-      [Comparable]))
+(do
+  (set ServiceReference.java_interfaces (fn []
+      [Comparable])))
 (fn ServiceReference.getProperty [self key]
   (error "abstract method getProperty")
   (values))

@@ -80,8 +80,9 @@
 (set PathGenerator.className "PathGenerator")
 (set PathGenerator.javaClassName "org.allbinary.media.graphics.geography.pathfinding.PathGenerator")
 (set PathGenerator.java_implements " PathGeneratorInterface ")
-(set PathGenerator.java_interfaces (fn []
-      [PathGeneratorInterface]))
+(do
+  (set PathGenerator.java_interfaces (fn []
+      [PathGeneratorInterface])))
 (fn PathGenerator.getInstance []
   PathGenerator.SINGLETON)
 (fn PathGenerator._jinit [self]

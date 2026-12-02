@@ -227,8 +227,9 @@
 (set RectangleFilledAdjustedAnimation.javaClassName "org.allbinary.animation.vector.RectangleFilledAdjustedAnimation")
 (setmetatable RectangleFilledAdjustedAnimation {"__index" RectangleFilledAnimation})
 (set RectangleFilledAdjustedAnimation.java_implements " ColorCompositeInterface ")
-(set RectangleFilledAdjustedAnimation.java_interfaces (fn []
-      [ColorCompositeInterface]))
+(do
+  (set RectangleFilledAdjustedAnimation.java_interfaces (fn []
+      [ColorCompositeInterface])))
 (fn RectangleFilledAdjustedAnimation._init_fields [self]
   (if (= self.offsetX nil)
     (do
@@ -253,23 +254,27 @@
   (self.basicSetColorUtil:setBasicColorP3 graphics (self:getBasicColorP) (self:getColor))
   ((java_super RectangleFilledAnimation "paintXY" 3) self graphics (+ x self.offsetX) (+ y self.offsetY))
   (values))
-(java_overload RectangleFilledAdjustedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload RectangleFilledAdjustedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn RectangleFilledAdjustedAnimation.setOffsetX [self offsetX]
   (set self.offsetX offsetX))
-(java_overload RectangleFilledAdjustedAnimation "setOffsetX" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RectangleFilledAdjustedAnimation "setOffsetX" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RectangleFilledAdjustedAnimation.setOffsetY [self offsetY]
   (set self.offsetY offsetY))
-(java_overload RectangleFilledAdjustedAnimation "setOffsetY" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload RectangleFilledAdjustedAnimation "setOffsetY" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn RectangleFilledAdjustedAnimation.getBasicColorP [self]
   ((java_super RectangleFilledAnimation "getBasicColorP" 0) self))
 (java_overload RectangleFilledAdjustedAnimation "getBasicColorP" 0)
 (fn RectangleFilledAdjustedAnimation.setBasicColorP [self basicColor]
   ((java_super RectangleFilledAnimation "setBasicColorP" 1) self basicColor)
   (values))
-(java_overload RectangleFilledAdjustedAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+(do
+  (java_overload RectangleFilledAdjustedAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 RectangleFilledAdjustedAnimation
 

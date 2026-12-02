@@ -53,8 +53,9 @@
 (set UpKeyEventListenerInterface.className "UpKeyEventListenerInterface")
 (set UpKeyEventListenerInterface.javaClassName "org.allbinary.game.input.event.UpKeyEventListenerInterface")
 (setmetatable UpKeyEventListenerInterface {"__index" EventListenerInterface})
-(set UpKeyEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set UpKeyEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn UpKeyEventListenerInterface.onUpKeyEvent [self keyAsInteger]
   (error "abstract method onUpKeyEvent")
   (values))

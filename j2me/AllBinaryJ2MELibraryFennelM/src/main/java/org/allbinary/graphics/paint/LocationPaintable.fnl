@@ -54,8 +54,9 @@
 (set LocationPaintable.className "LocationPaintable")
 (set LocationPaintable.javaClassName "org.allbinary.graphics.paint.LocationPaintable")
 (set LocationPaintable.java_implements " LocationPaintableInterface ")
-(set LocationPaintable.java_interfaces (fn []
-      [LocationPaintableInterface]))
+(do
+  (set LocationPaintable.java_interfaces (fn []
+      [LocationPaintableInterface])))
 (fn LocationPaintable._jinit [self]
   self)
 (fn LocationPaintable.new []

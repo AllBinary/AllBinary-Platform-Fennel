@@ -53,8 +53,9 @@
 (set WaypointEventListenerInterface.className "WaypointEventListenerInterface")
 (set WaypointEventListenerInterface.javaClassName "org.allbinary.game.layer.waypoint.event.WaypointEventListenerInterface")
 (setmetatable WaypointEventListenerInterface {"__index" EventListenerInterface})
-(set WaypointEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set WaypointEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn WaypointEventListenerInterface.onWaypointEvent [self event]
   (error "abstract method onWaypointEvent")
   (values))

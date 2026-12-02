@@ -57,8 +57,9 @@
 (set UserHelperFactory.className "UserHelperFactory")
 (set UserHelperFactory.javaClassName "admin.taghelpers.UserHelperFactory")
 (set UserHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set UserHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set UserHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn UserHelperFactory._jinit [self]
   self)
 (fn UserHelperFactory.new [...]

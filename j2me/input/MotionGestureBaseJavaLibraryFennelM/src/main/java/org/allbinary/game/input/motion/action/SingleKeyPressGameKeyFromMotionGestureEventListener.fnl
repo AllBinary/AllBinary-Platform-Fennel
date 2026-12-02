@@ -215,8 +215,9 @@
 (fn SingleKeyPressGameKeyFromMotionGestureEventListener.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload SingleKeyPressGameKeyFromMotionGestureEventListener "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload SingleKeyPressGameKeyFromMotionGestureEventListener "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn SingleKeyPressGameKeyFromMotionGestureEventListener.onCompleteMotionGestureInputEvent [self completeMotionGestureInputEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameKeyCompleteMotionGestureInputEvent completeMotionGestureInputEvent)
@@ -231,7 +232,8 @@
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (var commonStrings (CommonStrings.getInstance))
       (self.logUtil:put commonStrings.EXCEPTION self "onCompleteMotionGestureInputEvent" e))))
-(java_overload SingleKeyPressGameKeyFromMotionGestureEventListener "onCompleteMotionGestureInputEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEvent")))))
+(do
+  (java_overload SingleKeyPressGameKeyFromMotionGestureEventListener "onCompleteMotionGestureInputEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CompleteMotionGestureInputEvent"))))))
 SingleKeyPressGameKeyFromMotionGestureEventListener
 

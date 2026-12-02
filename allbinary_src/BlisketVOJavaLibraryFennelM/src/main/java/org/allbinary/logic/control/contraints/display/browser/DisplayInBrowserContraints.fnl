@@ -54,8 +54,9 @@
 (set DisplayInBrowserContraints.className "DisplayInBrowserContraints")
 (set DisplayInBrowserContraints.javaClassName "org.allbinary.logic.control.contraints.display.browser.DisplayInBrowserContraints")
 (set DisplayInBrowserContraints.java_implements " DisplayInBrowserContraintsInterface ")
-(set DisplayInBrowserContraints.java_interfaces (fn []
-      [DisplayInBrowserContraintsInterface]))
+(do
+  (set DisplayInBrowserContraints.java_interfaces (fn []
+      [DisplayInBrowserContraintsInterface])))
 (fn DisplayInBrowserContraints._init_fields [self]
   (if (= self.frameable nil)
     (do

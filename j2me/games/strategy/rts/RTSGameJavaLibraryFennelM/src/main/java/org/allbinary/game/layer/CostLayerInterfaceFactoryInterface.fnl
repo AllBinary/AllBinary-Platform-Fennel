@@ -53,8 +53,9 @@
 (set CostLayerInterfaceFactoryInterface.className "CostLayerInterfaceFactoryInterface")
 (set CostLayerInterfaceFactoryInterface.javaClassName "org.allbinary.game.layer.CostLayerInterfaceFactoryInterface")
 (setmetatable CostLayerInterfaceFactoryInterface {"__index" LayerInterfaceFactoryInterface})
-(set CostLayerInterfaceFactoryInterface.java_interfaces (fn []
-      [LayerInterfaceFactoryInterface]))
+(do
+  (set CostLayerInterfaceFactoryInterface.java_interfaces (fn []
+      [LayerInterfaceFactoryInterface])))
 (fn CostLayerInterfaceFactoryInterface.getCost [self]
   (error "abstract method getCost")
   (values))

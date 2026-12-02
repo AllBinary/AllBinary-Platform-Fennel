@@ -271,8 +271,9 @@
   (self:addCommand HighScoreUtil.SUBMIT_TEXTBOX_COMMAND)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload HighScoreTextBox "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload HighScoreTextBox "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn HighScoreTextBox.open [self]
   (self.virtualKeyboardEventHandler:open)
   (set self.paintable (NullPaintable.getInstance))
@@ -303,8 +304,9 @@
   ((java_super CustomTextBox "paint" 1) self graphics)
   (self.paintable:paint graphics)
   (values))
-(java_overload HighScoreTextBox "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HighScoreTextBox "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HighScoreTextBox.saveHighScore [self]
   (self.highScoreUtil:saveHighScore)
   (values))

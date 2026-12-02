@@ -314,12 +314,14 @@
       true)
     (do
       false)))
-(java_overload BasicTopViewGeographicMapCellTypeFactory "isPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellType")))))
+(do
+  (java_overload BasicTopViewGeographicMapCellTypeFactory "isPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellType"))))))
 (fn BasicTopViewGeographicMapCellTypeFactory.toString [self]
   (tostring (: (: (: (: (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" "key: WALL/BLOCK_CELL_TYPE: ") "append" (tostring self.BLOCK_CELL_TYPE)) "append" "key: FLOOR_CELL_TYPE: ") "append" (tostring self.FLOOR_CELL_TYPE)) "append" "key: OTHER_CELL_TYPE: ") "append" (tostring self.OTHER_CELL_TYPE)) "append" "key: OFF_MAP_CELL_TYPE: ") "append" (tostring self.OFF_MAP_CELL_TYPE)) "append" "key: DOOR_CELL_TYPE: ") "append" (tostring self.DOOR_CELL_TYPE)) "append" "key: STAIRS_DOWN_CELL_TYPE: ") "append" (tostring self.STAIRS_DOWN_CELL_TYPE)) "append" "key: STAIRS_UP_CELL_TYPE: ") "append" (tostring self.STAIRS_UP_CELL_TYPE))))
 (java_overload BasicTopViewGeographicMapCellTypeFactory "toString" 0)
-(set BasicTopViewGeographicMapCellTypeFactory.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicTopViewGeographicMapCellTypeFactory.__tostring (fn [self]
+      (self:toString))))
 BasicTopViewGeographicMapCellTypeFactory
 

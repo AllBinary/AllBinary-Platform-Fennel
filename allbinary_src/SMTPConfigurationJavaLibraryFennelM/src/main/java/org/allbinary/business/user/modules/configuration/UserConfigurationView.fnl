@@ -153,8 +153,9 @@
 (set UserConfigurationView.className "UserConfigurationView")
 (set UserConfigurationView.javaClassName "org.allbinary.business.user.modules.configuration.UserConfigurationView")
 (set UserConfigurationView.java_implements " DomNodeInterface ")
-(set UserConfigurationView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set UserConfigurationView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn UserConfigurationView._init_fields [self]
   (if (= self.userConfigurationInterface nil)
     (do

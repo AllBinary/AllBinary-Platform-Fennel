@@ -200,8 +200,9 @@
 (set BasicProfileActionScriptOutput.javaClassName "org.allbinary.input.automation.module.actions.script.condition.processors.output.BasicProfileActionScriptOutput")
 (setmetatable BasicProfileActionScriptOutput {"__index" BasicProfileActionScriptProcessor})
 (set BasicProfileActionScriptOutput.java_implements " ProfileActionScriptOutputInterface ")
-(set BasicProfileActionScriptOutput.java_interfaces (fn []
-      [ProfileActionScriptOutputInterface]))
+(do
+  (set BasicProfileActionScriptOutput.java_interfaces (fn []
+      [ProfileActionScriptOutputInterface])))
 (fn BasicProfileActionScriptOutput._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -225,7 +226,8 @@
 (fn BasicProfileActionScriptOutput.toXmlNode [self document]
   (var node (document:createElement GenericProfileActionScriptOutputData.NAME))
   node)
-(java_overload BasicProfileActionScriptOutput "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload BasicProfileActionScriptOutput "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 BasicProfileActionScriptOutput
 

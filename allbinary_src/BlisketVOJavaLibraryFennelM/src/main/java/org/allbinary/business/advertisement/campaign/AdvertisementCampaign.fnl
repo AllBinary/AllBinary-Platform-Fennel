@@ -58,8 +58,9 @@
 (set AdvertisementCampaign.className "AdvertisementCampaign")
 (set AdvertisementCampaign.javaClassName "org.allbinary.business.advertisement.campaign.AdvertisementCampaign")
 (set AdvertisementCampaign.java_implements " AdvertisementCampaignInterface ")
-(set AdvertisementCampaign.java_interfaces (fn []
-      [AdvertisementCampaignInterface]))
+(do
+  (set AdvertisementCampaign.java_interfaces (fn []
+      [AdvertisementCampaignInterface])))
 (fn AdvertisementCampaign._init_fields [self]
   (if (= self.hashMap nil)
     (do

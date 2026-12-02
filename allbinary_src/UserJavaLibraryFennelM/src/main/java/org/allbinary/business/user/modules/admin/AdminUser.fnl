@@ -249,12 +249,14 @@
   ((java_super User "validateSession" 1) self weblisketSession)
   (self:updateSession weblisketSession)
   (values))
-(java_overload AdminUser "validateSession" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WeblisketSessionInterface")))))
+(do
+  (java_overload AdminUser "validateSession" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WeblisketSessionInterface"))))))
 (fn AdminUser.updateSession [self weblisketSession]
   (weblisketSession:setStoreName (self:getPermissions))
   (values))
-(java_overload AdminUser "updateSession" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WeblisketSessionInterface")))))
+(do
+  (java_overload AdminUser "updateSession" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WeblisketSessionInterface"))))))
 AdminUser
 

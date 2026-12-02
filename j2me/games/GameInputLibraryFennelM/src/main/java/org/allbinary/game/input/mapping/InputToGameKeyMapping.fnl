@@ -304,34 +304,39 @@
     (if (not (rawequal input self.gameKeyFactory.NONE))
       (do
         (self:addAll input (inputToGameKeyMapping:getMappedInput input))))))
-(java_overload InputToGameKeyMapping "addMapping" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "InputToGameKeyMapping")))))
+(do
+  (java_overload InputToGameKeyMapping "addMapping" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "InputToGameKeyMapping"))))))
 (fn InputToGameKeyMapping.addAll [self input list_jf]
   (for [index (- (list_jf:size) 1) 0 (- 1)]
     (var mappedToInput (. list_jf.objectArray (+ index 1)))
     (self:add input mappedToInput)))
-(java_overload InputToGameKeyMapping "addAll" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Input"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList")))))
+(do
+  (java_overload InputToGameKeyMapping "addAll" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Input"))) (or (= java_a2 nil) (java_is java_a2 "BasicArrayList"))))))
 (fn InputToGameKeyMapping.add [self input mappedToInput]
   ((java_super InputMapping "add" 2) self input mappedToInput)
   (: self "set" input mappedToInput)
   (values))
-(java_overload InputToGameKeyMapping "add" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Input"))) (or (= java_a2 nil) (java_is java_a2 "Input")))))
+(do
+  (java_overload InputToGameKeyMapping "add" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Input"))) (or (= java_a2 nil) (java_is java_a2 "Input"))))))
 (fn InputToGameKeyMapping.remove [self input mappedToInput]
   (self.logUtil:putF (tostring (: (: (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" (: (StringUtil.getInstance) "toString" input)) "append" " == ") "append" (: (StringUtil.getInstance) "toString" mappedToInput))) self "InputToGameKeyMapping::remove")
   ((java_super InputMapping "remove" 2) self input mappedToInput)
   (: self "set" input self.gameKeyFactory.NONE)
   (values))
-(java_overload InputToGameKeyMapping "remove" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Input"))) (or (= java_a2 nil) (java_is java_a2 "Input")))))
+(do
+  (java_overload InputToGameKeyMapping "remove" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Input"))) (or (= java_a2 nil) (java_is java_a2 "Input"))))))
 (tset InputToGameKeyMapping "set" (fn [self input mappedToInput]
   (var id (mappedToInput:getId))
   (if (and (>= id 0) (< id (or self.platformToGameKeyMapping.n (length self.platformToGameKeyMapping))))
     (do
       (tset self.platformToGameKeyMapping (+ id 1) input)))))
-(java_overload InputToGameKeyMapping "set" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Input"))) (or (= java_a2 nil) (java_is java_a2 "Input")))))
+(do
+  (java_overload InputToGameKeyMapping "set" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Input"))) (or (= java_a2 nil) (java_is java_a2 "Input"))))))
 (fn InputToGameKeyMapping.getMaxMappable [self]
   (or self.platformToGameKeyMapping.n (length self.platformToGameKeyMapping)))
 (java_overload InputToGameKeyMapping "getMaxMappable" 0)
@@ -346,8 +351,9 @@
           (do
             (list_jf:add input))))))
   list_jf)
-(java_overload InputToGameKeyMapping "getReverseInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload InputToGameKeyMapping "getReverseInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn InputToGameKeyMapping.initGameKey [self canvas gameKey]
   (var key (canvas:getKeyCode (gameKey:getId)))
   (if (and (< key 0) (< (- key) (or self.negativePlatformToGameKeyMapping.n (length self.negativePlatformToGameKeyMapping))))
@@ -359,8 +365,9 @@
           (tset self.platformToGameKeyMapping (+ key 1) gameKey))))
     (do
       (PreLogUtil.putOE (tostring (: (: (: (StringMaker.new) "append" (tostring gameKey)) "append" (. (CommonSeps.getInstance) "COLON_SEP")) "appendint" key)) self self.commonStrings.INIT ((. (require "java.lang.Exception") "new"))))))
-(java_overload InputToGameKeyMapping "initGameKey" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (or (= java_a2 nil) (java_is java_a2 "GameKey")))))
+(do
+  (java_overload InputToGameKeyMapping "initGameKey" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (or (= java_a2 nil) (java_is java_a2 "GameKey"))))))
 (fn InputToGameKeyMapping.getSmallestCanvasGameKeyCode [self canvas]
   (var nextKey 0)
   (var smallestKey 0)
@@ -374,8 +381,9 @@
         (do
           (set smallestKey nextKey)))))
   smallestKey)
-(java_overload InputToGameKeyMapping "getSmallestCanvasGameKeyCode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Canvas")))))
+(do
+  (java_overload InputToGameKeyMapping "getSmallestCanvasGameKeyCode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))))))
 (fn InputToGameKeyMapping.init [self canvas]
   (var (try_ok try_error try_value) (pcall (fn []
       (var negativePlatformToGameKeyMapping (java_new_array nil 0))
@@ -407,8 +415,9 @@
         (do
           (set t ((. (require "java.lang.RuntimeException") "new") (tostring t)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.INIT t))))
-(java_overload InputToGameKeyMapping "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Canvas")))))
+(do
+  (java_overload InputToGameKeyMapping "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))))))
 (fn InputToGameKeyMapping.getInstanceForCanvas [self canvas id]
   (if (and (>= id 0) (< id (or self.platformToGameKeyMapping.n (length self.platformToGameKeyMapping))))
     (do
@@ -417,8 +426,9 @@
       (. self.negativePlatformToGameKeyMapping (+ (- id) 1)))
     (do
       self.gameKeyFactory.NONE)))
-(java_overload InputToGameKeyMapping "getInstanceForCanvas" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (= (type java_a2) "number"))))
+(do
+  (java_overload InputToGameKeyMapping "getInstanceForCanvas" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Canvas"))) (= (type java_a2) "number")))))
 (fn InputToGameKeyMapping.getInstance [self id]
   (if (and (>= id 0) (< id (or self.platformToGameKeyMapping.n (length self.platformToGameKeyMapping))))
     (do
@@ -427,8 +437,9 @@
       (. self.negativePlatformToGameKeyMapping (+ (- id) 1)))
     (do
       self.gameKeyFactory.NONE)))
-(java_overload InputToGameKeyMapping "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload InputToGameKeyMapping "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (set InputToGameKeyMapping.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
 InputToGameKeyMapping
 

@@ -78,8 +78,9 @@
 (set LayerProcessor.className "LayerProcessor")
 (set LayerProcessor.javaClassName "org.allbinary.layer.LayerProcessor")
 (set LayerProcessor.java_implements " LayerProcessorInterface ")
-(set LayerProcessor.java_interfaces (fn []
-      [LayerProcessorInterface]))
+(do
+  (set LayerProcessor.java_interfaces (fn []
+      [LayerProcessorInterface])))
 (fn LayerProcessor._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance))
   (if (= self.layerManager nil)

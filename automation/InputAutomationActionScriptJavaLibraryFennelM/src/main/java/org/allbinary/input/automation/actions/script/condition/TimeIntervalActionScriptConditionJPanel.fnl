@@ -261,15 +261,17 @@
 (java_overload TimeIntervalActionScriptConditionJPanel "getTimeIntervalJTextField" 0)
 (fn TimeIntervalActionScriptConditionJPanel.setTimeIntervalJTextField [self timeIntervalJTextField]
   (set self.timeIntervalJTextField timeIntervalJTextField))
-(java_overload TimeIntervalActionScriptConditionJPanel "setTimeIntervalJTextField" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField")))))
+(do
+  (java_overload TimeIntervalActionScriptConditionJPanel "setTimeIntervalJTextField" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JTextField"))))))
 (fn TimeIntervalActionScriptConditionJPanel.getTimeIntervalActionJDialog [self]
   self.timeIntervalActionJDialog)
 (java_overload TimeIntervalActionScriptConditionJPanel "getTimeIntervalActionJDialog" 0)
 (fn TimeIntervalActionScriptConditionJPanel.setTimeIntervalActionJDialog [self timeIntervalActionJDialog]
   (set self.timeIntervalActionJDialog timeIntervalActionJDialog))
-(java_overload TimeIntervalActionScriptConditionJPanel "setTimeIntervalActionJDialog" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog")))))
+(do
+  (java_overload TimeIntervalActionScriptConditionJPanel "setTimeIntervalActionJDialog" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog"))))))
 (fn TimeIntervalActionScriptConditionJPanel.initComponents [self]
   (set self.timeIntervalActionJDialog (JDialog.new))
   (set self.titleJLabel (JLabel.new))
@@ -317,12 +319,14 @@
   (self:update)
   (: (self:getTimeIntervalActionJDialog) "setVisible" false)
   (values))
-(java_overload TimeIntervalActionScriptConditionJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload TimeIntervalActionScriptConditionJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn TimeIntervalActionScriptConditionJPanel.timeIntervalActionJButtonActionPerformed [self evt]
   (: (self:getTimeIntervalActionJDialog) "setVisible" true)
   (values))
-(java_overload TimeIntervalActionScriptConditionJPanel "timeIntervalActionJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload TimeIntervalActionScriptConditionJPanel "timeIntervalActionJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 TimeIntervalActionScriptConditionJPanel
 

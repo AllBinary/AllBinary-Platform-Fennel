@@ -244,8 +244,9 @@
 (set PaymentEntity.javaClassName "org.allbinary.data.tables.user.commerce.money.payment.PaymentEntity")
 (setmetatable PaymentEntity {"__index" AbSqlBean})
 (set PaymentEntity.java_implements " PaymentEntityInterface ")
-(set PaymentEntity.java_interfaces (fn []
-      [PaymentEntityInterface]))
+(do
+  (set PaymentEntity.java_interfaces (fn []
+      [PaymentEntityInterface])))
 (fn PaymentEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "payment"))
@@ -260,8 +261,9 @@
   self)
 (fn PaymentEntity.getLastId [self userName]
   ((java_super AbSqlBean "getLargestIntegerInColumnWhere" 3) self PaymentData.ID UserData.USERNAME userName))
-(java_overload PaymentEntity "getLastId" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload PaymentEntity "getLastId" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn PaymentEntity.setDefault [self userName index]
   (var (try_ok try_error try_value) (pcall (fn []
       (var updateKeyAndValue (: (StdUtil.getInstance) "createHashMap"))
@@ -288,8 +290,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "setDefault" e))))))
-(java_overload PaymentEntity "setDefault" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (math.type java_a2) "integer")))))
+(do
+  (java_overload PaymentEntity "setDefault" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (math.type java_a2) "integer"))))))
 (fn PaymentEntity.get [self userName]
   (var (try_ok try_error try_value) (pcall (fn []
       (var paymentVector (BasicArrayListD.new))
@@ -320,8 +323,9 @@
         (do
           try_value)
         (values)))))
-(java_overload PaymentEntity "get" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload PaymentEntity "get" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn PaymentEntity.getDefault [self userName]
   (var (try_ok try_error try_value) (pcall (fn []
       (var paymentHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -355,8 +359,9 @@
         (do
           try_value)
         (values)))))
-(java_overload PaymentEntity "getDefault" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload PaymentEntity "getDefault" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn PaymentEntity.remove [self userName index]
   (var (try_ok try_error try_value) (pcall (fn []
       (var whereHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -375,8 +380,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "remove" e))))))
-(java_overload PaymentEntity "remove" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (math.type java_a2) "integer")))))
+(do
+  (java_overload PaymentEntity "remove" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (math.type java_a2) "integer"))))))
 (fn PaymentEntity.add [self userName paymentInterface]
   (var (try_ok try_error try_value) (pcall (fn []
       (var vector (BasicArrayListD.new))
@@ -405,8 +411,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "add" e))))))
-(java_overload PaymentEntity "add" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "PaymentInterface")))))
+(do
+  (java_overload PaymentEntity "add" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "PaymentInterface"))))))
 (fn PaymentEntity.createTableStatement [self]
   (var entryData (EntryData.getInstance))
   (var stringBuffer (StringMaker.new))
@@ -422,8 +429,9 @@
 (fn PaymentEntity.insert [self values_jf]
   ((java_super AbSqlBean "insert" 1) self values_jf)
   (values))
-(java_overload PaymentEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload PaymentEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn PaymentEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload PaymentEntity "dropTable" 0)

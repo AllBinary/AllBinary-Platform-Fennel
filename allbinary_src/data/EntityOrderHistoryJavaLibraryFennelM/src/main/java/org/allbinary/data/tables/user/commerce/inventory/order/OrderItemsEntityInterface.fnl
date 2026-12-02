@@ -144,8 +144,9 @@
 (set OrderItemsEntityInterface.className "OrderItemsEntityInterface")
 (set OrderItemsEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.inventory.order.OrderItemsEntityInterface")
 (setmetatable OrderItemsEntityInterface {"__index" BasicDataTableInterface})
-(set OrderItemsEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set OrderItemsEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn OrderItemsEntityInterface.setStatus [self orderId groupId status]
   (error "abstract method setStatus")
   (values))

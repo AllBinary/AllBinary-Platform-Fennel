@@ -301,8 +301,9 @@
   (if (rawequal (rtsLayer:getType) (UnitLayer.getStaticType))
     (do
       (self:collideUnit ownerLayer rtsLayer))))
-(java_overload CollidableUnitBehavior "collideNone" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableUnitBehavior "collideNone" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableUnitBehavior.steer [self ownerLayer collidableInterfaceCompositeInterface]
   (var ownerUnitLayer ownerLayer)
   (var unitLayer collidableInterfaceCompositeInterface)
@@ -318,8 +319,9 @@
     (do
       (error ((. (require "java.lang.Exception") "new") "Error") 0)
       (values))))
-(java_overload CollidableUnitBehavior "steer" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableUnitBehavior "steer" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableUnitBehavior.chase [self ownerLayer collidableInterfaceCompositeInterface]
   (var rtsLayer collidableInterfaceCompositeInterface)
   (if (rawequal (rtsLayer:getType) (UnitLayer.getStaticType))
@@ -332,8 +334,9 @@
       (if (not (pick-values 1 (list_jf:contains self.simpleSteeringVisitor)))
         (do
           (list_jf:add self.simpleSteeringVisitor))))))
-(java_overload CollidableUnitBehavior "chase" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))))
+(do
+  (java_overload CollidableUnitBehavior "chase" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
 (fn CollidableUnitBehavior.collideUnit [self ownerLayer unitLayer]
   (var ownerUnitLayer ownerLayer)
   (var partialPositionList (UnitLayer.getPartialpositionlist))
@@ -381,7 +384,8 @@
           (set x (tiledLayerUtil:keepOnMapX tiledLayer x (unitLayer:getWidth)))
           (set y (tiledLayerUtil:keepOnMapY tiledLayer y (unitLayer:getHeight)))
           (unitLayer:setPosition x y (unitLayer:getZP)))))))
-(java_overload CollidableUnitBehavior "collideUnit" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "UnitLayer")))))
+(do
+  (java_overload CollidableUnitBehavior "collideUnit" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "UnitLayer"))))))
 CollidableUnitBehavior
 

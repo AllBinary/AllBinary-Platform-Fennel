@@ -56,8 +56,9 @@
 (set IIOImageCacheable.className "IIOImageCacheable")
 (set IIOImageCacheable.javaClassName "org.allbinary.media.image.io.IIOImageCacheable")
 (set IIOImageCacheable.java_implements " CacheableInterface ")
-(set IIOImageCacheable.java_interfaces (fn []
-      [CacheableInterface]))
+(do
+  (set IIOImageCacheable.java_interfaces (fn []
+      [CacheableInterface])))
 (fn IIOImageCacheable._init_fields [self]
   (if (= self.key nil)
     (do
@@ -87,7 +88,8 @@
   (stringBuffer:append (or (. (getmetatable self) "javaClassName") (. (getmetatable self) "className")))
   (stringBuffer:append " Reusable IIOImage")
   (tostring stringBuffer))
-(set IIOImageCacheable.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set IIOImageCacheable.__tostring (fn [self]
+      (self:toString))))
 IIOImageCacheable
 

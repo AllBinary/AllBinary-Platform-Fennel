@@ -53,8 +53,9 @@
 (set NoCrypt.className "NoCrypt")
 (set NoCrypt.javaClassName "org.allbinary.logic.system.security.crypt.jcehelper.NoCrypt")
 (set NoCrypt.java_implements " CryptInterface ")
-(set NoCrypt.java_interfaces (fn []
-      [CryptInterface]))
+(do
+  (set NoCrypt.java_interfaces (fn []
+      [CryptInterface])))
 (fn NoCrypt._jinit [self]
   self)
 (fn NoCrypt.new []

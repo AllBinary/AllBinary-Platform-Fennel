@@ -209,8 +209,9 @@
 (set GenericCssStyleValidation.javaClassName "org.allbinary.logic.visual.transform.template.customizer.includes.style.css.GenericCssStyleValidation")
 (setmetatable GenericCssStyleValidation {"__index" Validation})
 (set GenericCssStyleValidation.java_implements " DomNodeInterface ")
-(set GenericCssStyleValidation.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set GenericCssStyleValidation.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn GenericCssStyleValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn GenericCssStyleValidation._jinit [self ...]
@@ -249,8 +250,9 @@
   (self:getFormData hashMap)
   self)
 (fn GenericCssStyleValidation.getFormData [self hashMap] nil)
-(java_overload GenericCssStyleValidation "getFormData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload GenericCssStyleValidation "getFormData" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn GenericCssStyleValidation.isValid [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var isValid true)
@@ -304,12 +306,14 @@
 (java_overload GenericCssStyleValidation "toValidationInfoDoc" 0)
 (fn GenericCssStyleValidation.toValidationInfoNode [self document]
   nil)
-(java_overload GenericCssStyleValidation "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GenericCssStyleValidation "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn GenericCssStyleValidation.toXmlNode [self document]
   (var node (ModDomHelper.createNameValueNodes document (. (BodyData.getInstance) "NAME") (. (StringUtil.getInstance) "EMPTY_STRING")))
   node)
-(java_overload GenericCssStyleValidation "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GenericCssStyleValidation "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 GenericCssStyleValidation
 

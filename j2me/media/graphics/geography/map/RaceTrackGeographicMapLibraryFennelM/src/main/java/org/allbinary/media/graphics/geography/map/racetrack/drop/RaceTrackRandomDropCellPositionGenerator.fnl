@@ -261,8 +261,9 @@
   (var tiledLayer (geographicMapInterface:getAllBinaryTiledLayer))
   (set self.cellWidth (/ (tiledLayer:getCellWidth) self.cellsPerRowOrColumn))
   (set self.cellHeight (/ (tiledLayer:getCellHeight) self.cellsPerRowOrColumn)))
-(java_overload RaceTrackRandomDropCellPositionGenerator "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicGeographicMap")))))
+(do
+  (java_overload RaceTrackRandomDropCellPositionGenerator "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicGeographicMap"))))))
 (fn RaceTrackRandomDropCellPositionGenerator.drop [self allBinaryLayerManager index]
   (var geographicMapCellPosition (: (. self "list") "get" index))
   (var point (geographicMapCellPosition:getPoint))
@@ -277,8 +278,9 @@
   (pickupLayer:setTiledLayer tiledLayer)
   (allBinaryLayerManager:append pickupLayer)
   (values))
-(java_overload RaceTrackRandomDropCellPositionGenerator "drop" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number"))))
+(do
+  (java_overload RaceTrackRandomDropCellPositionGenerator "drop" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number")))))
 (set RaceTrackRandomDropCellPositionGenerator.SINGLETON (RaceTrackRandomDropCellPositionGenerator.new))
 RaceTrackRandomDropCellPositionGenerator
 

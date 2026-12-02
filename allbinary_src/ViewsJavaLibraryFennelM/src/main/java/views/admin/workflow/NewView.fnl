@@ -237,8 +237,9 @@
 (set NewView.javaClassName "views.admin.workflow.NewView")
 (setmetatable NewView {"__index" WorkFlowView})
 (set NewView.java_implements " ValidationComponentInterface ")
-(set NewView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set NewView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn NewView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.abeClientInformation (ServiceClientInformationInterfaceFactory.getInstance)))
@@ -299,8 +300,9 @@
 (java_overload NewView "toValidationInfoDoc" 0)
 (fn NewView.toValidationInfoNode [self document]
   nil)
-(java_overload NewView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload NewView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn NewView.getTransformInfoInterface [self]
   ((java_super WorkFlowView "getTransformInfoInterface" 0) self))
 (java_overload NewView "getTransformInfoInterface" 0)

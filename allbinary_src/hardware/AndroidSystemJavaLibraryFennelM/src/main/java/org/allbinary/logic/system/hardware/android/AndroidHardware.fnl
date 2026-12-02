@@ -88,8 +88,9 @@
 (set AndroidHardware.className "AndroidHardware")
 (set AndroidHardware.javaClassName "org.allbinary.logic.system.hardware.android.AndroidHardware")
 (set AndroidHardware.java_implements " HardwareInterface ")
-(set AndroidHardware.java_interfaces (fn []
-      [HardwareInterface]))
+(do
+  (set AndroidHardware.java_interfaces (fn []
+      [HardwareInterface])))
 (fn AndroidHardware._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -145,8 +146,9 @@
     (stringBuilder:append (tostring componentInterface))
     (stringBuilder:append (. (CommonSeps.getInstance) "NEW_LINE")))
   (tostring stringBuilder))
-(set AndroidHardware.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AndroidHardware.__tostring (fn [self]
+      (self:toString))))
 (fn AndroidHardware.compareTo [self hardwareInterface]
   true)
 (fn AndroidHardware.difference [self hardwareInterface]

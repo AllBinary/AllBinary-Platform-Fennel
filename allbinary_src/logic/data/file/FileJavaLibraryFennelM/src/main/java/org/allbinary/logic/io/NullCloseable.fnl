@@ -54,8 +54,9 @@
 (set NullCloseable.className "NullCloseable")
 (set NullCloseable.javaClassName "org.allbinary.logic.io.NullCloseable")
 (set NullCloseable.java_implements " Closeable ")
-(set NullCloseable.java_interfaces (fn []
-      [Closeable]))
+(do
+  (set NullCloseable.java_interfaces (fn []
+      [Closeable])))
 (fn NullCloseable._jinit [self]
   self)
 (fn NullCloseable.new []

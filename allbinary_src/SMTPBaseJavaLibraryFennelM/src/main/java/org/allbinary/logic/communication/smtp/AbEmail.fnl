@@ -60,8 +60,9 @@
 (set AbEmail.className "AbEmail")
 (set AbEmail.javaClassName "org.allbinary.logic.communication.smtp.AbEmail")
 (set AbEmail.java_implements " EmailInterface ")
-(set AbEmail.java_interfaces (fn []
-      [EmailInterface]))
+(do
+  (set AbEmail.java_interfaces (fn []
+      [EmailInterface])))
 (fn AbEmail._init_fields [self]
   (if (= self.email nil)
     (do

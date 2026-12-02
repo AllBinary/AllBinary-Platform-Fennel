@@ -215,7 +215,8 @@
       (AdjustedLeftToRightImageAnimation.new scaledImage (self:getSequenceArray) self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
     (do
       (LeftToRightImageAnimation.new scaledImage (self:getSequenceArray) (self.animationBehaviorFactory:getOrCreateInstance)))))
-(java_overload LeftToRightImageAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload LeftToRightImageAnimationFactory "getInstance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 LeftToRightImageAnimationFactory
 

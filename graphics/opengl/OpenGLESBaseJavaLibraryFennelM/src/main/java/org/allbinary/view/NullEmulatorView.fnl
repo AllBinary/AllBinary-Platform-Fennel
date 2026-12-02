@@ -55,8 +55,9 @@
 (set NullEmulatorView.className "NullEmulatorView")
 (set NullEmulatorView.javaClassName "org.allbinary.view.NullEmulatorView")
 (set NullEmulatorView.java_implements " EmulatorViewInterface ")
-(set NullEmulatorView.java_interfaces (fn []
-      [EmulatorViewInterface]))
+(do
+  (set NullEmulatorView.java_interfaces (fn []
+      [EmulatorViewInterface])))
 (fn NullEmulatorView._jinit [self]
   self)
 (fn NullEmulatorView.new []

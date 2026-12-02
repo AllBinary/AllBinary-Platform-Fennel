@@ -249,15 +249,17 @@
   (viewPosition:setTiledLayer tiledLayer)
   (self.viewPositionEventHandler:addListener self)
   (values))
-(java_overload RaceTrackPickupLayer "setTiledLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryTiledLayer")))))
+(do
+  (java_overload RaceTrackPickupLayer "setTiledLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryTiledLayer"))))))
 (fn RaceTrackPickupLayer.setDestroyed [self destroyed]
   ((java_super PickupLayer "setDestroyed" 1) self destroyed)
   (if (self:isDestroyed)
     (do
       (self.viewPositionEventHandler:removeListener self))))
-(java_overload RaceTrackPickupLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload RaceTrackPickupLayer "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (set RaceTrackPickupLayer.NAME "RaceTrackPickupLayer")
 RaceTrackPickupLayer
 

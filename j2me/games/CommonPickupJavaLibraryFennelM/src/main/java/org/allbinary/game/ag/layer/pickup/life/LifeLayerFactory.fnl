@@ -55,8 +55,9 @@
 (set LifeLayerFactory.className "LifeLayerFactory")
 (set LifeLayerFactory.javaClassName "org.allbinary.game.ag.layer.pickup.life.LifeLayerFactory")
 (set LifeLayerFactory.java_implements " AllBinaryLayerFactoryInterface ")
-(set LifeLayerFactory.java_interfaces (fn []
-      [AllBinaryLayerFactoryInterface]))
+(do
+  (set LifeLayerFactory.java_interfaces (fn []
+      [AllBinaryLayerFactoryInterface])))
 (fn LifeLayerFactory._jinit [self]
   self)
 (fn LifeLayerFactory.new []

@@ -148,8 +148,9 @@
 (set AbFile.className "AbFile")
 (set AbFile.javaClassName "org.allbinary.logic.io.file.AbFile")
 (set AbFile.java_implements " AbFileInterface ")
-(set AbFile.java_interfaces (fn []
-      [AbFileInterface]))
+(do
+  (set AbFile.java_interfaces (fn []
+      [AbFileInterface])))
 (fn AbFile._init_fields [self]
   (if (= self.file nil)
     (do
@@ -300,14 +301,16 @@
   (self.file:compareTo pathname))
 (fn AbFile.equals [self obj]
   (: (TsUtil.getInstance) "equalsNotstring" self.file obj))
-(set AbFile.__eq (fn [self other]
-      (self:equals other)))
+(do
+  (set AbFile.__eq (fn [self other]
+      (self:equals other))))
 (fn AbFile.hashCode [self]
   ((. (require "allbinary_java") "hash_code") self.file))
 (fn AbFile.toString [self]
   (tostring self.file))
-(set AbFile.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AbFile.__tostring (fn [self]
+      (self:toString))))
 (set AbFile.NULL_FILE (AbFile.createAbFileFromRawPath (. (StringUtil.getInstance) "EMPTY_STRING")))
 AbFile
 

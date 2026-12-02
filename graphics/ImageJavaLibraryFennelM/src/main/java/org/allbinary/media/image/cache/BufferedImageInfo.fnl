@@ -96,7 +96,8 @@
   (stringBuffer:append " Type: ")
   (stringBuffer:appendint (self:getType))
   (tostring stringBuffer))
-(set BufferedImageInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BufferedImageInfo.__tostring (fn [self]
+      (self:toString))))
 BufferedImageInfo
 

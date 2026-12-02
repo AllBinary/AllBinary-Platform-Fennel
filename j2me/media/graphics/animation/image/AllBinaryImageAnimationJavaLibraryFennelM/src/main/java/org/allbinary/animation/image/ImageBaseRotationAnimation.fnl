@@ -221,16 +221,18 @@
   (self:getSize))
 (java_overload ImageBaseRotationAnimation "getAnimationSize" 0)
 (fn ImageBaseRotationAnimation.setSequence [self sequence_jf] nil)
-(java_overload ImageBaseRotationAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload ImageBaseRotationAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn ImageBaseRotationAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload ImageBaseRotationAnimation "getSequence" 0)
 (fn ImageBaseRotationAnimation.paintXY [self graphics x y]
   (graphics:drawImage self.image x y self.anchor)
   (values))
-(java_overload ImageBaseRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageBaseRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn ImageBaseRotationAnimation.getImage [self]
   self.image)
 (java_overload ImageBaseRotationAnimation "getImage" 0)

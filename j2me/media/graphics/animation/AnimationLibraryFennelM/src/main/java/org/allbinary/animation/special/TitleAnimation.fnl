@@ -281,8 +281,9 @@
       true)))
 (java_overload TitleAnimation "isComplete" 0)
 (fn TitleAnimation.setSequence [self sequence_jf] nil)
-(java_overload TitleAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload TitleAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn TitleAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload TitleAnimation "getSequence" 0)
@@ -295,8 +296,9 @@
 (fn TitleAnimation.setFrame [self frame]
   (for [index 0 (- self.sizeP 1)]
     (: (. self.animationInterfaceArray (+ index 1)) "setFrame" frame)))
-(java_overload TitleAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload TitleAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn TitleAnimation.setLastFrame [self]
   (self:setFrame (- (self:getSize) 1))
   (values))
@@ -315,8 +317,9 @@
   (self:setFrame frame)
   (self:paintXY graphics x y)
   (values))
-(java_overload TitleAnimation "paintFrameXY" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload TitleAnimation "paintFrameXY" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn TitleAnimation.paintXY [self graphics ax ay]
   (var x 0)
   (if (not (rawequal self.widthP (. (require "java.lang.Integer") "MIN_VALUE")))
@@ -331,7 +334,8 @@
       (do
         (self.basicSetColorUtil:setBasicColorP graphics (. self.basicColorArray (+ index 1)))))
     (: (. self.animationInterfaceArray (+ index 1)) "paintXY" graphics deltaX deltaY)))
-(java_overload TitleAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload TitleAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 TitleAnimation
 

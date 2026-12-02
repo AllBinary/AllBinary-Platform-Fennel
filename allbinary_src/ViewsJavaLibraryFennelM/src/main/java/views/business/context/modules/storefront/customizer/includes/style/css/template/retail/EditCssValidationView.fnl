@@ -234,8 +234,9 @@
 (set EditCssValidationView.javaClassName "views.business.context.modules.storefront.customizer.includes.style.css.template.retail.EditCssValidationView")
 (setmetatable EditCssValidationView {"__index" CssCustomizerView})
 (set EditCssValidationView.java_implements " ValidationComponentInterface ")
-(set EditCssValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set EditCssValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn EditCssValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn EditCssValidationView._jinit [self transformInfoInterface]
@@ -296,8 +297,9 @@
 (java_overload EditCssValidationView "toValidationInfoDoc" 0)
 (fn EditCssValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload EditCssValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload EditCssValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn EditCssValidationView.getTransformInfoInterface [self]
   ((java_super CssCustomizerView "getTransformInfoInterface" 0) self))
 (java_overload EditCssValidationView "getTransformInfoInterface" 0)

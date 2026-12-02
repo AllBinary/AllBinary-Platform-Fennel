@@ -57,8 +57,9 @@
 (set GameRunnable.className "GameRunnable")
 (set GameRunnable.javaClassName "org.allbinary.game.displayable.canvas.GameRunnable")
 (set GameRunnable.java_implements " Runnable ")
-(set GameRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set GameRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn GameRunnable._init_fields [self]
   (set self.WAIT 240)
   (set self.FAST 60)

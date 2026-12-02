@@ -58,8 +58,9 @@
 (set ExitRunnable.className "ExitRunnable")
 (set ExitRunnable.javaClassName "org.allbinary.midlet.ExitRunnable")
 (set ExitRunnable.java_implements " Runnable ")
-(set ExitRunnable.java_interfaces (fn []
-      [Runnable]))
+(do
+  (set ExitRunnable.java_interfaces (fn []
+      [Runnable])))
 (fn ExitRunnable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

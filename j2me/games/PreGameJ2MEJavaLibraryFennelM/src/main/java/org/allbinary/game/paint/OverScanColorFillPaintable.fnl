@@ -208,7 +208,8 @@
   (graphics:setColor self.colorP)
   (graphics:fillRect (- (graphics:getClipX)) (- (graphics:getClipY)) (+ (self.displayInfoSingleton:getLastWidth) (* (graphics:getClipX) 2)) (+ (self.displayInfoSingleton:getLastHeight) (* (graphics:getClipY) 2)))
   (values))
-(java_overload OverScanColorFillPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload OverScanColorFillPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 OverScanColorFillPaintable
 

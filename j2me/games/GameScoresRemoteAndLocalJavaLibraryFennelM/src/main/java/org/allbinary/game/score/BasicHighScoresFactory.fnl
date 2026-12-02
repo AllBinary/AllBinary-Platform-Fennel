@@ -256,8 +256,9 @@
   (self.logUtil:putF "Getting Remote/Local HighScores" self self.FETCH)
   (self:fetchHighScoresPreload gameInfo highScoresResultsListener true)
   (values))
-(java_overload BasicHighScoresFactory "fetchHighScores" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameInfo"))) (or (= java_a2 nil) (java_is java_a2 "HighScoresResultsListener")))))
+(do
+  (java_overload BasicHighScoresFactory "fetchHighScores" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GameInfo"))) (or (= java_a2 nil) (java_is java_a2 "HighScoresResultsListener"))))))
 (fn BasicHighScoresFactory.fetchHighScoresPreload [self gameInfo highScoresResultsListener preload]
   (: (SecondaryThreadPool.getInstance) "runTask" ((fn []
       (var java_outer_self self)
@@ -290,8 +291,9 @@
       (java_overload o "run" 0)
       o)))
   (values))
-(java_overload BasicHighScoresFactory "fetchHighScoresPreload" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GameInfo"))) (or (= java_a2 nil) (java_is java_a2 "HighScoresResultsListener"))) (= (type java_a3) "boolean"))))
+(do
+  (java_overload BasicHighScoresFactory "fetchHighScoresPreload" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GameInfo"))) (or (= java_a2 nil) (java_is java_a2 "HighScoresResultsListener"))) (= (type java_a3) "boolean")))))
 (fn BasicHighScoresFactory.createHighScoresHelper [self]
   (HighScoresHelper2.new))
 (java_overload BasicHighScoresFactory "createHighScoresHelper" 0)

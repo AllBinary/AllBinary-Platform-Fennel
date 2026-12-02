@@ -61,8 +61,9 @@
 (set IndependentVectorExplosionRotationAnimationFactory.className "IndependentVectorExplosionRotationAnimationFactory")
 (set IndependentVectorExplosionRotationAnimationFactory.javaClassName "org.allbinary.animation.IndependentVectorExplosionRotationAnimationFactory")
 (set IndependentVectorExplosionRotationAnimationFactory.java_implements " ProceduralAnimationInterfaceFactoryInterface ")
-(set IndependentVectorExplosionRotationAnimationFactory.java_interfaces (fn []
-      [ProceduralAnimationInterfaceFactoryInterface]))
+(do
+  (set IndependentVectorExplosionRotationAnimationFactory.java_interfaces (fn []
+      [ProceduralAnimationInterfaceFactoryInterface])))
 (fn IndependentVectorExplosionRotationAnimationFactory._init_fields [self]
   (set self.framePoints (. (NullUtil.getInstance) "NULL_INT_ARRAY_ARRAY_ARRAY"))
   (if (= self.vectorInfo nil)

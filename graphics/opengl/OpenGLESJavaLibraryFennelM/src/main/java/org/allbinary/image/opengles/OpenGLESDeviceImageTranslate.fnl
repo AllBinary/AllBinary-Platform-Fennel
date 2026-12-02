@@ -211,12 +211,14 @@
 (fn OpenGLESDeviceImageTranslate.translate [self gl openGLESImage x y]
   (openGLESImage.imageProcessor:translate gl (+ self.translateX (* openGLESImage.openGLESImageProperties.scaleX x)) (+ self.translateY (* openGLESImage.openGLESImageProperties.scaleY y)))
   (values))
-(java_overload OpenGLESDeviceImageTranslate "translate" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (java_is java_a2 "OpenGLESImage"))) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload OpenGLESDeviceImageTranslate "translate" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (java_is java_a2 "OpenGLESImage"))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn OpenGLESDeviceImageTranslate.translate2 [self gl openGLESImage]
   (openGLESImage.imageProcessor:translate gl self.translateX2 self.translateY2)
   (values))
-(java_overload OpenGLESDeviceImageTranslate "translate2" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (java_is java_a2 "OpenGLESImage")))))
+(do
+  (java_overload OpenGLESDeviceImageTranslate "translate2" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (java_is java_a2 "OpenGLESImage"))))))
 OpenGLESDeviceImageTranslate
 

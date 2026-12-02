@@ -225,8 +225,9 @@
 (fn OpenGLTextureFactory.load [self gl target level image border flip]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload OpenGLTextureFactory "load" 6 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6]
-      (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "Image"))) (= (type java_a5) "number")) (= (type java_a6) "boolean"))))
+(do
+  (java_overload OpenGLTextureFactory "load" 6 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6]
+      (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "Image"))) (= (type java_a5) "number")) (= (type java_a6) "boolean")))))
 (set OpenGLTextureFactory.instance_f (OpenGLTextureFactory.new))
 OpenGLTextureFactory
 

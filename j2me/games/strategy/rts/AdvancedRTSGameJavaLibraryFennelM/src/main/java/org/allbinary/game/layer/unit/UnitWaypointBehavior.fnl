@@ -245,8 +245,9 @@
 (set UnitWaypointBehavior.javaClassName "org.allbinary.game.layer.unit.UnitWaypointBehavior")
 (setmetatable UnitWaypointBehavior {"__index" WaypointBehaviorBase})
 (set UnitWaypointBehavior.java_implements " WaypointEventListenerInterface ")
-(set UnitWaypointBehavior.java_interfaces (fn []
-      [WaypointEventListenerInterface]))
+(do
+  (set UnitWaypointBehavior.java_interfaces (fn []
+      [WaypointEventListenerInterface])))
 (fn UnitWaypointBehavior._init_fields [self]
   (set self.commonSeps (CommonSeps.getInstance))
   (set self.unitWaypointStrings (UnitWaypointStrings.getInstance))
@@ -298,13 +299,15 @@
   self)
 (fn UnitWaypointBehavior.initRange [self weaponRange]
   (set self.longWeaponRange (java_idiv weaponRange 2)))
-(java_overload UnitWaypointBehavior "initRange" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload UnitWaypointBehavior "initRange" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn UnitWaypointBehavior.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload UnitWaypointBehavior "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload UnitWaypointBehavior "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn UnitWaypointBehavior.onWaypointEvent [self event]
   (var advancedRTSGameLayer (event:getRtsLayer))
   (self.associatedAdvancedRTSGameLayer.waypointLogHelperP:onWaypointEvent self.associatedAdvancedRTSGameLayer advancedRTSGameLayer)
@@ -313,11 +316,13 @@
       (self:addWaypointFromUser advancedRTSGameLayer)) (advancedRTSGameLayer:shouldAddWaypointFromBuilding)
     (do
       (self:addWaypointFromBuilding advancedRTSGameLayer))))
-(java_overload UnitWaypointBehavior "onWaypointEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent")))))
+(do
+  (java_overload UnitWaypointBehavior "onWaypointEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent"))))))
 (fn UnitWaypointBehavior.addWaypointFromUser [self advancedRTSGameLayer] nil)
-(java_overload UnitWaypointBehavior "addWaypointFromUser" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AdvancedRTSGameLayer")))))
+(do
+  (java_overload UnitWaypointBehavior "addWaypointFromUser" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AdvancedRTSGameLayer"))))))
 (fn UnitWaypointBehavior.addWaypointFromBuilding [self advancedRTSGameLayer]
   (if (or (rawequal advancedRTSGameLayer (: (PrimaryWaypointHelper.getInstance) "getWaypointLayer")) (rawequal (advancedRTSGameLayer:getParentLayer) (self.associatedAdvancedRTSGameLayer:getParentLayer)))
     (do
@@ -329,8 +334,9 @@
               (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Trying to add a dead: ") ((. (require "allbinary_java") "to_string") advancedRTSGameLayer))) 0)))
           (self.targetList:add advancedRTSGameLayer)
           (self.associatedAdvancedRTSGameLayer.waypointLogHelperP:addWaypointFromBuildingList self.associatedAdvancedRTSGameLayer advancedRTSGameLayer self.targetList))))))
-(java_overload UnitWaypointBehavior "addWaypointFromBuilding" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AdvancedRTSGameLayer")))))
+(do
+  (java_overload UnitWaypointBehavior "addWaypointFromBuilding" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AdvancedRTSGameLayer"))))))
 (fn UnitWaypointBehavior.isWaypointListEmptyOrOnlyTargets [self]
   false)
 (java_overload UnitWaypointBehavior "isWaypointListEmptyOrOnlyTargets" 0)
@@ -346,8 +352,9 @@
       true)
     (do
       false)))
-(java_overload UnitWaypointBehavior "insertWaypoint" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "CollidableDestroyableDamageableLayer")))))
+(do
+  (java_overload UnitWaypointBehavior "insertWaypoint" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "CollidableDestroyableDamageableLayer"))))))
 (fn UnitWaypointBehavior.move [self]
   (if (self:isMoving)
     (do
@@ -364,8 +371,9 @@
     (do
       (var geographicMapCellPositionBasicArrayList (: (BasicArrayListUtil.getInstance) "getRandom" pathsList))
       (self:setGeographicMapCellHistoryPath geographicMapCellPositionBasicArrayList))))
-(java_overload UnitWaypointBehavior "setRandomGeographicMapCellHistory" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload UnitWaypointBehavior "setRandomGeographicMapCellHistory" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn UnitWaypointBehavior.setGeographicMapCellHistoryPath [self geographicMapCellPositionBasicArrayList]
   (set self.lastPathGeographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
   (if self.associatedAdvancedRTSGameLayer.showMoreCaptionStates
@@ -376,24 +384,27 @@
   (self:setTrackingWaypoint true)
   (: (self:getCompleteTimeDelayHelper) "setStartTimeTNT")
   (values))
-(java_overload UnitWaypointBehavior "setGeographicMapCellHistoryPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload UnitWaypointBehavior "setGeographicMapCellHistoryPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn UnitWaypointBehavior.canInsertWaypoint [self index rtsLayer]
-  (var jf_ret_46 false)
-  (var jf_val_46 nil)
+  (var jf_ret_55 false)
+  (var jf_val_55 nil)
   (if (> (self.targetList:size) 4)
     nil (self.targetList:contains rtsLayer)
     nil
     (do
-      (set jf_ret_46 true) (set jf_val_46 true)))
-  (if jf_ret_46 jf_val_46
+      (set jf_ret_55 true) (set jf_val_55 true)))
+  (if jf_ret_55 jf_val_55
     (do
     false)))
-(java_overload UnitWaypointBehavior "canInsertWaypoint" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "CollidableDestroyableDamageableLayer")))))
+(do
+  (java_overload UnitWaypointBehavior "canInsertWaypoint" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (java_is java_a2 "CollidableDestroyableDamageableLayer"))))))
 (fn UnitWaypointBehavior.addBuildingChase [self allbinaryLayer cellPosition] nil)
-(java_overload UnitWaypointBehavior "addBuildingChase" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition")))))
+(do
+  (java_overload UnitWaypointBehavior "addBuildingChase" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))))))
 (fn UnitWaypointBehavior.moveAwayFromBuilding [self buildingLayer]
   (var geographicMapCellPosition (self.associatedAdvancedRTSGameLayer:getCurrentGeographicMapCellPosition))
   (var list_jf (buildingLayer.geographicMapCellPositionAreaBase:getOccupyingGeographicMapCellPositionList))
@@ -405,8 +416,9 @@
           (self:setCurrentTargetLayerInterface self.FAKE_WAYPOINT_LAYER)
           (var pathsList (buildingLayer:getMoveOutOfBuildAreaPath geographicMapCellPosition))
           (self.associatedAdvancedRTSGameLayer:setClosestGeographicMapCellHistory pathsList))))))
-(java_overload UnitWaypointBehavior "moveAwayFromBuilding" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer")))))
+(do
+  (java_overload UnitWaypointBehavior "moveAwayFromBuilding" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BuildingLayer"))))))
 (fn UnitWaypointBehavior.needToMove [self]
   (self.associatedAdvancedRTSGameLayer.waypointLogHelperP:needToMove self.associatedAdvancedRTSGameLayer self)
   (if (or (or (self:isTrackingWaypoint) (rawequal self.sensorAction (. (SensorActionFactory.getInstance) "EVADE"))) (and (not (rawequal self.currentTargetLayerInterfaceP (CollidableDestroyableDamageableLayer.getNullInstance))) (>= (self:getCurrentTargetDistance) (+ self.longWeaponRange (self.currentTargetLayerInterfaceP:getHalfHeight)))))
@@ -441,12 +453,14 @@
 (java_overload UnitWaypointBehavior "isMovingFromStopped" 0)
 (fn UnitWaypointBehavior.setMovingFromStopped [self movingFromStopped]
   (set self.movingFromStopped movingFromStopped))
-(java_overload UnitWaypointBehavior "setMovingFromStopped" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload UnitWaypointBehavior "setMovingFromStopped" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn UnitWaypointBehavior.setWaypointPathsList [self waypointPathsList]
   (set self.waypointPathsListP waypointPathsList))
-(java_overload UnitWaypointBehavior "setWaypointPathsList" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload UnitWaypointBehavior "setWaypointPathsList" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn UnitWaypointBehavior.getWaypointPathsList [self]
   self.waypointPathsListP)
 (java_overload UnitWaypointBehavior "getWaypointPathsList" 0)
@@ -455,8 +469,9 @@
 (java_overload UnitWaypointBehavior "isMoving" 0)
 (fn UnitWaypointBehavior.setMoving [self moving]
   (set self.moving moving))
-(java_overload UnitWaypointBehavior "setMoving" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload UnitWaypointBehavior "setMoving" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn UnitWaypointBehavior.isTrackingWaypoint [self]
   self.trackingWaypoint)
 (java_overload UnitWaypointBehavior "isTrackingWaypoint" 0)
@@ -465,36 +480,41 @@
 (java_overload UnitWaypointBehavior "getPossibleTargetList" 0)
 (fn UnitWaypointBehavior.setLastPathGeographicMapCellPosition [self lastPathGeographicMapCellPosition]
   (set self.lastPathGeographicMapCellPosition lastPathGeographicMapCellPosition))
-(java_overload UnitWaypointBehavior "setLastPathGeographicMapCellPosition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload UnitWaypointBehavior "setLastPathGeographicMapCellPosition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn UnitWaypointBehavior.getLastPathGeographicMapCellPosition [self]
   self.lastPathGeographicMapCellPosition)
 (java_overload UnitWaypointBehavior "getLastPathGeographicMapCellPosition" 0)
 (fn UnitWaypointBehavior.setCurrentPathGeographicMapCellPosition [self currentPathGeographicMapCellPosition]
   (set self.currentPathGeographicMapCellPosition currentPathGeographicMapCellPosition))
-(java_overload UnitWaypointBehavior "setCurrentPathGeographicMapCellPosition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))))
+(do
+  (java_overload UnitWaypointBehavior "setCurrentPathGeographicMapCellPosition" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
 (fn UnitWaypointBehavior.getCurrentPathGeographicMapCellPosition [self]
   self.currentPathGeographicMapCellPosition)
 (java_overload UnitWaypointBehavior "getCurrentPathGeographicMapCellPosition" 0)
 (fn UnitWaypointBehavior.setSensorAction [self sensorAction]
   (set self.sensorAction sensorAction))
-(java_overload UnitWaypointBehavior "setSensorAction" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "SensorAction")))))
+(do
+  (java_overload UnitWaypointBehavior "setSensorAction" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "SensorAction"))))))
 (fn UnitWaypointBehavior.getSensorAction [self]
   self.sensorAction)
 (java_overload UnitWaypointBehavior "getSensorAction" 0)
 (fn UnitWaypointBehavior.setCurrentTargetLayerInterface [self currentTargetLayerInterface]
   (set self.currentTargetLayerInterfaceP currentTargetLayerInterface))
-(java_overload UnitWaypointBehavior "setCurrentTargetLayerInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer")))))
+(do
+  (java_overload UnitWaypointBehavior "setCurrentTargetLayerInterface" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))))))
 (fn UnitWaypointBehavior.getCurrentTargetLayerInterface [self]
   self.currentTargetLayerInterfaceP)
 (java_overload UnitWaypointBehavior "getCurrentTargetLayerInterface" 0)
 (fn UnitWaypointBehavior.setCurrentTargetDistance [self currentTargetDistance]
   (set self.currentTargetDistance currentTargetDistance))
-(java_overload UnitWaypointBehavior "setCurrentTargetDistance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload UnitWaypointBehavior "setCurrentTargetDistance" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn UnitWaypointBehavior.getCurrentTargetDistance [self]
   self.currentTargetDistance)
 (java_overload UnitWaypointBehavior "getCurrentTargetDistance" 0)
@@ -506,7 +526,8 @@
 (java_overload UnitWaypointBehavior "getCurrentGeographicMapCellHistory" 0)
 (fn UnitWaypointBehavior.setTrackingWaypoint [self trackingWaypoint]
   (set self.trackingWaypoint trackingWaypoint))
-(java_overload UnitWaypointBehavior "setTrackingWaypoint" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload UnitWaypointBehavior "setTrackingWaypoint" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 UnitWaypointBehavior
 

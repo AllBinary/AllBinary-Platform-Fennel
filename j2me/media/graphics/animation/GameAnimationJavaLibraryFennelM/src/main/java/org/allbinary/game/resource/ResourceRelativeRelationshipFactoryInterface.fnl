@@ -55,8 +55,9 @@
 (set ResourceRelativeRelationshipFactoryInterface.className "ResourceRelativeRelationshipFactoryInterface")
 (set ResourceRelativeRelationshipFactoryInterface.javaClassName "org.allbinary.game.resource.ResourceRelativeRelationshipFactoryInterface")
 (setmetatable ResourceRelativeRelationshipFactoryInterface {"__index" GameFeatureControlledInterface})
-(set ResourceRelativeRelationshipFactoryInterface.java_interfaces (fn []
-      [GameFeatureControlledInterface]))
+(do
+  (set ResourceRelativeRelationshipFactoryInterface.java_interfaces (fn []
+      [GameFeatureControlledInterface])))
 (fn ResourceRelativeRelationshipFactoryInterface.getResourceRelativeRelationshipList [self resource]
   (error "abstract method getResourceRelativeRelationshipList")
   (values))

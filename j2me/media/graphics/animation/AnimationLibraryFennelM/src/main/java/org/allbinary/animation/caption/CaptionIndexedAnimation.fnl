@@ -277,8 +277,9 @@
 (fn CaptionIndexedAnimation.setFrame [self index]
   (self.movieIndexedAnimationInterface:setFrame index)
   (values))
-(java_overload CaptionIndexedAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload CaptionIndexedAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn CaptionIndexedAnimation.getFrame [self]
   (self.movieIndexedAnimationInterface:getFrame))
 (java_overload CaptionIndexedAnimation "getFrame" 0)
@@ -286,8 +287,9 @@
   (self.movieIndexedAnimationInterface:getSize))
 (java_overload CaptionIndexedAnimation "getSize" 0)
 (fn CaptionIndexedAnimation.setSequence [self sequence_jf] nil)
-(java_overload CaptionIndexedAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload CaptionIndexedAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn CaptionIndexedAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload CaptionIndexedAnimation "getSequence" 0)
@@ -295,13 +297,15 @@
   (self.animationInterface:paintXY graphics (+ x self.captionDx) (+ y self.captionDy))
   (self.movieIndexedAnimationInterface:paintXY graphics (+ (+ x self.captionDx) self.dx) (+ (+ y self.captionDy) self.dy))
   (values))
-(java_overload CaptionIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload CaptionIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn CaptionIndexedAnimation.paintThreedXYZ [self graphics x y z]
   (self.animationInterface:paintThreedXYZ graphics (+ x self.captionDx) (+ y self.captionDy) z)
   (self.movieIndexedAnimationInterface:paintThreedXYZ graphics (+ (+ x self.captionDx) self.dx) (+ (+ y self.captionDy) self.dy) z)
   (values))
-(java_overload CaptionIndexedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload CaptionIndexedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 CaptionIndexedAnimation
 

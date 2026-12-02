@@ -231,8 +231,9 @@
   (self.canvasDrawLineString:paint graphics self.title 0)
   (: (self:getPreGameSelectionForm) "paint" graphics)
   (values))
-(java_overload PreGameSelectorPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload PreGameSelectorPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn PreGameSelectorPaintable.getPreGameSelectionForm [self]
   self.preGameScrollSelectionForm)
 (java_overload PreGameSelectorPaintable "getPreGameSelectionForm" 0)

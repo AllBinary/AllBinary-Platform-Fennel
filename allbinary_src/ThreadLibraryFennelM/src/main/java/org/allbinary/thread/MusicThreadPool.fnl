@@ -239,18 +239,21 @@
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (: (StringUtil.getInstance) "toString" task)) "appendlong" (java_int ((. (require "java.lang.System") "currentTimeMillis"))))) self self.threadPoolStrings.ADD_TASK)
   ((java_super ThreadPool "runTask" 1) self task)
   (values))
-(java_overload MusicThreadPool "runTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload MusicThreadPool "runTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (fn MusicThreadPool.startTask [self task]
   (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" self.threadPoolStrings.START_TASK) "append" (: (StringUtil.getInstance) "toString" task)) "appendlong" (java_int ((. (require "java.lang.System") "currentTimeMillis"))))) self self.commonStrings.RUN)
   (values))
-(java_overload MusicThreadPool "startTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload MusicThreadPool "startTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (fn MusicThreadPool.completedTask [self task]
   (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" self.threadPoolStrings.COMPLETE_TASK) "append" (: (StringUtil.getInstance) "toString" task)) "appendlong" (java_int ((. (require "java.lang.System") "currentTimeMillis"))))) self self.commonStrings.RUN)
   (values))
-(java_overload MusicThreadPool "completedTask" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable")))))
+(do
+  (java_overload MusicThreadPool "completedTask" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Runnable"))))))
 (set MusicThreadPool.THREAD_POOL (ThreadPool.new "Music" 2 ThreadPool.NORMAL_PRIORITY))
 MusicThreadPool
 

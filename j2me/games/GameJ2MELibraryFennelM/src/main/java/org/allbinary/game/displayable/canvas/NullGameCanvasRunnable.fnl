@@ -61,8 +61,9 @@
 (set NullGameCanvasRunnable.className "NullGameCanvasRunnable")
 (set NullGameCanvasRunnable.javaClassName "org.allbinary.game.displayable.canvas.NullGameCanvasRunnable")
 (set NullGameCanvasRunnable.java_implements " GameCanvasRunnableInterface ")
-(set NullGameCanvasRunnable.java_interfaces (fn []
-      [GameCanvasRunnableInterface]))
+(do
+  (set NullGameCanvasRunnable.java_interfaces (fn []
+      [GameCanvasRunnableInterface])))
 (fn NullGameCanvasRunnable._init_fields [self]
   (set self.gameStateFactory (GameStateFactory.getInstance)))
 (fn NullGameCanvasRunnable._jinit [self]

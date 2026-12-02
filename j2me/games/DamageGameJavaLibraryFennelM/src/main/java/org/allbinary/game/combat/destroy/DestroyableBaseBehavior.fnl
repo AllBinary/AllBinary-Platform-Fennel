@@ -75,8 +75,9 @@
 (set DestroyableBaseBehavior.className "DestroyableBaseBehavior")
 (set DestroyableBaseBehavior.javaClassName "org.allbinary.game.combat.destroy.DestroyableBaseBehavior")
 (set DestroyableBaseBehavior.java_implements " DestroyableInterface ")
-(set DestroyableBaseBehavior.java_interfaces (fn []
-      [DestroyableInterface]))
+(do
+  (set DestroyableBaseBehavior.java_interfaces (fn []
+      [DestroyableInterface])))
 (fn DestroyableBaseBehavior._jinit [self]
   self)
 (fn DestroyableBaseBehavior.new []

@@ -234,24 +234,29 @@
   self)
 (fn SearchRequest.setStoreFront [self storeFront]
   (set self.storeFront storeFront))
-(java_overload SearchRequest "setStoreFront" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface")))))
+(do
+  (java_overload SearchRequest "setStoreFront" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface"))))))
 (fn SearchRequest.setParams [self searchParams]
   (set self.searchParams searchParams))
-(java_overload SearchRequest "setParams" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "SearchParams")))))
+(do
+  (java_overload SearchRequest "setParams" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "SearchParams"))))))
 (fn SearchRequest.setXslFile [self value]
   (set self.xslFile value))
-(java_overload SearchRequest "setXslFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload SearchRequest "setXslFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn SearchRequest.setFileBaseName [self value]
   (set self.pageName value))
-(java_overload SearchRequest "setFileBaseName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload SearchRequest "setFileBaseName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn SearchRequest.setContentType [self value]
   (set self.contentType value))
-(java_overload SearchRequest "setContentType" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload SearchRequest "setContentType" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn SearchRequest.getStoreFront [self]
   self.storeFront)
 (java_overload SearchRequest "getStoreFront" 0)
@@ -269,7 +274,8 @@
 (java_overload SearchRequest "getContentType" 0)
 (fn SearchRequest.getFileBaseNameNode [self document]
   (ModDomHelper.createNameValueNodes document SearchData.FILENAME (self:getFileBaseName)))
-(java_overload SearchRequest "getFileBaseNameNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload SearchRequest "getFileBaseNameNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 SearchRequest
 

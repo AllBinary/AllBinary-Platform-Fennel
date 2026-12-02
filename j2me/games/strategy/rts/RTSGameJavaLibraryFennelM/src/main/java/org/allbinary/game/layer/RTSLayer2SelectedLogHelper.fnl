@@ -213,53 +213,63 @@
 (fn RTSLayer2SelectedLogHelper.steeringUp [self pathFindingLayerInterface]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " steering - Up")) self self.TRACK_TO_FIRE_OR_MOVE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "steeringUp" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "steeringUp" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayer2SelectedLogHelper.steeringFireOrStop [self pathFindingLayerInterface]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " steering - Fire/All Stop")) self self.TRACK_TO_FIRE_OR_MOVE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "steeringFireOrStop" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "steeringFireOrStop" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayer2SelectedLogHelper.buildingAbove [self pathFindingLayerInterface]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " Building Above")) self self.BUILDING_CHASE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "buildingAbove" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "buildingAbove" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayer2SelectedLogHelper.buildingChaseLeft [self pathFindingLayerInterface angle]
   (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " steering - Going Left: ") "appendint" angle)) self self.BUILDING_CHASE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "buildingChaseLeft" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number"))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "buildingChaseLeft" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")))))
 (fn RTSLayer2SelectedLogHelper.buildingChaseRight [self pathFindingLayerInterface angle]
   (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " steering - Going Right: ") "appendint" angle)) self self.BUILDING_CHASE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "buildingChaseRight" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number"))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "buildingChaseRight" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")))))
 (fn RTSLayer2SelectedLogHelper.buildingDown [self pathFindingLayerInterface]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " Building Below")) self self.BUILDING_CHASE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "buildingDown" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "buildingDown" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayer2SelectedLogHelper.buildingChaseDown [self pathFindingLayerInterface angle]
   (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " steering - Going Down: ") "appendint" angle)) self self.BUILDING_CHASE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "buildingChaseDown" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number"))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "buildingChaseDown" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")))))
 (fn RTSLayer2SelectedLogHelper.buildingChaseUp [self pathFindingLayerInterface angle]
   (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " steering - Going Up: ") "appendint" angle)) self self.BUILDING_CHASE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "buildingChaseUp" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number"))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "buildingChaseUp" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))) (= (type java_a2) "number")))))
 (fn RTSLayer2SelectedLogHelper.buildingLeft [self pathFindingLayerInterface]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " Building Left")) self self.BUILDING_CHASE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "buildingLeft" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "buildingLeft" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn RTSLayer2SelectedLogHelper.buildingRight [self pathFindingLayerInterface]
   (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (pathFindingLayerInterface:getName)) "append" " Building Right")) self self.BUILDING_CHASE)
   (values))
-(java_overload RTSLayer2SelectedLogHelper "buildingRight" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload RTSLayer2SelectedLogHelper "buildingRight" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (set RTSLayer2SelectedLogHelper.instanceC (RTSLayer2SelectedLogHelper.new))
 RTSLayer2SelectedLogHelper
 

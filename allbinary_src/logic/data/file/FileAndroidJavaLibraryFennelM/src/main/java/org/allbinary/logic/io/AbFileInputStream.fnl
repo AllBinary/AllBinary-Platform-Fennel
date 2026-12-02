@@ -215,8 +215,9 @@
 (fn AbFileInputStream.mark [self readlimit]
   (self.fileInputStream:mark readlimit)
   (values))
-(java_overload AbFileInputStream "mark" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AbFileInputStream "mark" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AbFileInputStream.markSupported [self]
   (self.fileInputStream:markSupported))
 (java_overload AbFileInputStream "markSupported" 0)
@@ -264,7 +265,8 @@
 (set AbFileInputStream.read__jdispatcher AbFileInputStream.read)
 (fn AbFileInputStream.skip [self n]
   (self.fileInputStream:skip n))
-(java_overload AbFileInputStream "skip" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AbFileInputStream "skip" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 AbFileInputStream
 

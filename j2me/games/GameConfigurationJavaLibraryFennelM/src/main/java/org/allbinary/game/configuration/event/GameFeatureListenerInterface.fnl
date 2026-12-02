@@ -54,8 +54,9 @@
 (set GameFeatureListenerInterface.className "GameFeatureListenerInterface")
 (set GameFeatureListenerInterface.javaClassName "org.allbinary.game.configuration.event.GameFeatureListenerInterface")
 (setmetatable GameFeatureListenerInterface {"__index" EventListenerInterface})
-(set GameFeatureListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set GameFeatureListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn GameFeatureListenerInterface.onGameFeatureChange [self gameFeatureEvent]
   (error "abstract method onGameFeatureChange")
   (values))

@@ -267,8 +267,9 @@
 (set AndroidBasicTitleProgressBar.javaClassName "org.allbinary.graphics.canvas.transition.progress.AndroidBasicTitleProgressBar")
 (setmetatable AndroidBasicTitleProgressBar {"__index" ProgressCanvas})
 (set AndroidBasicTitleProgressBar.java_implements " DisplayChangeEventListener ")
-(set AndroidBasicTitleProgressBar.java_interfaces (fn []
-      [DisplayChangeEventListener]))
+(do
+  (set AndroidBasicTitleProgressBar.java_interfaces (fn []
+      [DisplayChangeEventListener])))
 (fn AndroidBasicTitleProgressBar._init_fields [self]
   (set self.showTitleProgressBarRunnable (NullRunnable.getInstance))
   (set self.dismissTitleProgressBarRunnable (NullRunnable.getInstance))
@@ -326,8 +327,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.INIT e))))
-(java_overload AndroidBasicTitleProgressBar "initActivity" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Activity")))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "initActivity" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Activity"))))))
 (fn AndroidBasicTitleProgressBar.updateCurrent [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (not (pick-values 1 (self:isBackground)))
@@ -357,8 +359,9 @@
 (fn AndroidBasicTitleProgressBar.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload AndroidBasicTitleProgressBar "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn AndroidBasicTitleProgressBar.onDisplayChangeEvent [self displayChangeEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:loadProgressImages)
@@ -372,8 +375,9 @@
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:putF (+ self.commonStrings.EXCEPTION_LABEL (: (ExceptionUtil.getInstance) "getStackTrace" e)) self self.canvasStrings.ON_DISPLAY_CHANGE_EVENT)
       (set self.animation (: (NullAnimationFactory.getFactoryInstance) "getInstance" 0)))))
-(java_overload AndroidBasicTitleProgressBar "onDisplayChangeEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent")))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "onDisplayChangeEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent"))))))
 (fn AndroidBasicTitleProgressBar.loadProgressImages [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var displayInfo (DisplayInfoSingleton.getInstance))
@@ -442,8 +446,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.ADD_PORTION e))))
-(java_overload AndroidBasicTitleProgressBar "addEarlyPortion" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "addEarlyPortion" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn AndroidBasicTitleProgressBar.addPortion [self value text index]
   (var (try_ok try_error try_value) (pcall (fn []
       (set self.portion value)
@@ -457,8 +462,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.ADD_PORTION e))))
-(java_overload AndroidBasicTitleProgressBar "addPortion" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number"))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "addPortion" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")))))
 (fn AndroidBasicTitleProgressBar.addNormalPortion [self value text]
   (var (try_ok try_error try_value) (pcall (fn []
       (set self.portion value)
@@ -472,8 +478,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.ADD_PORTION e))))
-(java_overload AndroidBasicTitleProgressBar "addNormalPortion" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "addNormalPortion" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn AndroidBasicTitleProgressBar.setValue [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super ProgressCanvas "setValue" 1) self value)
@@ -486,8 +493,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "setValue" e))))
-(java_overload AndroidBasicTitleProgressBar "setValue" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "setValue" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AndroidBasicTitleProgressBar.waitUntilDisplayed [self] nil)
 (java_overload AndroidBasicTitleProgressBar "waitUntilDisplayed" 0)
 (fn AndroidBasicTitleProgressBar.setImages [self index lastWidth lastHeight]
@@ -504,8 +512,9 @@
           (if (rawequal (. self.IMAGE (+ nextIndex 1)) NullImage.NULL_IMAGE)
             (do
               (tset self.IMAGE (+ nextIndex 1) (: (ImageScaleUtil.getInstance) "createImage2" (ImageCacheFactory.getInstance) image (+ lastWidth 0.0) (+ (image:getWidth) 0.0) (- (+ lastHeight 0.0) 28.0) (+ (image:getHeight) 0.0) false)))))))))
-(java_overload AndroidBasicTitleProgressBar "setImages" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "setImages" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn AndroidBasicTitleProgressBar.initOpenGL [self graphics]
   (self.logUtil:putF self.commonStrings.START self self.commonStrings.INIT)
   (set self.image (: (GameFeatureImageCacheFactory.getInstance) "getWithKey" AndroidBasicTitleProgressBar.RESOURCE))
@@ -517,8 +526,9 @@
         (tset self.IMAGE (+ index 1) (preResourceImageUtil:encapsulate (. self.IMAGE (+ index 1)))))))
   (self:updateCurrent)
   (values))
-(java_overload AndroidBasicTitleProgressBar "initOpenGL" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "initOpenGL" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AndroidBasicTitleProgressBar.update [self graphics]
   (self.logUtil:putF self.commonStrings.START self self.commonStrings.UPDATE)
   (self:initOpenGL graphics)
@@ -529,8 +539,9 @@
     (if (not (rawequal (. self.IMAGE (+ index 1)) NullImage.NULL_IMAGE))
       (do
         (preResourceImageUtil:update graphics (. self.IMAGE (+ index 1)))))))
-(java_overload AndroidBasicTitleProgressBar "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AndroidBasicTitleProgressBar.getImage [self index]
   (var image NullImage.NULL_IMAGE)
   (if (: (Features.getInstance) "isFeature" (. (MainFeatureFactory.getInstance) "FULL_SCREEN"))
@@ -539,8 +550,9 @@
     (do
       (set image (. self.IMAGE (+ (+ index 1) 1)))))
   image)
-(java_overload AndroidBasicTitleProgressBar "getImage" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "getImage" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AndroidBasicTitleProgressBar.paint2 [self graphics]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.animation:paintXY graphics 0 20)
@@ -553,20 +565,23 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self self.canvasStrings.PAINT e))))
-(java_overload AndroidBasicTitleProgressBar "paint2" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "paint2" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AndroidBasicTitleProgressBar.setBackgroundResource [background]
   (set AndroidBasicTitleProgressBar.background background))
 (fn AndroidBasicTitleProgressBar.setBackground [self background]
   ((java_super ProgressCanvas "setBackground" 1) self background)
   (self:updateCurrent)
   (values))
-(java_overload AndroidBasicTitleProgressBar "setBackground" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "setBackground" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn AndroidBasicTitleProgressBar.setPortion [self portion]
   (set self.portion portion))
-(java_overload AndroidBasicTitleProgressBar "setPortion" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AndroidBasicTitleProgressBar "setPortion" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AndroidBasicTitleProgressBar.getPortion [self]
   self.portion)
 (java_overload AndroidBasicTitleProgressBar "getPortion" 0)

@@ -487,82 +487,98 @@
 (fn ToolJPanel.dottedFillRountRectJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.dottedFillRountRectJButton:getText))
   (values))
-(java_overload ToolJPanel "dottedFillRountRectJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "dottedFillRountRectJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.dottedFillArcJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.dottedFillArcJButton:getText))
   (values))
-(java_overload ToolJPanel "dottedFillArcJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "dottedFillArcJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.dottedFillRectJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.dottedFillRectJButton:getText))
   (values))
-(java_overload ToolJPanel "dottedFillRectJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "dottedFillRectJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.dottedArcJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.dottedArcJButton:getText))
   (values))
-(java_overload ToolJPanel "dottedArcJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "dottedArcJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.dottedRectButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.dottedRectButton:getText))
   (values))
-(java_overload ToolJPanel "dottedRectButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "dottedRectButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.dottedLineJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.dottedLineJButton:getText))
   (values))
-(java_overload ToolJPanel "dottedLineJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "dottedLineJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.fillRoundRectJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.fillRoundRectJButton:getText))
   (values))
-(java_overload ToolJPanel "fillRoundRectJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "fillRoundRectJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.fillRectJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.fillRectJButton:getText))
   (values))
-(java_overload ToolJPanel "fillRectJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "fillRectJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.fillArcJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.fillArcJButton:getText))
   (values))
-(java_overload ToolJPanel "fillArcJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "fillArcJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.imageJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.imageJButton:getText))
   (values))
-(java_overload ToolJPanel "imageJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "imageJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.roundRectJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.roundRectJButton:getText))
   (values))
-(java_overload ToolJPanel "roundRectJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "roundRectJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.charJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.charJButton:getText))
   (values))
-(java_overload ToolJPanel "charJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "charJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.stringJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.stringJButton:getText))
   (values))
-(java_overload ToolJPanel "stringJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "stringJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.arcJButtonMousePressed [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.arcJButton:getText))
   (values))
-(java_overload ToolJPanel "arcJButtonMousePressed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "arcJButtonMousePressed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.rectJButtonMouseClicked [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.rectJButton:getText))
   (values))
-(java_overload ToolJPanel "rectJButtonMouseClicked" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "rectJButtonMouseClicked" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 (fn ToolJPanel.lineJButtonMouseClicked [self evt]
   (: (ToolFactory.getInstance) "setSelectedTool" (self.lineJButton:getText))
   (values))
-(java_overload ToolJPanel "lineJButtonMouseClicked" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))))
+(do
+  (java_overload ToolJPanel "lineJButtonMouseClicked" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent"))))))
 ToolJPanel
 

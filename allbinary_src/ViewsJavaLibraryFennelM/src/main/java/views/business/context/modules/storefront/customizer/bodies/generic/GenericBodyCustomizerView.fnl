@@ -211,8 +211,9 @@
 (set GenericBodyCustomizerView.javaClassName "views.business.context.modules.storefront.customizer.bodies.generic.GenericBodyCustomizerView")
 (setmetatable GenericBodyCustomizerView {"__index" HttpStoreComponentView})
 (set GenericBodyCustomizerView.java_implements " DomNodeInterface ")
-(set GenericBodyCustomizerView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set GenericBodyCustomizerView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn GenericBodyCustomizerView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.body nil)
@@ -237,8 +238,9 @@
     (do
       (set pageName GenericBodyCustomizerView.NAME)))
   (ModDomHelper.createNameValueNodes document (. (PageData.getInstance) "NAME") pageName))
-(java_overload GenericBodyCustomizerView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload GenericBodyCustomizerView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn GenericBodyCustomizerView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:addDomNodeInterfaces)

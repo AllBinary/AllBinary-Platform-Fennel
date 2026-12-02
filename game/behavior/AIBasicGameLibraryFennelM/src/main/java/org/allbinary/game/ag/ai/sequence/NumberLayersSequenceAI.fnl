@@ -248,7 +248,8 @@
           (self:setIndex 1)))))
   ((java_super SequenceAI "processAI" 1) self allBinaryLayerManager)
   (values))
-(java_overload NumberLayersSequenceAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload NumberLayersSequenceAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 NumberLayersSequenceAI
 

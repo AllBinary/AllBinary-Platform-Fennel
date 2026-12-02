@@ -232,12 +232,14 @@
 (fn UpKeyEventHandler.getInstanceForDevice [self deviceId]
   (var playerInputId (self.playerInputIdFactory:getPlayerForDevice deviceId))
   (. UpKeyEventHandler.instanceArray (+ playerInputId 1)))
-(java_overload UpKeyEventHandler "getInstanceForDevice" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload UpKeyEventHandler "getInstanceForDevice" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn UpKeyEventHandler.getInstanceForPlayer [self playerInputId]
   (. UpKeyEventHandler.instanceArray (+ playerInputId 1)))
-(java_overload UpKeyEventHandler "getInstanceForPlayer" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload UpKeyEventHandler "getInstanceForPlayer" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn UpKeyEventHandler._jinit [self]
   (java_super_init UpKeyEventHandlerBase self)
   (UpKeyEventHandler._init_fields self)
@@ -255,14 +257,16 @@
   ((java_super UpKeyEventHandlerBase "removeListenerSingleThreaded" 1) self eventListenerInterface)
   (for [index (- (or UpKeyEventHandler.instanceArray.n (length UpKeyEventHandler.instanceArray)) 1) 0 (- 1)]
     (: (. UpKeyEventHandler.instanceArray (+ index 1)) "removeListenerSingleThreaded" eventListenerInterface)))
-(java_overload UpKeyEventHandler "removeListenerSingleThreaded" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload UpKeyEventHandler "removeListenerSingleThreaded" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn UpKeyEventHandler.removeListener [self eventListenerInterface]
   ((java_super UpKeyEventHandlerBase "removeListener" 1) self eventListenerInterface)
   (for [index (- (or UpKeyEventHandler.instanceArray.n (length UpKeyEventHandler.instanceArray)) 1) 0 (- 1)]
     (: (. UpKeyEventHandler.instanceArray (+ index 1)) "removeListener" eventListenerInterface)))
-(java_overload UpKeyEventHandler "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload UpKeyEventHandler "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (set UpKeyEventHandler.instance_f (UpKeyEventHandler.new))
 (set UpKeyEventHandler.instanceArray [(UpKeyEventHandlerBase.new) (UpKeyEventHandlerBase.new) (UpKeyEventHandlerBase.new) (UpKeyEventHandlerBase.new) (UpKeyEventHandlerBase.new) (UpKeyEventHandlerBase.new)])
 UpKeyEventHandler

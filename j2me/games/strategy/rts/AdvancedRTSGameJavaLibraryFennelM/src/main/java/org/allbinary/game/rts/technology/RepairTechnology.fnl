@@ -54,8 +54,9 @@
 (set RepairTechnology.className "RepairTechnology")
 (set RepairTechnology.javaClassName "org.allbinary.game.rts.technology.RepairTechnology")
 (set RepairTechnology.java_implements " RTSInterface ")
-(set RepairTechnology.java_interfaces (fn []
-      [RTSInterface]))
+(do
+  (set RepairTechnology.java_interfaces (fn []
+      [RTSInterface])))
 (fn RepairTechnology._init_fields [self]
   (if (= self.level nil)
     (do

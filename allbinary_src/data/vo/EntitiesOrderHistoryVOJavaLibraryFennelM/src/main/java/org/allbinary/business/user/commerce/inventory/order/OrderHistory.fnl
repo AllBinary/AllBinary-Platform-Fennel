@@ -247,8 +247,9 @@
 (set OrderHistory.javaClassName "org.allbinary.business.user.commerce.inventory.order.OrderHistory")
 (setmetatable OrderHistory {"__index" Order})
 (set OrderHistory.java_implements " OrderHistoryInterface ")
-(set OrderHistory.java_interfaces (fn []
-      [OrderHistoryInterface]))
+(do
+  (set OrderHistory.java_interfaces (fn []
+      [OrderHistoryInterface])))
 (fn OrderHistory._init_fields [self]
   (if (= self.userName nil)
     (do
@@ -358,56 +359,69 @@
   self)
 (fn OrderHistory.setUserName [self value]
   (set self.userName value))
-(java_overload OrderHistory "setUserName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderHistory "setUserName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderHistory.setDefaultShippingAddress [self shippingAddress]
   (set self.shippingAddress shippingAddress))
-(java_overload OrderHistory "setDefaultShippingAddress" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress")))))
+(do
+  (java_overload OrderHistory "setDefaultShippingAddress" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress"))))))
 (fn OrderHistory.setBillingAddress [self billingAddress]
   (set self.billingAddress billingAddress))
-(java_overload OrderHistory "setBillingAddress" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress")))))
+(do
+  (java_overload OrderHistory "setBillingAddress" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress"))))))
 (fn OrderHistory.setPaymentInfo [self payment]
   (set self.payment payment))
-(java_overload OrderHistory "setPaymentInfo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Payment")))))
+(do
+  (java_overload OrderHistory "setPaymentInfo" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Payment"))))))
 (fn OrderHistory.setShipDate [self value]
   (set self.shipDate value))
-(java_overload OrderHistory "setShipDate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderHistory "setShipDate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderHistory.setOrderDate [self value]
   (set self.orderDate value))
-(java_overload OrderHistory "setOrderDate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderHistory "setOrderDate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderHistory.setTransDate [self value]
   (set self.transDate value))
-(java_overload OrderHistory "setTransDate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderHistory "setTransDate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderHistory.setCancelDate [self value]
   (set self.cancelDate value))
-(java_overload OrderHistory "setCancelDate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderHistory "setCancelDate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderHistory.setStatus [self value]
   (set self.status value))
-(java_overload OrderHistory "setStatus" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderHistory "setStatus" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderHistory.setSubTotal [self value]
   (set self.subTotal value))
-(java_overload OrderHistory "setSubTotal" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Money")))))
+(do
+  (java_overload OrderHistory "setSubTotal" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Money"))))))
 (fn OrderHistory.setShippingCost [self value]
   (set self.shippingCost value))
-(java_overload OrderHistory "setShippingCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Money")))))
+(do
+  (java_overload OrderHistory "setShippingCost" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Money"))))))
 (fn OrderHistory.setTaxes [self value]
   (set self.taxes value))
-(java_overload OrderHistory "setTaxes" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Money")))))
+(do
+  (java_overload OrderHistory "setTaxes" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Money"))))))
 (fn OrderHistory.setTotal [self value]
   (set self.total value))
-(java_overload OrderHistory "setTotal" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Money")))))
+(do
+  (java_overload OrderHistory "setTotal" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Money"))))))
 (fn OrderHistory.getUserName [self]
   self.userName)
 (java_overload OrderHistory "getUserName" 0)
@@ -485,8 +499,9 @@
     (set value (: (StringUtil.getInstance) "getNonNull" value))
     (node:appendChild (ModDomHelper.createNameValueNodes document name value)))
   node)
-(java_overload OrderHistory "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload OrderHistory "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn OrderHistory.getPaymentMethod [self]
   ((java_super Order "getPaymentMethod" 0) self))
 (java_overload OrderHistory "getPaymentMethod" 0)

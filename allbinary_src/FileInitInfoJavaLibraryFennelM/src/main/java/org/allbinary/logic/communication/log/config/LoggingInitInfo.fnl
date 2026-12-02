@@ -201,8 +201,9 @@
         (do
           try_value)
         (values)))))
-(set LoggingInitInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set LoggingInitInfo.__tostring (fn [self]
+      (self:toString))))
 (set LoggingInitInfo.INITFILENAME "logConfig.xml")
 (set LoggingInitInfo.PACKAGE (. (PATH_GLOBALS.getInstance) "INIT_PATH"))
 (set LoggingInitInfo.logConfigInfoList nil)

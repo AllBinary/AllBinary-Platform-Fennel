@@ -79,7 +79,8 @@
   (stringBuffer:append " Type: ")
   (stringBuffer:append (self:getType))
   (tostring stringBuffer))
-(set CacheType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CacheType.__tostring (fn [self]
+      (self:toString))))
 CacheType
 

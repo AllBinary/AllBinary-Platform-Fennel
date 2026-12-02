@@ -54,8 +54,9 @@
 (set ProceduralAnimationInterfaceFactoryInterface.className "ProceduralAnimationInterfaceFactoryInterface")
 (set ProceduralAnimationInterfaceFactoryInterface.javaClassName "org.allbinary.animation.ProceduralAnimationInterfaceFactoryInterface")
 (setmetatable ProceduralAnimationInterfaceFactoryInterface {"__index" BasicAnimationInterfaceFactoryInterface})
-(set ProceduralAnimationInterfaceFactoryInterface.java_interfaces (fn []
-      [BasicAnimationInterfaceFactoryInterface]))
+(do
+  (set ProceduralAnimationInterfaceFactoryInterface.java_interfaces (fn []
+      [BasicAnimationInterfaceFactoryInterface])))
 (fn ProceduralAnimationInterfaceFactoryInterface.getInstanceAnimation [self animationInterface]
   (error "abstract method getInstanceAnimation")
   (values))

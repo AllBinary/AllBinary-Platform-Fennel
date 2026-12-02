@@ -216,8 +216,9 @@
   (BaseGameInputMotionEventProcessor._jinit self ...)
   self)
 (fn BaseGameInputMotionEventProcessor.process [self motionEvent] nil)
-(java_overload BaseGameInputMotionEventProcessor "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionEvent")))))
+(do
+  (java_overload BaseGameInputMotionEventProcessor "process" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionEvent"))))))
 (fn BaseGameInputMotionEventProcessor.addListener [self]
   (var motionGesturesHandler (BasicMotionGesturesHandler.getInstance))
   (motionGesturesHandler:addListenerInterface self.gameMotionGestureListener)

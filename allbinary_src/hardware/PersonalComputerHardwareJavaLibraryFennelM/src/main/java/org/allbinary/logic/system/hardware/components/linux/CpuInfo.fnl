@@ -65,8 +65,9 @@
   self)
 (fn CpuInfo.toString [self]
   self.name_f)
-(set CpuInfo.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CpuInfo.__tostring (fn [self]
+      (self:toString))))
 (set CpuInfo.PROCESSOR (CpuInfo.new "processor"))
 (set CpuInfo.VENDORID (CpuInfo.new "vendor_id"))
 (set CpuInfo.CPUFAMILY (CpuInfo.new "cpu family"))

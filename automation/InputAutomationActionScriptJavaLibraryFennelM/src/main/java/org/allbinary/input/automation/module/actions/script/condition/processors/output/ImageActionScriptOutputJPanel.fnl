@@ -332,8 +332,9 @@
 (java_overload ImageActionScriptOutputJPanel "getCapturedImageActionJDialog" 0)
 (fn ImageActionScriptOutputJPanel.setCapturedImageActionJDialog [self capturedImageActionJDialog]
   (set self.capturedImageActionJDialog capturedImageActionJDialog))
-(java_overload ImageActionScriptOutputJPanel "setCapturedImageActionJDialog" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog")))))
+(do
+  (java_overload ImageActionScriptOutputJPanel "setCapturedImageActionJDialog" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JDialog"))))))
 (fn ImageActionScriptOutputJPanel.initComponents [self]
   (set self.capturedImageActionJDialog (JDialog.new))
   (set self.titleJLabel (JLabel.new))
@@ -406,18 +407,21 @@
   (values))
 (java_overload ImageActionScriptOutputJPanel "initComponents" 0)
 (fn ImageActionScriptOutputJPanel.displayJCheckBoxActionPerformed [self evt] nil)
-(java_overload ImageActionScriptOutputJPanel "displayJCheckBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageActionScriptOutputJPanel "displayJCheckBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageActionScriptOutputJPanel.okJButtonActionPerformed [self evt]
   (self:update)
   (: (self:getCapturedImageActionJDialog) "setVisible" false)
   (values))
-(java_overload ImageActionScriptOutputJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageActionScriptOutputJPanel "okJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn ImageActionScriptOutputJPanel.capturedImageActionJButtonActionPerformed [self evt]
   (: (self:getCapturedImageActionJDialog) "setVisible" true)
   (values))
-(java_overload ImageActionScriptOutputJPanel "capturedImageActionJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload ImageActionScriptOutputJPanel "capturedImageActionJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 ImageActionScriptOutputJPanel
 

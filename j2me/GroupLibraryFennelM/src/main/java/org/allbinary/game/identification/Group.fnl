@@ -56,8 +56,9 @@
 (set Group.className "Group")
 (set Group.javaClassName "org.allbinary.game.identification.Group")
 (set Group.java_implements " GroupInterface ")
-(set Group.java_interfaces (fn []
-      [GroupInterface]))
+(do
+  (set Group.java_interfaces (fn []
+      [GroupInterface])))
 (fn Group._init_fields [self]
   (set self.name_f (. (StringUtil.getInstance) "EMPTY_STRING"))
   (if (= self.teamId nil)
@@ -88,7 +89,8 @@
   self.teamId)
 (fn Group.toString [self]
   self.string_)
-(set Group.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Group.__tostring (fn [self]
+      (self:toString))))
 Group
 

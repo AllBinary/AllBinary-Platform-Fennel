@@ -57,8 +57,9 @@
 (set LogHelperFactory.className "LogHelperFactory")
 (set LogHelperFactory.javaClassName "admin.taghelpers.LogHelperFactory")
 (set LogHelperFactory.java_implements " TagHelperFactoryInterface ")
-(set LogHelperFactory.java_interfaces (fn []
-      [TagHelperFactoryInterface]))
+(do
+  (set LogHelperFactory.java_interfaces (fn []
+      [TagHelperFactoryInterface])))
 (fn LogHelperFactory._jinit [self]
   self)
 (fn LogHelperFactory.new [...]

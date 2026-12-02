@@ -85,8 +85,9 @@
 (set CollidableBaseBehavior.className "CollidableBaseBehavior")
 (set CollidableBaseBehavior.javaClassName "org.allbinary.game.collision.CollidableBaseBehavior")
 (set CollidableBaseBehavior.java_implements " CollidableInterface ")
-(set CollidableBaseBehavior.java_interfaces (fn []
-      [CollidableInterface]))
+(do
+  (set CollidableBaseBehavior.java_interfaces (fn []
+      [CollidableInterface])))
 (fn CollidableBaseBehavior._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))

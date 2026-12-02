@@ -60,8 +60,9 @@
 (set VectorRotationAnimationInterfaceFactory.className "VectorRotationAnimationInterfaceFactory")
 (set VectorRotationAnimationInterfaceFactory.javaClassName "org.allbinary.animation.VectorRotationAnimationInterfaceFactory")
 (set VectorRotationAnimationInterfaceFactory.java_implements " AnimationInterfaceFactoryInterface ")
-(set VectorRotationAnimationInterfaceFactory.java_interfaces (fn []
-      [AnimationInterfaceFactoryInterface]))
+(do
+  (set VectorRotationAnimationInterfaceFactory.java_interfaces (fn []
+      [AnimationInterfaceFactoryInterface])))
 (fn VectorRotationAnimationInterfaceFactory._init_fields [self]
   (set self.currentPoints (. (NullUtil.getInstance) "NULL_INT_ARRAY_ARRAY_ARRAY"))
   (set self.basicColor (. (BasicColorFactory.getInstance) "WHITE"))

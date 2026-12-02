@@ -54,8 +54,9 @@
 (set BoundsChangeEventListener.className "BoundsChangeEventListener")
 (set BoundsChangeEventListener.javaClassName "org.allbinary.bounds.event.BoundsChangeEventListener")
 (setmetatable BoundsChangeEventListener {"__index" EventListenerInterface})
-(set BoundsChangeEventListener.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set BoundsChangeEventListener.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn BoundsChangeEventListener.onBoundsChangeEvent [self boundsChangeEvent]
   (error "abstract method onBoundsChangeEvent")
   (values))

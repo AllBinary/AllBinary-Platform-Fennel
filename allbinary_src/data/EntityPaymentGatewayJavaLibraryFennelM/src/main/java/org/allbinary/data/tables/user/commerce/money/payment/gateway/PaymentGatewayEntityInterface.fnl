@@ -57,8 +57,9 @@
 (set PaymentGatewayEntityInterface.className "PaymentGatewayEntityInterface")
 (set PaymentGatewayEntityInterface.javaClassName "org.allbinary.data.tables.user.commerce.money.payment.gateway.PaymentGatewayEntityInterface")
 (setmetatable PaymentGatewayEntityInterface {"__index" BasicDataTableInterface})
-(set PaymentGatewayEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set PaymentGatewayEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn PaymentGatewayEntityInterface.getPaymentGatewayInterface [self storeName paymentType]
   (error "abstract method getPaymentGatewayInterface")
   (values))

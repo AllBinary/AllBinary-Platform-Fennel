@@ -238,7 +238,8 @@
 (fn PreGameScrollSelectionForm.init [self rectangle]
   ((java_super ScrollCurrentSelectionForm "init" 2) self rectangle (. (FormTypeFactory.getInstance) "TEMP_HORIZONTAL_FORM"))
   (values))
-(java_overload PreGameScrollSelectionForm "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle")))))
+(do
+  (java_overload PreGameScrollSelectionForm "init" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))))))
 PreGameScrollSelectionForm
 

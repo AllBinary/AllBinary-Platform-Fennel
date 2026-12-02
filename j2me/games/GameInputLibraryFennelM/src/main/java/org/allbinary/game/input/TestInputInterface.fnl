@@ -53,8 +53,9 @@
 (set TestInputInterface.className "TestInputInterface")
 (set TestInputInterface.javaClassName "org.allbinary.game.input.TestInputInterface")
 (setmetatable TestInputInterface {"__index" PaintableInterface})
-(set TestInputInterface.java_interfaces (fn []
-      [PaintableInterface]))
+(do
+  (set TestInputInterface.java_interfaces (fn []
+      [PaintableInterface])))
 (fn TestInputInterface.up [self]
   (error "abstract method up")
   (values))

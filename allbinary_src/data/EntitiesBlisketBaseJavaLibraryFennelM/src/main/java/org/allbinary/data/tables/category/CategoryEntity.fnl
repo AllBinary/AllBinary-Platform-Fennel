@@ -237,8 +237,9 @@
 (set CategoryEntity.javaClassName "org.allbinary.data.tables.category.CategoryEntity")
 (setmetatable CategoryEntity {"__index" AbSqlBean})
 (set CategoryEntity.java_implements " CategoryEntityInterface ")
-(set CategoryEntity.java_interfaces (fn []
-      [CategoryEntityInterface]))
+(do
+  (set CategoryEntity.java_interfaces (fn []
+      [CategoryEntityInterface])))
 (fn CategoryEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "categories"))
@@ -300,8 +301,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload CategoryEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload CategoryEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn CategoryEntity.createTableStatement [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append self.sqlStrings.CREATE_TABLE)
@@ -322,8 +324,9 @@
 (fn CategoryEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self (. (CategoryData.getInstance) "NAME") (updatedValues:get (. (CategoryData.getInstance) "NAME")) updatedValues)
   (values))
-(java_overload CategoryEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload CategoryEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn CategoryEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload CategoryEntity "dropTable" 0)

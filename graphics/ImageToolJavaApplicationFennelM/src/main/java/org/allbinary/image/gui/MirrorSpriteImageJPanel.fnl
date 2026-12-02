@@ -214,8 +214,9 @@
 (set MirrorSpriteImageJPanel.javaClassName "org.allbinary.image.gui.MirrorSpriteImageJPanel")
 (setmetatable MirrorSpriteImageJPanel {"__index" JPanel})
 (set MirrorSpriteImageJPanel.java_implements " ImageProcessorInputCompositeInterface ")
-(set MirrorSpriteImageJPanel.java_interfaces (fn []
-      [ImageProcessorInputCompositeInterface]))
+(do
+  (set MirrorSpriteImageJPanel.java_interfaces (fn []
+      [ImageProcessorInputCompositeInterface])))
 (fn MirrorSpriteImageJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -372,17 +373,20 @@
 (fn MirrorSpriteImageJPanel.generateJButtonActionPerformed [self evt]
   (self:process)
   (values))
-(java_overload MirrorSpriteImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MirrorSpriteImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MirrorSpriteImageJPanel.imageHeightIsFrameSizeJCheckBoxActionPerformed [self evt] nil)
-(java_overload MirrorSpriteImageJPanel "imageHeightIsFrameSizeJCheckBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload MirrorSpriteImageJPanel "imageHeightIsFrameSizeJCheckBoxActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn MirrorSpriteImageJPanel.getImageProcessorInput [self]
   self.imageProcessorInput)
 (java_overload MirrorSpriteImageJPanel "getImageProcessorInput" 0)
 (fn MirrorSpriteImageJPanel.setImageProcessorInput [self imageProcessorInput]
   (set self.imageProcessorInput imageProcessorInput))
-(java_overload MirrorSpriteImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))))
+(do
+  (java_overload MirrorSpriteImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
 MirrorSpriteImageJPanel
 

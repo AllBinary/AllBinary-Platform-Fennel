@@ -57,8 +57,9 @@
 (set CategoriesView.className "CategoriesView")
 (set CategoriesView.javaClassName "org.allbinary.business.category.CategoriesView")
 (set CategoriesView.java_implements " DomNodeInterface ")
-(set CategoriesView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set CategoriesView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn CategoriesView._init_fields [self]
   (if (= self.categoryInterface nil)
     (do

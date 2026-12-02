@@ -224,8 +224,9 @@
 (set TextAnimation.javaClassName "org.allbinary.animation.text.TextAnimation")
 (setmetatable TextAnimation {"__index" IndexedAnimation})
 (set TextAnimation.java_implements " UpdateMyFontInterface ")
-(set TextAnimation.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set TextAnimation.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn TextAnimation._init_fields [self]
   (set self.updateMyFontProcessor (UpdateMyFontProcessor.new self))
   (set self.myFontProcessor self.updateMyFontProcessor)
@@ -256,28 +257,32 @@
   (self.textChangeListener:onMeasure)
   (set self.textChangeListener (TextChangeListener.getInstance))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload TextAnimation "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload TextAnimation "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn TextAnimation.nextFrame [self] nil)
 (java_overload TextAnimation "nextFrame" 0)
 (fn TextAnimation.paintXY [self graphics x y]
   (self.myFontProcessor:process graphics)
   (self:paintXYNoUpdate graphics x y)
   (values))
-(java_overload TextAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload TextAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn TextAnimation.paintXYNoUpdate [self graphics x y]
   (self.basicSetColorUtil:setBasicColorP3 graphics (self:getBasicColorP) (self:getColor))
   (var size (or self.textArrayP.n (length self.textArrayP)))
   (for [index 0 (- size 1)]
     (graphics:drawString (. self.textArrayP (+ index 1)) x (+ (+ y self.offsetY) (* index self.fontHeight)) self.anchor)))
-(java_overload TextAnimation "paintXYNoUpdate" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload TextAnimation "paintXYNoUpdate" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn TextAnimation.setTextWithOnMeasure [self text textChangeListener]
   (self:setText text)
   (set self.textChangeListener textChangeListener))
-(java_overload TextAnimation "setTextWithOnMeasure" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "TextChangeListener")))))
+(do
+  (java_overload TextAnimation "setTextWithOnMeasure" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "TextChangeListener"))))))
 (fn TextAnimation.setText [self text]
   (var list_jf (BasicArrayListD.new))
   (if (> (length text) 0)
@@ -285,8 +290,8 @@
       (var index 0)
       (var startIndex 0)
       (var endIndex 0)
-      (var jf_brk_38 false)
-      (while (and (not jf_brk_38) (>= index 0))
+      (var jf_brk_43 false)
+      (while (and (not jf_brk_43) (>= index 0))
         (set startIndex index)
         (set index (- (or (string.find text "\n" (+ startIndex 1) true) 0) 1))
         (set endIndex index)
@@ -296,8 +301,8 @@
         (list_jf:add (string.sub text (+ startIndex 1) endIndex))
         (if (< index 0)
           (do
-            (set jf_brk_38 true)))
-        (when (not jf_brk_38)
+            (set jf_brk_43 true)))
+        (when (not jf_brk_43)
           (set index (+ index 1))))))
   (if (> (list_jf:size) 0)
     (do
@@ -310,8 +315,9 @@
     (do
       (set self.textArrayP (. (StringUtil.getInstance) "ONE_EMPTY_STRING_ARRAY"))))
   (set self.myFontProcessor self.updateMyFontProcessor))
-(java_overload TextAnimation "setText" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TextAnimation "setText" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TextAnimation.getTextArray [self]
   self.textArrayP)
 (java_overload TextAnimation "getTextArray" 0)

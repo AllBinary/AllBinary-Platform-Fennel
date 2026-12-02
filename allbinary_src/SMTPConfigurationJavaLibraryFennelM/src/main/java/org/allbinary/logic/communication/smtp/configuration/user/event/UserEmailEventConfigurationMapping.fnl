@@ -59,8 +59,9 @@
 (set UserEmailEventConfigurationMapping.className "UserEmailEventConfigurationMapping")
 (set UserEmailEventConfigurationMapping.javaClassName "org.allbinary.logic.communication.smtp.configuration.user.event.UserEmailEventConfigurationMapping")
 (set UserEmailEventConfigurationMapping.java_implements " TableMappingInterface ")
-(set UserEmailEventConfigurationMapping.java_interfaces (fn []
-      [TableMappingInterface]))
+(do
+  (set UserEmailEventConfigurationMapping.java_interfaces (fn []
+      [TableMappingInterface])))
 (fn UserEmailEventConfigurationMapping._init_fields [self]
   (if (= self.userEmailEventConfigurationInterface nil)
     (do

@@ -230,8 +230,9 @@
 (set SpriteIndexedAnimation.javaClassName "org.allbinary.animation.image.sprite.SpriteIndexedAnimation")
 (setmetatable SpriteIndexedAnimation {"__index" IndexedAnimation})
 (set SpriteIndexedAnimation.java_implements " ColorCompositeInterface ")
-(set SpriteIndexedAnimation.java_interfaces (fn []
-      [ColorCompositeInterface]))
+(do
+  (set SpriteIndexedAnimation.java_interfaces (fn []
+      [ColorCompositeInterface])))
 (fn SpriteIndexedAnimation._init_fields [self]
   (if (= self.sprite nil)
     (do
@@ -260,14 +261,15 @@
   (self:getSize))
 (java_overload SpriteIndexedAnimation "getAnimationSize" 0)
 (fn SpriteIndexedAnimation.setBasicColorP [self basicColor]
-  (var jf_brk_30 false)
-  (for [index 0 (- (or self.basicColorArray.n (length self.basicColorArray)) 1) &until jf_brk_30]
+  (var jf_brk_31 false)
+  (for [index 0 (- (or self.basicColorArray.n (length self.basicColorArray)) 1) &until jf_brk_31]
     (if (rawequal basicColor (. self.basicColorArray (+ index 1)))
       (do
         (self:setFrame index)
-        (set jf_brk_30 true)))))
-(java_overload SpriteIndexedAnimation "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))))
+        (set jf_brk_31 true)))))
+(do
+  (java_overload SpriteIndexedAnimation "setBasicColorP" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
 (fn SpriteIndexedAnimation.getBasicColorP [self]
   (if (< (or self.basicColorArray.n (length self.basicColorArray)) (self:getFrame))
     (do
@@ -280,19 +282,22 @@
   (self.sprite:setPosition x y)
   (self.sprite:paint graphics)
   (values))
-(java_overload SpriteIndexedAnimation "paintFrame" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload SpriteIndexedAnimation "paintFrame" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn SpriteIndexedAnimation.paintXY [self graphics x y]
   (self.sprite:setPosition x y)
   (self.sprite:paint graphics)
   (values))
-(java_overload SpriteIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload SpriteIndexedAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn SpriteIndexedAnimation.paint [self graphics]
   (self.sprite:paint graphics)
   (values))
-(java_overload SpriteIndexedAnimation "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload SpriteIndexedAnimation "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn SpriteIndexedAnimation.nextFrame [self]
   (self.sprite:nextFrame)
   (values))
@@ -307,8 +312,9 @@
 (fn SpriteIndexedAnimation.setFrame [self frame]
   (self.sprite:setFrame frame)
   (values))
-(java_overload SpriteIndexedAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload SpriteIndexedAnimation "setFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn SpriteIndexedAnimation.getFrame [self]
   (self.sprite:getFrame))
 (java_overload SpriteIndexedAnimation "getFrame" 0)
@@ -323,8 +329,9 @@
   (self:getSize))
 (java_overload SpriteIndexedAnimation "getLastFrame" 0)
 (fn SpriteIndexedAnimation.setSequence [self sequence_jf] nil)
-(java_overload SpriteIndexedAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload SpriteIndexedAnimation "setSequence" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn SpriteIndexedAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
 (java_overload SpriteIndexedAnimation "getSequence" 0)

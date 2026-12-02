@@ -207,16 +207,19 @@
 (java_overload NoTimeDelayHelper "isTimeTNT" 0)
 (fn NoTimeDelayHelper.isTimeSinceTNT [self delay]
   true)
-(java_overload NoTimeDelayHelper "isTimeSinceTNT" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload NoTimeDelayHelper "isTimeSinceTNT" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn NoTimeDelayHelper.isTime [self currentTime]
   true)
-(java_overload NoTimeDelayHelper "isTime" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload NoTimeDelayHelper "isTime" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn NoTimeDelayHelper.isTimeSince [self delay currentTime]
   true)
-(java_overload NoTimeDelayHelper "isTimeSince" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload NoTimeDelayHelper "isTimeSince" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (set NoTimeDelayHelper.SINGLETON (NoTimeDelayHelper.new))
 NoTimeDelayHelper
 

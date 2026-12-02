@@ -229,20 +229,23 @@
       (self:setCurrentStatePaintable self.helpPaintableInterface))
     (do
       (self:setCurrentStatePaintable self.ownershipPaintable))))
-(java_overload BasicGameDemoPaintable "setState" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload BasicGameDemoPaintable "setState" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn BasicGameDemoPaintable.paint [self graphics]
   (: (self:getCurrentStatePaintable) "paint" graphics)
   (values))
-(java_overload BasicGameDemoPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload BasicGameDemoPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn BasicGameDemoPaintable.getHelpPaintableInterface [self]
   self.helpPaintableInterface)
 (java_overload BasicGameDemoPaintable "getHelpPaintableInterface" 0)
 (fn BasicGameDemoPaintable.setCurrentStatePaintable [self currentStatePaintable]
   (set self.currentStatePaintable currentStatePaintable))
-(java_overload BasicGameDemoPaintable "setCurrentStatePaintable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Paintable")))))
+(do
+  (java_overload BasicGameDemoPaintable "setCurrentStatePaintable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Paintable"))))))
 (fn BasicGameDemoPaintable.getCurrentStatePaintable [self]
   self.currentStatePaintable)
 (java_overload BasicGameDemoPaintable "getCurrentStatePaintable" 0)

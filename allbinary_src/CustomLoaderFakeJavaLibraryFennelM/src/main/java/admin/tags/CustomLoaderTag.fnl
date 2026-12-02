@@ -222,12 +222,14 @@
   self)
 (fn CustomLoaderTag.setCommand [self command]
   (set self.command command))
-(java_overload CustomLoaderTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload CustomLoaderTag "setCommand" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn CustomLoaderTag.setWebappPath [self value]
   (set self.webappPath value))
-(java_overload CustomLoaderTag "setWebappPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload CustomLoaderTag "setWebappPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn CustomLoaderTag.setCustomLoaderWebappPath [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var urlGlobals (AppUrlGlobals.new))

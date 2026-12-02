@@ -260,18 +260,21 @@
     (if (not (pick-values 1 (: (StreamUtil.getInstance) "close" inputStream)))
       (do
         (response:sendError HttpServletResponse.SC_NOT_FOUND)))))
-(java_overload ImageServlet "processRequest" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload ImageServlet "processRequest" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn ImageServlet.doGet [self request response]
   (self:processRequest request response)
   (values))
-(java_overload ImageServlet "doGet" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload ImageServlet "doGet" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn ImageServlet.doPost [self request response]
   (self:processRequest request response)
   (values))
-(java_overload ImageServlet "doPost" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse")))))
+(do
+  (java_overload ImageServlet "doPost" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "HttpServletRequest"))) (or (= java_a2 nil) (java_is java_a2 "HttpServletResponse"))))))
 (fn ImageServlet.getServletInfo [self]
   "Serves Up Image")
 (java_overload ImageServlet "getServletInfo" 0)

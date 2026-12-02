@@ -54,7 +54,8 @@
 (set CaptureWorkerInterface.className "CaptureWorkerInterface")
 (set CaptureWorkerInterface.javaClassName "org.allbinary.input.media.image.capture.CaptureWorkerInterface")
 (setmetatable CaptureWorkerInterface {"__index" RunnableInterface})
-(set CaptureWorkerInterface.java_interfaces (fn []
-      [RunnableInterface BasicEventHandlerInterface]))
+(do
+  (set CaptureWorkerInterface.java_interfaces (fn []
+      [RunnableInterface BasicEventHandlerInterface])))
 CaptureWorkerInterface
 

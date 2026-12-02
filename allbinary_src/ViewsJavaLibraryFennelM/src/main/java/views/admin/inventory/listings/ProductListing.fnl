@@ -202,8 +202,9 @@
 (set ProductListing.className "ProductListing")
 (set ProductListing.javaClassName "views.admin.inventory.listings.ProductListing")
 (set ProductListing.java_implements " ProductListingInterface ")
-(set ProductListing.java_interfaces (fn []
-      [ProductListingInterface]))
+(do
+  (set ProductListing.java_interfaces (fn []
+      [ProductListingInterface])))
 (fn ProductListing._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.directory (Directory.getInstance))
@@ -277,12 +278,12 @@
   (var abeClientInformation (ServiceClientInformationInterfaceFactory.getInstance))
   (var inventorySearchUtil (InventorySearchUtil.getInstance))
   (var productListingPages (inventorySearchUtil:search abeClientInformation self.searchRequest vector))
-  (var jf_brk_27 false)
-  (for [index 0 (- (or productListingPages.n (length productListingPages)) 1) &until jf_brk_27]
+  (var jf_brk_28 false)
+  (for [index 0 (- (or productListingPages.n (length productListingPages)) 1) &until jf_brk_28]
     (if (rawequal (. productListingPages (+ index 1)) nil)
       (do
-        (set jf_brk_27 true)))
-    (when (not jf_brk_27)
+        (set jf_brk_28 true)))
+    (when (not jf_brk_28)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "STATICPAGEGENERATIONLOGGING"))
         (do
           (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Saving Listing: ") ((. (require "allbinary_java") "to_string") index)) self "generateAll()")))

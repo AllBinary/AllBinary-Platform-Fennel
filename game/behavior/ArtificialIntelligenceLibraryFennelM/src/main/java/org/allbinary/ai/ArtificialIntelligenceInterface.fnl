@@ -54,8 +54,9 @@
 (set ArtificialIntelligenceInterface.className "ArtificialIntelligenceInterface")
 (set ArtificialIntelligenceInterface.javaClassName "org.allbinary.ai.ArtificialIntelligenceInterface")
 (setmetatable ArtificialIntelligenceInterface {"__index" IdentifierInterface})
-(set ArtificialIntelligenceInterface.java_interfaces (fn []
-      [IdentifierInterface]))
+(do
+  (set ArtificialIntelligenceInterface.java_interfaces (fn []
+      [IdentifierInterface])))
 (fn ArtificialIntelligenceInterface.processAI [self layerManager]
   (error "abstract method processAI")
   (values))

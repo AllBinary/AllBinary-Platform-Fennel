@@ -293,8 +293,9 @@
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (var commonStrings (CommonStrings.getInstance))
       (self.logUtil:putF commonStrings.EXCEPTION self "jButton1ActionPerformed"))))
-(java_overload RotateJDialog "jButton1ActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload RotateJDialog "jButton1ActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn RotateJDialog.main [args]
   (EventQueue.invokeLater ((fn []
       (var o (or (and ARunnable.new (ARunnable.new)) (setmetatable {} {"__index" ARunnable})))

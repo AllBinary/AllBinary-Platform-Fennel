@@ -54,8 +54,9 @@
 (set Visitor.className "Visitor")
 (set Visitor.javaClassName "org.allbinary.logic.util.visitor.Visitor")
 (set Visitor.java_implements " VisitorInterface ")
-(set Visitor.java_interfaces (fn []
-      [VisitorInterface]))
+(do
+  (set Visitor.java_interfaces (fn []
+      [VisitorInterface])))
 (fn Visitor._init_fields [self]
   (set self.nullUtil (NullUtil.getInstance)))
 (fn Visitor._jinit [self]

@@ -195,7 +195,8 @@
       false)
     (do
       true)))
-(java_overload CollisionThreedProcessor "isCollision" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer")))))
+(do
+  (java_overload CollisionThreedProcessor "isCollision" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayer"))))))
 CollisionThreedProcessor
 

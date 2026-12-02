@@ -295,8 +295,9 @@
 (java_overload NullGameCanvas "isGameOver" 0)
 (fn NullGameCanvas.setRunning [self running]
   (set self.runningNull running))
-(java_overload NullGameCanvas "setRunning" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload NullGameCanvas "setRunning" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn NullGameCanvas.isRunning [self]
   self.runningNull)
 (java_overload NullGameCanvas "isRunning" 0)
@@ -312,14 +313,17 @@
   (self:removeAllCommands)
   (self:setCommandListener cmdListener)
   (values))
-(java_overload NullGameCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))))
+(do
+  (java_overload NullGameCanvas "initCommands" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
 (fn NullGameCanvas.buildGameInit [self isProgress] nil)
-(java_overload NullGameCanvas "buildGameInit" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload NullGameCanvas "buildGameInit" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn NullGameCanvas.draw [self graphics] nil)
-(java_overload NullGameCanvas "draw" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload NullGameCanvas "draw" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn NullGameCanvas.run [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START_RUNNABLE self self.commonStrings.RUN)

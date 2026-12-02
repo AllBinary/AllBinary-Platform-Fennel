@@ -270,13 +270,15 @@
   (if (not (rawequal self.expectedTotalFrames (self:getSize)))
     (do
       (error ((. (require "java.lang.Exception") "new") "Wrong Number of Frames") 0))))
-(java_overload ImageArrayRotationAnimation "initImageArray" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (java_is java_a2 "AngleInfo"))) (= (type java_a3) "number"))))
+(do
+  (java_overload ImageArrayRotationAnimation "initImageArray" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (java_is java_a2 "AngleInfo"))) (= (type java_a3) "number")))))
 (fn ImageArrayRotationAnimation.setImageArray [self imageArray]
   ((java_super ImageArrayBaseRotationAnimation "setImageArray" 1) self imageArray)
   (self.angleInfo:adjustAngle 0)
   (values))
-(java_overload ImageArrayRotationAnimation "setImageArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))))
+(do
+  (java_overload ImageArrayRotationAnimation "setImageArray" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
 ImageArrayRotationAnimation
 

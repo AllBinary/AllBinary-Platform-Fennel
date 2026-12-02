@@ -55,8 +55,9 @@
 (set TransformInterface.className "TransformInterface")
 (set TransformInterface.javaClassName "org.allbinary.logic.visual.transform.TransformInterface")
 (setmetatable TransformInterface {"__index" DomDocumentMappingInterface})
-(set TransformInterface.java_interfaces (fn []
-      [DomDocumentMappingInterface CompositeTransformInfoInterface]))
+(do
+  (set TransformInterface.java_interfaces (fn []
+      [DomDocumentMappingInterface CompositeTransformInfoInterface])))
 (fn TransformInterface.getTypeId [self]
   (error "abstract method getTypeId")
   (values))

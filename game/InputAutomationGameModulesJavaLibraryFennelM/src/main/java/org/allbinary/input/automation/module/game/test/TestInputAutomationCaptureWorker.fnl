@@ -257,7 +257,8 @@
 (java_overload TestInputAutomationCaptureWorker "getGenericProfileActions" 0)
 (fn TestInputAutomationCaptureWorker.setGenericProfileActions [self genericProfileActions]
   (set self.genericProfileActions genericProfileActions))
-(java_overload TestInputAutomationCaptureWorker "setGenericProfileActions" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActions")))))
+(do
+  (java_overload TestInputAutomationCaptureWorker "setGenericProfileActions" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GenericProfileActions"))))))
 TestInputAutomationCaptureWorker
 

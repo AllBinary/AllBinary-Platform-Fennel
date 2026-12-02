@@ -109,7 +109,8 @@
     (stringBuffer:append (. (CommonSeps.getInstance) "SPACE"))
     (set pathFindingNode (pathFindingNode:getParentP)))
   (tostring stringBuffer))
-(set PathFindingNode.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PathFindingNode.__tostring (fn [self]
+      (self:toString))))
 PathFindingNode
 

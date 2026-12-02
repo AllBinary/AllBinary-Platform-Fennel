@@ -206,8 +206,9 @@
 (fn ModifierOpenGLESImageProcessor.colorMask [self gl red green blue alpha]
   (gl:glColor4f red green blue alpha)
   (values))
-(java_overload ModifierOpenGLESImageProcessor "colorMask" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number"))))
+(do
+  (java_overload ModifierOpenGLESImageProcessor "colorMask" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")) (= (type java_a5) "number")))))
 (set ModifierOpenGLESImageProcessor.instanceC (ModifierOpenGLESImageProcessor.new))
 ModifierOpenGLESImageProcessor
 

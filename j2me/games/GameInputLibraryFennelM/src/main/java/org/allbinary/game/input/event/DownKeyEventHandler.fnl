@@ -232,12 +232,14 @@
 (fn DownKeyEventHandler.getInstanceForDevice [self deviceId]
   (var playerInputId (self.playerInputIdFactory:getPlayerForDevice deviceId))
   (. DownKeyEventHandler.instanceArray (+ playerInputId 1)))
-(java_overload DownKeyEventHandler "getInstanceForDevice" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload DownKeyEventHandler "getInstanceForDevice" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn DownKeyEventHandler.getInstanceForPlayer [self playerInputId]
   (. DownKeyEventHandler.instanceArray (+ playerInputId 1)))
-(java_overload DownKeyEventHandler "getInstanceForPlayer" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload DownKeyEventHandler "getInstanceForPlayer" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn DownKeyEventHandler._jinit [self]
   (java_super_init DownKeyEventHandlerBase self)
   (DownKeyEventHandler._init_fields self)
@@ -255,14 +257,16 @@
   ((java_super DownKeyEventHandlerBase "removeListenerSingleThreaded" 1) self eventListenerInterface)
   (for [index (- (or DownKeyEventHandler.instanceArray.n (length DownKeyEventHandler.instanceArray)) 1) 0 (- 1)]
     (: (. DownKeyEventHandler.instanceArray (+ index 1)) "removeListenerSingleThreaded" eventListenerInterface)))
-(java_overload DownKeyEventHandler "removeListenerSingleThreaded" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload DownKeyEventHandler "removeListenerSingleThreaded" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (fn DownKeyEventHandler.removeListener [self eventListenerInterface]
   ((java_super DownKeyEventHandlerBase "removeListener" 1) self eventListenerInterface)
   (for [index (- (or DownKeyEventHandler.instanceArray.n (length DownKeyEventHandler.instanceArray)) 1) 0 (- 1)]
     (: (. DownKeyEventHandler.instanceArray (+ index 1)) "removeListener" eventListenerInterface)))
-(java_overload DownKeyEventHandler "removeListener" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface")))))
+(do
+  (java_overload DownKeyEventHandler "removeListener" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "EventListenerInterface"))))))
 (set DownKeyEventHandler.instance_f (DownKeyEventHandler.new))
 (set DownKeyEventHandler.instanceArray [(DownKeyEventHandlerBase.new) (DownKeyEventHandlerBase.new) (DownKeyEventHandlerBase.new) (DownKeyEventHandlerBase.new) (DownKeyEventHandlerBase.new) (DownKeyEventHandlerBase.new)])
 DownKeyEventHandler

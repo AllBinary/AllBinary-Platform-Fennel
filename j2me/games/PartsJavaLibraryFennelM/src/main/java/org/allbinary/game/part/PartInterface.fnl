@@ -54,7 +54,8 @@
 (set PartInterface.className "PartInterface")
 (set PartInterface.javaClassName "org.allbinary.game.part.PartInterface")
 (setmetatable PartInterface {"__index" PaintableInterface})
-(set PartInterface.java_interfaces (fn []
-      [PaintableInterface AnimationInterfaceCompositeInterface]))
+(do
+  (set PartInterface.java_interfaces (fn []
+      [PaintableInterface AnimationInterfaceCompositeInterface])))
 PartInterface
 

@@ -57,8 +57,9 @@
 (set QuoteRequestEntityInterface.className "QuoteRequestEntityInterface")
 (set QuoteRequestEntityInterface.javaClassName "org.allbinary.data.tables.user.quoterequest.QuoteRequestEntityInterface")
 (setmetatable QuoteRequestEntityInterface {"__index" BasicDataTableInterface})
-(set QuoteRequestEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set QuoteRequestEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn QuoteRequestEntityInterface.get [self userName id]
   (error "abstract method get")
   (values))

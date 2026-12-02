@@ -297,7 +297,11 @@
   (var bais (ByteArrayInputStream.new completeTemplateViewBytes))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Template: ") ((. (require "allbinary_java") "to_string") (tostring (string.char (table.unpack completeTemplateViewBytes))))) self "createInputStream()")))
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Template: ") ((. (require "allbinary_java") "to_string") (tostring ((fn [value]
+      (var parts {})
+      (for [index 1 (or value.n (length value))]
+        (tset parts index (string.char (band (. value index) 0xFF))))
+      (table.concat parts)) completeTemplateViewBytes)))) self "createInputStream()")))
   bais)
 (java_overload CompoundContextTransformInfoObjectConfig "createInputStream" 0)
 CompoundContextTransformInfoObjectConfig

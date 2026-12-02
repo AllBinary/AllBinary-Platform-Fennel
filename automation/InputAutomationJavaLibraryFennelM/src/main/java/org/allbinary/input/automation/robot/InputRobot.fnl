@@ -152,8 +152,9 @@
 (set InputRobot.className "InputRobot")
 (set InputRobot.javaClassName "org.allbinary.input.automation.robot.InputRobot")
 (set InputRobot.java_implements " InputRobotInterface ")
-(set InputRobot.java_interfaces (fn []
-      [InputRobotInterface]))
+(do
+  (set InputRobot.java_interfaces (fn []
+      [InputRobotInterface])))
 (fn InputRobot._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.robot nil)
@@ -261,8 +262,9 @@
   (values))
 (fn InputRobot.toString [self]
   (tostring self.robot))
-(set InputRobot.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set InputRobot.__tostring (fn [self]
+      (self:toString))))
 (fn InputRobot.waitForIdle [self]
   (self.robot:waitForIdle)
   (values))

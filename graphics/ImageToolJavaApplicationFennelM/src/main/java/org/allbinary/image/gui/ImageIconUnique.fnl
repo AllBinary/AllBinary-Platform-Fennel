@@ -214,7 +214,8 @@
 (java_overload ImageIconUnique "getId" 0)
 (fn ImageIconUnique.setId [self id]
   (set self.id id))
-(java_overload ImageIconUnique "setId" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload ImageIconUnique "setId" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 ImageIconUnique
 

@@ -77,8 +77,9 @@
 (set Validation.className "Validation")
 (set Validation.javaClassName "org.allbinary.logic.control.validate.Validation")
 (set Validation.java_implements " ValidationInterface ")
-(set Validation.java_interfaces (fn []
-      [ValidationInterface]))
+(do
+  (set Validation.java_interfaces (fn []
+      [ValidationInterface])))
 (fn Validation._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance)))
 (fn Validation._jinit [self]

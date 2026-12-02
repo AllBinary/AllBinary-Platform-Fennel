@@ -57,8 +57,9 @@
 (set PaymentGatewayPrimaryKey.className "PaymentGatewayPrimaryKey")
 (set PaymentGatewayPrimaryKey.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayPrimaryKey")
 (set PaymentGatewayPrimaryKey.java_implements " Serializable ")
-(set PaymentGatewayPrimaryKey.java_interfaces (fn []
-      [Serializable]))
+(do
+  (set PaymentGatewayPrimaryKey.java_interfaces (fn []
+      [Serializable])))
 (fn PaymentGatewayPrimaryKey._init_fields [self]
   (if (= self.storeName nil)
     (do
@@ -94,7 +95,8 @@
   (stringBuffer:append "=")
   (stringBuffer:append (self:getName))
   (tostring stringBuffer))
-(set PaymentGatewayPrimaryKey.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set PaymentGatewayPrimaryKey.__tostring (fn [self]
+      (self:toString))))
 PaymentGatewayPrimaryKey
 

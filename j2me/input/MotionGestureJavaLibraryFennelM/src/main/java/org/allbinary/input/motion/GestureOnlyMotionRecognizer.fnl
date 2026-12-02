@@ -224,24 +224,27 @@
   (point:setY y)
   (self.motionGestureRecognizer:processPressedMotionEvent point deviceId modifiers)
   (values))
-(java_overload GestureOnlyMotionRecognizer "processStartMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload GestureOnlyMotionRecognizer "processStartMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn GestureOnlyMotionRecognizer.processEndMotionEvent [self x y deviceId modifiers]
   (var point (GestureOnlyMotionRecognizer.pointCircularPool:getNextInstance))
   (point:setX x)
   (point:setY y)
   (self.motionGestureRecognizer:processReleasedMotionEvent point deviceId modifiers)
   (values))
-(java_overload GestureOnlyMotionRecognizer "processEndMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload GestureOnlyMotionRecognizer "processEndMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (fn GestureOnlyMotionRecognizer.processDraggedMotionEvent [self x y deviceId modifiers]
   (var point (GestureOnlyMotionRecognizer.pointCircularPool:getNextInstance))
   (point:setX x)
   (point:setY y)
   (self.motionGestureRecognizer:processDraggedMotionEvent point deviceId modifiers)
   (values))
-(java_overload GestureOnlyMotionRecognizer "processDraggedMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload GestureOnlyMotionRecognizer "processDraggedMotionEvent" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 (set GestureOnlyMotionRecognizer.index 0)
 (set GestureOnlyMotionRecognizer.pointCircularPool (GPointCircularPool.new 40))
 GestureOnlyMotionRecognizer

@@ -249,7 +249,8 @@
                     (self:setLastKey key)
                     (set jf_brk_23 true))))))))
       (self.visitor:visit self))))
-(java_overload BasicRandomAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload BasicRandomAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 BasicRandomAI
 

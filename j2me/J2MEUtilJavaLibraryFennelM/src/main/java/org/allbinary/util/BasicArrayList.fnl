@@ -286,8 +286,9 @@
     (stringBuffer:append (tostring (. self.objectArray (+ index 1))))
     (stringBuffer:append COMMA_SEP))
   (tostring stringBuffer))
-(set BasicArrayList.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicArrayList.__tostring (fn [self]
+      (self:toString))))
 (set BasicArrayList.SIZE ", Size: ")
 BasicArrayList
 

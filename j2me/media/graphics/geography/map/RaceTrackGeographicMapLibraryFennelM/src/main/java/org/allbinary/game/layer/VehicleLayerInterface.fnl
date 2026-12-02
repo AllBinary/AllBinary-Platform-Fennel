@@ -59,8 +59,9 @@
 (set VehicleLayerInterface.className "VehicleLayerInterface")
 (set VehicleLayerInterface.javaClassName "org.allbinary.game.layer.VehicleLayerInterface")
 (setmetatable VehicleLayerInterface {"__index" LayerInterface})
-(set VehicleLayerInterface.java_interfaces (fn []
-      [LayerInterface VehiclePropertiesCompositeInterface]))
+(do
+  (set VehicleLayerInterface.java_interfaces (fn []
+      [LayerInterface VehiclePropertiesCompositeInterface])))
 (fn VehicleLayerInterface.getGameKeyEventList [self]
   (error "abstract method getGameKeyEventList")
   (values))

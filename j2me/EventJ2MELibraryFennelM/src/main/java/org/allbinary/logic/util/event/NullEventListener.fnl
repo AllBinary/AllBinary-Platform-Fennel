@@ -54,8 +54,9 @@
 (set NullEventListener.className "NullEventListener")
 (set NullEventListener.javaClassName "org.allbinary.logic.util.event.NullEventListener")
 (set NullEventListener.java_implements " EventListenerInterface ")
-(set NullEventListener.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set NullEventListener.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn NullEventListener._jinit [self]
   self)
 (fn NullEventListener.new []

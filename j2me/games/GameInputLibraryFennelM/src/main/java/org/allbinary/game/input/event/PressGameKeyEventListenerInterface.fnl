@@ -54,8 +54,9 @@
 (set PressGameKeyEventListenerInterface.className "PressGameKeyEventListenerInterface")
 (set PressGameKeyEventListenerInterface.javaClassName "org.allbinary.game.input.event.PressGameKeyEventListenerInterface")
 (setmetatable PressGameKeyEventListenerInterface {"__index" EventListenerInterface})
-(set PressGameKeyEventListenerInterface.java_interfaces (fn []
-      [EventListenerInterface]))
+(do
+  (set PressGameKeyEventListenerInterface.java_interfaces (fn []
+      [EventListenerInterface])))
 (fn PressGameKeyEventListenerInterface.onPressGameKeyEvent [self gameKeyEvent]
   (error "abstract method onPressGameKeyEvent")
   (values))

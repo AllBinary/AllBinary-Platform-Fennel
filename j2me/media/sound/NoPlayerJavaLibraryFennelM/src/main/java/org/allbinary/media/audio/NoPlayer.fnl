@@ -227,8 +227,9 @@
 (java_overload NoPlayer "getContentType" 0)
 (fn NoPlayer.getControl [self controlType]
   (NullControl.new))
-(java_overload NoPlayer "getControl" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload NoPlayer "getControl" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn NoPlayer.getControls [self]
   (java_new_array nil 0))
 (java_overload NoPlayer "getControls" 0)

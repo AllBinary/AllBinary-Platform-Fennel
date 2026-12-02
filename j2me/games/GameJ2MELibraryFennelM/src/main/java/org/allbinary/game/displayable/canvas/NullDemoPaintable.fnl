@@ -53,8 +53,9 @@
 (set NullDemoPaintable.className "NullDemoPaintable")
 (set NullDemoPaintable.javaClassName "org.allbinary.game.displayable.canvas.NullDemoPaintable")
 (set NullDemoPaintable.java_implements " DemoPaintableInterface ")
-(set NullDemoPaintable.java_interfaces (fn []
-      [DemoPaintableInterface]))
+(do
+  (set NullDemoPaintable.java_interfaces (fn []
+      [DemoPaintableInterface])))
 (fn NullDemoPaintable._jinit [self]
   self)
 (fn NullDemoPaintable.new []

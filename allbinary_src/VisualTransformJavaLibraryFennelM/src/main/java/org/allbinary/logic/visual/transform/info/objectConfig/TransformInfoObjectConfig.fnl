@@ -164,8 +164,9 @@
 (set TransformInfoObjectConfig.className "TransformInfoObjectConfig")
 (set TransformInfoObjectConfig.javaClassName "org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfig")
 (set TransformInfoObjectConfig.java_implements " TransformInfoObjectConfigInterface ")
-(set TransformInfoObjectConfig.java_interfaces (fn []
-      [TransformInfoObjectConfigInterface]))
+(do
+  (set TransformInfoObjectConfig.java_interfaces (fn []
+      [TransformInfoObjectConfigInterface])))
 (fn TransformInfoObjectConfig._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -265,19 +266,19 @@
 (fn TransformInfoObjectConfig.setDocument [self document]
   (set self.document document))
 (fn TransformInfoObjectConfig.containsView [self transformInfoInterface]
-  (var jf_ret_25 false)
-  (var jf_val_25 nil)
+  (var jf_ret_26 false)
+  (var jf_val_26 nil)
   (var objectConfigNode (: (self.document:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
   (var viewNodeList (objectConfigNode:getChildNodes))
   (var numberOfViews (viewNodeList:getLength))
-  (for [index 0 (- numberOfViews 1) &until jf_ret_25]
+  (for [index 0 (- numberOfViews 1) &until jf_ret_26]
     (var viewNode (viewNodeList:item index))
     (var viewAttributes (viewNode:getAttributes))
     (var attrNode (viewAttributes:getNamedItem (. (TransformInfoData.getInstance) "NAME")))
     (if (rawequal (: (transformInfoInterface:getName) "compareTo" (attrNode:getValue)) 0)
       (do
-        (set jf_ret_25 true) (set jf_val_25 true))))
-  (if jf_ret_25 jf_val_25
+        (set jf_ret_26 true) (set jf_val_26 true))))
+  (if jf_ret_26 jf_val_26
     (do
     false)))
 (fn TransformInfoObjectConfig.getTemplateAttributes [self]
@@ -334,8 +335,8 @@
     (do
       (var componentsNode (componentsNodeList:item 0))
       (var length_jf (componentsNodeList:getLength))
-      (var jf_brk_36 false)
-      (for [index 0 (- length_jf 1) &until jf_brk_36]
+      (var jf_brk_37 false)
+      (for [index 0 (- length_jf 1) &until jf_brk_37]
         (var node (componentsNodeList:item index))
         (var attributes (node:getAttributes))
         (var attrNode (attributes:getNamedItem GROUP))
@@ -343,7 +344,7 @@
         (if (rawequal (or (or (and (< value group) (- 1)) (and (> value group) 1)) 0) 0)
           (do
             (set componentsNode node)
-            (set jf_brk_36 true))))
+            (set jf_brk_37 true))))
       (var viewNodeVector (DomSearchHelper.getAllNodes (. (TransformInfoData.getInstance) "NAME") (componentsNode:getChildNodes)))
       (var numberOfViews (viewNodeVector:size))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
@@ -435,7 +436,8 @@
         (do
           try_value)
         (values)))))
-(set TransformInfoObjectConfig.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TransformInfoObjectConfig.__tostring (fn [self]
+      (self:toString))))
 TransformInfoObjectConfig
 

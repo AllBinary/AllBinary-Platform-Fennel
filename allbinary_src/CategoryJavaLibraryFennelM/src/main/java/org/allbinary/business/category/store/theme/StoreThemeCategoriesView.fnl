@@ -58,8 +58,9 @@
 (set StoreThemeCategoriesView.className "StoreThemeCategoriesView")
 (set StoreThemeCategoriesView.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategoriesView")
 (set StoreThemeCategoriesView.java_implements " DomNodeInterface ")
-(set StoreThemeCategoriesView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set StoreThemeCategoriesView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn StoreThemeCategoriesView._init_fields [self]
   (if (= self.categoryInterface nil)
     (do

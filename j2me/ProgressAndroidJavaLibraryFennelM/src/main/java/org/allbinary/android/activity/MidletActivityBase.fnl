@@ -230,31 +230,38 @@
 (set MidletActivityBase.javaClassName "org.allbinary.android.activity.MidletActivityBase")
 (setmetatable MidletActivityBase {"__index" Activity})
 (set MidletActivityBase.java_implements " GameFeatureListenerInterface GameInitializedListenerInterface SimpleProgressActivityInterface KeyInputViewCompositeInterface GenericMotionEventVerifyInterface ")
-(set MidletActivityBase.java_interfaces (fn []
-      [GameFeatureListenerInterface GameInitializedListenerInterface SimpleProgressActivityInterface KeyInputViewCompositeInterface GenericMotionEventVerifyInterface]))
+(do
+  (set MidletActivityBase.java_interfaces (fn []
+      [GameFeatureListenerInterface GameInitializedListenerInterface SimpleProgressActivityInterface KeyInputViewCompositeInterface GenericMotionEventVerifyInterface])))
 (fn MidletActivityBase._jinit [self]
   (java_super_init Activity self)
   self)
 (fn MidletActivityBase.new []
   (MidletActivityBase._jinit (setmetatable {} MidletActivityBase)))
 (fn MidletActivityBase.onGameFeatureChange [self gameFeatureEvent] nil)
-(java_overload MidletActivityBase "onGameFeatureChange" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameFeatureEvent")))))
+(do
+  (java_overload MidletActivityBase "onGameFeatureChange" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameFeatureEvent"))))))
 (fn MidletActivityBase.onEvent [self eventObject] nil)
-(java_overload MidletActivityBase "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))))
+(do
+  (java_overload MidletActivityBase "onEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
 (fn MidletActivityBase.onGameInitialized [self gameInitializedEvent] nil)
-(java_overload MidletActivityBase "onGameInitialized" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameInitializedEvent")))))
+(do
+  (java_overload MidletActivityBase "onGameInitialized" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameInitializedEvent"))))))
 (fn MidletActivityBase.onSetProgress [self value text] nil)
-(java_overload MidletActivityBase "onSetProgress" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload MidletActivityBase "onSetProgress" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn MidletActivityBase.onDismissProgress [self animationSequence] nil)
-(java_overload MidletActivityBase "onDismissProgress" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))))
+(do
+  (java_overload MidletActivityBase "onDismissProgress" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
 (fn MidletActivityBase.onShowProgress [self indeterminate animationSequence] nil)
-(java_overload MidletActivityBase "onShowProgress" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "boolean")) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (or (= java_a2.jt nil) (= java_a2.jt "I"))) (or (= (. java_a2 1) nil) (= (math.type (. java_a2 1)) "integer")))))))
+(do
+  (java_overload MidletActivityBase "onShowProgress" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "boolean")) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (or (= java_a2.jt nil) (= java_a2.jt "I"))) (or (= (. java_a2 1) nil) (= (math.type (. java_a2 1)) "integer"))))))))
 (fn MidletActivityBase.getRootView [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
@@ -264,12 +271,14 @@
   (values))
 (java_overload MidletActivityBase "getView" 0)
 (fn MidletActivityBase.setKeyInputView [self keyInputView] nil)
-(java_overload MidletActivityBase "setKeyInputView" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "View")))))
+(do
+  (java_overload MidletActivityBase "setKeyInputView" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "View"))))))
 (fn MidletActivityBase.onGenericMotionEvent [self event]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
-(java_overload MidletActivityBase "onGenericMotionEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionEvent")))))
+(do
+  (java_overload MidletActivityBase "onGenericMotionEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionEvent"))))))
 MidletActivityBase
 

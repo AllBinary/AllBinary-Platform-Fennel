@@ -228,8 +228,9 @@
 (java_overload NullReader "ready" 0)
 (fn NullReader.skip [self n]
   0)
-(java_overload NullReader "skip" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload NullReader "skip" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn NullReader.close [self] nil)
 (java_overload NullReader "close" 0)
 (set NullReader.NULL_READER (NullReader.new))

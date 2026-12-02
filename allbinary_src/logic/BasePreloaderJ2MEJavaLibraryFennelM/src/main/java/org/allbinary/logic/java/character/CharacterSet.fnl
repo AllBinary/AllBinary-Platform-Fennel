@@ -59,7 +59,8 @@
   self)
 (fn CharacterSet.toString [self]
   "Default Character Set: Empty Implementation")
-(set CharacterSet.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CharacterSet.__tostring (fn [self]
+      (self:toString))))
 CharacterSet
 

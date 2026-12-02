@@ -237,8 +237,9 @@
 (set TransformInfoHttpStore.javaClassName "org.allbinary.logic.visual.transform.info.TransformInfoHttpStore")
 (setmetatable TransformInfoHttpStore {"__index" TransformInfoHttp})
 (set TransformInfoHttpStore.java_implements " TransformInfoHttpStoreInterface ")
-(set TransformInfoHttpStore.java_interfaces (fn []
-      [TransformInfoHttpStoreInterface]))
+(do
+  (set TransformInfoHttpStore.java_interfaces (fn []
+      [TransformInfoHttpStoreInterface])))
 (fn TransformInfoHttpStore._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn TransformInfoHttpStore._jinit [self ...]
@@ -310,8 +311,9 @@
 (fn TransformInfoHttpStore.setStoreName [self value]
   ((java_super TransformInfoHttp "setStoreName" 1) self value)
   (values))
-(java_overload TransformInfoHttpStore "setStoreName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload TransformInfoHttpStore "setStoreName" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn TransformInfoHttpStore.getStoreName [self]
   ((java_super TransformInfoHttp "getStoreName" 0) self))
 (java_overload TransformInfoHttpStore "getStoreName" 0)

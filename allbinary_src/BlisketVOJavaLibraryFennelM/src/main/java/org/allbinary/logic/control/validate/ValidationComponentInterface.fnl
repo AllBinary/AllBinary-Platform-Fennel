@@ -54,7 +54,8 @@
 (set ValidationComponentInterface.className "ValidationComponentInterface")
 (set ValidationComponentInterface.javaClassName "org.allbinary.logic.control.validate.ValidationComponentInterface")
 (setmetatable ValidationComponentInterface {"__index" TransformInterface})
-(set ValidationComponentInterface.java_interfaces (fn []
-      [TransformInterface ValidationInterface]))
+(do
+  (set ValidationComponentInterface.java_interfaces (fn []
+      [TransformInterface ValidationInterface])))
 ValidationComponentInterface
 

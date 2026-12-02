@@ -218,15 +218,17 @@
 (java_overload SavedCaptureGenericProfileDataWorkerType "getPath" 0)
 (fn SavedCaptureGenericProfileDataWorkerType.setPath [self path]
   (set self.path path))
-(java_overload SavedCaptureGenericProfileDataWorkerType "setPath" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload SavedCaptureGenericProfileDataWorkerType "setPath" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn SavedCaptureGenericProfileDataWorkerType.getLastFrame [self]
   self.lastFrame)
 (java_overload SavedCaptureGenericProfileDataWorkerType "getLastFrame" 0)
 (fn SavedCaptureGenericProfileDataWorkerType.setLastFrame [self lastFrame]
   (set self.lastFrame lastFrame))
-(java_overload SavedCaptureGenericProfileDataWorkerType "setLastFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload SavedCaptureGenericProfileDataWorkerType "setLastFrame" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (set SavedCaptureGenericProfileDataWorkerType.SAVED_CAPTURE (SavedCaptureGenericProfileDataWorkerType.new (.. ((. (require "allbinary_java") "to_string") "Saved ") ((. (require "allbinary_java") "to_string") (InputImageType.CAPTURE:getName))) "c:\\share\\captures\\2\\" 100))
 SavedCaptureGenericProfileDataWorkerType
 

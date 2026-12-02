@@ -55,8 +55,9 @@
 (set UpsShippingModule.className "UpsShippingModule")
 (set UpsShippingModule.javaClassName "org.allbinary.business.user.commerce.shipping.modules.UpsShippingModule")
 (set UpsShippingModule.java_implements " ShippingInterface ")
-(set UpsShippingModule.java_interfaces (fn []
-      [ShippingInterface]))
+(do
+  (set UpsShippingModule.java_interfaces (fn []
+      [ShippingInterface])))
 (fn UpsShippingModule._init_fields [self]
   (set self.name_f "UPS")
   (set self.description "Brown Mail"))

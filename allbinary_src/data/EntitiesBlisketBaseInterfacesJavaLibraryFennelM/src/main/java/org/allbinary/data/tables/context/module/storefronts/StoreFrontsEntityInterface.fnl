@@ -57,8 +57,9 @@
 (set StoreFrontsEntityInterface.className "StoreFrontsEntityInterface")
 (set StoreFrontsEntityInterface.javaClassName "org.allbinary.data.tables.context.module.storefronts.StoreFrontsEntityInterface")
 (setmetatable StoreFrontsEntityInterface {"__index" BasicDataTableInterface})
-(set StoreFrontsEntityInterface.java_interfaces (fn []
-      [BasicDataTableInterface]))
+(do
+  (set StoreFrontsEntityInterface.java_interfaces (fn []
+      [BasicDataTableInterface])))
 (fn StoreFrontsEntityInterface.getStoreFrontInterface [self name]
   (error "abstract method getStoreFrontInterface")
   (values))

@@ -204,8 +204,9 @@
 (set ValidationViewHelper.javaClassName "taghelpers.ValidationViewHelper")
 (setmetatable ValidationViewHelper {"__index" ViewHelper})
 (set ValidationViewHelper.java_implements " ValidationComponentInterface ")
-(set ValidationViewHelper.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set ValidationViewHelper.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn ValidationViewHelper._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.viewInterface nil)
@@ -305,7 +306,8 @@
         (do
           try_value)
         (values)))))
-(java_overload ValidationViewHelper "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload ValidationViewHelper "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 ValidationViewHelper
 

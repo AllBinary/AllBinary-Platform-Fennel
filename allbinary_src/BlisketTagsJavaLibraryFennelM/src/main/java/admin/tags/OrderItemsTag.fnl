@@ -250,8 +250,9 @@
   self)
 (fn OrderItemsTag.setStatus [self value]
   (set self.status value))
-(java_overload OrderItemsTag "setStatus" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload OrderItemsTag "setStatus" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn OrderItemsTag.setOrderStatus [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var anyType (: (OrderItemsRequestHelperFactory.new) "getInstance" (self:getPropertiesHashMap) self.pageContext))
@@ -284,8 +285,8 @@
 (java_overload OrderItemsTag "setOrderStatus" 0)
 (fn OrderItemsTag.doStartTag [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_29 false)
-      (var jf_pack_29 nil)
+      (var jf_ret_30 false)
+      (var jf_pack_30 nil)
       (if (self:isEnabled)
         (do
           (if (not (rawequal (self:getCommand) nil))
@@ -296,8 +297,8 @@
                   (: (self.pageContext:getOut) "print" (self:setOrderStatus)))
                 (do
                   (do
-                    (set jf_ret_29 true) (set jf_pack_29 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))))
-      (if jf_ret_29 (if jf_pack_29 (table.unpack jf_pack_29 1 jf_pack_29.n))
+                    (set jf_ret_30 true) (set jf_pack_30 (table.pack "__jreturn" ((java_super TableTag "doStartTag" 0) self))))))))))
+      (if jf_ret_30 (if jf_pack_30 (table.unpack jf_pack_30 1 jf_pack_30.n))
         (do
         (do
           (values "__jreturn" self.SKIP_BODY)))))))

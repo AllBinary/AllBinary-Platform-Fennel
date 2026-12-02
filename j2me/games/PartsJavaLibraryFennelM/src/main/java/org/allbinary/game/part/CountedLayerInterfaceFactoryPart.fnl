@@ -86,8 +86,9 @@
 (set CountedLayerInterfaceFactoryPart.className "CountedLayerInterfaceFactoryPart")
 (set CountedLayerInterfaceFactoryPart.javaClassName "org.allbinary.game.part.CountedLayerInterfaceFactoryPart")
 (set CountedLayerInterfaceFactoryPart.java_implements " PartInterface UpdateMyFontInterface ")
-(set CountedLayerInterfaceFactoryPart.java_interfaces (fn []
-      [PartInterface UpdateMyFontInterface]))
+(do
+  (set CountedLayerInterfaceFactoryPart.java_interfaces (fn []
+      [PartInterface UpdateMyFontInterface])))
 (fn CountedLayerInterfaceFactoryPart._init_fields [self]
   (set self.updateMyFontProcessor (UpdateMyFontProcessor.new self))
   (set self.myFontProcessor self.updateMyFontProcessor)

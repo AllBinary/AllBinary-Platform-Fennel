@@ -88,8 +88,9 @@
 (set BasicUriResolver.className "BasicUriResolver")
 (set BasicUriResolver.javaClassName "org.allbinary.data.tree.dom.BasicUriResolver")
 (set BasicUriResolver.java_implements " URIResolver ")
-(set BasicUriResolver.java_interfaces (fn []
-      [URIResolver]))
+(do
+  (set BasicUriResolver.java_interfaces (fn []
+      [URIResolver])))
 (fn BasicUriResolver._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.uriResolverStrings (URIResolverStrings.getInstance))
@@ -161,7 +162,8 @@
         (do
           try_value)
         (values)))))
-(set BasicUriResolver.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set BasicUriResolver.__tostring (fn [self]
+      (self:toString))))
 BasicUriResolver
 

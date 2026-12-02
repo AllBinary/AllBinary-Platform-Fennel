@@ -332,8 +332,9 @@
   (stringBuffer:append " Color: ")
   (stringBuffer:append (stringUtil:toString (self:getColor)))
   (tostring stringBuffer))
-(set OpenGLConfiguration.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set OpenGLConfiguration.__tostring (fn [self]
+      (self:toString))))
 (set OpenGLConfiguration.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
 OpenGLConfiguration
 

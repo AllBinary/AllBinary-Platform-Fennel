@@ -79,8 +79,9 @@
 (set AbeClientLicense.className "AbeClientLicense")
 (set AbeClientLicense.javaClassName "org.allbinary.logic.system.security.licensing.AbeClientLicense")
 (set AbeClientLicense.java_implements " AbeLicenseInterface ")
-(set AbeClientLicense.java_interfaces (fn []
-      [AbeLicenseInterface]))
+(do
+  (set AbeClientLicense.java_interfaces (fn []
+      [AbeLicenseInterface])))
 (fn AbeClientLicense._init_fields [self]
   (if (= self.hashtable nil)
     (do
@@ -164,8 +165,9 @@
     (stringBuffer:append nextServerString)
     (stringBuffer:append BREAK))
   (tostring stringBuffer))
-(set AbeClientLicense.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set AbeClientLicense.__tostring (fn [self]
+      (self:toString))))
 (fn AbeClientLicense.setSpecial [self special]
   (set self.special special))
 (fn AbeClientLicense.getSpecial [self]

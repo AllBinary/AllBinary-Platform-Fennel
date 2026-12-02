@@ -241,8 +241,9 @@
 (set StreetAddressesEntity.javaClassName "org.allbinary.data.tables.user.address.StreetAddressesEntity")
 (setmetatable StreetAddressesEntity {"__index" AbSqlBean})
 (set StreetAddressesEntity.java_implements " StreetAddressesEntityInterface ")
-(set StreetAddressesEntity.java_interfaces (fn []
-      [StreetAddressesEntityInterface]))
+(do
+  (set StreetAddressesEntity.java_interfaces (fn []
+      [StreetAddressesEntityInterface])))
 (fn StreetAddressesEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.userName nil)
@@ -289,8 +290,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "remove" e))))))
-(java_overload StreetAddressesEntity "remove" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))))
+(do
+  (java_overload StreetAddressesEntity "remove" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
 (fn StreetAddressesEntity.add_j1 [self address]
   (self:add address (. (TableDataFactory.getInstance) "INTEGER_MAX_VALUE_STRING"))
   (values))
@@ -361,8 +363,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "add" e))))))
-(java_overload StreetAddressesEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress")))))
+(do
+  (java_overload StreetAddressesEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress"))))))
 (fn StreetAddressesEntity.getLastId [self]
   ((java_super AbSqlBean "getLargestIntegerInColumnWhere" 3) self StreetAddressData.ID UserData.USERNAME self.userName))
 (java_overload StreetAddressesEntity "getLastId" 0)
@@ -505,8 +508,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "setShippingAddress" e))))))
-(java_overload StreetAddressesEntity "setDefault" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload StreetAddressesEntity "setDefault" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn StreetAddressesEntity.getUserName [self]
   self.userName)
 (java_overload StreetAddressesEntity "getUserName" 0)

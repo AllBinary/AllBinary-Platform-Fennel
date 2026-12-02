@@ -289,8 +289,9 @@
       highScoresCanBeNull)))
 (fn RecordStoreHighScores.getRecordId [self abeClientInformation]
   (self.platformRecordIdUtil:getRecordId abeClientInformation (tostring (: (: (: (StringMaker.new) "append" (. (CommonSeps.getInstance) "UNDERSCORE")) "append" (self:getName)) "append" self.RECORD_ID))))
-(java_overload RecordStoreHighScores "getRecordId" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface")))))
+(do
+  (java_overload RecordStoreHighScores "getRecordId" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AbeClientInformationInterface"))))))
 (fn RecordStoreHighScores.addHighScore [self newHighScore]
   (var recordStore NullRecordStore.NULL_RECORD_STORE)
   (var (try_ok try_error try_value) (pcall (fn []
@@ -324,8 +325,9 @@
           (do
             (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
         (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.ADD e)))))
-(java_overload RecordStoreHighScores "addHighScore" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HighScore")))))
+(do
+  (java_overload RecordStoreHighScores "addHighScore" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HighScore"))))))
 (fn RecordStoreHighScores.removeLowestHighScore [self]
   (var recordStore NullRecordStore.NULL_RECORD_STORE)
   (var (try_ok try_error try_value) (pcall (fn []
@@ -397,13 +399,13 @@
       (var list_jf (self:getList))
       (var size (list_jf:size))
       (var lastIndex size)
-      (var jf_brk_39 false)
-      (for [index 0 (- size 1) &until jf_brk_39]
+      (var jf_brk_41 false)
+      (for [index 0 (- size 1) &until jf_brk_41]
         (var highScore (. list_jf.objectArray (+ index 1)))
         (if (rawequal (self.recordComparatorInterface:compare (newHighScore:getAsBytes) (highScore:getAsBytes)) RecordComparator.PRECEDES)
           (do
             (set lastIndex index)
-            (set jf_brk_39 true))))
+            (set jf_brk_41 true))))
       (list_jf:addAt lastIndex newHighScore)
       (values))))
             (if (not try_ok)
@@ -445,24 +447,24 @@
 (java_overload RecordStoreHighScores "isTooManyHighScores" 0)
 (fn RecordStoreHighScores.isBestScore [self newHighScore]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_43 false)
-      (var jf_pack_43 nil)
+      (var jf_ret_45 false)
+      (var jf_pack_45 nil)
       (if (not (pick-values 1 (self:isTooManyHighScores)))
         (do
           (self.logUtil:putF "Slot Available for a High Score" self "isBestScore")
           (do
-            (set jf_ret_43 true) (set jf_pack_43 (table.pack "__jreturn" true))))
+            (set jf_ret_45 true) (set jf_pack_45 (table.pack "__jreturn" true))))
         (do
           (var list_jf (self:getList))
           (var size (list_jf:size))
-          (for [index 0 (- size 1) &until jf_ret_43]
+          (for [index 0 (- size 1) &until jf_ret_45]
             (var highScore (. list_jf.objectArray (+ index 1)))
             (if (rawequal (self.recordComparatorInterface:compare (newHighScore:getAsBytes) (highScore:getAsBytes)) RecordComparator.FOLLOWS)
               (do
                 (self.logUtil:putF "Obtained a High Score" self "isBestScore")
                 (do
-                  (set jf_ret_43 true) (set jf_pack_43 (table.pack "__jreturn" true))))))))
-      (if jf_ret_43 (if jf_pack_43 (table.unpack jf_pack_43 1 jf_pack_43.n))
+                  (set jf_ret_45 true) (set jf_pack_45 (table.pack "__jreturn" true))))))))
+      (if jf_ret_45 (if jf_pack_45 (table.unpack jf_pack_45 1 jf_pack_45.n))
         (do
         (self.logUtil:putF "Not a High Score" self "isBestScore")
         (do
@@ -479,8 +481,9 @@
     (do
       try_value)
     (values)))
-(java_overload RecordStoreHighScores "isBestScore" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HighScore")))))
+(do
+  (java_overload RecordStoreHighScores "isBestScore" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HighScore"))))))
 (fn RecordStoreHighScores.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (tostring HighScores))
@@ -492,8 +495,9 @@
     (stringBuffer:append (. (CommonSeps.getInstance) "COMMA_SEP")))
   (tostring stringBuffer))
 (java_overload RecordStoreHighScores "toString" 0)
-(set RecordStoreHighScores.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set RecordStoreHighScores.__tostring (fn [self]
+      (self:toString))))
 (set RecordStoreHighScores.hashTable (: (StdUtil.getInstance) "createHashtable"))
 RecordStoreHighScores
 

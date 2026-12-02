@@ -54,8 +54,9 @@
 (set HighScoresHelperBaseInterface.className "HighScoresHelperBaseInterface")
 (set HighScoresHelperBaseInterface.javaClassName "org.allbinary.game.score.HighScoresHelperBaseInterface")
 (setmetatable HighScoresHelperBaseInterface {"__index" HighScoresResultsListener})
-(set HighScoresHelperBaseInterface.java_interfaces (fn []
-      [HighScoresResultsListener]))
+(do
+  (set HighScoresHelperBaseInterface.java_interfaces (fn []
+      [HighScoresResultsListener])))
 (fn HighScoresHelperBaseInterface.setSelectedHighScores [self selectedHighScores]
   (error "abstract method setSelectedHighScores")
   (values))

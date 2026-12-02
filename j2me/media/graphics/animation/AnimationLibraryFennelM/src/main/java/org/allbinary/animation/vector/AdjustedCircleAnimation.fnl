@@ -224,8 +224,9 @@
 (fn AdjustedCircleAnimation.initXY [self xAdjustment yAdjustment]
   (set self.xAdjustment xAdjustment)
   (set self.yAdjustment yAdjustment))
-(java_overload AdjustedCircleAnimation "initXY" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload AdjustedCircleAnimation "initXY" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn AdjustedCircleAnimation.init [self innerWidth]
   (if (AndroidUtil.isAndroid)
     (do
@@ -235,13 +236,15 @@
     (do
       (set self.xAdjustment (- (- (// self.width (lshift 1 1))) innerWidth))
       (set self.yAdjustment self.xAdjustment))))
-(java_overload AdjustedCircleAnimation "init" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload AdjustedCircleAnimation "init" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn AdjustedCircleAnimation.paintXY [self graphics x y]
   (self.basicSetColorUtil:setBasicColorP3 graphics (self:getBasicColorP) (self:getColor))
   (graphics:drawArc (+ x self.xAdjustment) (+ y self.yAdjustment) self.width self.height 0 self.TOTAL_ANGLE)
   (values))
-(java_overload AdjustedCircleAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload AdjustedCircleAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 AdjustedCircleAnimation
 

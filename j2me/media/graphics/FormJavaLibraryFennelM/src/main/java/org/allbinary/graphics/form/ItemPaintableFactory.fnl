@@ -205,8 +205,9 @@
   ItemPaintableFactory.instance_f)
 (fn ItemPaintableFactory.getInstanceItemPaintable [self paintableForm]
   ItemPaintableFactory.instance_f)
-(java_overload ItemPaintableFactory "getInstanceItemPaintable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PaintableForm")))))
+(do
+  (java_overload ItemPaintableFactory "getInstanceItemPaintable" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PaintableForm"))))))
 (set ItemPaintableFactory.instance_f (ItemPaintableFactory.new))
 ItemPaintableFactory
 

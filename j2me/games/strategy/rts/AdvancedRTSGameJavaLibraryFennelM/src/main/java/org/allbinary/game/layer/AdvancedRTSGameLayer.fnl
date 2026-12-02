@@ -274,8 +274,9 @@
 (set AdvancedRTSGameLayer.javaClassName "org.allbinary.game.layer.AdvancedRTSGameLayer")
 (setmetatable AdvancedRTSGameLayer {"__index" RTSLayer})
 (set AdvancedRTSGameLayer.java_implements " DestroyedEventListenerInterface ")
-(set AdvancedRTSGameLayer.java_interfaces (fn []
-      [DestroyedEventListenerInterface]))
+(do
+  (set AdvancedRTSGameLayer.java_interfaces (fn []
+      [DestroyedEventListenerInterface])))
 (fn AdvancedRTSGameLayer._init_fields [self]
   (if (= self.shakeListener nil)
     (do
@@ -310,8 +311,9 @@
   ((java_super RTSLayer "updateWaypointBehavior" 1) self geographicMapInterface)
   (: (: (self:getWaypointBehavior) "getWaypoint") "setAllBinaryGameLayerManager" self.allBinaryGameLayerManagerP)
   (values))
-(java_overload AdvancedRTSGameLayer "updateWaypointBehavior" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap")))))
+(do
+  (java_overload AdvancedRTSGameLayer "updateWaypointBehavior" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))))))
 (fn AdvancedRTSGameLayer.initVisibility [self rtsPlayerLayerInterface]
   (var advancedRTSPlayerLayerInterface rtsPlayerLayerInterface)
   (if (or (advancedRTSPlayerLayerInterface:isLocalPlayer) (rawequal (advancedRTSPlayerLayerInterface:getGameType) (. (GameTypeFactory.getInstance) "BOT")))
@@ -319,15 +321,17 @@
       (self:setVisible true))
     (do
       (self:setVisible false))))
-(java_overload AdvancedRTSGameLayer "initVisibility" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))))
+(do
+  (java_overload AdvancedRTSGameLayer "initVisibility" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
 (fn AdvancedRTSGameLayer.construct [self rtsPlayerLayerInterface]
   ((java_super RTSLayer "construct" 1) self rtsPlayerLayerInterface)
   (self:initVisibility rtsPlayerLayerInterface)
   (: (BuildingEventHandler.getInstance) "addListenerInterface" (: (self:getWaypointBehavior) "getWaypoint"))
   (values))
-(java_overload AdvancedRTSGameLayer "construct" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))))
+(do
+  (java_overload AdvancedRTSGameLayer "construct" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
 (fn AdvancedRTSGameLayer.setDestroyed [self destroyed]
   ((java_super RTSLayer "setDestroyed" 1) self destroyed)
   (if (self:isDestroyed)
@@ -336,22 +340,25 @@
       (: (BuildingEventHandler.getInstance) "removeListener" self)
       (: (DestroyedEventHandler.getInstance) "addListener" self)
       (: (RTSLayerUtil.getInstance) "destroyAndClear" (: (self:getWaypointBehavior) "getOwnedWaypointList")))))
-(java_overload AdvancedRTSGameLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload AdvancedRTSGameLayer "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn AdvancedRTSGameLayer.getParentLayer [self]
   self.parentLayer)
 (java_overload AdvancedRTSGameLayer "getParentLayer" 0)
 (fn AdvancedRTSGameLayer.setParentLayer [self parentLayer]
   (set self.parentLayer parentLayer))
-(java_overload AdvancedRTSGameLayer "setParentLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))))
+(do
+  (java_overload AdvancedRTSGameLayer "setParentLayer" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
 (fn AdvancedRTSGameLayer.getWaypointBehavior [self]
   self.waypointBehaviorBase)
 (java_overload AdvancedRTSGameLayer "getWaypointBehavior" 0)
 (fn AdvancedRTSGameLayer.setWaypointBehavior [self unitWaypointHelper]
   (set self.waypointBehaviorBase unitWaypointHelper))
-(java_overload AdvancedRTSGameLayer "setWaypointBehavior" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WaypointBehaviorBase")))))
+(do
+  (java_overload AdvancedRTSGameLayer "setWaypointBehavior" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WaypointBehaviorBase"))))))
 (fn AdvancedRTSGameLayer.getWaypointLogHelper [self]
   self.waypointLogHelperP)
 (java_overload AdvancedRTSGameLayer "getWaypointLogHelper" 0)
@@ -362,15 +369,15 @@
   self.waypointRunnableLogHelperP)
 (java_overload AdvancedRTSGameLayer "getWaypointRunnableLogHelper" 0)
 (fn AdvancedRTSGameLayer.shouldAddWaypointFromBuilding [self]
-  (var jf_ret_43 false)
-  (var jf_val_43 nil)
+  (var jf_ret_50 false)
+  (var jf_val_50 nil)
   (if (not (rawequal self.parentLayer NullPathFindingLayer.NULL_PATH_FINDING_LAYER))
     (do
       (var parentAdvancedRTSGameLayer self.parentLayer)
       (if (not (rawequal (parentAdvancedRTSGameLayer:getType) 1))
         (do
-          (set jf_ret_43 true) (set jf_val_43 true)))))
-  (if jf_ret_43 jf_val_43
+          (set jf_ret_50 true) (set jf_val_50 true)))))
+  (if jf_ret_50 jf_val_50
     (do
     false)))
 (java_overload AdvancedRTSGameLayer "shouldAddWaypointFromBuilding" 0)
@@ -382,8 +389,8 @@
       false)))
 (java_overload AdvancedRTSGameLayer "isWaypointListEmptyOrOnlyTargets" 0)
 (fn AdvancedRTSGameLayer.buildingChase [self allbinaryLayer cellPosition]
-  (var jf_ret_45 false)
-  (var jf_val_45 nil)
+  (var jf_ret_52 false)
+  (var jf_val_52 nil)
   (var geographicMapCellPosition (self:getCurrentGeographicMapCellPosition))
   (var buildingDirection (: (GeographicMapDirectionUtil.getInstance) "getDirectionFromCellPositionToAdjacentCellPosition" geographicMapCellPosition cellPosition))
   (var angleInfo (: (self:getRotationAnimationInterface) "getAngleInfoP"))
@@ -398,13 +405,13 @@
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.LEFT))
           (if (<= angle 190)
             (do
-              (set jf_ret_45 true) (set jf_val_45 true))))
+              (set jf_ret_52 true) (set jf_val_52 true))))
         (do
           (self.rtsLayer2LogHelper:buildingChaseRight self angle)
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.RIGHT))
           (if (>= angle 170)
             (do
-              (set jf_ret_45 true) (set jf_val_45 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "DOWN"))
+              (set jf_ret_52 true) (set jf_val_52 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "DOWN"))
     (do
       (self.rtsLayer2LogHelper:buildingDown self)
       (if (and (> angle 180) (< angle 360))
@@ -413,13 +420,13 @@
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.RIGHT))
           (if (> angle 315)
             (do
-              (set jf_ret_45 true) (set jf_val_45 true))))
+              (set jf_ret_52 true) (set jf_val_52 true))))
         (do
           (self.rtsLayer2LogHelper:buildingChaseRight self angle)
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.LEFT))
           (if (< angle 45)
             (do
-              (set jf_ret_45 true) (set jf_val_45 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "LEFT"))
+              (set jf_ret_52 true) (set jf_val_52 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "LEFT"))
     (do
       (self.rtsLayer2LogHelper:buildingLeft)
       (if (and (> angle 90) (< angle 270))
@@ -428,13 +435,13 @@
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.LEFT))
           (if (< angle 135)
             (do
-              (set jf_ret_45 true) (set jf_val_45 true))))
+              (set jf_ret_52 true) (set jf_val_52 true))))
         (do
           (self.rtsLayer2LogHelper:buildingChaseUp self angle)
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.RIGHT))
           (if (> angle 45)
             (do
-              (set jf_ret_45 true) (set jf_val_45 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "RIGHT"))
+              (set jf_ret_52 true) (set jf_val_52 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "RIGHT"))
     (do
       (self.rtsLayer2LogHelper:buildingRight)
       (if (and (> angle 90) (< angle 270))
@@ -443,20 +450,21 @@
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.RIGHT))
           (if (> angle 225)
             (do
-              (set jf_ret_45 true) (set jf_val_45 true))))
+              (set jf_ret_52 true) (set jf_val_52 true))))
         (do
           (self.rtsLayer2LogHelper:buildingChaseUp self angle)
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.LEFT))
           (if (and (< angle 315) (> angle 180))
             (do
-              (set jf_ret_45 true) (set jf_val_45 true))))))
+              (set jf_ret_52 true) (set jf_val_52 true))))))
     (do
-      (set jf_ret_45 true) (set jf_val_45 true)))
-  (if jf_ret_45 jf_val_45
+      (set jf_ret_52 true) (set jf_val_52 true)))
+  (if jf_ret_52 jf_val_52
     (do
     false)))
-(java_overload AdvancedRTSGameLayer "buildingChase" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition")))))
+(do
+  (java_overload AdvancedRTSGameLayer "buildingChase" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))))))
 (fn AdvancedRTSGameLayer.getSurroundingGeographicMapCellPositionList [self]
   (var geographicMapCompositeInterface self.allBinaryGameLayerManagerP)
   (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
@@ -476,8 +484,9 @@
           (set self.waypointLogHelperP (WaypointLogHelper.getInstance))
           (set self.waypoint2LogHelperP (Waypoint2LogHelper.getInstance))
           (set self.waypointRunnableLogHelperP (WaypointRunnableLogHelper.getInstance)))))))
-(java_overload AdvancedRTSGameLayer "setSelected" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload AdvancedRTSGameLayer "setSelected" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn AdvancedRTSGameLayer.onDestroyed [self destroyedEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (var layerInterface (destroyedEvent:getLayerInterface))
@@ -493,7 +502,8 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "onDestroyed" e))))
-(java_overload AdvancedRTSGameLayer "onDestroyed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DestroyedEvent")))))
+(do
+  (java_overload AdvancedRTSGameLayer "onDestroyed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DestroyedEvent"))))))
 AdvancedRTSGameLayer
 

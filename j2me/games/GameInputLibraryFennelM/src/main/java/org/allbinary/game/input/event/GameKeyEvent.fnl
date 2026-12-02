@@ -234,8 +234,9 @@
 (java_overload GameKeyEvent "init" 1)
 (fn GameKeyEvent.setRepeatEvents [self repeated]
   (set self.repeated repeated))
-(java_overload GameKeyEvent "setRepeatEvents" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload GameKeyEvent "setRepeatEvents" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (fn GameKeyEvent.hasRepeatEvents [self]
   self.repeated)
 (java_overload GameKeyEvent "hasRepeatEvents" 0)
@@ -248,22 +249,25 @@
   (stringBuffer:appendint (self:getKey))
   (tostring stringBuffer))
 (java_overload GameKeyEvent "toString" 0)
-(set GameKeyEvent.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set GameKeyEvent.__tostring (fn [self]
+      (self:toString))))
 (fn GameKeyEvent.getOriginalKey [self]
   self.originalKey)
 (java_overload GameKeyEvent "getOriginalKey" 0)
 (fn GameKeyEvent.setOriginalKey [self originalKey]
   (set self.originalKey originalKey))
-(java_overload GameKeyEvent "setOriginalKey" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameKeyEvent "setOriginalKey" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameKeyEvent.getGameActionKey [self]
   self.gameActionKey)
 (java_overload GameKeyEvent "getGameActionKey" 0)
 (fn GameKeyEvent.setGameActionKey [self gameActionKey]
   (set self.gameActionKey gameActionKey))
-(java_overload GameKeyEvent "setGameActionKey" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload GameKeyEvent "setGameActionKey" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn GameKeyEvent.getSourceId [self]
   self.sourceId)
 (java_overload GameKeyEvent "getSourceId" 0)

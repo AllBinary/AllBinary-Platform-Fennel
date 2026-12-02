@@ -256,7 +256,8 @@
 (fn OverrideStoreTransformInfoObjectConfig.generate [self objectConfigDocument]
   (var newObjectConfigDocument ((java_super GenericStoreTransformInfoObjectConfig "generate" 1) self objectConfigDocument))
   newObjectConfigDocument)
-(java_overload OverrideStoreTransformInfoObjectConfig "generate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload OverrideStoreTransformInfoObjectConfig "generate" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 OverrideStoreTransformInfoObjectConfig
 

@@ -241,8 +241,9 @@
 (set InventoryEntity.javaClassName "org.allbinary.data.tables.user.commerce.inventory.item.InventoryEntity")
 (setmetatable InventoryEntity {"__index" AbSqlBean})
 (set InventoryEntity.java_implements " InventoryEntityInterface ")
-(set InventoryEntity.java_interfaces (fn []
-      [InventoryEntityInterface]))
+(do
+  (set InventoryEntity.java_interfaces (fn []
+      [InventoryEntityInterface])))
 (fn InventoryEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicItemData (BasicItemData.getInstance))
@@ -271,8 +272,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload InventoryEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload InventoryEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn InventoryEntity.delete [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "deleteWhere" 2) self self.basicItemData.ID value)
@@ -288,8 +290,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.delete e))))))
-(java_overload InventoryEntity "delete" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload InventoryEntity "delete" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn InventoryEntity.getItems [self storeFrontInterface]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
     (do
@@ -307,8 +310,9 @@
           (do
             (itemVector:add (BasicItem.new itemHashMap)))))))
   itemVector)
-(java_overload InventoryEntity "getItems" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface")))))
+(do
+  (java_overload InventoryEntity "getItems" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "StoreFrontInterface"))))))
 (fn InventoryEntity.getItem [self id]
   (var keysAndValues (: (StdUtil.getInstance) "createHashMap"))
   (keysAndValues:put self.basicItemData.ID id)
@@ -318,12 +322,14 @@
       (BasicItem.new itemHashMap))
     (do
       nil)))
-(java_overload InventoryEntity "getItem" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload InventoryEntity "getItem" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn InventoryEntity.getWeight [self id]
   ((java_super AbSqlBean "getField" 3) self self.basicItemData.ID id self.basicItemData.WEIGHT))
-(java_overload InventoryEntity "getWeight" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload InventoryEntity "getWeight" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn InventoryEntity.createTableStatement [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append self.sqlStrings.CREATE_TABLE)
@@ -398,15 +404,17 @@
 (fn InventoryEntity.update [self updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self self.basicItemData.ID (updatedValues:get self.basicItemData.ID) updatedValues)
   (values))
-(java_overload InventoryEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload InventoryEntity "update" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn InventoryEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
 (java_overload InventoryEntity "dropTable" 0)
 (fn InventoryEntity.deleteWhere [self key value]
   ((java_super AbSqlBean "deleteWhere" 2) self key value)
   (values))
-(java_overload InventoryEntity "deleteWhere" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload InventoryEntity "deleteWhere" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 InventoryEntity
 

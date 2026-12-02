@@ -275,8 +275,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "onResize" e))))
-(java_overload OpenGLESGL11ExtImage "onDisplayChangeEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent")))))
+(do
+  (java_overload OpenGLESGL11ExtImage "onDisplayChangeEvent" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "DisplayChangeEvent"))))))
 (tset OpenGLESGL11ExtImage "set" (fn [self gl]
   (self:onDisplayChangeEvent (. (DisplayInfoSingleton.getInstance) "displayChangeEvent"))
   (var gl11 gl)
@@ -286,8 +287,9 @@
       (gl11:glTexParameteriv GL10.GL_TEXTURE_2D GL11Ext.GL_TEXTURE_CROP_RECT_OES self.rectangle 0)
       (gl11:glDisable GL10.GL_TEXTURE_2D)
       (: (OpenGLLogUtil.getInstance) "logError" gl11 self)))))
-(java_overload OpenGLESGL11ExtImage "set" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL")))))
+(do
+  (java_overload OpenGLESGL11ExtImage "set" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL"))))))
 (fn OpenGLESGL11ExtImage.draw [self gl x y z]
   (gl:glEnable GL10.GL_TEXTURE_2D)
   (gl:glBindTexture GL10.GL_TEXTURE_2D self.openGLESImageProperties.textureID)
@@ -295,7 +297,8 @@
   (gl11Ext:glDrawTexfOES (+ x 0.0) (+ (- self.a y) 0.0) (+ z 0.0) (+ (self:getWidth) 0.0) (+ (self:getHeight) 0.0))
   (gl:glDisable GL10.GL_TEXTURE_2D)
   (values))
-(java_overload OpenGLESGL11ExtImage "draw" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))))
+(do
+  (java_overload OpenGLESGL11ExtImage "draw" 4 (fn [java_a1 java_a2 java_a3 java_a4]
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
 OpenGLESGL11ExtImage
 

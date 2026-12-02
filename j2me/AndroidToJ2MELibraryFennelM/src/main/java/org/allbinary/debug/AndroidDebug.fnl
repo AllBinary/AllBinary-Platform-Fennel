@@ -54,8 +54,9 @@
 (set AndroidDebug.className "AndroidDebug")
 (set AndroidDebug.javaClassName "org.allbinary.debug.AndroidDebug")
 (set AndroidDebug.java_implements " DebugInterface ")
-(set AndroidDebug.java_interfaces (fn []
-      [DebugInterface]))
+(do
+  (set AndroidDebug.java_interfaces (fn []
+      [DebugInterface])))
 (fn AndroidDebug._init_fields [self]
   (set self.startTime (. (require "java.lang.Long") "MAX_VALUE"))
   (set self.running false)

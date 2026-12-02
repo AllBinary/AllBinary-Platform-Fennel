@@ -253,7 +253,8 @@
   (set result (.. result (tostring self.after)))
   result)
 (java_overload HtmlInput "toString" 0)
-(set HtmlInput.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set HtmlInput.__tostring (fn [self]
+      (self:toString))))
 HtmlInput
 

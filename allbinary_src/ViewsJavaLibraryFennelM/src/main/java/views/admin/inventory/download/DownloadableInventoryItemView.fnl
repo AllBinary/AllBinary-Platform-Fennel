@@ -250,8 +250,9 @@
 (set DownloadableInventoryItemView.javaClassName "views.admin.inventory.download.DownloadableInventoryItemView")
 (setmetatable DownloadableInventoryItemView {"__index" HttpStoreComponentView})
 (set DownloadableInventoryItemView.java_implements " RequestMapInterface ")
-(set DownloadableInventoryItemView.java_interfaces (fn []
-      [RequestMapInterface]))
+(do
+  (set DownloadableInventoryItemView.java_interfaces (fn []
+      [RequestMapInterface])))
 (fn DownloadableInventoryItemView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.basicItemData (BasicItemData.getInstance))
@@ -345,8 +346,9 @@
   (var byteArray (fileItem:get))
   (: (FileUtil.getInstance) "write" (ByteArrayInputStream.new byteArray) file)
   (values))
-(java_overload DownloadableInventoryItemView "processFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "FileItem")))))
+(do
+  (java_overload DownloadableInventoryItemView "processFile" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "FileItem"))))))
 (fn DownloadableInventoryItemView.unzip [self fileItem]
   (var fileName (fileItem:getName))
   (var fullPath (self:getItemFilePath))
@@ -358,8 +360,9 @@
   (self.logUtil:putF (file:getPath) self "unzip()")
   (: (ZipFileUtil.getInstance) "unzip" fullPath file fileName)
   (values))
-(java_overload DownloadableInventoryItemView "unzip" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "FileItem")))))
+(do
+  (java_overload DownloadableInventoryItemView "unzip" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "FileItem"))))))
 (fn DownloadableInventoryItemView.getItemFilePath [self]
   (var storeFrontInterface (StoreFrontFactory.getInstance (: (self:getWeblisketSession) "getStoreName")))
   (var filePathData (FilePathData.getInstance))
@@ -376,8 +379,9 @@
 (java_overload DownloadableInventoryItemView "getItemFilePath" 0)
 (fn DownloadableInventoryItemView.setRequestHashMap [self requestHashMap]
   (set self.requestHashMap requestHashMap))
-(java_overload DownloadableInventoryItemView "setRequestHashMap" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap")))))
+(do
+  (java_overload DownloadableInventoryItemView "setRequestHashMap" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HashMap"))))))
 (fn DownloadableInventoryItemView.getRequestHashMap [self]
   self.requestHashMap)
 (java_overload DownloadableInventoryItemView "getRequestHashMap" 0)

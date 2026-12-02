@@ -64,8 +64,9 @@
 (set StoreFrontUsersStatistics.className "StoreFrontUsersStatistics")
 (set StoreFrontUsersStatistics.javaClassName "org.allbinary.business.context.modules.storefront.statistics.users.StoreFrontUsersStatistics")
 (set StoreFrontUsersStatistics.java_implements " StoreFrontUsersStatisticsInterface ")
-(set StoreFrontUsersStatistics.java_interfaces (fn []
-      [StoreFrontUsersStatisticsInterface]))
+(do
+  (set StoreFrontUsersStatistics.java_interfaces (fn []
+      [StoreFrontUsersStatisticsInterface])))
 (fn StoreFrontUsersStatistics._init_fields [self]
   (if (= self.totalNumberOfUsers nil)
     (do

@@ -65,7 +65,8 @@
   self)
 (fn CollisionType.toString [self]
   self.name_f)
-(set CollisionType.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CollisionType.__tostring (fn [self]
+      (self:toString))))
 CollisionType
 

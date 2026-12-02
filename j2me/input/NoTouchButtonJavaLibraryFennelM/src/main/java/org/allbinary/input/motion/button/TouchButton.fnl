@@ -255,8 +255,9 @@
 (fn TouchButton.paint [self graphics]
   (self.animationInterface:paintXY graphics self.animationX self.animationY)
   (values))
-(java_overload TouchButton "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload TouchButton "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn TouchButton.updateRectangle [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var x (* (self.rawRectangle:getWidth) (self.cellPosition:getColumn)))
@@ -296,7 +297,8 @@
   (stringBuffer:appendint self.yBorder)
   (tostring stringBuffer))
 (java_overload TouchButton "toString" 0)
-(set TouchButton.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set TouchButton.__tostring (fn [self]
+      (self:toString))))
 TouchButton
 

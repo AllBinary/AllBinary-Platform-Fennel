@@ -75,8 +75,9 @@
   (values))
 (fn Feature.toString [self]
   (self:getName))
-(set Feature.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set Feature.__tostring (fn [self]
+      (self:toString))))
 (fn Feature.getName [self]
   self.name_f)
 (set Feature.hashtable (: (StdUtil.getInstance) "createHashtable"))

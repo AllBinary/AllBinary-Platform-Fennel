@@ -219,8 +219,9 @@
 (set AboutPaintable.javaClassName "org.allbinary.game.paint.AboutPaintable")
 (setmetatable AboutPaintable {"__index" Paintable})
 (set AboutPaintable.java_implements " UpdateMyFontInterface ")
-(set AboutPaintable.java_interfaces (fn []
-      [UpdateMyFontInterface]))
+(do
+  (set AboutPaintable.java_interfaces (fn []
+      [UpdateMyFontInterface])))
 (fn AboutPaintable._init_fields [self]
   (set self.displayInfoSingleton (DisplayInfoSingleton.getInstance))
   (set self.ABOUT (. (CanvasStrings.getInstance) "ABOUT"))
@@ -270,8 +271,9 @@
   (for [index 0 (- size 1)]
     (tset self.developersBeginWidth (+ index 1) (// (pick-values 1 (font:stringWidth (. self.developers (+ index 1)))) (lshift 1 1))))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
-(java_overload AboutPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AboutPaintable "updateMeasurement" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn AboutPaintable.getPaintableArrayInstance [self]
   self.paintableArray)
 (java_overload AboutPaintable "getPaintableArrayInstance" 0)
@@ -285,7 +287,8 @@
   (var size (or self.developers.n (length self.developers)))
   (for [index 0 (- size 1)]
     (graphics:drawString (. self.developers (+ index 1)) (- halfWidth (. self.developersBeginWidth (+ index 1))) (* (+ (+ 5 infoSize) index) self.charHeight) self.anchor)))
-(java_overload AboutPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload AboutPaintable "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 AboutPaintable
 

@@ -54,8 +54,9 @@
 (set CompoundAnimationInterface.className "CompoundAnimationInterface")
 (set CompoundAnimationInterface.javaClassName "org.allbinary.animation.compound.CompoundAnimationInterface")
 (setmetatable CompoundAnimationInterface {"__index" AnimationInterface})
-(set CompoundAnimationInterface.java_interfaces (fn []
-      [AnimationInterface]))
+(do
+  (set CompoundAnimationInterface.java_interfaces (fn []
+      [AnimationInterface])))
 (fn CompoundAnimationInterface.nextAnimation [self]
   (error "abstract method nextAnimation")
   (values))

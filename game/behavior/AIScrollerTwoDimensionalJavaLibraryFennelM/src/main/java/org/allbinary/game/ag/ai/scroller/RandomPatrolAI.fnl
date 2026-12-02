@@ -251,8 +251,9 @@
       ((java_super BasePatrolAI "processKeyAI" 1) self Canvas.KEY_NUM1)
       (self:updateRandomDistance)
       (set self.changedDirection false))))
-(java_overload RandomPatrolAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload RandomPatrolAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 (fn RandomPatrolAI.nextDirection [self]
   ((java_super BasePatrolAI "nextDirection" 0) self)
   (set self.changedDirection true))

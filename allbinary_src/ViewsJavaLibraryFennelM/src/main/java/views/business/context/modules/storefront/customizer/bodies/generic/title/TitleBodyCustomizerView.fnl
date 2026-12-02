@@ -211,8 +211,9 @@
 (set TitleBodyCustomizerView.javaClassName "views.business.context.modules.storefront.customizer.bodies.generic.title.TitleBodyCustomizerView")
 (setmetatable TitleBodyCustomizerView {"__index" HttpStoreComponentView})
 (set TitleBodyCustomizerView.java_implements " DomNodeInterface ")
-(set TitleBodyCustomizerView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set TitleBodyCustomizerView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn TitleBodyCustomizerView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (if (= self.titleBody nil)
@@ -237,8 +238,9 @@
     (do
       (set pageName TitleBodyCustomizerView.NAME)))
   (ModDomHelper.createNameValueNodes document (. (PageData.getInstance) "NAME") pageName))
-(java_overload TitleBodyCustomizerView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload TitleBodyCustomizerView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn TitleBodyCustomizerView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var success (XmlDocumentHelper.toString (self:getDoc)))

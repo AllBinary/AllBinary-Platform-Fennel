@@ -206,7 +206,8 @@
   (OpenGLESGL10ImageFactory._jinit (setmetatable {} OpenGLESGL10ImageFactory)))
 (fn OpenGLESGL10ImageFactory.getInstance [self image bitmapFactory textureFactory]
   (OpenGLESGL10Image.new image bitmapFactory textureFactory))
-(java_overload OpenGLESGL10ImageFactory "getInstance" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (java_is java_a2 "PlatformBitmapBaseFactory"))) (or (= java_a3 nil) (java_is java_a3 "PlatformTextureBaseFactory")))))
+(do
+  (java_overload OpenGLESGL10ImageFactory "getInstance" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (java_is java_a2 "PlatformBitmapBaseFactory"))) (or (= java_a3 nil) (java_is java_a3 "PlatformTextureBaseFactory"))))))
 OpenGLESGL10ImageFactory
 

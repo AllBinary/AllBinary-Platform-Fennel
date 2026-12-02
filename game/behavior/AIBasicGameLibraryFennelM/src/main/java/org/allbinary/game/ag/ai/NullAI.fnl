@@ -204,7 +204,8 @@
   (NullAI._jinit self ...)
   self)
 (fn NullAI.processAI [self allBinaryLayerManager] nil)
-(java_overload NullAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))))
+(do
+  (java_overload NullAI "processAI" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
 NullAI
 

@@ -254,8 +254,9 @@
                   (do
                     (unitWaypointBehavior:insertWaypoint 0 rtsLayer)
                     (set jf_brk_24 true)))))))))))
-(java_overload WorkWaypoint "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "UnitLayer")))))
+(do
+  (java_overload WorkWaypoint "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "UnitLayer"))))))
 (fn WorkWaypoint.getType [self]
   2)
 (java_overload WorkWaypoint "getType" 0)

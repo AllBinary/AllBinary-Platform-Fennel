@@ -204,8 +204,9 @@
 (set HealthIncludingLifeBar.javaClassName "org.allbinary.game.ag.life.HealthIncludingLifeBar")
 (setmetatable HealthIncludingLifeBar {"__index" Paintable})
 (set HealthIncludingLifeBar.java_implements " HealthListenerInterface ")
-(set HealthIncludingLifeBar.java_interfaces (fn []
-      [HealthListenerInterface]))
+(do
+  (set HealthIncludingLifeBar.java_interfaces (fn []
+      [HealthListenerInterface])))
 (fn HealthIncludingLifeBar._init_fields [self]
   (if (= self.animationInterface nil)
     (do
@@ -242,12 +243,14 @@
 (fn HealthIncludingLifeBar.paint [self graphics]
   (self.animationInterface:paintXY graphics 0 0)
   (values))
-(java_overload HealthIncludingLifeBar "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HealthIncludingLifeBar "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HealthIncludingLifeBar.paintThreed [self graphics]
   (self.animationInterface:paintThreedXYZ graphics 0 0 0)
   (values))
-(java_overload HealthIncludingLifeBar "paintThreed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HealthIncludingLifeBar "paintThreed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 HealthIncludingLifeBar
 

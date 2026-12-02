@@ -58,8 +58,9 @@
 (set Advertisement.className "Advertisement")
 (set Advertisement.javaClassName "org.allbinary.business.advertisement.Advertisement")
 (set Advertisement.java_implements " AdvertisementInterface ")
-(set Advertisement.java_interfaces (fn []
-      [AdvertisementInterface]))
+(do
+  (set Advertisement.java_interfaces (fn []
+      [AdvertisementInterface])))
 (fn Advertisement._init_fields [self]
   (if (= self.artist nil)
     (do

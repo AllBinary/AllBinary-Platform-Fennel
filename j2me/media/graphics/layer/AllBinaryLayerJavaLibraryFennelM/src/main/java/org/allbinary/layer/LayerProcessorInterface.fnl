@@ -56,8 +56,9 @@
 (set LayerProcessorInterface.className "LayerProcessorInterface")
 (set LayerProcessorInterface.javaClassName "org.allbinary.layer.LayerProcessorInterface")
 (setmetatable LayerProcessorInterface {"__index" BasicLayerProcessorInterface})
-(set LayerProcessorInterface.java_interfaces (fn []
-      [BasicLayerProcessorInterface]))
+(do
+  (set LayerProcessorInterface.java_interfaces (fn []
+      [BasicLayerProcessorInterface])))
 (fn LayerProcessorInterface.getLayerManager [self]
   (error "abstract method getLayerManager")
   (values))

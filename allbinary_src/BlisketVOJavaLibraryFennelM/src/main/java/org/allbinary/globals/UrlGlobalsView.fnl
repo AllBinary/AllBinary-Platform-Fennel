@@ -60,8 +60,9 @@
 (set UrlGlobalsView.className "UrlGlobalsView")
 (set UrlGlobalsView.javaClassName "org.allbinary.globals.UrlGlobalsView")
 (set UrlGlobalsView.java_implements " DomNodeInterface ")
-(set UrlGlobalsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set UrlGlobalsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn UrlGlobalsView._jinit [self]
   self)
 (fn UrlGlobalsView.new [...]

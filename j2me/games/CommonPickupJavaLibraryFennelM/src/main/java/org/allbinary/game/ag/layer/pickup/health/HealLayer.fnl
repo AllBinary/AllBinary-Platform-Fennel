@@ -203,8 +203,9 @@
 (set HealLayer.javaClassName "org.allbinary.game.ag.layer.pickup.health.HealLayer")
 (setmetatable HealLayer {"__index" AllBinaryLayer})
 (set HealLayer.java_implements " HealthVisitorInterface ")
-(set HealLayer.java_interfaces (fn []
-      [HealthVisitorInterface]))
+(do
+  (set HealLayer.java_interfaces (fn []
+      [HealthVisitorInterface])))
 (fn HealLayer._jinit [self]
   (java_super_init AllBinaryLayer self (. (StringUtil.getInstance) "EMPTY_STRING") (Rectangle.new (. (PointFactory.getInstance) "ZERO_ZERO") 0 0) (ViewPosition.getInstanceD))
   self)
@@ -213,15 +214,17 @@
   (HealLayer._jinit self ...)
   self)
 (fn HealLayer.paint [self graphics] nil)
-(java_overload HealLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+(do
+  (java_overload HealLayer "paint" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
 (fn HealLayer.visit [self healthInterface]
   (if (healthInterface:isAlive)
     (do
       (healthInterface:healMax))
     (do
       (self.logUtil:putF "Heal attempt on dead: Does not currently occur" self "visit"))))
-(java_overload HealLayer "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HealthInterface")))))
+(do
+  (java_overload HealLayer "visit" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HealthInterface"))))))
 HealLayer
 

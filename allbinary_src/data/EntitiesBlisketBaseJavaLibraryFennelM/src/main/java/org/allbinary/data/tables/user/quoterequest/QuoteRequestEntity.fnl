@@ -238,8 +238,9 @@
 (set QuoteRequestEntity.javaClassName "org.allbinary.data.tables.user.quoterequest.QuoteRequestEntity")
 (setmetatable QuoteRequestEntity {"__index" AbSqlBean})
 (set QuoteRequestEntity.java_implements " QuoteRequestEntityInterface ")
-(set QuoteRequestEntity.java_interfaces (fn []
-      [QuoteRequestEntityInterface]))
+(do
+  (set QuoteRequestEntity.java_interfaces (fn []
+      [QuoteRequestEntityInterface])))
 (fn QuoteRequestEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.tableName "quoterequest"))
@@ -267,8 +268,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self self.INSERT e))))))
-(java_overload QuoteRequestEntity "insert" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))))
+(do
+  (java_overload QuoteRequestEntity "insert" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
 (fn QuoteRequestEntity.get [self userName id]
   (var row (: (StdUtil.getInstance) "createHashMap"))
   (row:put UserData.USERNAME userName)
@@ -279,12 +281,14 @@
       (QuoteRequest.new quoteRequestHashMap))
     (do
       nil)))
-(java_overload QuoteRequestEntity "get" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number"))))
+(do
+  (java_overload QuoteRequestEntity "get" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")))))
 (fn QuoteRequestEntity.getIds [self userName]
   ((java_super AbSqlBean "getColumnWhere" 3) self (. (QuoteRequestData.getInstance) "ID") UserData.USERNAME userName))
-(java_overload QuoteRequestEntity "getIds" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string")))))
+(do
+  (java_overload QuoteRequestEntity "getIds" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
 (fn QuoteRequestEntity.deleteWhere [self key value]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super AbSqlBean "deleteWhere" 2) self key value)
@@ -300,8 +304,9 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:put self.commonStrings.FAILURE self "deleteWhere" e))))))
-(java_overload QuoteRequestEntity "deleteWhere" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string")))))
+(do
+  (java_overload QuoteRequestEntity "deleteWhere" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
 (fn QuoteRequestEntity.createTableStatement [self]
   (var quoteRequestData (QuoteRequestData.getInstance))
   (var stringBuffer (StringMaker.new))
@@ -338,7 +343,8 @@
 (fn QuoteRequestEntity.update [self userName updatedValues]
   ((java_super AbSqlBean "updateWhere" 3) self UserData.USERNAME userName updatedValues)
   (values))
-(java_overload QuoteRequestEntity "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "HashMap")))))
+(do
+  (java_overload QuoteRequestEntity "update" 2 (fn [java_a1 java_a2]
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (java_is java_a2 "HashMap"))))))
 QuoteRequestEntity
 

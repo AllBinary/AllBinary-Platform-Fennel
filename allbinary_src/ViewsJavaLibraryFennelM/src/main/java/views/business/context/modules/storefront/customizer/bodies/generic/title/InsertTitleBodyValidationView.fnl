@@ -238,8 +238,9 @@
 (set InsertTitleBodyValidationView.javaClassName "views.business.context.modules.storefront.customizer.bodies.generic.title.InsertTitleBodyValidationView")
 (setmetatable InsertTitleBodyValidationView {"__index" TitleBodyCustomizerView})
 (set InsertTitleBodyValidationView.java_implements " ValidationComponentInterface ")
-(set InsertTitleBodyValidationView.java_interfaces (fn []
-      [ValidationComponentInterface]))
+(do
+  (set InsertTitleBodyValidationView.java_interfaces (fn []
+      [ValidationComponentInterface])))
 (fn InsertTitleBodyValidationView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance)))
 (fn InsertTitleBodyValidationView._jinit [self transformInfoInterface]
@@ -309,8 +310,9 @@
 (java_overload InsertTitleBodyValidationView "toValidationInfoDoc" 0)
 (fn InsertTitleBodyValidationView.toValidationInfoNode [self document]
   nil)
-(java_overload InsertTitleBodyValidationView "toValidationInfoNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload InsertTitleBodyValidationView "toValidationInfoNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 (fn InsertTitleBodyValidationView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (do

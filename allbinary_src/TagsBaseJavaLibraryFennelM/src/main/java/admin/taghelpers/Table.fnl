@@ -75,8 +75,9 @@
 (set Table.className "Table")
 (set Table.javaClassName "admin.taghelpers.Table")
 (set Table.java_implements " TableInterface ")
-(set Table.java_interfaces (fn []
-      [TableInterface]))
+(do
+  (set Table.java_interfaces (fn []
+      [TableInterface])))
 (fn Table._init_fields [self]
   (set self.commonStrings (CommonStrings.getInstance)))
 (fn Table._jinit [self]

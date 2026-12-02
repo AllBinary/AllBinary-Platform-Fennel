@@ -55,8 +55,9 @@
 (set Paintable.className "Paintable")
 (set Paintable.javaClassName "org.allbinary.graphics.paint.Paintable")
 (set Paintable.java_implements " PaintableInterface ")
-(set Paintable.java_interfaces (fn []
-      [PaintableInterface]))
+(do
+  (set Paintable.java_interfaces (fn []
+      [PaintableInterface])))
 (fn Paintable._jinit [self]
   self)
 (fn Paintable.new []

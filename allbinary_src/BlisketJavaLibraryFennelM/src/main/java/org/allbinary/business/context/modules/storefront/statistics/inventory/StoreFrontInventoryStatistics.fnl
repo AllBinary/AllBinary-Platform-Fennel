@@ -63,8 +63,9 @@
 (set StoreFrontInventoryStatistics.className "StoreFrontInventoryStatistics")
 (set StoreFrontInventoryStatistics.javaClassName "org.allbinary.business.context.modules.storefront.statistics.inventory.StoreFrontInventoryStatistics")
 (set StoreFrontInventoryStatistics.java_implements " StoreFrontInventoryStatisticsInterface ")
-(set StoreFrontInventoryStatistics.java_interfaces (fn []
-      [StoreFrontInventoryStatisticsInterface]))
+(do
+  (set StoreFrontInventoryStatistics.java_interfaces (fn []
+      [StoreFrontInventoryStatisticsInterface])))
 (fn StoreFrontInventoryStatistics._init_fields [self]
   (if (= self.totalNumberOfItems nil)
     (do

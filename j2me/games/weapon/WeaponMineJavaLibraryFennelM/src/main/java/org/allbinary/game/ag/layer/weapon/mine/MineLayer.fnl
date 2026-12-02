@@ -249,24 +249,28 @@
   (self.viewPositionEventHandler:addListener self)
   (: (SecondaryPlayerQueueFactory.getInstance) "add" (DropWeaponSound.getInstance))
   (values))
-(java_overload MineLayer "initXYZ" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))))
+(do
+  (java_overload MineLayer "initXYZ" 3 (fn [java_a1 java_a2 java_a3]
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
 (fn MineLayer.damage [self damage damageType]
   (set self.totalDamage (+ (self:getInitDamage) 1)))
-(java_overload MineLayer "damage" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))))
+(do
+  (java_overload MineLayer "damage" 2 (fn [java_a1 java_a2]
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
 (fn MineLayer.getDamage [self damageType]
   ((java_super SimpleWeaponLayer "getDamage" 1) self damageType)
   (self:getInitDamage))
-(java_overload MineLayer "getDamage" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number"))))
+(do
+  (java_overload MineLayer "getDamage" 1 (fn [java_a1]
+      (and true (= (type java_a1) "number")))))
 (fn MineLayer.setDestroyed [self destroyed]
   ((java_super SimpleWeaponLayer "setDestroyed" 1) self destroyed)
   (if (self:isDestroyed)
     (do
       (self.viewPositionEventHandler:removeListener self))))
-(java_overload MineLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean"))))
+(do
+  (java_overload MineLayer "setDestroyed" 1 (fn [java_a1]
+      (and true (= (type java_a1) "boolean")))))
 (set MineLayer.NAME "MineLayer")
 MineLayer
 

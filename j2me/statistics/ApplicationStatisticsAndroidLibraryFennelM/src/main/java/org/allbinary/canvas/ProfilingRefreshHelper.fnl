@@ -251,8 +251,9 @@
   (set self.frameProcessingTimeElapsed (: (self:getTimeDelayHelper) "getStartTime"))
   (set self.bestFrameProcessingTime (. (require "java.lang.Integer") "MAX_VALUE"))
   (set self.worstFrameProcessingTime 0))
-(java_overload ProfilingRefreshHelper "initView" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "View")))))
+(do
+  (java_overload ProfilingRefreshHelper "initView" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "View"))))))
 (fn ProfilingRefreshHelper.nextFrame [self]
   (set self.frameProcessingTimeElapsed (- ((. (require "java.lang.System") "currentTimeMillis")) self.frameProcessingTimeElapsed))
   (if (not (rawequal self.firstTime true))
@@ -271,8 +272,9 @@
 (fn ProfilingRefreshHelper.toString [self]
   (tostring (: (: (: (: (: (StringMaker.new) "append" (tostring AndroidGameStatistics)) "append" " Worst: ") "appendint" self.worstFrameProcessingTime) "append" " Best: ") "appendint" self.bestFrameProcessingTime)))
 (java_overload ProfilingRefreshHelper "toString" 0)
-(set ProfilingRefreshHelper.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set ProfilingRefreshHelper.__tostring (fn [self]
+      (self:toString))))
 (set ProfilingRefreshHelper.instance_f (ProfilingRefreshHelper.new))
 ProfilingRefreshHelper
 

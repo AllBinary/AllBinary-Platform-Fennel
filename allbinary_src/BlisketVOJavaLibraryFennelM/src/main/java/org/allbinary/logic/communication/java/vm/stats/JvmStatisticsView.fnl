@@ -202,8 +202,9 @@
 (set JvmStatisticsView.javaClassName "org.allbinary.logic.communication.java.vm.stats.JvmStatisticsView")
 (setmetatable JvmStatisticsView {"__index" JvmStatisticsMapping})
 (set JvmStatisticsView.java_implements " DomNodeInterface ")
-(set JvmStatisticsView.java_interfaces (fn []
-      [DomNodeInterface]))
+(do
+  (set JvmStatisticsView.java_interfaces (fn []
+      [DomNodeInterface])))
 (fn JvmStatisticsView._jinit [self]
   (java_super_init JvmStatisticsMapping self)
   self)
@@ -215,7 +216,8 @@
   (var hashMap (self:toHashMap))
   (var node (ModDomHelper.createNameValueNodes document JvmStatisticsData.NAME hashMap))
   node)
-(java_overload JvmStatisticsView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))))
+(do
+  (java_overload JvmStatisticsView "toXmlNode" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
 JvmStatisticsView
 

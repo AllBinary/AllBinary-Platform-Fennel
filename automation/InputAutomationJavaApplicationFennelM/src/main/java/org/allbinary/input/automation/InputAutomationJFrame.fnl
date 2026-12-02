@@ -275,8 +275,9 @@
 (set InputAutomationJFrame.javaClassName "org.allbinary.input.automation.InputAutomationJFrame")
 (setmetatable InputAutomationJFrame {"__index" JFrame})
 (set InputAutomationJFrame.java_implements " InputAutomationConfigurationModuleChangeListener InputAutomationRobotChangeListener HelpSetListener ")
-(set InputAutomationJFrame.java_interfaces (fn []
-      [InputAutomationConfigurationModuleChangeListener InputAutomationRobotChangeListener HelpSetListener]))
+(do
+  (set InputAutomationJFrame.java_interfaces (fn []
+      [InputAutomationConfigurationModuleChangeListener InputAutomationRobotChangeListener HelpSetListener])))
 (fn InputAutomationJFrame._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
@@ -373,13 +374,15 @@
 (fn InputAutomationJFrame.helpSetAdded [self helpSetEvent]
   (self.helpSet:add (helpSetEvent:getHelpSet))
   (values))
-(java_overload InputAutomationJFrame "helpSetAdded" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HelpSetEvent")))))
+(do
+  (java_overload InputAutomationJFrame "helpSetAdded" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HelpSetEvent"))))))
 (fn InputAutomationJFrame.helpSetRemoved [self helpSetEvent]
   (self.helpSet:remove (helpSetEvent:getHelpSet))
   (values))
-(java_overload InputAutomationJFrame "helpSetRemoved" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HelpSetEvent")))))
+(do
+  (java_overload InputAutomationJFrame "helpSetRemoved" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "HelpSetEvent"))))))
 (fn InputAutomationJFrame.init [self]
   (var inputAutomationConfigurationFactory (InputAutomationConfigurationFactory.getInstance))
   (inputAutomationConfigurationFactory:init (InputAutomationClientInformationFactory.getInstance))
@@ -598,8 +601,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "subscriptionJMenuItemActionPerformed" e))))
-(java_overload InputAutomationJFrame "subscriptionJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "subscriptionJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.updatesJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (: (Desktop.getDesktop) "browse" self.uri)
@@ -611,15 +615,17 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "updatesJMenuItemActionPerformed" e))))
-(java_overload InputAutomationJFrame "updatesJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "updatesJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.aboutJMenuItemActionPerformed [self evt]
   (var textJDialog (BasicTextJDialog.new "Copyright (c) 2002-2007 AllBinary"))
   (textJDialog:setVisible true)
   (textJDialog:setLocationRelativeTo self)
   (values))
-(java_overload InputAutomationJFrame "aboutJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "aboutJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.modulesJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (: (DesktopBundle.new) "start")
@@ -631,24 +637,29 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "modulesJMenuItemActionPerformed" e))))
-(java_overload InputAutomationJFrame "modulesJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "modulesJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.helpJMenuItemActionPerformed [self evt]
   (: (JavaHelpUtil.getInstance) "show" self.helpSet)
   (values))
-(java_overload InputAutomationJFrame "helpJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "helpJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.stopOnFocusJCheckBoxMenuItemActionPerformed [self evt] nil)
-(java_overload InputAutomationJFrame "stopOnFocusJCheckBoxMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "stopOnFocusJCheckBoxMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.optionsJMenuActionPerformed [self evt] nil)
-(java_overload InputAutomationJFrame "optionsJMenuActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "optionsJMenuActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.formWindowLostFocus [self evt]
   (self.logUtil:putF "Nothing" self "focusLost")
   (values))
-(java_overload InputAutomationJFrame "formWindowLostFocus" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WindowEvent")))))
+(do
+  (java_overload InputAutomationJFrame "formWindowLostFocus" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WindowEvent"))))))
 (fn InputAutomationJFrame.formWindowGainedFocus [self evt]
   (if (self.stopOnFocusJCheckBoxMenuItem:isSelected)
     (do
@@ -656,14 +667,17 @@
       (if (not (rawequal self.runnableInterface nil))
         (do
           (self.runnableInterface:setRunning false))))))
-(java_overload InputAutomationJFrame "formWindowGainedFocus" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WindowEvent")))))
+(do
+  (java_overload InputAutomationJFrame "formWindowGainedFocus" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "WindowEvent"))))))
 (fn InputAutomationJFrame.formFocusLost [self evt] nil)
-(java_overload InputAutomationJFrame "formFocusLost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "FocusEvent")))))
+(do
+  (java_overload InputAutomationJFrame "formFocusLost" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "FocusEvent"))))))
 (fn InputAutomationJFrame.formFocusGained [self evt] nil)
-(java_overload InputAutomationJFrame "formFocusGained" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "FocusEvent")))))
+(do
+  (java_overload InputAutomationJFrame "formFocusGained" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "FocusEvent"))))))
 (fn InputAutomationJFrame.inputAutomationModuleJListValueChanged [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameAutomationRobotModuleNameString (self.inputAutomationModuleJList:getSelectedValue))
@@ -686,8 +700,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "gameAutomationRobotModuleJListValueChanged" e))))
-(java_overload InputAutomationJFrame "inputAutomationModuleJListValueChanged" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ListSelectionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "inputAutomationModuleJListValueChanged" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ListSelectionEvent"))))))
 (fn InputAutomationJFrame.stopJMenuItemActionPerformed [self evt]
   (if (not (rawequal self.runnableInterface nil))
     (do
@@ -695,8 +710,9 @@
     (do
       (self.noModuleSelectedJDialog:setVisible true)
       (self.noModuleSelectedJDialog:setLocationRelativeTo self))))
-(java_overload InputAutomationJFrame "stopJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "stopJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.startJMenuItemActionPerformed [self evt]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF "Starting" self "startJMenuItemActionPerformed")
@@ -723,8 +739,9 @@
         (do
           (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
       (self.logUtil:put self.commonStrings.EXCEPTION self "startJMenuItemActionPerformed" e))))
-(java_overload InputAutomationJFrame "startJMenuItemActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+(do
+  (java_overload InputAutomationJFrame "startJMenuItemActionPerformed" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
 (fn InputAutomationJFrame.getInstance []
   InputAutomationJFrame.INPUTAUTOMATION_JFRAME)
 (fn InputAutomationJFrame.destroy []
@@ -770,8 +787,9 @@
 (java_overload InputAutomationJFrame "getAutomationModuleConfigurationJPanel" 0)
 (fn InputAutomationJFrame.setAutomationModuleConfigurationJPanel [self automationModuleConfigurationJPanel]
   (set self.automationModuleConfigurationJPanel automationModuleConfigurationJPanel))
-(java_overload InputAutomationJFrame "setAutomationModuleConfigurationJPanel" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "JPanel")))))
+(do
+  (java_overload InputAutomationJFrame "setAutomationModuleConfigurationJPanel" 1 (fn [java_a1]
+      (and true (or (= java_a1 nil) (java_is java_a1 "JPanel"))))))
 (fn InputAutomationJFrame.onAdd_j1_1 [self inputAutomationRobotChangeEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self "onAdd")

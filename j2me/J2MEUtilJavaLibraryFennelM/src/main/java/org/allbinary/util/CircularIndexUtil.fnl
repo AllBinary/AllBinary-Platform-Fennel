@@ -104,8 +104,9 @@
   self.size_f)
 (fn CircularIndexUtil.toString [self]
   (tostring (: (: (: (: (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "INDEX_LABEL")) "appendint" self.index) "append" "lastIndex: ") "appendint" self.lastIndex) "append" "size: ") "appendint" self.size_f)))
-(set CircularIndexUtil.__tostring (fn [self]
-      (self:toString)))
+(do
+  (set CircularIndexUtil.__tostring (fn [self]
+      (self:toString))))
 (set CircularIndexUtil.NULL_CIRCULAR_INDEX_UTIL (CircularIndexUtil.new 0 0))
 CircularIndexUtil
 

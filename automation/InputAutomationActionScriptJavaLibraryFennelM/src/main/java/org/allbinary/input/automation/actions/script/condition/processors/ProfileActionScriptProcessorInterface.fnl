@@ -56,7 +56,8 @@
 (set ProfileActionScriptProcessorInterface.className "ProfileActionScriptProcessorInterface")
 (set ProfileActionScriptProcessorInterface.javaClassName "org.allbinary.input.automation.actions.script.condition.processors.ProfileActionScriptProcessorInterface")
 (setmetatable ProfileActionScriptProcessorInterface {"__index" CustomTreeNodeInterface})
-(set ProfileActionScriptProcessorInterface.java_interfaces (fn []
-      [CustomTreeNodeInterface DomNodeInterface MutableTreeNode ProfileActionScriptItemInterface]))
+(do
+  (set ProfileActionScriptProcessorInterface.java_interfaces (fn []
+      [CustomTreeNodeInterface DomNodeInterface MutableTreeNode ProfileActionScriptItemInterface])))
 ProfileActionScriptProcessorInterface
 
