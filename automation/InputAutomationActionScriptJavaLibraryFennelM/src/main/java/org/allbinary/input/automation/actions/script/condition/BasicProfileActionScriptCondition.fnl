@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.input.automation.actions.script.condition.BasicProfileActionScriptCondition" BasicProfileActionScriptCondition)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -57,25 +60,56 @@
 (var GenericProfileActionScriptConditionData (java_lazy "org.allbinary.input.automation.actions.script.condition.GenericProfileActionScriptConditionData"))
 (var ProfileActionScriptConditionFactory (java_lazy "org.allbinary.input.automation.actions.script.condition.ProfileActionScriptConditionFactory"))
 (var TimeIntervalActionScriptCondition (java_lazy "org.allbinary.input.automation.actions.script.condition.TimeIntervalActionScriptCondition"))
-(fn java_instanceof [object class]
+(fn java_instanceof_interface [interface wanted depth]
   (var jf_ret_6 false)
   (var jf_val_6 nil)
+  (var interface interface)
+  (set interface (java_real interface))
+  (if (= interface wanted)
+    (do
+      true)
+    (do
+      (if (or (not= (type interface) "table") (> depth 32))
+        (do
+          false)
+        (do
+          (var interfaces (rawget interface "java_interfaces"))
+          (if (not= interfaces nil)
+            (do
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_6]
+                (if (java_instanceof_interface each_jf wanted (+ depth 1))
+                  (do
+                    (set jf_ret_6 true) (set jf_val_6 true))))))
+          (if jf_ret_6 jf_val_6
+            (do
+            false)))))))
+(fn java_instanceof [object class]
+  (var jf_ret_8 false)
+  (var jf_val_8 nil)
   (var class class)
   (set class (java_real class))
   (var metatable (getmetatable object))
-  (while (and (not jf_ret_6) metatable)
+  (while (and (not jf_ret_8) metatable)
     (if (= metatable class)
       (do
-        (set jf_ret_6 true) (set jf_val_6 true)))
-    (when (not jf_ret_6)
-      (var parent (getmetatable metatable))
-      (set metatable (and parent parent.__index))))
-  (if jf_ret_6 jf_val_6
+        (set jf_ret_8 true) (set jf_val_8 true)))
+    (when (not jf_ret_8)
+      (var interfaces (rawget metatable "java_interfaces"))
+      (if (not= interfaces nil)
+        (do
+          (each [_ each_jf (pairs (interfaces)) &until jf_ret_8]
+            (if (java_instanceof_interface each_jf class 0)
+              (do
+                (set jf_ret_8 true) (set jf_val_8 true))))))
+      (when (not jf_ret_8)
+        (var parent (getmetatable metatable))
+        (set metatable (and parent (java_real parent.__index))))))
+  (if jf_ret_8 jf_val_8
     (do
     false)))
 (fn java_is_interface [interface name depth]
-  (var jf_ret_8 false)
-  (var jf_val_8 nil)
+  (var jf_ret_11 false)
+  (var jf_val_11 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -89,37 +123,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_8]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_11]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_8 true) (set jf_val_8 true))))))
-          (if jf_ret_8 jf_val_8
+                    (set jf_ret_11 true) (set jf_val_11 true))))))
+          (if jf_ret_11 jf_val_11
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_10 false)
-  (var jf_val_10 nil)
+  (var jf_ret_13 false)
+  (var jf_val_13 nil)
   (var class class)
-  (while (and (not jf_ret_10) (= (type class) "table"))
+  (while (and (not jf_ret_13) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_10 true) (set jf_val_10 true)))
-    (when (not jf_ret_10)
+        (set jf_ret_13 true) (set jf_val_13 true)))
+    (when (not jf_ret_13)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_10 true) (set jf_val_10 true)))
-      (when (not jf_ret_10)
+          (set jf_ret_13 true) (set jf_val_13 true)))
+      (when (not jf_ret_13)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_10]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_13]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_10 true) (set jf_val_10 true))))))
-        (when (not jf_ret_10)
+                  (set jf_ret_13 true) (set jf_val_13 true))))))
+        (when (not jf_ret_13)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -131,7 +165,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_10 jf_val_10
+  (if jf_ret_13 jf_val_13
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -161,6 +195,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -175,7 +214,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -184,24 +223,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -215,53 +287,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_19 false)
-  (var jf_val_19 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_19) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_19 true) (set jf_val_19 method)))
-    (when (not jf_ret_19)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_19 true) (set jf_val_19 method)))
-      (when (not jf_ret_19)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_25 false)
+      (while (and (not jf_brk_25) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_19 jf_val_19
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_25 true)))
+        (when (not jf_brk_25)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BasicProfileActionScriptCondition.__index BasicProfileActionScriptCondition)
 (set BasicProfileActionScriptCondition.className "BasicProfileActionScriptCondition")
 (set BasicProfileActionScriptCondition.javaClassName "org.allbinary.input.automation.actions.script.condition.BasicProfileActionScriptCondition")
@@ -272,12 +460,12 @@
       [ProfileActionScriptConditionInterface])))
 (fn BasicProfileActionScriptCondition._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.profileActionProcessorInterfaceVector nil)
+  (if (= self.profileActionProcessorInterfaceVector_pBasicProfileActionScriptCondition nil)
     (do
-      (set self.profileActionProcessorInterfaceVector nil)))
-  (if (= self.profileActionConditionInterfaceVector nil)
+      (set self.profileActionProcessorInterfaceVector_pBasicProfileActionScriptCondition nil)))
+  (if (= self.profileActionConditionInterfaceVector_pBasicProfileActionScriptCondition nil)
     (do
-      (set self.profileActionConditionInterfaceVector nil))))
+      (set self.profileActionConditionInterfaceVector_pBasicProfileActionScriptCondition nil))))
 (fn BasicProfileActionScriptCondition._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -297,30 +485,36 @@
   (BasicProfileActionScriptCondition._init_fields self)
   (self:init)
   (var nodeList (node:getChildNodes))
-  (for [index 0 (- (nodeList:getLength) 1)]
-    (var actionItemNode (nodeList:item index))
-    (if (rawequal (actionItemNode:getNodeType) Node.ELEMENT_NODE)
-      (do
-        (if (rawequal (: (actionItemNode:getNodeName) "compareTo" GenericProfileActionScriptConditionData.NAME) 0)
-          (do
-            (self:addCondition (ProfileActionScriptConditionFactory.getInstance actionItemNode))) (rawequal (: (actionItemNode:getNodeName) "compareTo" GenericProfileActionScriptInputData.NAME) 0)
-          (do
-            (self:addProcessor (ProfileActionScriptInputFactory.getInstance actionItemNode))) (rawequal (: (actionItemNode:getNodeName) "compareTo" GenericProfileActionScriptOutputData.NAME) 0)
-          (do
-            (self:addProcessor (ProfileActionScriptOutputFactory.getInstance actionItemNode)))))))
+  (do
+    (var index 0)
+    (while (< index (nodeList:getLength))
+      (var actionItemNode (nodeList:item index))
+      (if (rawequal (actionItemNode:getNodeType) Node.ELEMENT_NODE)
+        (do
+          (if (rawequal (or (or (and (< (actionItemNode:getNodeName) GenericProfileActionScriptConditionData.NAME) (- 1)) (and (> (actionItemNode:getNodeName) GenericProfileActionScriptConditionData.NAME) 1)) 0) 0)
+            (do
+              (self:addCondition (ProfileActionScriptConditionFactory.getInstance actionItemNode))) (rawequal (or (or (and (< (actionItemNode:getNodeName) GenericProfileActionScriptInputData.NAME) (- 1)) (and (> (actionItemNode:getNodeName) GenericProfileActionScriptInputData.NAME) 1)) 0) 0)
+            (do
+              (self:addProcessor (ProfileActionScriptInputFactory.getInstance actionItemNode))) (rawequal (or (or (and (< (actionItemNode:getNodeName) GenericProfileActionScriptOutputData.NAME) (- 1)) (and (> (actionItemNode:getNodeName) GenericProfileActionScriptOutputData.NAME) 1)) 0) 0)
+            (do
+              (self:addProcessor (ProfileActionScriptOutputFactory.getInstance actionItemNode))))))
+      (set index (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
   self)
 (fn BasicProfileActionScriptCondition.addProcessorNodes [self node]
   (var nodeList (node:getChildNodes))
-  (for [index 0 (- (nodeList:getLength) 1)]
-    (var processorActionItemNode (nodeList:item index))
-    (if (rawequal (: (processorActionItemNode:getNodeName) "compareTo" GenericProfileActionScriptInputData.NAME) 0)
-      (do
-        (self:addProcessor (ProfileActionScriptInputFactory.getInstance processorActionItemNode))) (rawequal (: (processorActionItemNode:getNodeName) "compareTo" GenericProfileActionScriptOutputData.NAME) 0)
-      (do
-        (self:addProcessor (ProfileActionScriptOutputFactory.getInstance processorActionItemNode))))))
+  (do
+    (var index 0)
+    (while (< index (nodeList:getLength))
+      (var processorActionItemNode (nodeList:item index))
+      (if (rawequal (or (or (and (< (processorActionItemNode:getNodeName) GenericProfileActionScriptInputData.NAME) (- 1)) (and (> (processorActionItemNode:getNodeName) GenericProfileActionScriptInputData.NAME) 1)) 0) 0)
+        (do
+          (self:addProcessor (ProfileActionScriptInputFactory.getInstance processorActionItemNode))) (rawequal (or (or (and (< (processorActionItemNode:getNodeName) GenericProfileActionScriptOutputData.NAME) (- 1)) (and (> (processorActionItemNode:getNodeName) GenericProfileActionScriptOutputData.NAME) 1)) 0) 0)
+        (do
+          (self:addProcessor (ProfileActionScriptOutputFactory.getInstance processorActionItemNode))))
+      (set index (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
 (do
   (java_overload BasicProfileActionScriptCondition "addProcessorNodes" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Node"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Node")))) "ClassOrInterfaceType:Node"))
 (fn BasicProfileActionScriptCondition._new1 [self label]
   (java_super_init ProfileActionScriptItem self label)
   (BasicProfileActionScriptCondition._init_fields self)
@@ -333,7 +527,7 @@
   (: (self:getJPopupMenu) "add" (self:getInputJPopupMenu))
   (: (self:getJPopupMenu) "add" (self:getOutputJPopupMenu))
   (values))
-(java_overload BasicProfileActionScriptCondition "init" 0)
+(java_overload BasicProfileActionScriptCondition "init" 0 nil "")
 (fn BasicProfileActionScriptCondition.getConditionJPopupMenu [self]
   (var jMenu (JMenu.new self.NEW_CONDITION))
   (var jMenuItemColorAt (JMenuItem.new self.NEW_COLOR_AT))
@@ -346,7 +540,7 @@
   (jMenu:add jMenuItemAlways)
   (jMenu:add jMenuItemTimeInterval)
   jMenu)
-(java_overload BasicProfileActionScriptCondition "getConditionJPopupMenu" 0)
+(java_overload BasicProfileActionScriptCondition "getConditionJPopupMenu" 0 nil "")
 (fn BasicProfileActionScriptCondition.getInputJPopupMenu [self]
   (var jMenu (JMenu.new self.NEW_INPUT))
   (var jMenuItemKey (JMenuItem.new self.NEW_KEY_INPUT))
@@ -359,14 +553,14 @@
   (jMenu:add jMenuItemMouse)
   (jMenu:add jMenuItemJoystick)
   jMenu)
-(java_overload BasicProfileActionScriptCondition "getInputJPopupMenu" 0)
+(java_overload BasicProfileActionScriptCondition "getInputJPopupMenu" 0 nil "")
 (fn BasicProfileActionScriptCondition.getOutputJPopupMenu [self]
   (var jMenu (JMenu.new self.NEW_OUTPUT))
   (var jMenuItemImage (JMenuItem.new self.NEW_IMAGE_OUTPUT))
   (jMenuItemImage:addActionListener self)
   (jMenu:add jMenuItemImage)
   jMenu)
-(java_overload BasicProfileActionScriptCondition "getOutputJPopupMenu" 0)
+(java_overload BasicProfileActionScriptCondition "getOutputJPopupMenu" 0 nil "")
 (fn BasicProfileActionScriptCondition.addProcessor [self profileActionProcessorInterface]
   (self.logUtil:putF self.commonStrings.START self "addInput")
   (: (self:getProfileActionProcessorInterfaceVector) "add" profileActionProcessorInterface)
@@ -374,7 +568,7 @@
   (values))
 (do
   (java_overload BasicProfileActionScriptCondition "addProcessor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptProcessorInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptProcessorInterface")))) "ClassOrInterfaceType:ProfileActionScriptProcessorInterface"))
 (fn BasicProfileActionScriptCondition.removeProcessor [self profileActionProcessorInterface]
   (self.logUtil:putF self.commonStrings.START self "removeInput")
   (: (self:getProfileActionProcessorInterfaceVector) "remove" profileActionProcessorInterface)
@@ -382,7 +576,7 @@
   (values))
 (do
   (java_overload BasicProfileActionScriptCondition "removeProcessor" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptProcessorInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptProcessorInterface")))) "ClassOrInterfaceType:ProfileActionScriptProcessorInterface"))
 (fn BasicProfileActionScriptCondition.removeCondition [self profileActionScriptNodeInterface]
   (self.logUtil:putF self.commonStrings.START self "removeCondition")
   (: (self:getProfileActionConditionInterfaceVector) "remove" profileActionScriptNodeInterface)
@@ -390,7 +584,7 @@
   (values))
 (do
   (java_overload BasicProfileActionScriptCondition "removeCondition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface")))) "ClassOrInterfaceType:ProfileActionScriptNodeInterface"))
 (fn BasicProfileActionScriptCondition.addCondition [self profileActionScriptNodeInterface]
   (self.logUtil:putF self.commonStrings.START self "addCondition")
   (: (self:getProfileActionConditionInterfaceVector) "add" profileActionScriptNodeInterface)
@@ -398,7 +592,7 @@
   (values))
 (do
   (java_overload BasicProfileActionScriptCondition "addCondition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ProfileActionScriptNodeInterface")))) "ClassOrInterfaceType:ProfileActionScriptNodeInterface"))
 (fn BasicProfileActionScriptCondition.toXmlNode [self document]
   (var node (document:createElement GenericProfileActionScriptConditionData.NAME))
   (var profileActionConditionInterfaceVector (self:getProfileActionConditionInterfaceVector))
@@ -414,15 +608,15 @@
   node)
 (do
   (java_overload BasicProfileActionScriptCondition "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))) "ClassOrInterfaceType:Document"))
 (fn BasicProfileActionScriptCondition.getProfileActionConditionInterfaceVector [self]
-  self.profileActionConditionInterfaceVector)
-(java_overload BasicProfileActionScriptCondition "getProfileActionConditionInterfaceVector" 0)
+  self.profileActionConditionInterfaceVector_pBasicProfileActionScriptCondition)
+(java_overload BasicProfileActionScriptCondition "getProfileActionConditionInterfaceVector" 0 nil "")
 (fn BasicProfileActionScriptCondition.setProfileActionConditionInterfaceVector [self profileActionConditionInterfaceVector]
-  (set self.profileActionConditionInterfaceVector profileActionConditionInterfaceVector))
+  (set self.profileActionConditionInterfaceVector_pBasicProfileActionScriptCondition profileActionConditionInterfaceVector))
 (do
   (java_overload BasicProfileActionScriptCondition "setProfileActionConditionInterfaceVector" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))) "ClassOrInterfaceType:BasicArrayList"))
 (fn BasicProfileActionScriptCondition.actionPerformed [self actionEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       ((java_super ProfileActionScriptItem "actionPerformed" 1) self actionEvent)
@@ -453,46 +647,50 @@
           (self:updateTree))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put "Error" self "actionPerformed" e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put "Error" self "actionPerformed" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (do
   (java_overload BasicProfileActionScriptCondition "actionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))) "ClassOrInterfaceType:ActionEvent"))
 (fn BasicProfileActionScriptCondition.getProfileActionProcessorInterfaceVector [self]
-  self.profileActionProcessorInterfaceVector)
-(java_overload BasicProfileActionScriptCondition "getProfileActionProcessorInterfaceVector" 0)
+  self.profileActionProcessorInterfaceVector_pBasicProfileActionScriptCondition)
+(java_overload BasicProfileActionScriptCondition "getProfileActionProcessorInterfaceVector" 0 nil "")
 (fn BasicProfileActionScriptCondition.setProfileActionProcessorInterfaceVector [self profileActionProcessorInterfaceVector]
-  (set self.profileActionProcessorInterfaceVector profileActionProcessorInterfaceVector))
+  (set self.profileActionProcessorInterfaceVector_pBasicProfileActionScriptCondition profileActionProcessorInterfaceVector))
 (do
   (java_overload BasicProfileActionScriptCondition "setProfileActionProcessorInterfaceVector" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))) "ClassOrInterfaceType:BasicArrayList"))
 (fn BasicProfileActionScriptCondition.updateTree [self]
   (: (: (JTreeInterfaceFactory.getInstance) "getJTreeInterface") "updateJTree")
   (var treePath (TreePath.new self))
   (: (: (: (JTreeInterfaceFactory.getInstance) "getJTreeInterface") "getActionScriptJTree") "expandPath" treePath)
   (values))
-(java_overload BasicProfileActionScriptCondition "updateTree" 0)
+(java_overload BasicProfileActionScriptCondition "updateTree" 0 nil "")
 (fn BasicProfileActionScriptCondition.shouldProcess [self frame]
-  (var jf_ret_69 false)
-  (var jf_val_69 nil)
+  (var jf_ret_81 false)
+  (var jf_val_81 nil)
   (var profileActionConditionInterfaceVector (self:getProfileActionConditionInterfaceVector))
   (var size (profileActionConditionInterfaceVector:size))
-  (for [index 0 (- size 1) &until jf_ret_69]
+  (for [index 0 (- size 1) &until jf_ret_81]
     (var profileActionScriptConditionInterface (profileActionConditionInterfaceVector:get index))
     (if (not (pick-values 1 (profileActionScriptConditionInterface:shouldProcess frame)))
       (do
-        (set jf_ret_69 true) (set jf_val_69 false))))
-  (if jf_ret_69 jf_val_69
+        (set jf_ret_81 true) (set jf_val_81 false))))
+  (if jf_ret_81 jf_val_81
     (do
     true)))
 (do
   (java_overload BasicProfileActionScriptCondition "shouldProcess" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))) "ClassOrInterfaceType:Long"))
 (fn BasicProfileActionScriptCondition.process [self frame]
-  (self.logUtil:putF (tostring (: (: (: (StringMaker.new) "append" "Start - Processing ") "appendint" (: (self:getProfileActionProcessorInterfaceVector) "size")) "append" " inputs")) self self.commonStrings.PROCESS)
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" "Start - Processing ") "appendint" (: (self:getProfileActionProcessorInterfaceVector) "size")) "append" " inputs")) self self.commonStrings.PROCESS)
   (var profileActionProcessorInterfaceVector (self:getProfileActionProcessorInterfaceVector))
   (var size (profileActionProcessorInterfaceVector:size))
   (for [index 0 (- size 1)]
@@ -500,6 +698,6 @@
     (profileActionScriptProcessorInterface:process frame)))
 (do
   (java_overload BasicProfileActionScriptCondition "process" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))) "ClassOrInterfaceType:Long"))
 BasicProfileActionScriptCondition
 

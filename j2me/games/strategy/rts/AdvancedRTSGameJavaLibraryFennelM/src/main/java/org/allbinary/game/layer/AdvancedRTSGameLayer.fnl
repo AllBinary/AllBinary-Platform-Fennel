@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.layer.AdvancedRTSGameLayer" AdvancedRTSGameLayer)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -168,6 +171,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -182,7 +190,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -191,24 +199,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -222,53 +263,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AdvancedRTSGameLayer.__index AdvancedRTSGameLayer)
 (set AdvancedRTSGameLayer.className "AdvancedRTSGameLayer")
 (set AdvancedRTSGameLayer.javaClassName "org.allbinary.game.layer.AdvancedRTSGameLayer")
@@ -287,7 +444,7 @@
   (if (= self.duration nil)
     (do
       (set self.duration 0)))
-  (set self.parentLayer NullPathFindingLayer.NULL_PATH_FINDING_LAYER)
+  (set self.parentLayer_pAdvancedRTSGameLayer NullPathFindingLayer.NULL_PATH_FINDING_LAYER)
   (set self.waypointBehaviorBase (NullTickable.getInstance)))
 (fn AdvancedRTSGameLayer.createSimulated []
   (var nullAnimationInterfaceFactoryInterface (NullAnimationFactory.getFactoryInstance))
@@ -313,7 +470,7 @@
   (values))
 (do
   (java_overload AdvancedRTSGameLayer "updateWaypointBehavior" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap")))) "ClassOrInterfaceType:BasicGeographicMap"))
 (fn AdvancedRTSGameLayer.initVisibility [self rtsPlayerLayerInterface]
   (var advancedRTSPlayerLayerInterface rtsPlayerLayerInterface)
   (if (or (advancedRTSPlayerLayerInterface:isLocalPlayer) (rawequal (advancedRTSPlayerLayerInterface:getGameType) (. (GameTypeFactory.getInstance) "BOT")))
@@ -323,7 +480,7 @@
       (self:setVisible false))))
 (do
   (java_overload AdvancedRTSGameLayer "initVisibility" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))) "ClassOrInterfaceType:RTSPlayerLayerInterface"))
 (fn AdvancedRTSGameLayer.construct [self rtsPlayerLayerInterface]
   ((java_super RTSLayer "construct" 1) self rtsPlayerLayerInterface)
   (self:initVisibility rtsPlayerLayerInterface)
@@ -331,7 +488,7 @@
   (values))
 (do
   (java_overload AdvancedRTSGameLayer "construct" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface")))) "ClassOrInterfaceType:RTSPlayerLayerInterface"))
 (fn AdvancedRTSGameLayer.setDestroyed [self destroyed]
   ((java_super RTSLayer "setDestroyed" 1) self destroyed)
   (if (self:isDestroyed)
@@ -342,55 +499,55 @@
       (: (RTSLayerUtil.getInstance) "destroyAndClear" (: (self:getWaypointBehavior) "getOwnedWaypointList")))))
 (do
   (java_overload AdvancedRTSGameLayer "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn AdvancedRTSGameLayer.getParentLayer [self]
-  self.parentLayer)
-(java_overload AdvancedRTSGameLayer "getParentLayer" 0)
+  self.parentLayer_pAdvancedRTSGameLayer)
+(java_overload AdvancedRTSGameLayer "getParentLayer" 0 nil "")
 (fn AdvancedRTSGameLayer.setParentLayer [self parentLayer]
-  (set self.parentLayer parentLayer))
+  (set self.parentLayer_pAdvancedRTSGameLayer parentLayer))
 (do
   (java_overload AdvancedRTSGameLayer "setParentLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))) "ClassOrInterfaceType:PathFindingLayerInterface"))
 (fn AdvancedRTSGameLayer.getWaypointBehavior [self]
   self.waypointBehaviorBase)
-(java_overload AdvancedRTSGameLayer "getWaypointBehavior" 0)
+(java_overload AdvancedRTSGameLayer "getWaypointBehavior" 0 nil "")
 (fn AdvancedRTSGameLayer.setWaypointBehavior [self unitWaypointHelper]
   (set self.waypointBehaviorBase unitWaypointHelper))
 (do
   (java_overload AdvancedRTSGameLayer "setWaypointBehavior" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WaypointBehaviorBase"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "WaypointBehaviorBase")))) "ClassOrInterfaceType:WaypointBehaviorBase"))
 (fn AdvancedRTSGameLayer.getWaypointLogHelper [self]
   self.waypointLogHelperP)
-(java_overload AdvancedRTSGameLayer "getWaypointLogHelper" 0)
+(java_overload AdvancedRTSGameLayer "getWaypointLogHelper" 0 nil "")
 (fn AdvancedRTSGameLayer.getWaypoint2LogHelper [self]
   self.waypoint2LogHelperP)
-(java_overload AdvancedRTSGameLayer "getWaypoint2LogHelper" 0)
+(java_overload AdvancedRTSGameLayer "getWaypoint2LogHelper" 0 nil "")
 (fn AdvancedRTSGameLayer.getWaypointRunnableLogHelper [self]
   self.waypointRunnableLogHelperP)
-(java_overload AdvancedRTSGameLayer "getWaypointRunnableLogHelper" 0)
+(java_overload AdvancedRTSGameLayer "getWaypointRunnableLogHelper" 0 nil "")
 (fn AdvancedRTSGameLayer.shouldAddWaypointFromBuilding [self]
-  (var jf_ret_50 false)
-  (var jf_val_50 nil)
-  (if (not (rawequal self.parentLayer NullPathFindingLayer.NULL_PATH_FINDING_LAYER))
+  (var jf_ret_59 false)
+  (var jf_val_59 nil)
+  (if (not (rawequal self.parentLayer_pAdvancedRTSGameLayer NullPathFindingLayer.NULL_PATH_FINDING_LAYER))
     (do
-      (var parentAdvancedRTSGameLayer self.parentLayer)
+      (var parentAdvancedRTSGameLayer self.parentLayer_pAdvancedRTSGameLayer)
       (if (not (rawequal (parentAdvancedRTSGameLayer:getType) 1))
         (do
-          (set jf_ret_50 true) (set jf_val_50 true)))))
-  (if jf_ret_50 jf_val_50
+          (set jf_ret_59 true) (set jf_val_59 true)))))
+  (if jf_ret_59 jf_val_59
     (do
     false)))
-(java_overload AdvancedRTSGameLayer "shouldAddWaypointFromBuilding" 0)
+(java_overload AdvancedRTSGameLayer "shouldAddWaypointFromBuilding" 0 nil "")
 (fn AdvancedRTSGameLayer.isWaypointListEmptyOrOnlyTargets [self]
   (if (not (rawequal (self:getType) 1))
     (do
       true)
     (do
       false)))
-(java_overload AdvancedRTSGameLayer "isWaypointListEmptyOrOnlyTargets" 0)
+(java_overload AdvancedRTSGameLayer "isWaypointListEmptyOrOnlyTargets" 0 nil "")
 (fn AdvancedRTSGameLayer.buildingChase [self allbinaryLayer cellPosition]
-  (var jf_ret_52 false)
-  (var jf_val_52 nil)
+  (var jf_ret_61 false)
+  (var jf_val_61 nil)
   (var geographicMapCellPosition (self:getCurrentGeographicMapCellPosition))
   (var buildingDirection (: (GeographicMapDirectionUtil.getInstance) "getDirectionFromCellPositionToAdjacentCellPosition" geographicMapCellPosition cellPosition))
   (var angleInfo (: (self:getRotationAnimationInterface) "getAngleInfoP"))
@@ -405,13 +562,13 @@
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.LEFT))
           (if (<= angle 190)
             (do
-              (set jf_ret_52 true) (set jf_val_52 true))))
+              (set jf_ret_61 true) (set jf_val_61 true))))
         (do
           (self.rtsLayer2LogHelper:buildingChaseRight self angle)
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.RIGHT))
           (if (>= angle 170)
             (do
-              (set jf_ret_52 true) (set jf_val_52 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "DOWN"))
+              (set jf_ret_61 true) (set jf_val_61 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "DOWN"))
     (do
       (self.rtsLayer2LogHelper:buildingDown self)
       (if (and (> angle 180) (< angle 360))
@@ -420,13 +577,13 @@
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.RIGHT))
           (if (> angle 315)
             (do
-              (set jf_ret_52 true) (set jf_val_52 true))))
+              (set jf_ret_61 true) (set jf_val_61 true))))
         (do
           (self.rtsLayer2LogHelper:buildingChaseRight self angle)
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.LEFT))
           (if (< angle 45)
             (do
-              (set jf_ret_52 true) (set jf_val_52 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "LEFT"))
+              (set jf_ret_61 true) (set jf_val_61 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "LEFT"))
     (do
       (self.rtsLayer2LogHelper:buildingLeft)
       (if (and (> angle 90) (< angle 270))
@@ -435,13 +592,13 @@
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.LEFT))
           (if (< angle 135)
             (do
-              (set jf_ret_52 true) (set jf_val_52 true))))
+              (set jf_ret_61 true) (set jf_val_61 true))))
         (do
           (self.rtsLayer2LogHelper:buildingChaseUp self angle)
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.RIGHT))
           (if (> angle 45)
             (do
-              (set jf_ret_52 true) (set jf_val_52 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "RIGHT"))
+              (set jf_ret_61 true) (set jf_val_61 true)))))) (rawequal buildingDirection (. (DirectionFactory.getInstance) "RIGHT"))
     (do
       (self.rtsLayer2LogHelper:buildingRight)
       (if (and (> angle 90) (< angle 270))
@@ -450,27 +607,27 @@
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.RIGHT))
           (if (> angle 225)
             (do
-              (set jf_ret_52 true) (set jf_val_52 true))))
+              (set jf_ret_61 true) (set jf_val_61 true))))
         (do
           (self.rtsLayer2LogHelper:buildingChaseUp self angle)
           (: (self:getGameKeyEventList) "add" (gameKeyEventFactory:getInstanceForKey self Canvas.LEFT))
           (if (and (< angle 315) (> angle 180))
             (do
-              (set jf_ret_52 true) (set jf_val_52 true))))))
+              (set jf_ret_61 true) (set jf_val_61 true))))))
     (do
-      (set jf_ret_52 true) (set jf_val_52 true)))
-  (if jf_ret_52 jf_val_52
+      (set jf_ret_61 true) (set jf_val_61 true)))
+  (if jf_ret_61 jf_val_61
     (do
     false)))
 (do
   (java_overload AdvancedRTSGameLayer "buildingChase" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayer"))) (or (= java_a2 nil) (java_is java_a2 "GeographicMapCellPosition")))) "ClassOrInterfaceType:AllBinaryLayer,ClassOrInterfaceType:GeographicMapCellPosition"))
 (fn AdvancedRTSGameLayer.getSurroundingGeographicMapCellPositionList [self]
   (var geographicMapCompositeInterface self.allBinaryGameLayerManagerP)
   (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
   (self.geographicMapCellPositionAreaBase:update geographicMapInterface)
   (self.geographicMapCellPositionAreaBase:getSurroundingGeographicMapCellPositionList))
-(java_overload AdvancedRTSGameLayer "getSurroundingGeographicMapCellPositionList" 0)
+(java_overload AdvancedRTSGameLayer "getSurroundingGeographicMapCellPositionList" 0 nil "")
 (fn AdvancedRTSGameLayer.setSelected [self selected]
   ((java_super RTSLayer "setSelected" 1) self selected)
   (if self.debug_f
@@ -486,7 +643,7 @@
           (set self.waypointRunnableLogHelperP (WaypointRunnableLogHelper.getInstance)))))))
 (do
   (java_overload AdvancedRTSGameLayer "setSelected" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn AdvancedRTSGameLayer.onDestroyed [self destroyedEvent]
   (var (try_ok try_error try_value) (pcall (fn []
       (var layerInterface (destroyedEvent:getLayerInterface))
@@ -497,13 +654,17 @@
           (waypoint:reset))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self "onDestroyed" e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self "onDestroyed" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (do
   (java_overload AdvancedRTSGameLayer "onDestroyed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DestroyedEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "DestroyedEvent")))) "ClassOrInterfaceType:DestroyedEvent"))
 AdvancedRTSGameLayer
 

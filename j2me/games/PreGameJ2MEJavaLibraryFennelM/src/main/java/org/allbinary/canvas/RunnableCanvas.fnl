@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.canvas
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var RunnableCanvas {})
 (tset package.loaded "org.allbinary.canvas.RunnableCanvas" RunnableCanvas)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -132,6 +138,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -146,7 +157,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -155,24 +166,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -186,28 +230,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (fn java_sleep [milliseconds]
   (var finish (+ (os.clock) (/ milliseconds 1000)))
   (while (< (os.clock) finish) nil))
@@ -224,29 +364,29 @@
   (set self.stdUtil (StdUtil.getInstance))
   (set self.systemWrapper (ABSystemWrapper.getInstance))
   (set self.tsUtil (TsUtil.getInstance))
-  (set self.thread NullThread.NULL_THREAD)
-  (set self.currentThread NullThread.NULL_THREAD)
-  (if (= self.running nil)
+  (set self.thread_pRunnableCanvas NullThread.NULL_THREAD)
+  (set self.currentThread_pRunnableCanvas NullThread.NULL_THREAD)
+  (if (= self.running_pRunnableCanvas nil)
     (do
-      (set self.running false)))
+      (set self.running_pRunnableCanvas false)))
   (set self.loopTimeHelper (TimeDelayHelper.new (. (NullWaitGameRunnable.getInstance) "WAIT")))
   (set self.runnableCanvasRefreshHelper (Processor.getInstance))
   (set self.commonLabels (CommonLabels.getInstance))
   (set self.threadObjectUtil (ThreadObjectUtil.getInstance))
   (set self.SET_RUNNING "setRunning")
-  (set self.IS_RUNNING "isRunning")
-  (set self.THREAD "Thread: ")
-  (set self.NOT_EQUAL " != ")
-  (set self.PAUSE_SLEEP "pause sleep")
-  (set self.START_PAUSE "start pause - game thread sleep at: ")
-  (set self.END_PAUSE "end pause - game thread sleep at: ")
-  (set self.PROCESS_LOOP_SLEEP "processLoopSleep")
-  (set self.pauseWait 0)
-  (set self.notified false))
+  (set self.IS_RUNNING_pRunnableCanvas "isRunning")
+  (set self.THREAD_pRunnableCanvas "Thread: ")
+  (set self.NOT_EQUAL_pRunnableCanvas " != ")
+  (set self.PAUSE_SLEEP_pRunnableCanvas "pause sleep")
+  (set self.START_PAUSE_pRunnableCanvas "start pause - game thread sleep at: ")
+  (set self.END_PAUSE_pRunnableCanvas "end pause - game thread sleep at: ")
+  (set self.PROCESS_LOOP_SLEEP_pRunnableCanvas "processLoopSleep")
+  (set self.pauseWait_pRunnableCanvas 0)
+  (set self.notified_pRunnableCanvas false))
 (fn RunnableCanvas._jinit [self commandListener childNameList hasParam]
   (java_super_init MyCanvas self (. (CommonStrings.getInstance) "UNKNOWN") childNameList)
   (RunnableCanvas._init_fields self)
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "RunnableCanvas delay: ") "appendint" (java_int self.loopTimeHelper.delay))) self self.commonStrings.CONSTRUCTOR)
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "RunnableCanvas delay: ") "appendint" self.loopTimeHelper.delay)) self self.commonStrings.CONSTRUCTOR)
   (set self.runnableCanvasRefreshHelper (RunnableCanvasRefreshHelper.new self))
   (if (not (rawequal commandListener nil))
     (do
@@ -263,114 +403,132 @@
   (values))
 (do
   (java_overload RunnableCanvas "initCommands" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "CommandListener")))) "ClassOrInterfaceType:CommandListener"))
 (fn RunnableCanvas.isMainCanvas [self]
   (if (not (rawequal (self:getCustomCommandListener) nil))
     (do
       true)
     (do
       false)))
-(java_overload RunnableCanvas "isMainCanvas" 0)
+(java_overload RunnableCanvas "isMainCanvas" 0 nil "")
 (fn RunnableCanvas.setThread [self thread]
-  (set self.thread thread))
+  (set self.thread_pRunnableCanvas thread))
 (do
   (java_overload RunnableCanvas "setThread" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Thread"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Thread")))) "ClassOrInterfaceType:Thread"))
 (fn RunnableCanvas.setRunning [self running]
-  (set self.running running)
-  (if (not self.running)
+  (set self.running_pRunnableCanvas running)
+  (if (not self.running_pRunnableCanvas)
     (do
-      (set self.thread NullThread.NULL_THREAD)
+      (set self.thread_pRunnableCanvas NullThread.NULL_THREAD)
       (do
-        (self.threadObjectUtil:notifyObject self))))
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" self.IS_RUNNING) "appendboolean" self.running)) self self.SET_RUNNING)
+        (if (= self.lockObject nil)
+          (do
+            (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+        (self.threadObjectUtil:notifyObject self.lockObject))))
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" self.IS_RUNNING_pRunnableCanvas) "appendboolean" self.running_pRunnableCanvas)) self self.SET_RUNNING)
   (values))
 (do
   (java_overload RunnableCanvas "setRunning" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn RunnableCanvas.isRunning [self]
-  (if (rawequal self.thread self.currentThread)
-    (do
-      self.running)
-    (do
-      (var stringBuffer (StringMaker.new))
-      (stringBuffer:append self.THREAD)
-      (if (not (rawequal self.thread nil))
-        (do
-          (stringBuffer:append (tostring self.thread))))
-      (stringBuffer:append self.NOT_EQUAL)
-      (if (not (rawequal self.currentThread nil))
-        (do
-          (stringBuffer:append (: (StringUtil.getInstance) "toString" self.currentThread))))
-      (self.logUtil:putF (tostring stringBuffer) self self.IS_RUNNING)
-      false)))
-(java_overload RunnableCanvas "isRunning" 0)
+  (do
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (rawequal self.thread_pRunnableCanvas self.currentThread_pRunnableCanvas)
+      (do
+        self.running_pRunnableCanvas)
+      (do
+        (var stringBuffer (StringMaker.new))
+        (stringBuffer:append self.THREAD_pRunnableCanvas)
+        (if (not (rawequal self.thread_pRunnableCanvas nil))
+          (do
+            (stringBuffer:append ((. (require "allbinary_java") "to_string") self.thread_pRunnableCanvas))))
+        (stringBuffer:append self.NOT_EQUAL_pRunnableCanvas)
+        (if (not (rawequal self.currentThread_pRunnableCanvas nil))
+          (do
+            (stringBuffer:append (: (StringUtil.getInstance) "toString" self.currentThread_pRunnableCanvas))))
+        (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self self.IS_RUNNING_pRunnableCanvas)
+        false))))
+(java_overload RunnableCanvas "isRunning" 0 nil "")
 (fn RunnableCanvas.getLoopTimeHelperP [self]
   self.loopTimeHelper)
-(java_overload RunnableCanvas "getLoopTimeHelperP" 0)
+(java_overload RunnableCanvas "getLoopTimeHelperP" 0 nil "")
 (fn RunnableCanvas.setWait [self wait]
   (set self.loopTimeHelper.delay wait)
-  (set self.pauseWait (* wait 3))
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "setWait - delay: ") "appendint" (java_int self.loopTimeHelper.delay))) self self.commonStrings.CONSTRUCTOR)
+  (set self.pauseWait_pRunnableCanvas (* wait 3))
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "setWait - delay: ") "appendint" self.loopTimeHelper.delay)) self self.commonStrings.CONSTRUCTOR)
   (values))
 (do
   (java_overload RunnableCanvas "setWait" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn RunnableCanvas.getWait [self]
   self.loopTimeHelper.delay)
-(java_overload RunnableCanvas "getWait" 0)
+(java_overload RunnableCanvas "getWait" 0 nil "")
 (fn RunnableCanvas.setCurrentThread [self]
-  (set self.currentThread ((. (require "java.lang.Thread") "currentThread"))))
-(java_overload RunnableCanvas "setCurrentThread" 0)
+  (set self.currentThread_pRunnableCanvas ((. (require "java.lang.Thread") "currentThread"))))
+(java_overload RunnableCanvas "setCurrentThread" 0 nil "")
 (fn RunnableCanvas.setCurrentThreadFake [self]
-  (set self.currentThread self.thread))
-(java_overload RunnableCanvas "setCurrentThreadFake" 0)
+  (set self.currentThread_pRunnableCanvas self.thread_pRunnableCanvas))
+(java_overload RunnableCanvas "setCurrentThreadFake" 0 nil "")
 (fn RunnableCanvas.showNotify [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:stopWaiting)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self "showNotify" e))))
-(java_overload RunnableCanvas "showNotify" 0)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self "showNotify" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
+(java_overload RunnableCanvas "showNotify" 0 nil "")
 (fn RunnableCanvas.stopWaiting [self]
-  (set self.notified true)
+  (set self.notified_pRunnableCanvas true)
   (do
-    (self.threadObjectUtil:notifyObject self))
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self.threadObjectUtil:notifyObject self.lockObject))
   (self:repaint)
   (values))
-(java_overload RunnableCanvas "stopWaiting" 0)
+(java_overload RunnableCanvas "stopWaiting" 0 nil "")
 (fn RunnableCanvas.waitOnNotify [self wait]
-  (if (not self.notified)
-    (do
-      (if (> wait 0)
-        (do
-          (self.threadObjectUtil:waitObjectFor self wait))
-        (do
-          (self.threadObjectUtil:waitObject self))))))
+  (do
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (not self.notified_pRunnableCanvas)
+      (do
+        (if (> wait 0)
+          (do
+            (self.threadObjectUtil:waitObjectFor self.lockObject wait))
+          (do
+            (self.threadObjectUtil:waitObject self.lockObject)))))))
 (do
   (java_overload RunnableCanvas "waitOnNotify" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "LONG:"))
 (fn RunnableCanvas.processSleep [self]
-  ((. (require "java.lang.Thread") "sleep") self.pauseWait)
+  ((. (require "java.lang.Thread") "sleep") self.pauseWait_pRunnableCanvas)
   (values))
-(java_overload RunnableCanvas "processSleep" 0)
+(java_overload RunnableCanvas "processSleep" 0 nil "")
 (fn RunnableCanvas.isPausable [self]
   false)
-(java_overload RunnableCanvas "isPausable" 0)
+(java_overload RunnableCanvas "isPausable" 0 nil "")
 (fn RunnableCanvas.processGameSleep [self sleep]
   ((. (require "java.lang.Thread") "sleep") sleep)
   (values))
 (do
   (java_overload RunnableCanvas "processGameSleep" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "LONG:"))
 (fn RunnableCanvas.processLoopSleep [self]
-  (var jf_ret_55 false)
-  (var jf_val_55 nil)
+  (var jf_ret_64 false)
+  (var jf_val_64 nil)
   ((. (require "java.lang.Thread") "yieldIfDue"))
   (self.runnableCanvasRefreshHelper:process)
   (if (self:isPaused)
@@ -380,35 +538,35 @@
         (do
           (stringMaker:delete 0 (: stringMaker "length"))
           (var currentTimeMillis (self.systemWrapper:currentTimeMillis))
-          (self.logUtil:putF (tostring (: (: (: (stringMaker:append self.START_PAUSE) "appendlong" currentTimeMillis) "append" self.PAUSE_SLEEP) "appendlong" self.pauseWait)) self self.PROCESS_LOOP_SLEEP)
-          (while (and (not jf_ret_55) (and (and (self:isPaused) (self:isRunning)) (not (pick-values 1 (self:isSingleThread)))))
+          (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (: (stringMaker:append self.START_PAUSE_pRunnableCanvas) "appendlong" currentTimeMillis) "append" self.PAUSE_SLEEP_pRunnableCanvas) "appendlong" self.pauseWait_pRunnableCanvas)) self self.PROCESS_LOOP_SLEEP_pRunnableCanvas)
+          (while (and (not jf_ret_64) (and (and (self:isPaused) (self:isRunning)) (not (pick-values 1 (self:isSingleThread)))))
             (self:processSleep)
             (if (not (pick-values 1 (self:isPausable)))
               (do
                 (stringMaker:delete 0 (: stringMaker "length"))
-                (self.logUtil:putF (tostring (: (stringMaker:append self.END_PAUSE) "appendlong" currentTimeMillis)) self self.PROCESS_LOOP_SLEEP)
-                (set jf_ret_55 true))))))))
-  (if jf_ret_55 jf_val_55
+                (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (stringMaker:append self.END_PAUSE_pRunnableCanvas) "appendlong" currentTimeMillis)) self self.PROCESS_LOOP_SLEEP_pRunnableCanvas)
+                (set jf_ret_64 true))))))))
+  (if jf_ret_64 jf_val_64
     (do
     (var elapsedTime (self.loopTimeHelper:getElapsedTNT))
-    (var wait (java_int self.loopTimeHelper.delay))
+    (var wait self.loopTimeHelper.delay)
     (if (> elapsedTime wait)
       (do
         (set elapsedTime wait))
       (do
         (self:processGameSleep (- wait elapsedTime)))))))
-(java_overload RunnableCanvas "processLoopSleep" 0)
+(java_overload RunnableCanvas "processLoopSleep" 0 nil "")
 (fn RunnableCanvas.isSingleThread [self]
   false)
-(java_overload RunnableCanvas "isSingleThread" 0)
+(java_overload RunnableCanvas "isSingleThread" 0 nil "")
 (fn RunnableCanvas.run [self]
   (self:setCurrentThread)
   (values))
-(java_overload RunnableCanvas "run" 0)
+(java_overload RunnableCanvas "run" 0 nil "")
 (fn RunnableCanvas.end2 [self] nil)
-(java_overload RunnableCanvas "end2" 0)
+(java_overload RunnableCanvas "end2" 0 nil "")
 (fn RunnableCanvas.getType [self]
   (- 1))
-(java_overload RunnableCanvas "getType" 0)
+(java_overload RunnableCanvas "getType" 0 nil "")
 RunnableCanvas
 

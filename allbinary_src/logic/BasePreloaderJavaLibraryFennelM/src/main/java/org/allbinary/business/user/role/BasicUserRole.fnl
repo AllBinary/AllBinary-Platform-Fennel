@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.role.BasicUserRole" BasicUserRole)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -115,28 +118,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BasicUserRole.__index BasicUserRole)
 (set BasicUserRole.className "BasicUserRole")
 (set BasicUserRole.javaClassName "org.allbinary.business.user.role.BasicUserRole")
@@ -145,21 +244,21 @@
   (set BasicUserRole.java_interfaces (fn []
       [Serializable])))
 (fn BasicUserRole._init_fields [self]
-  (if (= self.m_int_RoleId nil)
+  (if (= self.m_int_RoleId_pBasicUserRole nil)
     (do
-      (set self.m_int_RoleId 0)))
-  (if (= self.role nil)
+      (set self.m_int_RoleId_pBasicUserRole 0)))
+  (if (= self.role_pBasicUserRole nil)
     (do
-      (set self.role nil)))
-  (if (= self.displayValue nil)
+      (set self.role_pBasicUserRole nil)))
+  (if (= self.displayValue_pBasicUserRole nil)
     (do
-      (set self.displayValue nil)))
-  (if (= self.sessionTimeout nil)
+      (set self.displayValue_pBasicUserRole nil)))
+  (if (= self.sessionTimeout_pBasicUserRole nil)
     (do
-      (set self.sessionTimeout 0)))
-  (if (= self.sessionInactivityTimeout nil)
+      (set self.sessionTimeout_pBasicUserRole 0)))
+  (if (= self.sessionInactivityTimeout_pBasicUserRole nil)
     (do
-      (set self.sessionInactivityTimeout 0))))
+      (set self.sessionInactivityTimeout_pBasicUserRole 0))))
 (fn BasicUserRole._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 4)
@@ -179,21 +278,21 @@
   self)
 (fn BasicUserRole._new5 [self aRole aDisplayValue a_int_RoleId aSessionTimeout aSessionInactivityTimeout]
   (BasicUserRole._init_fields self)
-  (set self.m_int_RoleId a_int_RoleId)
-  (set self.role aRole)
-  (set self.displayValue aDisplayValue)
-  (set self.sessionTimeout aSessionTimeout)
-  (set self.sessionInactivityTimeout aSessionInactivityTimeout)
+  (set self.m_int_RoleId_pBasicUserRole a_int_RoleId)
+  (set self.role_pBasicUserRole aRole)
+  (set self.displayValue_pBasicUserRole aDisplayValue)
+  (set self.sessionTimeout_pBasicUserRole aSessionTimeout)
+  (set self.sessionInactivityTimeout_pBasicUserRole aSessionInactivityTimeout)
   (: (. (BasicUserRoles.getInstance) "roleVector") "add" self)
   self)
 (fn BasicUserRole.getRoleId [self]
-  self.m_int_RoleId)
+  self.m_int_RoleId_pBasicUserRole)
 (fn BasicUserRole.getRole [self]
-  self.role)
+  self.role_pBasicUserRole)
 (fn BasicUserRole.getSessionTimeout [self]
-  self.sessionTimeout)
+  self.sessionTimeout_pBasicUserRole)
 (fn BasicUserRole.getSessionInactivityTimeout [self]
-  self.sessionInactivityTimeout)
+  self.sessionInactivityTimeout_pBasicUserRole)
 (fn BasicUserRole.equals [self basicUserRole]
   (if (rawequal (self:getRoleId) (basicUserRole:getRoleId))
     (do

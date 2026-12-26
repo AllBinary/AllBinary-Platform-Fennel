@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.money.Money" Money)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -118,36 +121,132 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Money.__index Money)
 (set Money.className "Money")
 (set Money.javaClassName "org.allbinary.business.user.commerce.money.Money")
 (fn Money._init_fields [self]
-  (if (= self.units nil)
+  (if (= self.units_pMoney nil)
     (do
-      (set self.units nil)))
-  (set self.DEFAULT_CURRENCY "USD"))
+      (set self.units_pMoney nil)))
+  (set self.DEFAULT_CURRENCY_pMoney "USD"))
 (fn Money._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -175,33 +274,33 @@
           (Money._new1_3 self ...))))))
 (fn Money._new1_1 [self money]
   (Money._init_fields self)
-  (set self.units (money:getUnits))
+  (set self.units_pMoney (money:getUnits))
   self)
 (fn Money._new0 [self]
   (Money._init_fields self)
-  (set self.units 0)
+  (set self.units_pMoney 0)
   self)
 (fn Money._new1_2 [self usDollarStr]
   (Money._init_fields self)
   (if (and (not (rawequal usDollarStr nil)) (: (StringValidationUtil.getInstance) "isNumber" usDollarStr))
     (do
-      (set self.units (self:convertUsdToUnits usDollarStr))))
+      (set self.units_pMoney (self:convertUsdToUnits usDollarStr))))
   self)
 (fn Money._new1_3 [self units]
   (Money._init_fields self)
-  (set self.units units)
+  (set self.units_pMoney units)
   self)
 (fn Money.isValid [self]
-  (if (and (and (not (rawequal self.units nil)) (> ((. (require "allbinary_java") "number_value") self.units "longValue") 0)) (< ((. (require "allbinary_java") "number_value") self.units "longValue") (. (require "java.lang.Long") "MAX_VALUE")))
+  (if (and (and (not (rawequal self.units_pMoney nil)) (> ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue") 0)) (< ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue") (. (require "java.lang.Long") "MAX_VALUE")))
     (do
       true)
     (do
       false)))
 (fn Money.add_j1_1 [self moreMoney]
-  (self:add (tostring moreMoney))
+  (self:add ((. (require "allbinary_java") "to_string") moreMoney))
   (values))
 (fn Money.add_j1_2 [self usDollarStr]
-  (set self.units (+ ((. (require "allbinary_java") "number_value") self.units "longValue") (self:convertUsdToUnits usDollarStr))))
+  (set self.units_pMoney (+ ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue") (self:convertUsdToUnits usDollarStr))))
 (fn Money.add [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -219,11 +318,11 @@
     (do
       (Money.add_j1_2 self ...))))
 (fn Money.subtract [self usDollarStr]
-  (set self.units (- ((. (require "allbinary_java") "number_value") self.units "longValue") (self:convertUsdToUnits usDollarStr))))
+  (set self.units_pMoney (- ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue") (self:convertUsdToUnits usDollarStr))))
 (fn Money.multiply_j1_1 [self multiplier]
-  (set self.units ((. (require "allbinary_java") "number_value") (* ((. (require "allbinary_java") "number_value") self.units "longValue") (+ multiplier 0.0)) "longValue")))
+  (set self.units_pMoney ((. (require "allbinary_java") "number_value") (* (+ ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue") 0.0) (+ multiplier 0.0)) "longValue")))
 (fn Money.multiply_j1_2 [self multiplier]
-  (set self.units (* ((. (require "allbinary_java") "number_value") self.units "longValue") multiplier)))
+  (set self.units_pMoney (* ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue") multiplier)))
 (fn Money.multiply [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -242,17 +341,17 @@
       (Money.multiply_j1_2 self ...))))
 (fn Money.convertUnitsTo [self currency]
   (var stringBuffer (StringMaker.new))
-  (if (rawequal (or (or (and (< currency self.DEFAULT_CURRENCY) (- 1)) (and (> currency self.DEFAULT_CURRENCY) 1)) 0) 0)
+  (if (rawequal (or (or (and (< currency self.DEFAULT_CURRENCY_pMoney) (- 1)) (and (> currency self.DEFAULT_CURRENCY_pMoney) 1)) 0) 0)
     (do
-      (var dollar (/ ((. (require "allbinary_java") "number_value") self.units "longValue") 100))
-      (var cents (- ((. (require "allbinary_java") "number_value") self.units "longValue") (* dollar 100)))
-      (stringBuffer:append (tostring dollar))
+      (var dollar (java_ldiv ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue") 100))
+      (var cents (- ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue") (* dollar 100)))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") dollar))
       (stringBuffer:append (. (AbPathData.getInstance) "EXTENSION_SEP"))
       (if (< cents 10)
         (do
           (stringBuffer:append (. (CommonPhoneStrings.getInstance) "ZERO"))))
-      (stringBuffer:append (tostring cents))))
-  (tostring stringBuffer))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") cents))))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (fn Money.convertUsdToUnits [self usDollarStr]
   (var localUnit 0)
   (var index (- (or (string.find usDollarStr (. (AbPathData.getInstance) "EXTENSION_SEP") 1 true) 0) 1))
@@ -265,16 +364,16 @@
       (set centsStr "00"))
     (do
       (set dollarStr (tostring (string.sub usDollarStr (+ 0 1) index)))
-      (set centsStr (tostring (string.sub usDollarStr (+ (+ index 1) 1))))))
+      (set centsStr (tostring (string.sub usDollarStr (+ (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000) 1))))))
   (set localUnit ((. (require "allbinary_java") "number_value") (* ((. (require "allbinary_java") "number_value") dollarStr "longValue") 100) "longValue"))
   (set localUnit (+ localUnit (pick-values 1 ((. (require "allbinary_java") "number_value") centsStr "longValue"))))
   localUnit)
 (fn Money.getUnits [self]
-  ((. (require "allbinary_java") "number_value") self.units "longValue"))
+  ((. (require "allbinary_java") "number_value") self.units_pMoney "longValue"))
 (fn Money.getUnitsLong [self]
-  self.units)
+  self.units_pMoney)
 (fn Money.toString [self]
-  (tostring (self:convertUnitsTo self.DEFAULT_CURRENCY)))
+  (tostring (self:convertUnitsTo self.DEFAULT_CURRENCY_pMoney)))
 (do
   (set Money.__tostring (fn [self]
       (self:toString))))

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.media.image.comparison.ImageComparisonResult" ImageComparisonResult)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -37,45 +40,142 @@
 (var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageComparisonResult.__index ImageComparisonResult)
 (set ImageComparisonResult.className "ImageComparisonResult")
 (set ImageComparisonResult.javaClassName "org.allbinary.media.image.comparison.ImageComparisonResult")
 (fn ImageComparisonResult._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (set self.bufferedImages (java_new_array nil 2))
+  (set self.bufferedImages_pImageComparisonResult (java_new_array nil 2))
   (if (= self.name_f nil)
     (do
       (set self.name_f nil)))
@@ -91,33 +191,33 @@
   (if (= self.imageWidth nil)
     (do
       (set self.imageWidth 0)))
-  (if (= self.nonMatchingPixelVector nil)
+  (if (= self.nonMatchingPixelVector_pImageComparisonResult nil)
     (do
-      (set self.nonMatchingPixelVector nil)))
-  (if (= self.frameOne nil)
+      (set self.nonMatchingPixelVector_pImageComparisonResult nil)))
+  (if (= self.frameOne_pImageComparisonResult nil)
     (do
-      (set self.frameOne nil)))
-  (if (= self.frameTwo nil)
+      (set self.frameOne_pImageComparisonResult nil)))
+  (if (= self.frameTwo_pImageComparisonResult nil)
     (do
-      (set self.frameTwo nil)))
+      (set self.frameTwo_pImageComparisonResult nil)))
   (if (= self.pixelsThatMatch nil)
     (do
       (set self.pixelsThatMatch 0)))
   (if (= self.pixelsIgnored nil)
     (do
       (set self.pixelsIgnored 0)))
-  (if (= self.tolerance nil)
+  (if (= self.tolerance_pImageComparisonResult nil)
     (do
-      (set self.tolerance 0)))
-  (set self.matchingPercent (+ (- 1) 0.0)))
+      (set self.tolerance_pImageComparisonResult 0)))
+  (set self.matchingPercent_pImageComparisonResult (+ (- 1) 0.0)))
 (fn ImageComparisonResult._jinit [self name bufferedImage bufferedImage2 frameOne frameTwo tolerance]
   (ImageComparisonResult._init_fields self)
   (set self.name_f name)
-  (set self.nonMatchingPixelVector (BasicArrayListD.new))
-  (tset self.bufferedImages 1 bufferedImage)
-  (tset self.bufferedImages 2 bufferedImage2)
-  (set self.frameOne frameOne)
-  (set self.frameTwo frameTwo)
+  (set self.nonMatchingPixelVector_pImageComparisonResult (BasicArrayListD.new))
+  (tset self.bufferedImages_pImageComparisonResult 1 bufferedImage)
+  (tset self.bufferedImages_pImageComparisonResult 2 bufferedImage2)
+  (set self.frameOne_pImageComparisonResult frameOne)
+  (set self.frameTwo_pImageComparisonResult frameTwo)
   (self:setTolerance 0)
   (var imageHeight (bufferedImage:getHeight))
   (var imageWidth (bufferedImage:getWidth))
@@ -143,37 +243,37 @@
     (do
       (var imageUtil (ImageUtil.getInstance))
       (self.logUtil:putF "Images were not the same size? Most likely a resolution change." self self.commonStrings.CONSTRUCTOR)
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "1: ") ((. (require "allbinary_java") "to_string") (imageUtil:toString bufferedImage))) self self.commonStrings.CONSTRUCTOR)
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "2: ") ((. (require "allbinary_java") "to_string") (imageUtil:toString bufferedImage2))) self self.commonStrings.CONSTRUCTOR)))
+      (self.logUtil:putF (.. "1: " ((. (require "allbinary_java") "to_string") (imageUtil:toString bufferedImage))) self self.commonStrings.CONSTRUCTOR)
+      (self.logUtil:putF (.. "2: " ((. (require "allbinary_java") "to_string") (imageUtil:toString bufferedImage2))) self self.commonStrings.CONSTRUCTOR)))
   self)
 (fn ImageComparisonResult.new [...]
   (var self (setmetatable {} ImageComparisonResult))
   (ImageComparisonResult._jinit self ...)
   self)
 (fn ImageComparisonResult.getMatchingPercent [self]
-  (if (rawequal self.matchingPercent (+ (- 1) 0.0))
+  (if (rawequal self.matchingPercent_pImageComparisonResult (+ (- 1) 0.0))
     (do
-      (set self.matchingPercent (/ (+ self.pixelsThatMatch 0.0) (+ (* self.imageWidth self.imageHeight) 0.0)))))
-  self.matchingPercent)
+      (set self.matchingPercent_pImageComparisonResult (/ (+ self.pixelsThatMatch 0.0) (+ (- (band (+ (* self.imageWidth self.imageHeight) 0x80000000) 0xFFFFFFFF) 0x80000000) 0.0)))))
+  self.matchingPercent_pImageComparisonResult)
 (fn ImageComparisonResult.add [self pixel]
-  (self.nonMatchingPixelVector:add pixel)
+  (self.nonMatchingPixelVector_pImageComparisonResult:add pixel)
   (values))
 (fn ImageComparisonResult.getNonMatchingPixelVector [self]
-  self.nonMatchingPixelVector)
+  self.nonMatchingPixelVector_pImageComparisonResult)
 (fn ImageComparisonResult.toString [self]
-  (tostring (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" "ImageComparisonInfo: ") "append" self.name_f) "append" " Number Of Matching Pixels: ") "appendint" self.pixelsThatMatch) "append" "\nNumber Of Non-Matching Pixels: ") "appendint" (: (self:getNonMatchingPixelVector) "size")) "append" "\nNumber Of Pixels Ignored: ") "appendint" self.pixelsIgnored) "append" "\nMatching Percentage: ") "appendfloat" (self:getMatchingPercent))))
+  ((. (require "allbinary_java") "to_string") (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" "ImageComparisonInfo: ") "append" self.name_f) "append" " Number Of Matching Pixels: ") "appendint" self.pixelsThatMatch) "append" "\nNumber Of Non-Matching Pixels: ") "appendint" (: (self:getNonMatchingPixelVector) "size")) "append" "\nNumber Of Pixels Ignored: ") "appendint" self.pixelsIgnored) "append" "\nMatching Percentage: ") "appendfloat" (self:getMatchingPercent))))
 (do
   (set ImageComparisonResult.__tostring (fn [self]
       (self:toString))))
 (fn ImageComparisonResult.getBufferedImages [self]
-  self.bufferedImages)
+  self.bufferedImages_pImageComparisonResult)
 (fn ImageComparisonResult.getTolerance [self]
-  self.tolerance)
+  self.tolerance_pImageComparisonResult)
 (fn ImageComparisonResult.setTolerance [self tolerance]
-  (set self.tolerance tolerance))
+  (set self.tolerance_pImageComparisonResult tolerance))
 (fn ImageComparisonResult.getFrameOne [self]
-  self.frameOne)
+  self.frameOne_pImageComparisonResult)
 (fn ImageComparisonResult.getFrameTwo [self]
-  self.frameTwo)
+  self.frameTwo_pImageComparisonResult)
 ImageComparisonResult
 

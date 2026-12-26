@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.graphics.j2me.workarea.canvas.CanvasDom" CanvasDom)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -154,45 +157,141 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set CanvasDom.__index CanvasDom)
 (set CanvasDom.className "CanvasDom")
 (set CanvasDom.javaClassName "org.allbinary.graphics.j2me.workarea.canvas.CanvasDom")
 (fn CanvasDom._init_fields [self]
-  (set self.graphicsStrings (GraphicsStrings.getInstance))
-  (if (= self.graphicItemHashMap nil)
+  (set self.graphicsStrings_pCanvasDom (GraphicsStrings.getInstance))
+  (if (= self.graphicItemHashMap_pCanvasDom nil)
     (do
-      (set self.graphicItemHashMap nil)))
-  (if (= self.angle nil)
+      (set self.graphicItemHashMap_pCanvasDom nil)))
+  (if (= self.angle_pCanvasDom nil)
     (do
-      (set self.angle 0.0)))
-  (if (= self.dimension nil)
+      (set self.angle_pCanvasDom 0.0)))
+  (if (= self.dimension_pCanvasDom nil)
     (do
-      (set self.dimension nil)))
-  (if (= self.grid nil)
+      (set self.dimension_pCanvasDom nil)))
+  (if (= self.grid_pCanvasDom nil)
     (do
-      (set self.grid nil))))
+      (set self.grid_pCanvasDom nil))))
 (fn CanvasDom._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -214,13 +313,13 @@
       (CanvasDom._new1_2 self ...))))
 (fn CanvasDom._new1_1 [self canvasNode]
   (CanvasDom._init_fields self)
-  (set self.grid (Grid.new))
-  (set self.grid.grid (: (PointFactory.getInstance) "createXY" 0 0))
-  (set self.dimension (IntegerDimension.new 0 0))
+  (set self.grid_pCanvasDom (Grid.new))
+  (set self.grid_pCanvasDom.grid (: (PointFactory.getInstance) "createXY" 0 0))
+  (set self.dimension_pCanvasDom (IntegerDimension.new 0 0))
   (var name (canvasNode:getNodeName))
   (if (rawequal (or (or (and (< name CanvasDom.FRAME) (- 1)) (and (> name CanvasDom.FRAME) 1)) 0) 0)
     (do
-      (set self.graphicItemHashMap (: (StdUtil.getInstance) "createHashMap"))
+      (set self.graphicItemHashMap_pCanvasDom (: (StdUtil.getInstance) "createHashMap"))
       (var angleNode (: (DomHelper.getInstance) "searchNodeList" CanvasDom.ROTATE (canvasNode:getChildNodes)))
       (var angleTextNode (angleNode:getFirstChild))
       (var angle (+ (angleTextNode:getNodeValue) 0.0))
@@ -235,7 +334,7 @@
       (self:setWorkArea x y)
       (var zoomNode (: (DomHelper.getInstance) "searchNodeList" CanvasDom.ZOOM (canvasNode:getChildNodes)))
       (var zoomTextNode (zoomNode:getFirstChild))
-      (self.grid:setZoom ((. (require "allbinary_java") "number_value") (zoomTextNode:getNodeValue) "intValue"))
+      (self.grid_pCanvasDom:setZoom ((. (require "allbinary_java") "number_value") (zoomTextNode:getNodeValue) "intValue"))
       (var gridNode (: (DomHelper.getInstance) "searchNodeList" CanvasDom.GRID (canvasNode:getChildNodes)))
       (var gridSizeNode (: (DomHelper.getInstance) "searchNodeList" CanvasDom.SIZE (gridNode:getChildNodes)))
       (var gridXNode (: (DomHelper.getInstance) "searchNodeList" CanvasDom.X (gridSizeNode:getChildNodes)))
@@ -247,44 +346,46 @@
       (self:setGrid gridX gridY)
       (var enableNode (: (DomHelper.getInstance) "searchNodeList" CanvasDom.ENABLED (gridNode:getChildNodes)))
       (var enableTextNode (enableNode:getFirstChild))
-      (self.grid:showGrid (enableTextNode:getNodeValue))
+      (self.grid_pCanvasDom:showGrid (enableTextNode:getNodeValue))
       (var possibleNode (: (DomHelper.getInstance) "searchNodeList" CanvasDom.POSSIBLE (gridNode:getChildNodes)))
       (var possibleTextNode (possibleNode:getFirstChild))
-      (set self.grid.isGridPossible_f (possibleTextNode:getNodeValue))
+      (set self.grid_pCanvasDom.isGridPossible_f (possibleTextNode:getNodeValue))
       (var graphicItemNodeList (: (DomHelper.getInstance) "getChildrenWithoutTextNodes" CanvasDom.GRAPHICITEMS (canvasNode:getChildNodes)))
       (if (not (rawequal graphicItemNodeList nil))
         (do
-          (set self.graphicItemHashMap (: (GraphicItemFactory.getInstance) "getInstance" graphicItemNodeList)))))
+          (set self.graphicItemHashMap_pCanvasDom (: (GraphicItemFactory.getInstance) "getInstance" graphicItemNodeList)))))
     (do
-      (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Frame Element Not Found but Found: ") ((. (require "allbinary_java") "to_string") name))) 0)))
+      (error ((. (require "java.lang.Exception") "new") (.. "Frame Element Not Found but Found: " ((. (require "allbinary_java") "to_string") name))) 0)))
   self)
 (fn CanvasDom._new1_2 [self canvasJPanel]
   (CanvasDom._init_fields self)
-  (set self.angle (canvasJPanel:getAngle))
-  (set self.graphicItemHashMap (canvasJPanel:getGraphicItemHashMap))
-  (set self.dimension (canvasJPanel:getCanvasDimension))
-  (set self.grid (Grid.new (canvasJPanel:getGrid)))
-  (set self.angle (canvasJPanel:getAngle))
+  (set self.angle_pCanvasDom (canvasJPanel:getAngle))
+  (set self.graphicItemHashMap_pCanvasDom (canvasJPanel:getGraphicItemHashMap))
+  (set self.dimension_pCanvasDom (canvasJPanel:getCanvasDimension))
+  (set self.grid_pCanvasDom (Grid.new (canvasJPanel:getGrid)))
+  (set self.angle_pCanvasDom (canvasJPanel:getAngle))
   self)
 (fn CanvasDom.getAngle [self]
-  self.angle)
+  self.angle_pCanvasDom)
 (fn CanvasDom.getGraphicItemHashMap [self]
-  self.graphicItemHashMap)
+  self.graphicItemHashMap_pCanvasDom)
 (fn CanvasDom.setAngle [self angle]
-  (set self.angle angle))
+  (var angle angle)
+  (set angle (+ angle 0.0))
+  (set self.angle_pCanvasDom angle))
 (fn CanvasDom.setWorkArea [self x y]
   (self:setDimension (IntegerDimension.new x y))
   (values))
 (fn CanvasDom.setGrid [self gridX gridY]
-  (set self.grid.grid (: (PointFactory.getInstance) "createXY" gridX gridY)))
+  (set self.grid_pCanvasDom.grid (: (PointFactory.getInstance) "createXY" gridX gridY)))
 (fn CanvasDom.getPointNode [self point pointName]
   (var document (WorkAreaJPanel.getDocument))
   (var pointNode (document:createElement pointName))
   (var xNode (document:createElement CanvasDom.X))
-  (var xTextNode (document:createTextNode (tostring (point:getX))))
+  (var xTextNode (document:createTextNode ((. (require "java.lang.Integer") "toString") (point:getX))))
   (xNode:appendChild xTextNode)
   (var yNode (document:createElement CanvasDom.Y))
-  (var yTextNode (document:createTextNode (tostring (point:getY))))
+  (var yTextNode (document:createTextNode ((. (require "java.lang.Integer") "toString") (point:getY))))
   (yNode:appendChild yTextNode)
   (pointNode:appendChild xNode)
   (pointNode:appendChild yNode)
@@ -293,32 +394,32 @@
   (var document (WorkAreaJPanel.getDocument))
   (var frameNode (document:createElement CanvasDom.FRAME))
   (var angleNode (document:createElement CanvasDom.ROTATE))
-  (var angleTextNode (document:createTextNode (tostring (self:getAngle))))
+  (var angleTextNode (document:createTextNode ((. (require "allbinary_java") "to_string") (self:getAngle))))
   (angleNode:appendChild angleTextNode)
   (var sizeNode (self:getPointNode (: (PointFactory.getInstance) "createXY" (: (self:getDimension) "getWidth") (: (self:getDimension) "getHeight")) CanvasDom.SIZE))
   (var zoomNode (document:createElement CanvasDom.ZOOM))
-  (var zoomTextNode (document:createTextNode (tostring (: (self:getGrid) "getZoom"))))
+  (var zoomTextNode (document:createTextNode ((. (require "allbinary_java") "to_string") (: (self:getGrid) "getZoom"))))
   (zoomNode:appendChild zoomTextNode)
   (var gridNode (document:createElement CanvasDom.GRID))
   (var gridSizeNode (self:getPointNode (. (self:getGrid) "grid") CanvasDom.SIZE))
   (gridNode:appendChild gridSizeNode)
   (var enableNode (document:createElement CanvasDom.ENABLED))
-  (var enableTextNode (document:createTextNode (tostring (: (self:getGrid) "isGridOn"))))
+  (var enableTextNode (document:createTextNode ((. (require "allbinary_java") "to_string") (: (self:getGrid) "isGridOn"))))
   (enableNode:appendChild enableTextNode)
   (gridNode:appendChild enableNode)
   (var possibleNode (document:createElement CanvasDom.POSSIBLE))
-  (var possibleTextNode (document:createTextNode (tostring (: (self:getGrid) "isGridPossible"))))
+  (var possibleTextNode (document:createTextNode ((. (require "allbinary_java") "to_string") (: (self:getGrid) "isGridPossible"))))
   (possibleNode:appendChild possibleTextNode)
   (gridNode:appendChild possibleNode)
   (var realSizeNode (document:createElement CanvasDom.REAL_SIZE))
   (var vectorCenterGenerator (VectorCenterGenerator.new))
   (vectorCenterGenerator:calculate (self:getGraphicItemHashMap))
-  (var widthNode (document:createElement self.graphicsStrings.WIDTH))
-  (var widthTextNode (document:createTextNode (tostring (vectorCenterGenerator:getWidth))))
+  (var widthNode (document:createElement self.graphicsStrings_pCanvasDom.WIDTH))
+  (var widthTextNode (document:createTextNode ((. (require "java.lang.Integer") "toString") (vectorCenterGenerator:getWidth))))
   (widthNode:appendChild widthTextNode)
   (realSizeNode:appendChild widthNode)
-  (var heightNode (document:createElement self.graphicsStrings.HEIGHT))
-  (var heightTextNode (document:createTextNode (tostring (vectorCenterGenerator:getHeight))))
+  (var heightNode (document:createElement self.graphicsStrings_pCanvasDom.HEIGHT))
+  (var heightTextNode (document:createTextNode ((. (require "java.lang.Integer") "toString") (vectorCenterGenerator:getHeight))))
   (heightNode:appendChild heightTextNode)
   (realSizeNode:appendChild heightNode)
   (frameNode:appendChild angleNode)
@@ -330,7 +431,7 @@
   (var graphicItemArray (: (: (self:getGraphicItemHashMap) "keySet") "toArray"))
   (var size (or graphicItemArray.n (length graphicItemArray)))
   (for [index 0 (- size 1)]
-    (var item (self.graphicItemHashMap:get (. graphicItemArray (+ index 1))))
+    (var item (self.graphicItemHashMap_pCanvasDom:get (. graphicItemArray (+ index 1))))
     (if (rawequal (item:getName) (LinesGraphicItem.getStaticName))
       (do
         (if (item:isValid)
@@ -339,11 +440,11 @@
   (frameNode:appendChild graphicItemNode)
   frameNode)
 (fn CanvasDom.getDimension [self]
-  self.dimension)
+  self.dimension_pCanvasDom)
 (fn CanvasDom.setDimension [self dimension]
-  (set self.dimension dimension))
+  (set self.dimension_pCanvasDom dimension))
 (fn CanvasDom.getGrid [self]
-  self.grid)
+  self.grid_pCanvasDom)
 (set CanvasDom.FRAME "frame")
 (set CanvasDom.ROTATE "rotate")
 (set CanvasDom.SIZE "size")

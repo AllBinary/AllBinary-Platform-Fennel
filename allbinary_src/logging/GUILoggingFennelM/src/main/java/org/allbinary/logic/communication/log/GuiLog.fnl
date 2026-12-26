@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.communication.log.GuiLog" GuiLog)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -121,34 +124,131 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GuiLog.__index GuiLog)
 (set GuiLog.className "GuiLog")
 (set GuiLog.javaClassName "org.allbinary.logic.communication.log.GuiLog")
 (fn GuiLog._init_fields [self]
-  (set self.logFormatUtil (LogFormatUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance)))
+  (set self.lockObject_pGuiLog {})
+  (set self.logFormatUtil_pGuiLog (LogFormatUtil.getInstance))
+  (set self.commonStrings_pGuiLog (CommonStrings.getInstance)))
 (fn GuiLog.getInstance []
   GuiLog.instance_f)
 (fn GuiLog._jinit [self]
@@ -159,68 +259,101 @@
   (GuiLog._jinit self ...)
   self)
 (fn GuiLog.showDialog [self msg]
-  (var error (JDialog.new))
-  (var size (* (length msg) 9))
-  (var x size)
-  (if (> x 550)
-    (do
-      (set x 550)))
-  (: (error:getContentPane) "setLayout" (GridLayout.new 1 1))
-  (if (> size 255)
-    (do
-      (var y 550)
-      (error:setSize x y)
-      (: (error:getContentPane) "add" (JScrollPane.new (JTextArea.new msg)))) (> size 0)
-    (do
-      (var y 50)
-      (error:setSize x y)
-      (: (error:getContentPane) "add" (JScrollPane.new (JLabel.new msg)))))
-  (error:show)
-  (values))
+  (do
+    (if (= self.lockObject_pGuiLog nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var error (JDialog.new))
+    (var size (- (band (+ (* (length msg) 9) 0x80000000) 0xFFFFFFFF) 0x80000000))
+    (var x size)
+    (if (> x 550)
+      (do
+        (set x 550)))
+    (: (error:getContentPane) "setLayout" (GridLayout.new 1 1))
+    (if (> size 255)
+      (do
+        (var y 550)
+        (error:setSize x y)
+        (: (error:getContentPane) "add" (JScrollPane.new (JTextArea.new msg)))) (> size 0)
+      (do
+        (var y 50)
+        (error:setSize x y)
+        (: (error:getContentPane) "add" (JScrollPane.new (JLabel.new msg)))))
+    (error:show)))
 (fn GuiLog.put_j3_1 [self specialMessage anyType functionName]
-  (self:put specialMessage anyType functionName nil))
+  (do
+    (if (= self.lockObject_pGuiLog nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self:put specialMessage anyType functionName nil)))
 (fn GuiLog.put_j4_1 [self specialMessage anyType functionName exception]
-  (var (try_ok try_error try_value) (pcall (fn []
-      (var data (self.logFormatUtil:get specialMessage (or (. (getmetatable anyType) "javaClassName") (. (getmetatable anyType) "className")) functionName exception))
+  (var jf_ret_27 false)
+  (var jf_val_27 nil)
+  (do
+    (if (= self.lockObject_pGuiLog nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var (try_ok try_error try_value) (pcall (fn []
+      (var data (self.logFormatUtil_pGuiLog:get specialMessage (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className")) functionName exception))
       (self:showDialog data)
       (print data)
       (do
         (values "__jreturn" data)))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (PreLogUtil.putOE self.commonStrings_pGuiLog.EXCEPTION self "put" e)
+            (set jf_ret_27 true) (set jf_val_27 "Logging Error")))))
+    (if jf_ret_27 jf_val_27
+      (do
+      (if (not try_ok)
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (PreLogUtil.putOE self.commonStrings.EXCEPTION self "put" e)
-      "Logging Error")
-    (do
+          (error try_error 0)))
       (if (and try_ok (= try_error "__jreturn"))
         (do
           try_value)
-        (values)))))
+        (values))))))
 (fn GuiLog.put_j3_2 [self specialMessage className functionName]
-  (self:put specialMessage className functionName nil))
+  (do
+    (if (= self.lockObject_pGuiLog nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self:put specialMessage className functionName nil)))
 (fn GuiLog.put_j4_2 [self specialMessage className functionName exception]
-  (var (try_ok try_error try_value) (pcall (fn []
-      (var data (self.logFormatUtil:get specialMessage className functionName exception))
+  (var jf_ret_30 false)
+  (var jf_val_30 nil)
+  (do
+    (if (= self.lockObject_pGuiLog nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var (try_ok try_error try_value) (pcall (fn []
+      (var data (self.logFormatUtil_pGuiLog:get specialMessage className functionName exception))
       (self:showDialog data)
       (print data)
       (do
         (values "__jreturn" data)))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (PreLogUtil.putOE self.commonStrings_pGuiLog.EXCEPTION self "put" e)
+            (set jf_ret_30 true) (set jf_val_30 "Logging Error")))))
+    (if jf_ret_30 jf_val_30
+      (do
+      (if (not try_ok)
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (PreLogUtil.putOE self.commonStrings.EXCEPTION self "put" e)
-      "Logging Error")
-    (do
+          (error try_error 0)))
       (if (and try_ok (= try_error "__jreturn"))
         (do
           try_value)
-        (values)))))
+        (values))))))
 (fn GuiLog.put [self ...]
   (var count (select "#" ...))
   (if (= count 3)

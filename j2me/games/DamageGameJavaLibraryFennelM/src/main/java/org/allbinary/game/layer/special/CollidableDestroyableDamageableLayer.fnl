@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer" CollidableDestroyableDamageableLayer)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -163,6 +166,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -177,7 +185,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -186,24 +194,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -217,53 +258,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_22 false)
-  (var jf_val_22 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_22) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_22 true) (set jf_val_22 method)))
-    (when (not jf_ret_22)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_22 true) (set jf_val_22 method)))
-      (when (not jf_ret_22)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_25 false)
+      (while (and (not jf_brk_25) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_22 jf_val_22
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_25 true)))
+        (when (not jf_brk_25)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set CollidableDestroyableDamageableLayer.__index CollidableDestroyableDamageableLayer)
 (set CollidableDestroyableDamageableLayer.className "CollidableDestroyableDamageableLayer")
 (set CollidableDestroyableDamageableLayer.javaClassName "org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer")
@@ -273,31 +430,31 @@
   (set CollidableDestroyableDamageableLayer.java_interfaces (fn []
       [DestroyableInterface DamageableInterface PickupCompositeInterface SpecialGameInputInterface])))
 (fn CollidableDestroyableDamageableLayer._init_fields [self]
-  (if (= self.groupInterface nil)
+  (if (= self.groupInterface_pCollidableDestroyableDamageableLayer nil)
     (do
-      (set self.groupInterface nil)))
-  (if (= self.readyForExplosion nil)
+      (set self.groupInterface_pCollidableDestroyableDamageableLayer nil)))
+  (if (= self.readyForExplosion_pCollidableDestroyableDamageableLayer nil)
     (do
-      (set self.readyForExplosion false)))
-  (if (= self.initWidth nil)
+      (set self.readyForExplosion_pCollidableDestroyableDamageableLayer false)))
+  (if (= self.initWidth_pCollidableDestroyableDamageableLayer nil)
     (do
-      (set self.initWidth 0)))
-  (if (= self.initHeight nil)
+      (set self.initWidth_pCollidableDestroyableDamageableLayer 0)))
+  (if (= self.initHeight_pCollidableDestroyableDamageableLayer nil)
     (do
-      (set self.initHeight 0)))
-  (if (= self.initX nil)
+      (set self.initHeight_pCollidableDestroyableDamageableLayer 0)))
+  (if (= self.initX_pCollidableDestroyableDamageableLayer nil)
     (do
-      (set self.initX 0)))
-  (if (= self.initY nil)
+      (set self.initX_pCollidableDestroyableDamageableLayer 0)))
+  (if (= self.initY_pCollidableDestroyableDamageableLayer nil)
     (do
-      (set self.initY 0)))
-  (if (= self.initZ nil)
+      (set self.initY_pCollidableDestroyableDamageableLayer 0)))
+  (if (= self.initZ_pCollidableDestroyableDamageableLayer nil)
     (do
-      (set self.initZ 0)))
+      (set self.initZ_pCollidableDestroyableDamageableLayer 0)))
   (set self.partInterfaceArrayP (PartInterfaceUtil.getZeroArray))
-  (if (= self.pickupBehavior nil)
+  (if (= self.pickupBehavior_pCollidableDestroyableDamageableLayer nil)
     (do
-      (set self.pickupBehavior nil)))
+      (set self.pickupBehavior_pCollidableDestroyableDamageableLayer nil)))
   (set self.allBinaryGameLayerManagerP (AllBinaryGameLayerManager.getNullInstance))
   (set self.isDraggable false)
   (set self.isDragged false)
@@ -310,56 +467,56 @@
 (fn CollidableDestroyableDamageableLayer._jinit [self groupInterface name layerInfo viewPosition]
   (java_super_init CollidableCompositeLayer self name layerInfo viewPosition (CollidableNeverCollideBehaviorFactory.getInstance))
   (CollidableDestroyableDamageableLayer._init_fields self)
-  (set self.initWidth (layerInfo:getWidth))
-  (set self.initHeight (layerInfo:getHeight))
-  (set self.groupInterface groupInterface)
-  (set self.pickupBehavior (PickupBehavior.getNullInstance))
+  (set self.initWidth_pCollidableDestroyableDamageableLayer (layerInfo:getWidth))
+  (set self.initHeight_pCollidableDestroyableDamageableLayer (layerInfo:getHeight))
+  (set self.groupInterface_pCollidableDestroyableDamageableLayer groupInterface)
+  (set self.pickupBehavior_pCollidableDestroyableDamageableLayer (PickupBehavior.getNullInstance))
   self)
 (fn CollidableDestroyableDamageableLayer.new [...]
   (var self (setmetatable {} CollidableDestroyableDamageableLayer))
   (CollidableDestroyableDamageableLayer._jinit self ...)
   self)
 (fn CollidableDestroyableDamageableLayer.initPosition [self]
-  (self:setPosition self.initX self.initY self.initZ)
+  (self:setPosition self.initX_pCollidableDestroyableDamageableLayer self.initY_pCollidableDestroyableDamageableLayer self.initZ_pCollidableDestroyableDamageableLayer)
   (values))
-(java_overload CollidableDestroyableDamageableLayer "initPosition" 0)
+(java_overload CollidableDestroyableDamageableLayer "initPosition" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.initPositionXYZ [self x y z]
-  (set self.initX x)
-  (set self.initY y)
-  (set self.initZ z))
+  (set self.initX_pCollidableDestroyableDamageableLayer x)
+  (set self.initY_pCollidableDestroyableDamageableLayer y)
+  (set self.initZ_pCollidableDestroyableDamageableLayer z))
 (do
   (java_overload CollidableDestroyableDamageableLayer "initPositionXYZ" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number")))))
+      (and (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")) (= (type java_a3) "number"))) "INT:,INT:,INT:"))
 (fn CollidableDestroyableDamageableLayer.paint [self graphics]
   ((java_super CollidableCompositeLayer "paint" 1) self graphics)
   (values))
 (do
   (java_overload CollidableDestroyableDamageableLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn CollidableDestroyableDamageableLayer.damage [self damage damageType]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
 (do
   (java_overload CollidableDestroyableDamageableLayer "damage" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))) "INT:,INT:"))
 (fn CollidableDestroyableDamageableLayer.getDamage [self damageType]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
 (do
   (java_overload CollidableDestroyableDamageableLayer "getDamage" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn CollidableDestroyableDamageableLayer.isDestroyed [self]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload CollidableDestroyableDamageableLayer "isDestroyed" 0)
+(java_overload CollidableDestroyableDamageableLayer "isDestroyed" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.getGroupInterface [self]
-  self.groupInterface)
-(java_overload CollidableDestroyableDamageableLayer "getGroupInterface" 0)
+  self.groupInterface_pCollidableDestroyableDamageableLayer)
+(java_overload CollidableDestroyableDamageableLayer "getGroupInterface" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.setGroupInterface [self teamInterface]
-  (set self.groupInterface teamInterface))
+  (set self.groupInterface_pCollidableDestroyableDamageableLayer teamInterface))
 (do
   (java_overload CollidableDestroyableDamageableLayer "setGroupInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))) "ArrayType:[ClassOrInterfaceType:Group"))
 (fn CollidableDestroyableDamageableLayer.setAllBinaryGameLayerManager [self allBinaryGameLayerManager]
   (set self.allBinaryGameLayerManagerP allBinaryGameLayerManager)
   (if (rawequal self.allBinaryGameLayerManagerP nil)
@@ -367,111 +524,111 @@
       (error ((. (require "java.lang.RuntimeException") "new")) 0))))
 (do
   (java_overload CollidableDestroyableDamageableLayer "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))) "ClassOrInterfaceType:AllBinaryGameLayerManager"))
 (fn CollidableDestroyableDamageableLayer.isReadyForExplosion [self]
-  self.readyForExplosion)
-(java_overload CollidableDestroyableDamageableLayer "isReadyForExplosion" 0)
+  self.readyForExplosion_pCollidableDestroyableDamageableLayer)
+(java_overload CollidableDestroyableDamageableLayer "isReadyForExplosion" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.setReadyForExplosion [self isReadyForExplosion]
-  (set self.readyForExplosion isReadyForExplosion))
+  (set self.readyForExplosion_pCollidableDestroyableDamageableLayer isReadyForExplosion))
 (do
   (java_overload CollidableDestroyableDamageableLayer "setReadyForExplosion" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn CollidableDestroyableDamageableLayer.getInitWidth [self]
-  self.initWidth)
-(java_overload CollidableDestroyableDamageableLayer "getInitWidth" 0)
+  self.initWidth_pCollidableDestroyableDamageableLayer)
+(java_overload CollidableDestroyableDamageableLayer "getInitWidth" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.getInitHeight [self]
-  self.initHeight)
-(java_overload CollidableDestroyableDamageableLayer "getInitHeight" 0)
+  self.initHeight_pCollidableDestroyableDamageableLayer)
+(java_overload CollidableDestroyableDamageableLayer "getInitHeight" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.getInitX [self]
-  self.initX)
-(java_overload CollidableDestroyableDamageableLayer "getInitX" 0)
+  self.initX_pCollidableDestroyableDamageableLayer)
+(java_overload CollidableDestroyableDamageableLayer "getInitX" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.getInitY [self]
-  self.initY)
-(java_overload CollidableDestroyableDamageableLayer "getInitY" 0)
+  self.initY_pCollidableDestroyableDamageableLayer)
+(java_overload CollidableDestroyableDamageableLayer "getInitY" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.up [self] nil)
-(java_overload CollidableDestroyableDamageableLayer "up" 0)
+(java_overload CollidableDestroyableDamageableLayer "up" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.down [self] nil)
-(java_overload CollidableDestroyableDamageableLayer "down" 0)
+(java_overload CollidableDestroyableDamageableLayer "down" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.right [self] nil)
-(java_overload CollidableDestroyableDamageableLayer "right" 0)
+(java_overload CollidableDestroyableDamageableLayer "right" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.left [self] nil)
-(java_overload CollidableDestroyableDamageableLayer "left" 0)
+(java_overload CollidableDestroyableDamageableLayer "left" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.strafeLeft [self] nil)
-(java_overload CollidableDestroyableDamageableLayer "strafeLeft" 0)
+(java_overload CollidableDestroyableDamageableLayer "strafeLeft" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.strafeRight [self] nil)
-(java_overload CollidableDestroyableDamageableLayer "strafeRight" 0)
+(java_overload CollidableDestroyableDamageableLayer "strafeRight" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.fire [self layerManager gameKeyEvent] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "fire" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))) "ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GameKeyEvent"))
 (fn CollidableDestroyableDamageableLayer.special1 [self layerManager gameKeyEvent] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "special1" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))) "ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GameKeyEvent"))
 (fn CollidableDestroyableDamageableLayer.special2 [self layerManager gameKeyEvent] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "special2" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))) "ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GameKeyEvent"))
 (fn CollidableDestroyableDamageableLayer.special3 [self layerManager gameKeyEvent] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "special3" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))) "ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GameKeyEvent"))
 (fn CollidableDestroyableDamageableLayer.special4 [self layerManager gameKeyEvent] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "special4" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))) "ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GameKeyEvent"))
 (fn CollidableDestroyableDamageableLayer.special5 [self layerManager gameKeyEvent] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "special5" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent")))) "ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GameKeyEvent"))
 (fn CollidableDestroyableDamageableLayer.upAnalog [self yAnalogValue] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "upAnalog" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn CollidableDestroyableDamageableLayer.downAnalog [self yAnalogValue] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "downAnalog" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn CollidableDestroyableDamageableLayer.rightAnalog [self xAnalogValue] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "rightAnalog" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn CollidableDestroyableDamageableLayer.leftAnalog [self xAnalogValue] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "leftAnalog" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn CollidableDestroyableDamageableLayer.rightTrigger [self layerManager gameKeyEvent xAnalogValue] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "rightTrigger" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))) (= (type java_a3) "number")))))
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))) (= (type java_a3) "number"))) "ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GameKeyEvent,INT:"))
 (fn CollidableDestroyableDamageableLayer.leftTrigger [self layerManager gameKeyEvent xAnalogValue] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "leftTrigger" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))) (= (type java_a3) "number")))))
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "GameKeyEvent"))) (= (type java_a3) "number"))) "ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GameKeyEvent,INT:"))
 (fn CollidableDestroyableDamageableLayer.onDestroyed [self destroyedEvent] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "onDestroyed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "DestroyedEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "DestroyedEvent")))) "ClassOrInterfaceType:DestroyedEvent"))
 (fn CollidableDestroyableDamageableLayer.getPickupBehavior [self]
-  self.pickupBehavior)
-(java_overload CollidableDestroyableDamageableLayer "getPickupBehavior" 0)
+  self.pickupBehavior_pCollidableDestroyableDamageableLayer)
+(java_overload CollidableDestroyableDamageableLayer "getPickupBehavior" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.setPickupBehavior [self pickupBehavior]
-  (set self.pickupBehavior pickupBehavior))
+  (set self.pickupBehavior_pCollidableDestroyableDamageableLayer pickupBehavior))
 (do
   (java_overload CollidableDestroyableDamageableLayer "setPickupBehavior" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PickupBehavior"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "PickupBehavior")))) "ClassOrInterfaceType:PickupBehavior"))
 (fn CollidableDestroyableDamageableLayer.addPart [self pickedUpLayerInterfaceFactoryInterface] nil)
 (do
   (java_overload CollidableDestroyableDamageableLayer "addPart" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PickedUpLayerInterfaceFactoryInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "PickedUpLayerInterfaceFactoryInterface")))) "ClassOrInterfaceType:PickedUpLayerInterfaceFactoryInterface"))
 (fn CollidableDestroyableDamageableLayer.setPartInterfaceArray [self partInterfaceArray]
   (set self.partInterfaceArrayP partInterfaceArray))
 (do
   (java_overload CollidableDestroyableDamageableLayer "setPartInterfaceArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))) "ArrayType:[ClassOrInterfaceType:PartInterface"))
 (fn CollidableDestroyableDamageableLayer.getPartInterfaceArray [self]
   self.partInterfaceArrayP)
-(java_overload CollidableDestroyableDamageableLayer "getPartInterfaceArray" 0)
+(java_overload CollidableDestroyableDamageableLayer "getPartInterfaceArray" 0 nil "")
 (fn CollidableDestroyableDamageableLayer.toStringAppend [self stringBuffer]
   (var commonSeps (CommonSeps.getInstance))
   (var positionStrings (PositionStrings.getInstance))
@@ -480,34 +637,34 @@
   (var groupInterfaceArray (self:getGroupInterface))
   (var size (or groupInterfaceArray.n (length groupInterfaceArray)))
   (for [index 0 (- size 1)]
-    (stringBuffer:append (tostring (. groupInterfaceArray (+ index 1))))
+    (stringBuffer:append ((. (require "allbinary_java") "to_string") (. groupInterfaceArray (+ index 1))))
     (stringBuffer:append commonSeps.COMMA))
   (var pickupBehavior (self:getPickupBehavior))
   (if (not (rawequal pickupBehavior nil))
     (do
       (stringBuffer:append commonSeps.NEW_LINE)
-      (stringBuffer:append (tostring pickupBehavior))))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") pickupBehavior))))
   (stringBuffer:append commonSeps.NEW_LINE)
   (stringBuffer:append CollidableDestroyableDamageableLayer.READYFOREXPLOSION)
-  (stringBuffer:appendboolean self.readyForExplosion)
+  (stringBuffer:appendboolean self.readyForExplosion_pCollidableDestroyableDamageableLayer)
   (stringBuffer:append commonSeps.NEW_LINE)
   (stringBuffer:append self.commonStrings.INIT)
   (stringBuffer:append commonSeps.SPACE)
   (stringBuffer:append positionStrings.X_LABEL)
-  (stringBuffer:appendint self.initX)
+  (stringBuffer:appendint self.initX_pCollidableDestroyableDamageableLayer)
   (stringBuffer:append positionStrings.Y_LABEL)
-  (stringBuffer:appendint self.initX)
+  (stringBuffer:appendint self.initX_pCollidableDestroyableDamageableLayer)
   (stringBuffer:append positionStrings.Z_LABEL)
-  (stringBuffer:appendint self.initZ)
+  (stringBuffer:appendint self.initZ_pCollidableDestroyableDamageableLayer)
   (values))
 (do
   (java_overload CollidableDestroyableDamageableLayer "toStringAppend" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StringMaker"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "StringMaker")))) "ClassOrInterfaceType:StringMaker"))
 (fn CollidableDestroyableDamageableLayer.toString [self]
   (var stringBuffer (StringMaker.new))
   (self:toStringAppend stringBuffer)
-  (tostring stringBuffer))
-(java_overload CollidableDestroyableDamageableLayer "toString" 0)
+  ((. (require "allbinary_java") "to_string") stringBuffer))
+(java_overload CollidableDestroyableDamageableLayer "toString" 0 nil "")
 (do
   (set CollidableDestroyableDamageableLayer.__tostring (fn [self]
       (self:toString))))

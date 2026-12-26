@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.logic.system.security.crypt.jcehelper
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var SecretComposite {})
 (tset package.loaded "org.allbinary.logic.system.security.crypt.jcehelper.SecretComposite" SecretComposite)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -118,6 +124,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -132,7 +143,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -141,24 +152,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -172,49 +216,145 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set SecretComposite.__index SecretComposite)
 (set SecretComposite.className "SecretComposite")
 (set SecretComposite.javaClassName "org.allbinary.logic.system.security.crypt.jcehelper.SecretComposite")
 (setmetatable SecretComposite {"__index" BaseSecretComposite})
 (fn SecretComposite._init_fields [self]
-  (set self.byteUtil (ByteUtil.getInstance))
-  (if (= self.cipher nil)
+  (set self.byteUtil_pSecretComposite (ByteUtil.getInstance))
+  (if (= self.cipher_pSecretComposite nil)
     (do
-      (set self.cipher nil)))
-  (if (= self.secretKey nil)
+      (set self.cipher_pSecretComposite nil)))
+  (if (= self.secretKey_pSecretComposite nil)
     (do
-      (set self.secretKey nil)))
-  (if (= self.key nil)
+      (set self.secretKey_pSecretComposite nil)))
+  (if (= self.key_pSecretComposite nil)
     (do
-      (set self.key nil))))
+      (set self.key_pSecretComposite nil))))
 (fn SecretComposite._jinit [self secretKey cipher key]
   (java_super_init BaseSecretComposite self)
   (SecretComposite._init_fields self)
-  (set self.secretKey secretKey)
-  (set self.cipher cipher)
-  (set self.key key)
+  (set self.secretKey_pSecretComposite secretKey)
+  (set self.cipher_pSecretComposite cipher)
+  (set self.key_pSecretComposite key)
   self)
 (fn SecretComposite.new [...]
   (var self (setmetatable {} SecretComposite))
@@ -223,27 +363,27 @@
 (fn SecretComposite.encrypt [self array]
   (var array array)
   (set array (self:mutilate array))
-  (self.cipher:init Cipher.ENCRYPT_MODE self.secretKey)
-  (self.cipher:doFinal array))
+  (self.cipher_pSecretComposite:init Cipher.ENCRYPT_MODE self.secretKey_pSecretComposite)
+  (self.cipher_pSecretComposite:doFinal array))
 (do
   (java_overload SecretComposite "encrypt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))) "ArrayType:[BYTE:"))
 (fn SecretComposite.decrypt [self array]
-  (self.cipher:init Cipher.DECRYPT_MODE self.secretKey)
-  (self:mutilate (self.cipher:doFinal array)))
+  (self.cipher_pSecretComposite:init Cipher.DECRYPT_MODE self.secretKey_pSecretComposite)
+  (self:mutilate (self.cipher_pSecretComposite:doFinal array)))
 (do
   (java_overload SecretComposite "decrypt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))) "ArrayType:[BYTE:"))
 (fn SecretComposite.mutilate [self array]
   (var array array)
-  (for [index 0 (- (or self.key.n (length self.key)) 1)]
-    (var value (. self.key (+ index 1)))
+  (for [index 0 (- (or self.key_pSecretComposite.n (length self.key_pSecretComposite)) 1)]
+    (var value (. self.key_pSecretComposite (+ index 1)))
     (if (and (< value 8) (> value 0))
       (do
-        (set array (self.byteUtil:xorByte array value)))))
+        (set array (self.byteUtil_pSecretComposite:xorByte array value)))))
   array)
 (do
   (java_overload SecretComposite "mutilate" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "B"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))) "ArrayType:[BYTE:"))
 SecretComposite
 

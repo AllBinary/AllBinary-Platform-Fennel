@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.communication.http.request.session.BasicWeblisketSession" BasicWeblisketSession)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -124,92 +127,188 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BasicWeblisketSession.__index BasicWeblisketSession)
 (set BasicWeblisketSession.className "BasicWeblisketSession")
 (set BasicWeblisketSession.javaClassName "org.allbinary.logic.communication.http.request.session.BasicWeblisketSession")
 (fn BasicWeblisketSession._init_fields [self]
-  (if (= self.session nil)
+  (if (= self.session_pBasicWeblisketSession nil)
     (do
-      (set self.session nil)))
-  (if (= self.pageContext nil)
+      (set self.session_pBasicWeblisketSession nil)))
+  (if (= self.pageContext_pBasicWeblisketSession nil)
     (do
-      (set self.pageContext nil))))
+      (set self.pageContext_pBasicWeblisketSession nil))))
 (fn BasicWeblisketSession._jinit [self pageContext]
   (BasicWeblisketSession._init_fields self)
-  (set self.pageContext pageContext)
+  (set self.pageContext_pBasicWeblisketSession pageContext)
   (var request (pageContext:getRequest))
-  (set self.session (request:getSession true))
+  (set self.session_pBasicWeblisketSession (request:getSession true))
   self)
 (fn BasicWeblisketSession.new [...]
   (var self (setmetatable {} BasicWeblisketSession))
   (BasicWeblisketSession._jinit self ...)
   self)
 (fn BasicWeblisketSession.setRole [self aRole]
-  (self.session:setAttribute (tostring BasicUserRoleData.NAME) aRole)
+  (self.session_pBasicWeblisketSession:setAttribute BasicUserRoleData.NAME aRole)
   (values))
 (fn BasicWeblisketSession.getRole [self]
-  (self.session:getAttribute (tostring BasicUserRoleData.NAME)))
+  (self.session_pBasicWeblisketSession:getAttribute BasicUserRoleData.NAME))
 (fn BasicWeblisketSession.setPassword [self password]
-  (self.session:setAttribute UserData.PASSWORD password)
+  (self.session_pBasicWeblisketSession:setAttribute UserData.PASSWORD password)
   (values))
 (fn BasicWeblisketSession.setUserName [self userName]
-  (self.session:setAttribute UserData.USERNAME userName)
+  (self.session_pBasicWeblisketSession:setAttribute UserData.USERNAME userName)
   (values))
 (fn BasicWeblisketSession.setPaymentMethod [self value]
-  (self.session:setAttribute (tostring PaymentGatewayData.NAME) value)
+  (self.session_pBasicWeblisketSession:setAttribute ((. (require "allbinary_java") "to_string") PaymentGatewayData.NAME) value)
   (values))
 (fn BasicWeblisketSession.setAuthenticated_j0 [self]
-  (self.session:setAttribute WeblisketSessionData.AUTHENTICATED (. (BooleanFactory.getInstance) "TRUE_STRING"))
+  (self.session_pBasicWeblisketSession:setAttribute WeblisketSessionData.AUTHENTICATED (. (BooleanFactory.getInstance) "TRUE_STRING"))
   (values))
 (fn BasicWeblisketSession.setAttempts [self value]
-  (self.session:setAttribute WeblisketSessionData.ATTEMPTS value)
+  (self.session_pBasicWeblisketSession:setAttribute WeblisketSessionData.ATTEMPTS value)
   (values))
 (fn BasicWeblisketSession.setTimeout [self value]
-  (self.session:setAttribute WeblisketSessionData.TIMEOUT value)
+  (self.session_pBasicWeblisketSession:setAttribute WeblisketSessionData.TIMEOUT value)
   (values))
 (fn BasicWeblisketSession.setStoreName [self value]
-  (self.session:setAttribute (. (StoreFrontData.getInstance) "NAME") value)
+  (self.session_pBasicWeblisketSession:setAttribute (. (StoreFrontData.getInstance) "NAME") value)
   (values))
 (fn BasicWeblisketSession.getWebAppPath [self]
-  (self.session:getAttribute GLOBALS2.WEBAPPPATH))
+  (self.session_pBasicWeblisketSession:getAttribute GLOBALS2.WEBAPPPATH))
 (fn BasicWeblisketSession.getUserName [self]
-  (self.session:getAttribute UserData.USERNAME))
+  (self.session_pBasicWeblisketSession:getAttribute UserData.USERNAME))
 (fn BasicWeblisketSession.getPassword [self]
-  (self.session:getAttribute UserData.PASSWORD))
+  (self.session_pBasicWeblisketSession:getAttribute UserData.PASSWORD))
 (fn BasicWeblisketSession.getPaymentMethod [self]
-  (self.session:getAttribute (tostring PaymentGatewayData.NAME)))
+  (self.session_pBasicWeblisketSession:getAttribute ((. (require "allbinary_java") "to_string") PaymentGatewayData.NAME)))
 (fn BasicWeblisketSession.getAuthentication [self]
-  (self.session:getAttribute WeblisketSessionData.AUTHENTICATED))
+  (self.session_pBasicWeblisketSession:getAttribute WeblisketSessionData.AUTHENTICATED))
 (fn BasicWeblisketSession.getAttempts [self]
-  (self.session:getAttribute WeblisketSessionData.ATTEMPTS))
+  (self.session_pBasicWeblisketSession:getAttribute WeblisketSessionData.ATTEMPTS))
 (fn BasicWeblisketSession.getTimeout [self]
-  (self.session:getAttribute WeblisketSessionData.TIMEOUT))
+  (self.session_pBasicWeblisketSession:getAttribute WeblisketSessionData.TIMEOUT))
 (fn BasicWeblisketSession.getStoreName [self]
-  (self.session:getAttribute (. (StoreFrontData.getInstance) "NAME")))
+  (self.session_pBasicWeblisketSession:getAttribute (. (StoreFrontData.getInstance) "NAME")))
 (fn BasicWeblisketSession.setAuthenticated_j1 [self value]
-  (self.session:setAttribute WeblisketSessionData.AUTHENTICATED (. (BooleanFactory.getInstance) "FALSE_STRING"))
+  (self.session_pBasicWeblisketSession:setAttribute WeblisketSessionData.AUTHENTICATED (. (BooleanFactory.getInstance) "FALSE_STRING"))
   (values))
 (fn BasicWeblisketSession.setAuthenticated [self ...]
   (var count (select "#" ...))
@@ -225,15 +324,15 @@
           (values))))))
 (set BasicWeblisketSession.setAuthenticated__jdispatcher BasicWeblisketSession.setAuthenticated)
 (fn BasicWeblisketSession.clear [self]
-  (self.session:removeAttribute WeblisketSessionData.AUTHENTICATED)
-  (self.session:removeAttribute WeblisketSessionData.TIMEOUT)
-  (self.session:removeAttribute (tostring BasicUserRoleData.NAME))
-  (self.session:removeAttribute UserData.USERNAME)
+  (self.session_pBasicWeblisketSession:removeAttribute WeblisketSessionData.AUTHENTICATED)
+  (self.session_pBasicWeblisketSession:removeAttribute WeblisketSessionData.TIMEOUT)
+  (self.session_pBasicWeblisketSession:removeAttribute BasicUserRoleData.NAME)
+  (self.session_pBasicWeblisketSession:removeAttribute UserData.USERNAME)
   (values))
 (fn BasicWeblisketSession.getCreationTime [self]
-  (self.session:getCreationTime))
+  (self.session_pBasicWeblisketSession:getCreationTime))
 (fn BasicWeblisketSession.getLastAccessedTime [self]
-  (var lastAccessedTime (self.session:getLastAccessedTime))
+  (var lastAccessedTime (self.session_pBasicWeblisketSession:getLastAccessedTime))
   lastAccessedTime)
 BasicWeblisketSession
 

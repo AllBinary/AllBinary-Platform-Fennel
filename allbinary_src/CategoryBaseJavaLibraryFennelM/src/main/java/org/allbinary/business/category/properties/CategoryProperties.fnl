@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.business.category.properties.CategoryProperties" CategoryProperties)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -157,28 +160,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set CategoryProperties.__index CategoryProperties)
 (set CategoryProperties.className "CategoryProperties")
 (set CategoryProperties.javaClassName "org.allbinary.business.category.properties.CategoryProperties")
@@ -188,9 +287,9 @@
       [CategoryPropertiesInterface])))
 (fn CategoryProperties._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.category nil)
+  (if (= self.category_pCategoryProperties nil)
     (do
-      (set self.category nil))))
+      (set self.category_pCategoryProperties nil))))
 (fn CategoryProperties._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -216,15 +315,15 @@
           (CategoryProperties._new1_3 self ...))))))
 (fn CategoryProperties._new1_1 [self name]
   (CategoryProperties._init_fields self)
-  (set self.category name)
+  (set self.category_pCategoryProperties name)
   self)
 (fn CategoryProperties._new1_2 [self node]
   (CategoryProperties._init_fields self)
-  (set self.category (CategoryUtil.getNameFromNode node))
+  (set self.category_pCategoryProperties (CategoryUtil.getNameFromNode node))
   self)
 (fn CategoryProperties._new1_3 [self categoryPropertiesHashMap]
   (CategoryProperties._init_fields self)
-  (set self.category (tostring (categoryPropertiesHashMap:get (. (CategoryData.getInstance) "NAME"))))
+  (set self.category_pCategoryProperties (tostring (categoryPropertiesHashMap:get (. (CategoryData.getInstance) "NAME"))))
   self)
 (fn CategoryProperties.isRealRoot [self]
   false)
@@ -233,7 +332,7 @@
 (fn CategoryProperties.getKey [self]
   (self:getValue))
 (fn CategoryProperties.getValue [self]
-  self.category)
+  self.category_pCategoryProperties)
 (fn CategoryProperties.getPath [self categoryHierarchyInterface]
   (var abPathData (AbPathData.getInstance))
   (var pathStringBuffer (StringMaker.new))
@@ -242,24 +341,24 @@
   (if (not (rawequal self (nextParentCategoryInterface:getProperties)))
     (do
       (var depthIndex 0)
-      (var jf_brk_33 false)
-      (while (and (not jf_brk_33) (not (rawequal nextParentCategoryInterface nil)))
+      (var jf_brk_40 false)
+      (while (and (not jf_brk_40) (not (rawequal nextParentCategoryInterface nil)))
         (if (: (nextParentCategoryInterface:getProperties) "isRealRoot")
           (do
-            (set jf_brk_33 true)))
-        (when (not jf_brk_33)
+            (set jf_brk_40 true)))
+        (when (not jf_brk_40)
           (if (: (nextParentCategoryInterface:getProperties) "isRoot")
             (do
-              (list_jf:addAt 0 (tostring (nextParentCategoryInterface:getPath))))
+              (list_jf:addAt 0 ((. (require "allbinary_java") "to_string") (nextParentCategoryInterface:getPath))))
             (do
               (pathStringBuffer:delete 0 (: pathStringBuffer "length"))
-              (list_jf:addAt 0 (tostring (: (pathStringBuffer:append abPathData.SEPARATOR) "append" (: (nextParentCategoryInterface:getProperties) "getValue"))))))
+              (list_jf:addAt 0 ((. (require "allbinary_java") "to_string") (: (pathStringBuffer:append abPathData.SEPARATOR) "append" (: (nextParentCategoryInterface:getProperties) "getValue"))))))
           (if (rawequal nextParentCategoryInterface (: (nextParentCategoryInterface:getHierarchy) "getParent"))
             (do
-              (set jf_brk_33 true)))
-          (when (not jf_brk_33)
+              (set jf_brk_40 true)))
+          (when (not jf_brk_40)
             (set nextParentCategoryInterface (: (nextParentCategoryInterface:getHierarchy) "getParent"))
-            (set depthIndex (+ depthIndex 1))
+            (set depthIndex (- (band (+ (+ depthIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
             (if (> depthIndex CategoryProperties.MAXDEPTH)
               (do
                 (error ((. (require "java.lang.Exception") "new") "Probably Major Error") 0))))))))
@@ -271,28 +370,28 @@
   (pathStringBuffer:append abPathData.SEPARATOR)
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "path = ") ((. (require "allbinary_java") "to_string") (tostring pathStringBuffer))) self "getPath")))
-  (AbPath.new (tostring pathStringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
+      (self.logUtil:putF (.. "path = " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") pathStringBuffer))) self "getPath")))
+  (AbPath.new ((. (require "allbinary_java") "to_string") pathStringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
 (fn CategoryProperties.getFileName [self]
   (+ (+ (self:getValue) (. (AbPathData.getInstance) "EXTENSION_SEP")) (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION")))
 (fn CategoryProperties.getWebAppPath [self]
   (error ((. (require "java.lang.Exception") "new") "Not Root") 0)
   (values))
 (fn CategoryProperties.setValue [self value]
-  (set self.category value))
+  (set self.category_pCategoryProperties value))
 (fn CategoryProperties.isValid [self]
   (var returnBoolean false)
-  (if (: (StringValidationUtil.getInstance) "isValidRequired" self.category 1 AbSqlData.MAXSTRING)
+  (if (: (StringValidationUtil.getInstance) "isValidRequired" self.category_pCategoryProperties 1 AbSqlData.MAXSTRING)
     (do
       (set returnBoolean true)))
   returnBoolean)
 (fn CategoryProperties.toHashMap [self]
   (var categoryHashMap (: (StdUtil.getInstance) "createHashMap"))
-  (categoryHashMap:put (. (CategoryData.getInstance) "NAME") self.category)
+  (categoryHashMap:put (. (CategoryData.getInstance) "NAME") self.category_pCategoryProperties)
   categoryHashMap)
 (fn CategoryProperties.toVector [self]
   (var categoryVector (BasicArrayListD.new))
-  (categoryVector:add self.category)
+  (categoryVector:add self.category_pCategoryProperties)
   categoryVector)
 (fn CategoryProperties.toValidationInfoDoc [self]
   nil)

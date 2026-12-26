@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.address.StreetAddress" StreetAddress)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -130,55 +133,151 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set StreetAddress.__index StreetAddress)
 (set StreetAddress.className "StreetAddress")
 (set StreetAddress.javaClassName "org.allbinary.business.user.address.StreetAddress")
 (fn StreetAddress._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.id nil)
+  (if (= self.id_pStreetAddress nil)
     (do
-      (set self.id nil)))
-  (if (= self.name_f nil)
+      (set self.id_pStreetAddress nil)))
+  (if (= self.name_f_pStreetAddress nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.street nil)
+      (set self.name_f_pStreetAddress nil)))
+  (if (= self.street_pStreetAddress nil)
     (do
-      (set self.street nil)))
-  (if (= self.city nil)
+      (set self.street_pStreetAddress nil)))
+  (if (= self.city_pStreetAddress nil)
     (do
-      (set self.city nil)))
-  (if (= self.state nil)
+      (set self.city_pStreetAddress nil)))
+  (if (= self.state_pStreetAddress nil)
     (do
-      (set self.state nil)))
-  (if (= self.code nil)
+      (set self.state_pStreetAddress nil)))
+  (if (= self.code_pStreetAddress nil)
     (do
-      (set self.code nil)))
-  (if (= self.country nil)
+      (set self.code_pStreetAddress nil)))
+  (if (= self.country_pStreetAddress nil)
     (do
-      (set self.country nil)))
-  (set self.isDefault_f false))
+      (set self.country_pStreetAddress nil)))
+  (set self.isDefault_f_pStreetAddress false))
 (fn StreetAddress._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -216,29 +315,29 @@
 (fn StreetAddress._new1_1 [self node]
   (StreetAddress._init_fields self)
   (var nameNode (DomSearchHelper.getNode StreetAddressData.NAME (node:getChildNodes)))
-  (set self.name_f (DomNodeHelper.getTextNodeValue nameNode))
+  (set self.name_f_pStreetAddress (DomNodeHelper.getTextNodeValue nameNode))
   (var streetNode (DomSearchHelper.getNode StreetAddressData.STREET (node:getChildNodes)))
-  (set self.street (DomNodeHelper.getTextNodeValue streetNode))
+  (set self.street_pStreetAddress (DomNodeHelper.getTextNodeValue streetNode))
   (var cityNode (DomSearchHelper.getNode StreetAddressData.CITY (node:getChildNodes)))
-  (set self.city (DomNodeHelper.getTextNodeValue cityNode))
+  (set self.city_pStreetAddress (DomNodeHelper.getTextNodeValue cityNode))
   (var stateNode (DomSearchHelper.getNode StreetAddressData.STATE (node:getChildNodes)))
-  (set self.state (DomNodeHelper.getTextNodeValue stateNode))
+  (set self.state_pStreetAddress (DomNodeHelper.getTextNodeValue stateNode))
   (var codeNode (DomSearchHelper.getNode StreetAddressData.CODE (node:getChildNodes)))
-  (set self.code (DomNodeHelper.getTextNodeValue codeNode))
+  (set self.code_pStreetAddress (DomNodeHelper.getTextNodeValue codeNode))
   (var countryNode (DomSearchHelper.getNode StreetAddressData.COUNTRY (node:getChildNodes)))
-  (set self.country (DomNodeHelper.getTextNodeValue countryNode))
+  (set self.country_pStreetAddress (DomNodeHelper.getTextNodeValue countryNode))
   (self:log)
   self)
 (fn StreetAddress._new1_2 [self streetAddress]
   (StreetAddress._init_fields self)
-  (set self.id (streetAddress:getId))
-  (set self.name_f (streetAddress:getName))
-  (set self.street (streetAddress:getStreet))
-  (set self.city (streetAddress:getCity))
-  (set self.state (streetAddress:getState))
-  (set self.code (streetAddress:getCode))
-  (set self.country (streetAddress:getCountry))
-  (set self.isDefault_f (streetAddress:isDefault))
+  (set self.id_pStreetAddress (streetAddress:getId))
+  (set self.name_f_pStreetAddress (streetAddress:getName))
+  (set self.street_pStreetAddress (streetAddress:getStreet))
+  (set self.city_pStreetAddress (streetAddress:getCity))
+  (set self.state_pStreetAddress (streetAddress:getState))
+  (set self.code_pStreetAddress (streetAddress:getCode))
+  (set self.country_pStreetAddress (streetAddress:getCountry))
+  (set self.isDefault_f_pStreetAddress (streetAddress:isDefault))
   (self:log)
   self)
 (fn StreetAddress._new1_3 [self request]
@@ -254,75 +353,75 @@
   self)
 (fn StreetAddress._new6 [self name street city state code country]
   (StreetAddress._init_fields self)
-  (set self.name_f name)
-  (set self.street street)
-  (set self.city city)
-  (set self.state state)
-  (set self.code code)
-  (set self.country country)
+  (set self.name_f_pStreetAddress name)
+  (set self.street_pStreetAddress street)
+  (set self.city_pStreetAddress city)
+  (set self.state_pStreetAddress state)
+  (set self.code_pStreetAddress code)
+  (set self.country_pStreetAddress country)
   (self:log)
   self)
 (fn StreetAddress._new1_4 [self address]
   (StreetAddress._init_fields self)
-  (set self.id (address:get StreetAddressData.ID))
-  (set self.name_f (address:get StreetAddressData.NAME))
-  (set self.street (address:get StreetAddressData.STREET))
-  (set self.city (address:get StreetAddressData.CITY))
-  (set self.state (address:get StreetAddressData.STATE))
-  (set self.code (address:get StreetAddressData.CODE))
-  (set self.country (address:get StreetAddressData.COUNTRY))
+  (set self.id_pStreetAddress (address:get StreetAddressData.ID))
+  (set self.name_f_pStreetAddress (address:get StreetAddressData.NAME))
+  (set self.street_pStreetAddress (address:get StreetAddressData.STREET))
+  (set self.city_pStreetAddress (address:get StreetAddressData.CITY))
+  (set self.state_pStreetAddress (address:get StreetAddressData.STATE))
+  (set self.code_pStreetAddress (address:get StreetAddressData.CODE))
+  (set self.country_pStreetAddress (address:get StreetAddressData.COUNTRY))
   (var def (address:get StreetAddressData.DEFAULT))
   (if (and (not (rawequal def nil)) (rawequal (or (or (and (< def StreetAddressData.DEFAULT) (- 1)) (and (> def StreetAddressData.DEFAULT) 1)) 0) 0))
     (do
-      (set self.isDefault_f true))
+      (set self.isDefault_f_pStreetAddress true))
     (do
-      (set self.isDefault_f false)))
+      (set self.isDefault_f_pStreetAddress false)))
   (self:log)
   self)
 (fn StreetAddress.log [self]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Created Address: \n") ((. (require "allbinary_java") "to_string") (self:toHashMap))) self "log"))))
+      (self.logUtil:putF (.. "Created Address: \n" ((. (require "allbinary_java") "to_string") (self:toHashMap))) self "log"))))
 (fn StreetAddress.setId [self id]
-  (set self.id id))
+  (set self.id_pStreetAddress id))
 (fn StreetAddress.setName [self name]
-  (set self.name_f name))
+  (set self.name_f_pStreetAddress name))
 (fn StreetAddress.setStreet [self value]
-  (set self.street value))
+  (set self.street_pStreetAddress value))
 (fn StreetAddress.setCity [self value]
-  (set self.city value))
+  (set self.city_pStreetAddress value))
 (fn StreetAddress.setState [self value]
-  (set self.state value))
+  (set self.state_pStreetAddress value))
 (fn StreetAddress.setCode [self value]
-  (set self.code value))
+  (set self.code_pStreetAddress value))
 (fn StreetAddress.setCountry [self value]
-  (set self.country value))
+  (set self.country_pStreetAddress value))
 (fn StreetAddress.getName [self]
-  self.name_f)
+  self.name_f_pStreetAddress)
 (fn StreetAddress.getStreet [self]
-  self.street)
+  self.street_pStreetAddress)
 (fn StreetAddress.getCity [self]
-  self.city)
+  self.city_pStreetAddress)
 (fn StreetAddress.getState [self]
-  self.state)
+  self.state_pStreetAddress)
 (fn StreetAddress.getCode [self]
-  self.code)
+  self.code_pStreetAddress)
 (fn StreetAddress.getCountry [self]
-  self.country)
+  self.country_pStreetAddress)
 (fn StreetAddress.getId [self]
-  self.id)
+  self.id_pStreetAddress)
 (fn StreetAddress.isDefault [self]
-  self.isDefault_f)
+  self.isDefault_f_pStreetAddress)
 (fn StreetAddress.isEmpty [self]
   (var EMPTY_STRING (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (if (and (and (and (and (and (and (and (and (and (and (and (rawequal (self:getName) nil) (rawequal (: (self:getName) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getStreet) nil)) (rawequal (: (self:getStreet) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getCity) nil)) (rawequal (: (self:getCity) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getState) nil)) (rawequal (: (self:getState) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getCode) nil)) (rawequal (: (self:getCode) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getCountry) nil)) (rawequal (: (self:getCountry) "compareTo" EMPTY_STRING) 0))
+  (if (and (and (and (and (and (and (and (and (and (and (and (rawequal (self:getName) nil) (rawequal (or (or (and (< (self:getName) EMPTY_STRING) (- 1)) (and (> (self:getName) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getStreet) nil)) (rawequal (or (or (and (< (self:getStreet) EMPTY_STRING) (- 1)) (and (> (self:getStreet) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getCity) nil)) (rawequal (or (or (and (< (self:getCity) EMPTY_STRING) (- 1)) (and (> (self:getCity) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getState) nil)) (rawequal (or (or (and (< (self:getState) EMPTY_STRING) (- 1)) (and (> (self:getState) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getCode) nil)) (rawequal (or (or (and (< (self:getCode) EMPTY_STRING) (- 1)) (and (> (self:getCode) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getCountry) nil)) (rawequal (or (or (and (< (self:getCountry) EMPTY_STRING) (- 1)) (and (> (self:getCountry) EMPTY_STRING) 1)) 0) 0))
     (do
       true)
     (do
       false)))
 (fn StreetAddress.isValid [self]
   (var EMPTY_STRING (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (if (or (or (or (or (or (or (or (or (or (or (or (rawequal (self:getName) nil) (rawequal (: (self:getName) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getStreet) nil)) (rawequal (: (self:getStreet) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getCity) nil)) (rawequal (: (self:getCity) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getState) nil)) (rawequal (: (self:getState) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getCode) nil)) (rawequal (: (self:getCode) "compareTo" EMPTY_STRING) 0)) (rawequal (self:getCountry) nil)) (rawequal (: (self:getCountry) "compareTo" EMPTY_STRING) 0))
+  (if (or (or (or (or (or (or (or (or (or (or (or (rawequal (self:getName) nil) (rawequal (or (or (and (< (self:getName) EMPTY_STRING) (- 1)) (and (> (self:getName) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getStreet) nil)) (rawequal (or (or (and (< (self:getStreet) EMPTY_STRING) (- 1)) (and (> (self:getStreet) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getCity) nil)) (rawequal (or (or (and (< (self:getCity) EMPTY_STRING) (- 1)) (and (> (self:getCity) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getState) nil)) (rawequal (or (or (and (< (self:getState) EMPTY_STRING) (- 1)) (and (> (self:getState) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getCode) nil)) (rawequal (or (or (and (< (self:getCode) EMPTY_STRING) (- 1)) (and (> (self:getCode) EMPTY_STRING) 1)) 0) 0)) (rawequal (self:getCountry) nil)) (rawequal (or (or (and (< (self:getCountry) EMPTY_STRING) (- 1)) (and (> (self:getCountry) EMPTY_STRING) 1)) 0) 0))
     (do
       false)
     (do
@@ -355,10 +454,12 @@
     (do
       (stringBuffer:append "Please enter a valid country")
       (stringBuffer:append "<br></br>")))
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (fn StreetAddress.toValidationInfoDoc [self]
   nil)
 (fn StreetAddress.toValidationInfoNode [self document]
+  (var jf_ret_51 false)
+  (var jf_val_51 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var node (document:createElement StreetAddressData.FORM))
       (node:appendChild (self:toXmlNode document))
@@ -366,29 +467,34 @@
         (values "__jreturn" node)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
-        (do
-          (var commonStrings (CommonStrings.getInstance))
-          (self.logUtil:put commonStrings.EXCEPTION self "toValidationInfoNode" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
+            (do
+              (var commonStrings (CommonStrings.getInstance))
+              (self.logUtil:put commonStrings.EXCEPTION self "toValidationInfoNode" e)))
+          (set jf_ret_51 true) (set jf_val_51 nil)))))
+  (if jf_ret_51 jf_val_51
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StreetAddress.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
-  (hashMap:put StreetAddressData.ID self.id)
-  (hashMap:put StreetAddressData.NAME self.name_f)
-  (hashMap:put StreetAddressData.STREET self.street)
-  (hashMap:put StreetAddressData.CITY self.city)
-  (hashMap:put StreetAddressData.STATE self.state)
-  (hashMap:put StreetAddressData.CODE self.code)
-  (hashMap:put StreetAddressData.COUNTRY self.country)
+  (hashMap:put StreetAddressData.ID self.id_pStreetAddress)
+  (hashMap:put StreetAddressData.NAME self.name_f_pStreetAddress)
+  (hashMap:put StreetAddressData.STREET self.street_pStreetAddress)
+  (hashMap:put StreetAddressData.CITY self.city_pStreetAddress)
+  (hashMap:put StreetAddressData.STATE self.state_pStreetAddress)
+  (hashMap:put StreetAddressData.CODE self.code_pStreetAddress)
+  (hashMap:put StreetAddressData.COUNTRY self.country_pStreetAddress)
   hashMap)
 (fn StreetAddress.toXmlNode [self document]
   (var stringUtil (StringUtil.getInstance))

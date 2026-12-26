@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.layer.MultiSelectPaintable" MultiSelectPaintable)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -128,6 +131,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -142,7 +150,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -151,24 +159,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -182,69 +223,185 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set MultiSelectPaintable.__index MultiSelectPaintable)
 (set MultiSelectPaintable.className "MultiSelectPaintable")
 (set MultiSelectPaintable.javaClassName "org.allbinary.game.layer.MultiSelectPaintable")
 (setmetatable MultiSelectPaintable {"__index" SelectionHudPaintable})
 (fn MultiSelectPaintable._init_fields [self]
-  (set self.rootNameList (BasicArrayListD.new))
-  (set self.totalCharArray (. (NullUtil.getInstance) "NULL_CHAR_ARRAY"))
-  (set self.rootNamesString (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (set self.TOTAL "Total Selected: ")
-  (set self.backgroundColor ((. (require "allbinary_java") "number_value") (. (BasicColorFactory.getInstance) "GREY") "intValue"))
-  (if (= self.totalWidth nil)
+  (set self.rootNameList_pMultiSelectPaintable (BasicArrayListD.new))
+  (set self.totalCharArray_pMultiSelectPaintable (. (NullUtil.getInstance) "NULL_CHAR_ARRAY"))
+  (set self.rootNamesString_pMultiSelectPaintable (. (StringUtil.getInstance) "EMPTY_STRING"))
+  (set self.TOTAL_pMultiSelectPaintable "Total Selected: ")
+  (set self.backgroundColor_pMultiSelectPaintable ((. (require "allbinary_java") "number_value") (. (BasicColorFactory.getInstance) "GREY") "intValue"))
+  (if (= self.totalWidth_pMultiSelectPaintable nil)
     (do
-      (set self.totalWidth 0)))
-  (if (= self.textLine2Y nil)
+      (set self.totalWidth_pMultiSelectPaintable 0)))
+  (if (= self.textLine2Y_pMultiSelectPaintable nil)
     (do
-      (set self.textLine2Y 0))))
+      (set self.textLine2Y_pMultiSelectPaintable 0))))
 (fn MultiSelectPaintable._jinit [self]
   (java_super_init SelectionHudPaintable self)
   (MultiSelectPaintable._init_fields self)
@@ -256,46 +413,46 @@
 (fn MultiSelectPaintable.updateMeasurement [self graphics]
   ((java_super SelectionHudPaintable "updateMeasurement" 1) self graphics)
   (var font (graphics:getFont))
-  (set self.totalWidth (font:stringWidth self.TOTAL))
-  (set self.textLine2Y (+ self.y (font:getHeight))))
+  (set self.totalWidth_pMultiSelectPaintable (font:stringWidth self.TOTAL_pMultiSelectPaintable))
+  (set self.textLine2Y_pMultiSelectPaintable (- (band (+ (+ self.y (font:getHeight)) 0x80000000) 0xFFFFFFFF) 0x80000000)))
 (do
   (java_overload MultiSelectPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn MultiSelectPaintable.update [self list_jf]
   (self:clear)
   (var size (list_jf:size))
-  (set self.totalCharArray (: (self:getPrimitiveLongUtil) "getCharArray" size))
+  (set self.totalCharArray_pMultiSelectPaintable (: (self:getPrimitiveLongUtil) "getCharArray" size))
   (for [index (- (list_jf:size) 1) 0 (- 1)]
     (var rtsLayer (list_jf:get index))
-    (if (not (pick-values 1 (self.rootNameList:contains (rtsLayer:getRootName))))
+    (if (not (pick-values 1 (self.rootNameList_pMultiSelectPaintable:contains (rtsLayer:getRootName))))
       (do
-        (self.rootNameList:add (rtsLayer:getRootName)))))
+        (self.rootNameList_pMultiSelectPaintable:add (rtsLayer:getRootName)))))
   (var COMMA_SEP (. (CommonSeps.getInstance) "COMMA_SEP"))
   (var stringBuffer (StringMaker.new))
-  (for [index (- (self.rootNameList:size) 1) 0 (- 1)]
-    (var rootName (self.rootNameList:get index))
+  (for [index (- (self.rootNameList_pMultiSelectPaintable:size) 1) 0 (- 1)]
+    (var rootName (self.rootNameList_pMultiSelectPaintable:get index))
     (stringBuffer:append rootName)
     (if (not (rawequal index 0))
       (do
         (stringBuffer:append COMMA_SEP))))
-  (set self.rootNamesString (tostring stringBuffer)))
+  (set self.rootNamesString_pMultiSelectPaintable ((. (require "allbinary_java") "to_string") stringBuffer)))
 (do
   (java_overload MultiSelectPaintable "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))) "ClassOrInterfaceType:BasicArrayList"))
 (fn MultiSelectPaintable.clear [self]
-  (self.rootNameList:clear)
+  (self.rootNameList_pMultiSelectPaintable:clear)
   (values))
-(java_overload MultiSelectPaintable "clear" 0)
+(java_overload MultiSelectPaintable "clear" 0 nil "")
 (fn MultiSelectPaintable.paint [self graphics]
-  (graphics:setColor self.backgroundColor)
+  (graphics:setColor self.backgroundColor_pMultiSelectPaintable)
   (graphics:drawRect (self:getX) self.y (self:getWidth) (self:getHeight))
   (graphics:setColor (self:getColor))
-  (graphics:drawString self.TOTAL self.textX self.y 0)
-  (graphics:drawChars self.totalCharArray 0 (: (self:getPrimitiveLongUtil) "getCurrentTotalDigits") (+ self.textX self.totalWidth) self.y 0)
-  (graphics:drawString self.rootNamesString self.textX self.textLine2Y 0)
+  (graphics:drawString self.TOTAL_pMultiSelectPaintable self.textX self.y 0)
+  (graphics:drawChars self.totalCharArray_pMultiSelectPaintable 0 (: (self:getPrimitiveLongUtil) "getCurrentTotalDigits") (- (band (+ (+ self.textX self.totalWidth_pMultiSelectPaintable) 0x80000000) 0xFFFFFFFF) 0x80000000) self.y 0)
+  (graphics:drawString self.rootNamesString_pMultiSelectPaintable self.textX self.textLine2Y_pMultiSelectPaintable 0)
   (values))
 (do
   (java_overload MultiSelectPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 MultiSelectPaintable
 

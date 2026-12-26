@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.input.automation.robot.InputRobot" InputRobot)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -126,28 +129,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set InputRobot.__index InputRobot)
 (set InputRobot.className "InputRobot")
 (set InputRobot.javaClassName "org.allbinary.input.automation.robot.InputRobot")
@@ -157,12 +256,12 @@
       [InputRobotInterface])))
 (fn InputRobot._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.robot nil)
+  (if (= self.robot_pInputRobot nil)
     (do
-      (set self.robot nil))))
+      (set self.robot_pInputRobot nil))))
 (fn InputRobot._jinit [self graphicsDevice]
   (InputRobot._init_fields self)
-  (set self.robot (Robot.new graphicsDevice))
+  (set self.robot_pInputRobot (Robot.new graphicsDevice))
   self)
 (fn InputRobot.new [...]
   (var self (setmetatable {} InputRobot))
@@ -177,16 +276,16 @@
   point)
 (fn InputRobot.mouseMoveToTarget_j3 [self rectangle x y]
   (var point (PointHelper.getCenterPoint rectangle))
-  (self.robot:mouseMove (+ point.x x) (+ point.y y))
-  (var message (tostring (: (: (: (: (: (: (StringMaker.new) "append" "Moved Mouse To: x: ") "appendint" (java_int point.x)) "append" " y: ") "appendint" (java_int point.y)) "append" " in the middle of: ") "append" (: (StringUtil.getInstance) "toString" rectangle))))
+  (self.robot_pInputRobot:mouseMove (+ point.x x) (+ point.y y))
+  (var message ((. (require "allbinary_java") "to_string") (: (: (: (: (: (: (StringMaker.new) "append" "Moved Mouse To: x: ") "appendint" (java_int point.x)) "append" " y: ") "appendint" (java_int point.y)) "append" " in the middle of: ") "append" (: (StringUtil.getInstance) "toString" rectangle))))
   (self.logUtil:putF message self "moveMouseToTarget")
   (values))
 (fn InputRobot.mouseMove_j1 [self point]
   (self:mouseMove point.x point.y)
   (values))
 (fn InputRobot.mouseMove_j2_1 [self x y]
-  (self.robot:mouseMove x y)
-  (var message (tostring (: (: (: (: (StringMaker.new) "append" "Moved Mouse To: x: ") "appendint" x) "append" " y: ") "appendint" y)))
+  (self.robot_pInputRobot:mouseMove x y)
+  (var message ((. (require "allbinary_java") "to_string") (: (: (: (: (StringMaker.new) "append" "Moved Mouse To: x: ") "appendint" x) "append" " y: ") "appendint" y)))
   (self.logUtil:putF message self "moveMouse")
   (values))
 (fn InputRobot.mouseMoveToTarget_j1 [self rectangle]
@@ -206,24 +305,24 @@
           (values))))))
 (set InputRobot.mouseMoveToTarget__jdispatcher InputRobot.mouseMoveToTarget)
 (fn InputRobot.createScreenCapture [self screenRect]
-  (self.robot:createScreenCapture screenRect))
+  (self.robot_pInputRobot:createScreenCapture screenRect))
 (fn InputRobot.delay [self ms]
-  (self.robot:delay ms)
+  (self.robot_pInputRobot:delay ms)
   (values))
 (fn InputRobot.getAutoDelay [self]
-  (self.robot:getAutoDelay))
+  (self.robot_pInputRobot:getAutoDelay))
 (fn InputRobot.getPixelColor [self x y]
-  (self.robot:getPixelColor x y))
+  (self.robot_pInputRobot:getPixelColor x y))
 (fn InputRobot.isAutoWaitForIdle [self]
-  (self.robot:isAutoWaitForIdle))
+  (self.robot_pInputRobot:isAutoWaitForIdle))
 (fn InputRobot.keyPress [self keycode]
-  (self.robot:keyPress keycode)
+  (self.robot_pInputRobot:keyPress keycode)
   (values))
 (fn InputRobot.keyRelease [self keycode]
-  (self.robot:keyRelease keycode)
+  (self.robot_pInputRobot:keyRelease keycode)
   (values))
 (fn InputRobot.mouseMove_j2_2 [self x y]
-  (self.robot:mouseMove x y)
+  (self.robot_pInputRobot:mouseMove x y)
   (values))
 (fn InputRobot.mouseMove [self ...]
   (var count (select "#" ...))
@@ -246,27 +345,27 @@
     (do
       (InputRobot.mouseMove_j2_2 self ...))))
 (fn InputRobot.mousePress [self buttons]
-  (self.robot:mousePress buttons)
+  (self.robot_pInputRobot:mousePress buttons)
   (values))
 (fn InputRobot.mouseRelease [self buttons]
-  (self.robot:mouseRelease buttons)
+  (self.robot_pInputRobot:mouseRelease buttons)
   (values))
 (fn InputRobot.mouseWheel [self wheelAmt]
-  (self.robot:mouseWheel wheelAmt)
+  (self.robot_pInputRobot:mouseWheel wheelAmt)
   (values))
 (fn InputRobot.setAutoDelay [self ms]
-  (self.robot:setAutoDelay ms)
+  (self.robot_pInputRobot:setAutoDelay ms)
   (values))
 (fn InputRobot.setAutoWaitForIdle [self isOn]
-  (self.robot:setAutoWaitForIdle isOn)
+  (self.robot_pInputRobot:setAutoWaitForIdle isOn)
   (values))
 (fn InputRobot.toString [self]
-  (tostring self.robot))
+  ((. (require "allbinary_java") "to_string") self.robot_pInputRobot))
 (do
   (set InputRobot.__tostring (fn [self]
       (self:toString))))
 (fn InputRobot.waitForIdle [self]
-  (self.robot:waitForIdle)
+  (self.robot_pInputRobot:waitForIdle)
   (values))
 (fn InputRobot.on [self] nil)
 (fn InputRobot.off [self] nil)

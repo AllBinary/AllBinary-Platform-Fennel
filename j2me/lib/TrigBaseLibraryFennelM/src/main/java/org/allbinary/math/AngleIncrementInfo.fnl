@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.math.AngleIncrementInfo" AngleIncrementInfo)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -34,35 +37,131 @@
 (var JsConstructor (java_lazy "jsinterop.annotations.JsConstructor"))
 (var AngleFactory (java_lazy "org.allbinary.math.AngleFactory"))
 (var FrameUtil (java_lazy "org.allbinary.math.FrameUtil"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AngleIncrementInfo.__index AngleIncrementInfo)
 (set AngleIncrementInfo.className "AngleIncrementInfo")
 (set AngleIncrementInfo.javaClassName "org.allbinary.math.AngleIncrementInfo")
 (fn AngleIncrementInfo._init_fields [self]
-  (if (= self.angleIncrement nil)
+  (if (= self.angleIncrement_pAngleIncrementInfo nil)
     (do
-      (set self.angleIncrement 0)))
+      (set self.angleIncrement_pAngleIncrementInfo 0)))
   (if (= self.DOWN_FRAME nil)
     (do
       (set self.DOWN_FRAME nil)))
@@ -75,42 +174,42 @@
   (if (= self.RIGHT_FRAME nil)
     (do
       (set self.RIGHT_FRAME nil)))
-  (set self.frameUtil (FrameUtil.getInstance)))
+  (set self.frameUtil_pAngleIncrementInfo (FrameUtil.getInstance)))
 (fn AngleIncrementInfo._jinit [self angleIncrement]
   (AngleIncrementInfo._init_fields self)
-  (set self.angleIncrement angleIncrement)
+  (set self.angleIncrement_pAngleIncrementInfo angleIncrement)
   (var angleFactory (AngleFactory.getInstance))
   (var smallIntegerSingletonFactory (SmallIntegerSingletonFactory.getInstance))
-  (set self.DOWN_FRAME (smallIntegerSingletonFactory:getAt (/ (angleFactory.DOWN:getValue) self.angleIncrement)))
-  (set self.UP_FRAME (smallIntegerSingletonFactory:getAt (java_int (angleFactory.UP:getValue))))
-  (set self.LEFT_FRAME (smallIntegerSingletonFactory:getAt (/ (angleFactory.LEFT:getValue) self.angleIncrement)))
-  (set self.RIGHT_FRAME (smallIntegerSingletonFactory:getAt (/ (angleFactory.RIGHT:getValue) self.angleIncrement)))
+  (set self.DOWN_FRAME (smallIntegerSingletonFactory:getAt (java_idiv (angleFactory.DOWN:getValue) self.angleIncrement_pAngleIncrementInfo)))
+  (set self.UP_FRAME (smallIntegerSingletonFactory:getAt (angleFactory.UP:getValue)))
+  (set self.LEFT_FRAME (smallIntegerSingletonFactory:getAt (java_idiv (angleFactory.LEFT:getValue) self.angleIncrement_pAngleIncrementInfo)))
+  (set self.RIGHT_FRAME (smallIntegerSingletonFactory:getAt (java_idiv (angleFactory.RIGHT:getValue) self.angleIncrement_pAngleIncrementInfo)))
   self)
 (fn AngleIncrementInfo.new [...]
   (var self (setmetatable {} AngleIncrementInfo))
   (AngleIncrementInfo._jinit self ...)
   self)
 (fn AngleIncrementInfo.getFrameAngle [self frame]
-  (self.frameUtil:getFrameAngle frame self.angleIncrement))
+  (self.frameUtil_pAngleIncrementInfo:getFrameAngle frame self.angleIncrement_pAngleIncrementInfo))
 (fn AngleIncrementInfo.getAngleIncrement [self]
-  self.angleIncrement)
+  self.angleIncrement_pAngleIncrementInfo)
 (fn AngleIncrementInfo.toString [self]
-  (tostring (: (: (StringMaker.new) "append" AngleIncrementInfo.INCREMENT) "appendshort" self.angleIncrement)))
+  ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" AngleIncrementInfo.INCREMENT) "appendshort" self.angleIncrement_pAngleIncrementInfo)))
 (do
   (set AngleIncrementInfo.__tostring (fn [self]
       (self:toString))))
 (fn AngleIncrementInfo.getClosestGeneralDirection [self angle]
   (var closestDirection (: (SmallIntegerSingletonFactory.getInstance) "getAt" 360))
-  (if (< (- ((. (require "allbinary_java") "number_value") self.UP_FRAME "intValue") angle) (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle))
+  (if (< (- (band (+ (- ((. (require "allbinary_java") "number_value") self.UP_FRAME "intValue") angle) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle) 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
       (set closestDirection self.UP_FRAME)))
-  (if (< (- ((. (require "allbinary_java") "number_value") self.DOWN_FRAME "intValue") angle) (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle))
+  (if (< (- (band (+ (- ((. (require "allbinary_java") "number_value") self.DOWN_FRAME "intValue") angle) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle) 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
       (set closestDirection self.DOWN_FRAME)))
-  (if (< (- ((. (require "allbinary_java") "number_value") self.LEFT_FRAME "intValue") angle) (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle))
+  (if (< (- (band (+ (- ((. (require "allbinary_java") "number_value") self.LEFT_FRAME "intValue") angle) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle) 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
       (set closestDirection self.LEFT_FRAME)))
-  (if (< (- ((. (require "allbinary_java") "number_value") self.RIGHT_FRAME "intValue") angle) (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle))
+  (if (< (- (band (+ (- ((. (require "allbinary_java") "number_value") self.RIGHT_FRAME "intValue") angle) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (- ((. (require "allbinary_java") "number_value") closestDirection "intValue") angle) 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
       (set closestDirection self.RIGHT_FRAME)))
   ((. (require "allbinary_java") "number_value") closestDirection "intValue"))

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.money.payment.Payment" Payment)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -126,28 +129,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Payment.__index Payment)
 (set Payment.className "Payment")
 (set Payment.javaClassName "org.allbinary.business.user.commerce.money.payment.Payment")
@@ -156,55 +255,55 @@
   (set Payment.java_interfaces (fn []
       [PaymentInterface DomNodeInterface])))
 (fn Payment._init_fields [self]
-  (if (= self.name_f nil)
+  (if (= self.name_f_pPayment nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.expiration nil)
+      (set self.name_f_pPayment nil)))
+  (if (= self.expiration_pPayment nil)
     (do
-      (set self.expiration nil)))
-  (if (= self.encryption nil)
+      (set self.expiration_pPayment nil)))
+  (if (= self.encryption_pPayment nil)
     (do
-      (set self.encryption nil)))
-  (if (= self.number nil)
+      (set self.encryption_pPayment nil)))
+  (if (= self.number_pPayment nil)
     (do
-      (set self.number nil)))
-  (if (= self.id nil)
+      (set self.number_pPayment nil)))
+  (if (= self.id_pPayment nil)
     (do
-      (set self.id nil)))
-  (if (= self.type nil)
+      (set self.id_pPayment nil)))
+  (if (= self.type_pPayment nil)
     (do
-      (set self.type nil)))
-  (if (= self.tenderType nil)
+      (set self.type_pPayment nil)))
+  (if (= self.tenderType_pPayment nil)
     (do
-      (set self.tenderType nil)))
-  (if (= self.transactionType nil)
+      (set self.tenderType_pPayment nil)))
+  (if (= self.transactionType_pPayment nil)
     (do
-      (set self.transactionType nil)))
-  (if (= self.aba nil)
+      (set self.transactionType_pPayment nil)))
+  (if (= self.aba_pPayment nil)
     (do
-      (set self.aba nil)))
-  (if (= self.account nil)
+      (set self.aba_pPayment nil)))
+  (if (= self.account_pPayment nil)
     (do
-      (set self.account nil)))
-  (if (= self.accountType nil)
+      (set self.account_pPayment nil)))
+  (if (= self.accountType_pPayment nil)
     (do
-      (set self.accountType nil)))
-  (if (= self.authorizationCode nil)
+      (set self.accountType_pPayment nil)))
+  (if (= self.authorizationCode_pPayment nil)
     (do
-      (set self.authorizationCode nil)))
-  (if (= self.checkNumber nil)
+      (set self.authorizationCode_pPayment nil)))
+  (if (= self.checkNumber_pPayment nil)
     (do
-      (set self.checkNumber nil)))
-  (if (= self.checkType nil)
+      (set self.checkNumber_pPayment nil)))
+  (if (= self.checkType_pPayment nil)
     (do
-      (set self.checkType nil)))
-  (if (= self.driversLicense nil)
+      (set self.checkType_pPayment nil)))
+  (if (= self.driversLicense_pPayment nil)
     (do
-      (set self.driversLicense nil)))
-  (if (= self.magneticInkCheckReader nil)
+      (set self.driversLicense_pPayment nil)))
+  (if (= self.magneticInkCheckReader_pPayment nil)
     (do
-      (set self.magneticInkCheckReader nil)))
-  (set self.isDefault_f false))
+      (set self.magneticInkCheckReader_pPayment nil)))
+  (set self.isDefault_f_pPayment false))
 (fn Payment._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -228,45 +327,45 @@
       (Payment._new1_2 self ...))))
 (fn Payment._new1_1 [self payment]
   (Payment._init_fields self)
-  (set self.name_f (payment:get PaymentData.NAME))
-  (set self.type (payment:get PaymentData.TYPE))
-  (set self.expiration (payment:get PaymentData.EXPIRATION))
-  (set self.encryption (payment:get (. (EntryData.getInstance) "ENCRYPTION")))
-  (set self.number (: (SuperCrypt.new ((. (require "allbinary_java") "number_value") self.encryption "intValue")) "decrypt" (payment:get PaymentData.NUMBER)))
-  (set self.id (payment:get PaymentData.ID))
+  (set self.name_f_pPayment (payment:get PaymentData.NAME))
+  (set self.type_pPayment (payment:get PaymentData.TYPE))
+  (set self.expiration_pPayment (payment:get PaymentData.EXPIRATION))
+  (set self.encryption_pPayment (payment:get (. (EntryData.getInstance) "ENCRYPTION")))
+  (set self.number_pPayment (: (SuperCrypt.new ((. (require "allbinary_java") "number_value") self.encryption_pPayment "intValue")) "decrypt" (payment:get PaymentData.NUMBER)))
+  (set self.id_pPayment (payment:get PaymentData.ID))
   (var def (payment:get (. (EntryData.getInstance) "DEFAULT")))
   (if (and (not (rawequal def nil)) (rawequal (or (or (and (< def (. (EntryData.getInstance) "DEFAULT")) (- 1)) (and (> def (. (EntryData.getInstance) "DEFAULT")) 1)) 0) 0))
     (do
-      (set self.isDefault_f true))
+      (set self.isDefault_f_pPayment true))
     (do
-      (set self.isDefault_f false)))
-  (set self.tenderType (payment:get PaymentData.TENDERTYPE))
-  (set self.transactionType (payment:get PaymentData.TRANSACTIONTYPE))
-  (set self.aba (payment:get PaymentData.ABA))
-  (set self.account (payment:get PaymentData.ACCOUNT))
-  (set self.accountType (payment:get PaymentData.ACCOUNTTYPE))
-  (set self.authorizationCode (payment:get PaymentData.AUTHORIZATIONCODE))
-  (set self.checkNumber (payment:get PaymentData.CHECKNUMBER))
-  (set self.checkType (payment:get PaymentData.CHECKTYPE))
-  (set self.driversLicense (payment:get PaymentData.DRIVERSLICENSE))
-  (set self.magneticInkCheckReader (payment:get PaymentData.MAGNETICINKCHECKREADER))
+      (set self.isDefault_f_pPayment false)))
+  (set self.tenderType_pPayment (payment:get PaymentData.TENDERTYPE))
+  (set self.transactionType_pPayment (payment:get PaymentData.TRANSACTIONTYPE))
+  (set self.aba_pPayment (payment:get PaymentData.ABA))
+  (set self.account_pPayment (payment:get PaymentData.ACCOUNT))
+  (set self.accountType_pPayment (payment:get PaymentData.ACCOUNTTYPE))
+  (set self.authorizationCode_pPayment (payment:get PaymentData.AUTHORIZATIONCODE))
+  (set self.checkNumber_pPayment (payment:get PaymentData.CHECKNUMBER))
+  (set self.checkType_pPayment (payment:get PaymentData.CHECKTYPE))
+  (set self.driversLicense_pPayment (payment:get PaymentData.DRIVERSLICENSE))
+  (set self.magneticInkCheckReader_pPayment (payment:get PaymentData.MAGNETICINKCHECKREADER))
   self)
 (fn Payment._new1_2 [self request]
   (Payment._init_fields self)
-  (set self.name_f (request:getParameter PaymentData.NAME))
-  (set self.type (request:getParameter PaymentData.TYPE))
-  (set self.expiration (request:getParameter PaymentData.EXPIRATION))
-  (set self.number (request:getParameter PaymentData.NUMBER))
-  (set self.tenderType (request:getParameter PaymentData.TENDERTYPE))
-  (set self.transactionType (request:getParameter PaymentData.TRANSACTIONTYPE))
-  (set self.aba (request:getParameter PaymentData.ABA))
-  (set self.account (request:getParameter PaymentData.ACCOUNT))
-  (set self.accountType (request:getParameter PaymentData.ACCOUNTTYPE))
-  (set self.authorizationCode (request:getParameter PaymentData.AUTHORIZATIONCODE))
-  (set self.checkNumber (request:getParameter PaymentData.CHECKNUMBER))
-  (set self.checkType (request:getParameter PaymentData.CHECKTYPE))
-  (set self.driversLicense (request:getParameter PaymentData.DRIVERSLICENSE))
-  (set self.magneticInkCheckReader (request:getParameter PaymentData.MAGNETICINKCHECKREADER))
+  (set self.name_f_pPayment (request:getParameter PaymentData.NAME))
+  (set self.type_pPayment (request:getParameter PaymentData.TYPE))
+  (set self.expiration_pPayment (request:getParameter PaymentData.EXPIRATION))
+  (set self.number_pPayment (request:getParameter PaymentData.NUMBER))
+  (set self.tenderType_pPayment (request:getParameter PaymentData.TENDERTYPE))
+  (set self.transactionType_pPayment (request:getParameter PaymentData.TRANSACTIONTYPE))
+  (set self.aba_pPayment (request:getParameter PaymentData.ABA))
+  (set self.account_pPayment (request:getParameter PaymentData.ACCOUNT))
+  (set self.accountType_pPayment (request:getParameter PaymentData.ACCOUNTTYPE))
+  (set self.authorizationCode_pPayment (request:getParameter PaymentData.AUTHORIZATIONCODE))
+  (set self.checkNumber_pPayment (request:getParameter PaymentData.CHECKNUMBER))
+  (set self.checkType_pPayment (request:getParameter PaymentData.CHECKTYPE))
+  (set self.driversLicense_pPayment (request:getParameter PaymentData.DRIVERSLICENSE))
+  (set self.magneticInkCheckReader_pPayment (request:getParameter PaymentData.MAGNETICINKCHECKREADER))
   self)
 (fn Payment._new0 [self]
   (Payment._init_fields self)
@@ -274,109 +373,109 @@
 (fn Payment.isValid [self]
   (var stringUtil (StringUtil.getInstance))
   (var aFalse false)
-  (if (or (rawequal self.name_f nil) (rawequal (or (or (and (< self.name_f stringUtil.EMPTY_STRING) (- 1)) (and (> self.name_f stringUtil.EMPTY_STRING) 1)) 0) 0))
+  (if (or (rawequal self.name_f_pPayment nil) (rawequal (or (or (and (< self.name_f_pPayment stringUtil.EMPTY_STRING) (- 1)) (and (> self.name_f_pPayment stringUtil.EMPTY_STRING) 1)) 0) 0))
     (do
       aFalse)
     (do
-      (if (or (rawequal self.type nil) (rawequal (or (or (and (< self.type stringUtil.EMPTY_STRING) (- 1)) (and (> self.type stringUtil.EMPTY_STRING) 1)) 0) 0))
+      (if (or (rawequal self.type_pPayment nil) (rawequal (or (or (and (< self.type_pPayment stringUtil.EMPTY_STRING) (- 1)) (and (> self.type_pPayment stringUtil.EMPTY_STRING) 1)) 0) 0))
         (do
           aFalse)
         (do
-          (if (or (rawequal self.expiration nil) (rawequal (or (or (and (< self.expiration stringUtil.EMPTY_STRING) (- 1)) (and (> self.expiration stringUtil.EMPTY_STRING) 1)) 0) 0))
+          (if (or (rawequal self.expiration_pPayment nil) (rawequal (or (or (and (< self.expiration_pPayment stringUtil.EMPTY_STRING) (- 1)) (and (> self.expiration_pPayment stringUtil.EMPTY_STRING) 1)) 0) 0))
             (do
               aFalse)
             (do
-              (if (or (rawequal self.number nil) (rawequal (or (or (and (< self.number stringUtil.EMPTY_STRING) (- 1)) (and (> self.number stringUtil.EMPTY_STRING) 1)) 0) 0))
+              (if (or (rawequal self.number_pPayment nil) (rawequal (or (or (and (< self.number_pPayment stringUtil.EMPTY_STRING) (- 1)) (and (> self.number_pPayment stringUtil.EMPTY_STRING) 1)) 0) 0))
                 (do
                   aFalse)
                 (do
-                  (if (> (length self.number) CreditCardType.MAXLEN)
+                  (if (> (length self.number_pPayment) CreditCardType.MAXLEN)
                     (do
                       aFalse)
                     (do
                       true)))))))))))
 (fn Payment.setTenderType [self value]
-  (set self.tenderType value))
+  (set self.tenderType_pPayment value))
 (fn Payment.setTransactionType [self value]
-  (set self.transactionType value))
+  (set self.transactionType_pPayment value))
 (fn Payment.setAuthorizationCode [self value]
-  (set self.authorizationCode value))
+  (set self.authorizationCode_pPayment value))
 (fn Payment.setCheckType [self value]
-  (set self.checkType value))
+  (set self.checkType_pPayment value))
 (fn Payment.setCheckNumber [self value]
-  (set self.checkNumber value))
+  (set self.checkNumber_pPayment value))
 (fn Payment.setDriversLicense [self value]
-  (set self.driversLicense value))
+  (set self.driversLicense_pPayment value))
 (fn Payment.setMagneticInkCheckReader [self value]
-  (set self.magneticInkCheckReader value))
+  (set self.magneticInkCheckReader_pPayment value))
 (fn Payment.setAba [self value]
-  (set self.aba value))
+  (set self.aba_pPayment value))
 (fn Payment.setAccountType [self value]
-  (set self.accountType value))
+  (set self.accountType_pPayment value))
 (fn Payment.setName [self value]
-  (set self.name_f value))
+  (set self.name_f_pPayment value))
 (fn Payment.setType [self value]
-  (set self.type value))
+  (set self.type_pPayment value))
 (fn Payment.setExpiration [self value]
-  (set self.expiration value))
+  (set self.expiration_pPayment value))
 (fn Payment.setNumber [self value]
-  (set self.number value))
+  (set self.number_pPayment value))
 (fn Payment.getId [self]
-  self.id)
+  self.id_pPayment)
 (fn Payment.getName [self]
-  self.name_f)
+  self.name_f_pPayment)
 (fn Payment.getType [self]
-  self.type)
+  self.type_pPayment)
 (fn Payment.getExpiration [self]
-  self.expiration)
+  self.expiration_pPayment)
 (fn Payment.getEncryption [self]
-  self.encryption)
+  self.encryption_pPayment)
 (fn Payment.getNumber [self]
-  self.number)
+  self.number_pPayment)
 (fn Payment.getTenderType [self]
-  self.tenderType)
+  self.tenderType_pPayment)
 (fn Payment.getTransactionType [self]
-  self.transactionType)
+  self.transactionType_pPayment)
 (fn Payment.getAba [self]
-  self.aba)
+  self.aba_pPayment)
 (fn Payment.getAccount [self]
-  self.account)
+  self.account_pPayment)
 (fn Payment.getAccountType [self]
-  self.accountType)
+  self.accountType_pPayment)
 (fn Payment.getAuthorizationCode [self]
-  self.authorizationCode)
+  self.authorizationCode_pPayment)
 (fn Payment.getCheckNumber [self]
-  self.checkNumber)
+  self.checkNumber_pPayment)
 (fn Payment.getCheckType [self]
-  self.checkType)
+  self.checkType_pPayment)
 (fn Payment.getDriversLicense [self]
-  self.driversLicense)
+  self.driversLicense_pPayment)
 (fn Payment.getMagneticInkCheckReader [self]
-  self.magneticInkCheckReader)
+  self.magneticInkCheckReader_pPayment)
 (fn Payment.getLastFour [self]
-  (if (and (> (length self.number) PaymentData.MIN) (<= (length self.number) PaymentData.MAX))
+  (if (and (> (length self.number_pPayment) PaymentData.MIN) (<= (length self.number_pPayment) PaymentData.MAX))
     (do
-      (string.sub self.number (+ (- (length self.number) 4) 1)))
+      (string.sub self.number_pPayment (+ (- (length self.number_pPayment) 4) 1)))
     (do
       "Invalid #")))
 (fn Payment.isDefault [self]
-  self.isDefault_f)
+  self.isDefault_f_pPayment)
 (fn Payment.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
-  (hashMap:put PaymentData.NAME self.name_f)
-  (hashMap:put PaymentData.TYPE self.type)
-  (hashMap:put PaymentData.EXPIRATION self.expiration)
+  (hashMap:put PaymentData.NAME self.name_f_pPayment)
+  (hashMap:put PaymentData.TYPE self.type_pPayment)
+  (hashMap:put PaymentData.EXPIRATION self.expiration_pPayment)
   (hashMap:put PaymentData.NUMBER (self:getLastFour))
-  (hashMap:put PaymentData.TENDERTYPE self.tenderType)
-  (hashMap:put PaymentData.TRANSACTIONTYPE self.transactionType)
-  (hashMap:put PaymentData.ABA self.aba)
-  (hashMap:put PaymentData.ACCOUNT self.account)
-  (hashMap:put PaymentData.ACCOUNTTYPE self.accountType)
-  (hashMap:put PaymentData.AUTHORIZATIONCODE self.authorizationCode)
-  (hashMap:put PaymentData.CHECKNUMBER self.checkNumber)
-  (hashMap:put PaymentData.DRIVERSLICENSE self.driversLicense)
-  (hashMap:put PaymentData.MAGNETICINKCHECKREADER self.magneticInkCheckReader)
-  (if self.isDefault_f
+  (hashMap:put PaymentData.TENDERTYPE self.tenderType_pPayment)
+  (hashMap:put PaymentData.TRANSACTIONTYPE self.transactionType_pPayment)
+  (hashMap:put PaymentData.ABA self.aba_pPayment)
+  (hashMap:put PaymentData.ACCOUNT self.account_pPayment)
+  (hashMap:put PaymentData.ACCOUNTTYPE self.accountType_pPayment)
+  (hashMap:put PaymentData.AUTHORIZATIONCODE self.authorizationCode_pPayment)
+  (hashMap:put PaymentData.CHECKNUMBER self.checkNumber_pPayment)
+  (hashMap:put PaymentData.DRIVERSLICENSE self.driversLicense_pPayment)
+  (hashMap:put PaymentData.MAGNETICINKCHECKREADER self.magneticInkCheckReader_pPayment)
+  (if self.isDefault_f_pPayment
     (do
       (hashMap:put (. (EntryData.getInstance) "DEFAULT") (. (EntryData.getInstance) "DEFAULT")))
     (do

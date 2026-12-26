@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.visual.transform.template.customizer.widgets.title.TitleView" TitleView)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -128,28 +131,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TitleView.__index TitleView)
 (set TitleView.className "TitleView")
 (set TitleView.javaClassName "org.allbinary.logic.visual.transform.template.customizer.widgets.title.TitleView")
@@ -160,9 +259,9 @@
 (fn TitleView._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.title nil)
+  (if (= self.title_pTitleView nil)
     (do
-      (set self.title nil))))
+      (set self.title_pTitleView nil))))
 (fn TitleView._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -186,34 +285,34 @@
       (TitleView._new1_2 self ...))))
 (fn TitleView._new0 [self]
   (TitleView._init_fields self)
-  (set self.title TitleView.NAME)
+  (set self.title_pTitleView TitleView.NAME)
   self)
 (fn TitleView._new1_1 [self node]
   (TitleView._init_fields self)
   (var titleTextNode (DomSearchHelper.getNode (. (TitleData.getInstance) "TEXT") (node:getChildNodes)))
   (var valueNode (DomSearchHelper.getNode DomData.VALUE (titleTextNode:getChildNodes)))
-  (set self.title (DomNodeHelper.getTextNodeValue valueNode))
-  (if (: (StringValidationUtil.getInstance) "isEmpty" self.title)
+  (set self.title_pTitleView (DomNodeHelper.getTextNodeValue valueNode))
+  (if (: (StringValidationUtil.getInstance) "isEmpty" self.title_pTitleView)
     (do
-      (set self.title TitleView.NAME)))
+      (set self.title_pTitleView TitleView.NAME)))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Title: ") ((. (require "allbinary_java") "to_string") (self:getTitle))) self "Consructor()")))
+      (self.logUtil:putF (.. "Title: " ((. (require "allbinary_java") "to_string") (self:getTitle))) self "Consructor()")))
   self)
 (fn TitleView._new1_2 [self hashMap]
   (TitleView._init_fields self)
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "HashMap: ") ((. (require "allbinary_java") "to_string") (tostring hashMap))) self self.commonStrings.CONSTRUCTOR)))
+      (self.logUtil:putF (.. "HashMap: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") hashMap))) self self.commonStrings.CONSTRUCTOR)))
   (self:getFormData hashMap)
   self)
 (fn TitleView.getTitle [self]
-  self.title)
+  self.title_pTitleView)
 (fn TitleView.getFormData [self hashMap]
-  (set self.title (hashMap:get (. (TitleData.getInstance) "TEXT")))
-  (if (: (StringValidationUtil.getInstance) "isEmpty" self.title)
+  (set self.title_pTitleView (hashMap:get (. (TitleData.getInstance) "TEXT")))
+  (if (: (StringValidationUtil.getInstance) "isEmpty" self.title_pTitleView)
     (do
-      (set self.title TitleView.NAME))))
+      (set self.title_pTitleView TitleView.NAME))))
 (fn TitleView.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
   (hashMap:put (. (TitleData.getInstance) "TEXT") (self:getTitle))
@@ -222,7 +321,7 @@
   (var hashMap (self:toHashMap))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "TitleView HashMap: ") ((. (require "allbinary_java") "to_string") (tostring hashMap))) self "toXmlNode()")))
+      (self.logUtil:putF (.. "TitleView HashMap: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") hashMap))) self "toXmlNode()")))
   (ModDomHelper.createNameValueNodes document (. (TitleData.getInstance) "NAME") hashMap))
 (set TitleView.NAME "None")
 TitleView

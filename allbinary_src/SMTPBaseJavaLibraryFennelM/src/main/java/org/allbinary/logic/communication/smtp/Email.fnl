@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.communication.smtp.Email" Email)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -78,19 +81,20 @@
           self.className)))}))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
 (fn java_is_interface [interface name depth]
-  (var jf_ret_14 false)
-  (var jf_val_14 nil)
+  (var jf_ret_15 false)
+  (var jf_val_15 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -104,37 +108,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_14]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_15]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_14 true) (set jf_val_14 true))))))
-          (if jf_ret_14 jf_val_14
+                    (set jf_ret_15 true) (set jf_val_15 true))))))
+          (if jf_ret_15 jf_val_15
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_16 false)
-  (var jf_val_16 nil)
+  (var jf_ret_17 false)
+  (var jf_val_17 nil)
   (var class class)
-  (while (and (not jf_ret_16) (= (type class) "table"))
+  (while (and (not jf_ret_17) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_16 true) (set jf_val_16 true)))
-    (when (not jf_ret_16)
+        (set jf_ret_17 true) (set jf_val_17 true)))
+    (when (not jf_ret_17)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_16 true) (set jf_val_16 true)))
-      (when (not jf_ret_16)
+          (set jf_ret_17 true) (set jf_val_17 true)))
+      (when (not jf_ret_17)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_16]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_17]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_16 true) (set jf_val_16 true))))))
-        (when (not jf_ret_16)
+                  (set jf_ret_17 true) (set jf_val_17 true))))))
+        (when (not jf_ret_17)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -146,7 +150,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_16 jf_val_16
+  (if jf_ret_17 jf_val_17
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -175,28 +179,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Email.__index Email)
 (set Email.className "Email")
 (set Email.javaClassName "org.allbinary.logic.communication.smtp.Email")
@@ -206,19 +306,19 @@
       [EmailInterface])))
 (fn Email._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.msg nil)
+  (set self.commonStrings_pEmail (CommonStrings.getInstance))
+  (if (= self.msg_pEmail nil)
     (do
-      (set self.msg nil)))
-  (if (= self.properties nil)
+      (set self.msg_pEmail nil)))
+  (if (= self.properties_pEmail nil)
     (do
-      (set self.properties nil)))
-  (if (= self.bs nil)
+      (set self.properties_pEmail nil)))
+  (if (= self.bs_pEmail nil)
     (do
-      (set self.bs nil)))
-  (if (= self.isDebug nil)
+      (set self.bs_pEmail nil)))
+  (if (= self.isDebug_pEmail nil)
     (do
-      (set self.isDebug false))))
+      (set self.isDebug_pEmail false))))
 (fn Email._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 7)
@@ -235,12 +335,12 @@
   self)
 (fn Email._new7 [self from to subject server textBody htmlAttachment contentBase]
   (Email._init_fields self)
-  (set self.isDebug false)
+  (set self.isDebug_pEmail false)
   (self:init from to subject server textBody htmlAttachment contentBase)
   self)
 (fn Email._new8 [self from to subject server textBody htmlAttachment contentBase isDebug]
   (Email._init_fields self)
-  (set self.isDebug isDebug)
+  (set self.isDebug_pEmail isDebug)
   (self:init from to subject server textBody htmlAttachment contentBase)
   self)
 (fn Email.init_j7 [self from to subject server textBody htmlAttachment contentBase]
@@ -266,18 +366,22 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
-        (do
-          (var commonStrings (CommonStrings.getInstance))
-          (self.logUtil:put commonStrings.EXCEPTION self "emailConstructor" e)))
-      (error e 0))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
+            (do
+              (var commonStrings (CommonStrings.getInstance))
+              (self.logUtil:put commonStrings.EXCEPTION self "emailConstructor" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn Email.init_j8 [self server authenticator addresses_from addresses_to addresses_cc addresses_bcc subject mimeBodyParts]
-  (set self.properties (Properties.new))
-  (self.properties:put Email.SMTP_HOST server)
+  (set self.properties_pEmail (Properties.new))
+  (self.properties_pEmail:put Email.SMTP_HOST server)
   (var (try_ok try_error try_value) (pcall (fn []
       (var hostName (. (StringUtil.getInstance) "EMPTY_STRING"))
       (if (: (StringValidationUtil.getInstance) "isEmpty" hostName)
@@ -285,37 +389,41 @@
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
             (do
               (self.logUtil:putF "Unable to get HostName so using fake" self "init()")))
-          (self.properties:put Email.SMTP_LOCAL_HOST "FakeHostName"))))))
+          (self.properties_pEmail:put Email.SMTP_LOCAL_HOST "FakeHostName"))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
-        (do
-          (self.logUtil:put "Continuing on Exception: Unable to get HostName" self "init()" e)))
-      (self.properties:put Email.SMTP_LOCAL_HOST "FakeHostName")))
-  (if self.isDebug
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
+            (do
+              (self.logUtil:put "Continuing on Exception: Unable to get HostName" self "init()" e)))
+          (self.properties_pEmail:put Email.SMTP_LOCAL_HOST "FakeHostName")))))
+  (if (not try_ok)
     (do
-      (self.properties:put Email.DEBUG "true")))
-  (var session (Session.getInstance self.properties authenticator))
-  (if self.isDebug
+      (error try_error 0)))
+  (if self.isDebug_pEmail
+    (do
+      (self.properties_pEmail:put Email.DEBUG "true")))
+  (var session (Session.getInstance self.properties_pEmail authenticator))
+  (if self.isDebug_pEmail
     (do
       (session:setDebug true)
-      (set self.bs ((. (require "java.io.ByteArrayOutputStream") "new")))
-      (var printStream (PrintStream.new self.bs))
+      (set self.bs_pEmail ((. (require "java.io.ByteArrayOutputStream") "new")))
+      (var printStream (PrintStream.new self.bs_pEmail))
       (session:setDebugOut printStream)))
-  (set self.msg (MimeMessage.new session))
-  (self.msg:addFrom addresses_from)
-  (self.msg:setRecipients Message.RecipientType.TO addresses_to)
-  (self.msg:setRecipients Message.RecipientType.CC addresses_cc)
-  (self.msg:setRecipients Message.RecipientType.BCC addresses_bcc)
-  (self.msg:setSubject subject)
+  (set self.msg_pEmail (MimeMessage.new session))
+  (self.msg_pEmail:addFrom addresses_from)
+  (self.msg_pEmail:setRecipients Message.RecipientType.TO addresses_to)
+  (self.msg_pEmail:setRecipients Message.RecipientType.CC addresses_cc)
+  (self.msg_pEmail:setRecipients Message.RecipientType.BCC addresses_bcc)
+  (self.msg_pEmail:setSubject subject)
   (var mimeMultipart (MimeMultipart.new))
   (for [i 0 (- (or mimeBodyParts.n (length mimeBodyParts)) 1)]
     (mimeMultipart:addBodyPart (. mimeBodyParts (+ i 1))))
-  (self.msg:setContent mimeMultipart)
+  (self.msg_pEmail:setContent mimeMultipart)
   (values))
 (fn Email.init [self ...]
   (var count (select "#" ...))
@@ -331,41 +439,41 @@
           (values))))))
 (set Email.init__jdispatcher Email.init)
 (fn Email.getMimeMessage [self]
-  self.msg)
+  self.msg_pEmail)
 (fn Email.getDebugInfo [self]
-  (if self.isDebug
+  (if self.isDebug_pEmail
     (do
-      (.. ((. (require "allbinary_java") "to_string") "More Logging Before This To Standard Out: ") ((. (require "allbinary_java") "to_string") (tostring (tostring self.bs)))))
+      (.. "More Logging Before This To Standard Out: " ((. (require "allbinary_java") "to_string") (tostring ((. (require "allbinary_java") "to_string") self.bs_pEmail)))))
     (do
       "Debugging Is Off")))
 (fn Email.log [self]
-  (.. ((. (require "allbinary_java") "to_string") "\nHashMap: ") ((. (require "allbinary_java") "to_string") (tostring (self:toHashMap)))))
+  (.. "\nHashMap: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") (self:toHashMap)))))
 (fn Email.toHashMap [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var hashMap (: (StdUtil.getInstance) "createHashMap"))
-      (hashMap:put EmailData.SERVER (self.properties:get Email.SMTP_HOST))
-      (var addresses (self.msg:getFrom))
+      (hashMap:put EmailData.SERVER (self.properties_pEmail:get Email.SMTP_HOST))
+      (var addresses (self.msg_pEmail:getFrom))
       (if (not (rawequal addresses nil))
         (do
           (for [index 0 (- (or addresses.n (length addresses)) 1)]
-            (hashMap:put EmailData.FROM (tostring (. addresses (+ index 1)))))))
-      (set addresses (self.msg:getRecipients Message.RecipientType.TO))
+            (hashMap:put EmailData.FROM ((. (require "allbinary_java") "to_string") (. addresses (+ index 1)))))))
+      (set addresses (self.msg_pEmail:getRecipients Message.RecipientType.TO))
       (if (not (rawequal addresses nil))
         (do
           (for [index 0 (- (or addresses.n (length addresses)) 1)]
-            (hashMap:put EmailData.TO (tostring (. addresses (+ index 1)))))))
-      (set addresses (self.msg:getRecipients Message.RecipientType.CC))
+            (hashMap:put EmailData.TO ((. (require "allbinary_java") "to_string") (. addresses (+ index 1)))))))
+      (set addresses (self.msg_pEmail:getRecipients Message.RecipientType.CC))
       (if (not (rawequal addresses nil))
         (do
           (for [index 0 (- (or addresses.n (length addresses)) 1)]
-            (hashMap:put EmailData.CC (tostring (. addresses (+ index 1)))))))
-      (set addresses (self.msg:getRecipients Message.RecipientType.BCC))
+            (hashMap:put EmailData.CC ((. (require "allbinary_java") "to_string") (. addresses (+ index 1)))))))
+      (set addresses (self.msg_pEmail:getRecipients Message.RecipientType.BCC))
       (if (not (rawequal addresses nil))
         (do
           (for [index 0 (- (or addresses.n (length addresses)) 1)]
-            (hashMap:put EmailData.BCC (tostring (. addresses (+ index 1)))))))
-      (hashMap:put EmailData.SUBJECT (self.msg:getSubject))
-      (var mimeMultipart (self.msg:getContent))
+            (hashMap:put EmailData.BCC ((. (require "allbinary_java") "to_string") (. addresses (+ index 1)))))))
+      (hashMap:put EmailData.SUBJECT (self.msg_pEmail:getSubject))
+      (var mimeMultipart (self.msg_pEmail:getContent))
       (if (not (rawequal mimeMultipart nil))
         (do
           (for [index 0 (- (mimeMultipart:getCount) 1)]
@@ -375,14 +483,18 @@
         (values "__jreturn" hashMap)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "toHashMap()" e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pEmail.EXCEPTION self "toHashMap()" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)

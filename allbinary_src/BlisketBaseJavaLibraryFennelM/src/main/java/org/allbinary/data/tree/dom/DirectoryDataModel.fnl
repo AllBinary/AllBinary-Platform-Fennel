@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.data.tree.dom.DirectoryDataModel" DirectoryDataModel)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -38,28 +41,124 @@
 (var Node (java_lazy "org.w3c.dom.Node"))
 (var DomNodeInterface (require "org.allbinary.data.tree.dom.DomNodeInterface"))
 (var FileDomDataModel (java_lazy "org.allbinary.data.tree.dom.FileDomDataModel"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set DirectoryDataModel.__index DirectoryDataModel)
 (set DirectoryDataModel.className "DirectoryDataModel")
 (set DirectoryDataModel.javaClassName "org.allbinary.data.tree.dom.DirectoryDataModel")
@@ -68,17 +167,17 @@
   (set DirectoryDataModel.java_interfaces (fn []
       [DomNodeInterface TransformInterface])))
 (fn DirectoryDataModel._init_fields [self]
-  (if (= self.fileBasicArrayList nil)
+  (if (= self.fileBasicArrayList_pDirectoryDataModel nil)
     (do
-      (set self.fileBasicArrayList nil)))
-  (if (= self.transformDocumentInterface nil)
+      (set self.fileBasicArrayList_pDirectoryDataModel nil)))
+  (if (= self.transformDocumentInterface_pDirectoryDataModel nil)
     (do
-      (set self.transformDocumentInterface nil)))
+      (set self.transformDocumentInterface_pDirectoryDataModel nil)))
   (set self.NO_TYPE 0))
 (fn DirectoryDataModel._jinit [self file]
   (DirectoryDataModel._init_fields self)
-  (set self.fileBasicArrayList (: (Directory.getInstance) "search" file))
-  (set self.transformDocumentInterface (TransformDocumentFactory.getInstance))
+  (set self.fileBasicArrayList_pDirectoryDataModel (: (Directory.getInstance) "search" file))
+  (set self.transformDocumentInterface_pDirectoryDataModel (TransformDocumentFactory.getInstance))
   self)
 (fn DirectoryDataModel.new [...]
   (var self (setmetatable {} DirectoryDataModel))
@@ -89,16 +188,16 @@
 (fn DirectoryDataModel.getTransformInfoInterface [self]
   nil)
 (fn DirectoryDataModel.setTransformDocumentInterface [self transformDocumentInterface]
-  (set self.transformDocumentInterface transformDocumentInterface))
+  (set self.transformDocumentInterface_pDirectoryDataModel transformDocumentInterface))
 (fn DirectoryDataModel.getTransformDocumentInterface [self]
-  self.transformDocumentInterface)
+  self.transformDocumentInterface_pDirectoryDataModel)
 (fn DirectoryDataModel.toXmlNode [self document]
   (var dirNode (document:createElement "dir"))
-  (var size (self.fileBasicArrayList:size))
+  (var size (self.fileBasicArrayList_pDirectoryDataModel:size))
   (var nextFile nil)
   (var fileNode nil)
   (for [index 0 (- size 1)]
-    (set nextFile (self.fileBasicArrayList:get index))
+    (set nextFile (self.fileBasicArrayList_pDirectoryDataModel:get index))
     (set fileNode (: (FileDomDataModel.new nextFile) "toXmlNode" document))
     (dirNode:appendChild fileNode))
   dirNode)

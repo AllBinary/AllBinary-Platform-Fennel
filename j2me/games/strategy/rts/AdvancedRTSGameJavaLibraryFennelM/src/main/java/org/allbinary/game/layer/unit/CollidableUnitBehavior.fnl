@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.layer.unit.CollidableUnitBehavior" CollidableUnitBehavior)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -157,6 +160,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -171,7 +179,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -180,24 +188,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -211,28 +252,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set CollidableUnitBehavior.__index CollidableUnitBehavior)
 (set CollidableUnitBehavior.className "CollidableUnitBehavior")
 (set CollidableUnitBehavior.javaClassName "org.allbinary.game.layer.unit.CollidableUnitBehavior")
@@ -251,6 +388,8 @@
 (fn SimpleSteeringVisitor.newEnclosed [outer]
   (SimpleSteeringVisitor._jinit (setmetatable {"__javaOuter" outer} SimpleSteeringVisitor)))
 (fn SimpleSteeringVisitor.visit [self anyType]
+  (var jf_ret_36 false)
+  (var jf_val_36 nil)
   (var logUtil (LogUtil.getInstance))
   (var (try_ok try_error try_value) (pcall (fn []
       (var ownerLayer anyType)
@@ -271,22 +410,27 @@
             (values "__jreturn" (. (NullUtil.getInstance) "NULL_OBJECT"))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (logUtil:put commonStrings.EXCEPTION self "visit" e)
-      (. (NullUtil.getInstance) "NULL_OBJECT"))
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (logUtil:put commonStrings.EXCEPTION self "visit" e)
+          (set jf_ret_36 true) (set jf_val_36 (. (NullUtil.getInstance) "NULL_OBJECT"))))))
+  (if jf_ret_36 jf_val_36
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload SimpleSteeringVisitor "visit" 1)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload SimpleSteeringVisitor "visit" 1 nil "ClassOrInterfaceType:Any")
 (fn CollidableUnitBehavior._init_fields [self]
-  (set self.layerPartialCellPositionsUtil (LayerPartialCellPositionsUtil.getInstance))
-  (set self.simpleSteeringVisitor (SimpleSteeringVisitor.newEnclosed self)))
+  (set self.layerPartialCellPositionsUtil_pCollidableUnitBehavior (LayerPartialCellPositionsUtil.getInstance))
+  (set self.simpleSteeringVisitor_pCollidableUnitBehavior (SimpleSteeringVisitor.newEnclosed self)))
 (fn CollidableUnitBehavior._jinit [self collidable]
   (java_super_init CollidableRTSBehavior self collidable)
   (CollidableUnitBehavior._init_fields self)
@@ -303,7 +447,7 @@
       (self:collideUnit ownerLayer rtsLayer))))
 (do
   (java_overload CollidableUnitBehavior "collideNone" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))) "ClassOrInterfaceType:CollidableCompositeLayer,ClassOrInterfaceType:CollidableCompositeLayer"))
 (fn CollidableUnitBehavior.steer [self ownerLayer collidableInterfaceCompositeInterface]
   (var ownerUnitLayer ownerLayer)
   (var unitLayer collidableInterfaceCompositeInterface)
@@ -321,22 +465,22 @@
       (values))))
 (do
   (java_overload CollidableUnitBehavior "steer" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))) "ClassOrInterfaceType:CollidableCompositeLayer,ClassOrInterfaceType:CollidableCompositeLayer"))
 (fn CollidableUnitBehavior.chase [self ownerLayer collidableInterfaceCompositeInterface]
   (var rtsLayer collidableInterfaceCompositeInterface)
   (if (rawequal (rtsLayer:getType) (UnitLayer.getStaticType))
     (do
-      (if (not (pick-values 1 (: (self.simpleSteeringVisitor:getList) "contains" collidableInterfaceCompositeInterface)))
+      (if (not (pick-values 1 (: (self.simpleSteeringVisitor_pCollidableUnitBehavior:getList) "contains" collidableInterfaceCompositeInterface)))
         (do
-          (: (self.simpleSteeringVisitor:getList) "add" collidableInterfaceCompositeInterface)))
+          (: (self.simpleSteeringVisitor_pCollidableUnitBehavior:getList) "add" collidableInterfaceCompositeInterface)))
       (var ownerUnitLayer ownerLayer)
       (var list_jf (: (ownerUnitLayer:getUnitWaypointBehavior) "getSteeringVisitorList"))
-      (if (not (pick-values 1 (list_jf:contains self.simpleSteeringVisitor)))
+      (if (not (pick-values 1 (list_jf:contains self.simpleSteeringVisitor_pCollidableUnitBehavior)))
         (do
-          (list_jf:add self.simpleSteeringVisitor))))))
+          (list_jf:add self.simpleSteeringVisitor_pCollidableUnitBehavior))))))
 (do
   (java_overload CollidableUnitBehavior "chase" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "CollidableCompositeLayer")))) "ClassOrInterfaceType:CollidableCompositeLayer,ClassOrInterfaceType:CollidableCompositeLayer"))
 (fn CollidableUnitBehavior.collideUnit [self ownerLayer unitLayer]
   (var ownerUnitLayer ownerLayer)
   (var partialPositionList (UnitLayer.getPartialpositionlist))
@@ -348,44 +492,44 @@
   (var tiledLayer (basicGeographicMap:getAllBinaryTiledLayer))
   (if (and (< (ownerLayer:getXP) (unitLayer:getXP)) (> (ownerLayer:getX2) (unitLayer:getXP)))
     (do
-      (var diff (+ (ownerLayer:getWidth) 1))
-      (self.layerPartialCellPositionsUtil:getAllDXY basicGeographicMap ownerLayer (- diff) 0 partialPositionList)
+      (var diff (- (band (+ (+ (ownerLayer:getWidth) 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (self.layerPartialCellPositionsUtil_pCollidableUnitBehavior:getAllDXY basicGeographicMap ownerLayer (- (band (+ (- diff) 0x80000000) 0xFFFFFFFF) 0x80000000) 0 partialPositionList)
       (if (not (pick-values 1 (dropCellPositionHistory:anyCellPositionWithDrop partialPositionList)))
         (do
-          (var x (- (unitLayer:getXP) diff))
+          (var x (- (band (+ (- (unitLayer:getXP) diff) 0x80000000) 0xFFFFFFFF) 0x80000000))
           (var y (ownerLayer:getYP))
           (set x (tiledLayerUtil:keepOnMapX tiledLayer x (ownerLayer:getWidth)))
           (set y (tiledLayerUtil:keepOnMapY tiledLayer y (ownerLayer:getHeight)))
           (ownerLayer:setPosition x y (ownerLayer:getZP))))
-      (self.layerPartialCellPositionsUtil:getAllDXY basicGeographicMap unitLayer diff 0 partialPositionList)
+      (self.layerPartialCellPositionsUtil_pCollidableUnitBehavior:getAllDXY basicGeographicMap unitLayer diff 0 partialPositionList)
       (if (not (pick-values 1 (dropCellPositionHistory:anyCellPositionWithDrop partialPositionList)))
         (do
-          (var x (+ (unitLayer:getXP) diff))
+          (var x (- (band (+ (+ (unitLayer:getXP) diff) 0x80000000) 0xFFFFFFFF) 0x80000000))
           (var y (unitLayer:getYP))
           (set x (tiledLayerUtil:keepOnMapX tiledLayer x (unitLayer:getWidth)))
           (set y (tiledLayerUtil:keepOnMapY tiledLayer y (unitLayer:getHeight)))
           (unitLayer:setPosition x y (unitLayer:getZP))))))
   (if (and (< (ownerLayer:getYP) (unitLayer:getYP)) (> (ownerLayer:getY2) (unitLayer:getYP)))
     (do
-      (var diff (+ (ownerLayer:getHeight) 1))
-      (self.layerPartialCellPositionsUtil:getAllDXY basicGeographicMap ownerLayer 0 (- diff) partialPositionList)
+      (var diff (- (band (+ (+ (ownerLayer:getHeight) 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (self.layerPartialCellPositionsUtil_pCollidableUnitBehavior:getAllDXY basicGeographicMap ownerLayer 0 (- (band (+ (- diff) 0x80000000) 0xFFFFFFFF) 0x80000000) partialPositionList)
       (if (not (pick-values 1 (dropCellPositionHistory:anyCellPositionWithDrop partialPositionList)))
         (do
           (var x (ownerLayer:getXP))
-          (var y (- (unitLayer:getYP) diff))
+          (var y (- (band (+ (- (unitLayer:getYP) diff) 0x80000000) 0xFFFFFFFF) 0x80000000))
           (set x (tiledLayerUtil:keepOnMapX tiledLayer x (ownerLayer:getWidth)))
           (set y (tiledLayerUtil:keepOnMapY tiledLayer y (ownerLayer:getHeight)))
           (ownerLayer:setPosition x y (ownerLayer:getZP))))
-      (self.layerPartialCellPositionsUtil:getAllDXY basicGeographicMap unitLayer 0 diff partialPositionList)
+      (self.layerPartialCellPositionsUtil_pCollidableUnitBehavior:getAllDXY basicGeographicMap unitLayer 0 diff partialPositionList)
       (if (not (pick-values 1 (dropCellPositionHistory:anyCellPositionWithDrop partialPositionList)))
         (do
           (var x (unitLayer:getXP))
-          (var y (+ (unitLayer:getYP) diff))
+          (var y (- (band (+ (+ (unitLayer:getYP) diff) 0x80000000) 0xFFFFFFFF) 0x80000000))
           (set x (tiledLayerUtil:keepOnMapX tiledLayer x (unitLayer:getWidth)))
           (set y (tiledLayerUtil:keepOnMapY tiledLayer y (unitLayer:getHeight)))
           (unitLayer:setPosition x y (unitLayer:getZP)))))))
 (do
   (java_overload CollidableUnitBehavior "collideUnit" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "UnitLayer"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableCompositeLayer"))) (or (= java_a2 nil) (java_is java_a2 "UnitLayer")))) "ClassOrInterfaceType:CollidableCompositeLayer,ClassOrInterfaceType:UnitLayer"))
 CollidableUnitBehavior
 

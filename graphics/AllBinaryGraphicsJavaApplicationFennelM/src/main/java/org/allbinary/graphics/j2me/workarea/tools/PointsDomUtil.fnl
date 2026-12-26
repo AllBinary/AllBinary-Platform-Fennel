@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.graphics.j2me.workarea.tools.PointsDomUtil" PointsDomUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -35,28 +38,124 @@
 (var Node (java_lazy "org.w3c.dom.Node"))
 (var Document (java_lazy "org.w3c.dom.Document"))
 (var PointsUtil (java_lazy "org.allbinary.graphics.j2me.workarea.tools.PointsUtil"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PointsDomUtil.__index PointsDomUtil)
 (set PointsDomUtil.className "PointsDomUtil")
 (set PointsDomUtil.javaClassName "org.allbinary.graphics.j2me.workarea.tools.PointsDomUtil")
@@ -64,9 +163,9 @@
   (set self.LINES "lines")
   (set self.POINTONE "pointOne")
   (set self.POINTTWO "pointTwo")
-  (set self.ROTATEDPOINTONE "rotatedPointOne")
-  (set self.ROTATEDPOINTTWO "rotatedPointTwo")
-  (set self.LINE "line"))
+  (set self.ROTATEDPOINTONE_pPointsDomUtil "rotatedPointOne")
+  (set self.ROTATEDPOINTTWO_pPointsDomUtil "rotatedPointTwo")
+  (set self.LINE_pPointsDomUtil "line"))
 (fn PointsDomUtil._jinit [self]
   (PointsDomUtil._init_fields self)
   self)
@@ -87,15 +186,15 @@
     (do
       (set rotatedFirstPoint (tempPointVector:get index))
       (set firstPoint (pointVector:get index))
-      (set index (+ index 1))))
+      (set index (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
   (while (and (< index size) (< index size2))
-    (var lineNode (document:createElement self.LINE))
+    (var lineNode (document:createElement self.LINE_pPointsDomUtil))
     (var rotatedSecondPoint (tempPointVector:get index))
     (var secondPoint (pointVector:get index))
     (var pointOneNode (self:getPointNode firstPoint self.POINTONE))
     (var pointTwoNode (self:getPointNode secondPoint self.POINTTWO))
-    (var rotatedPointOneNode (self:getPointNode rotatedFirstPoint self.ROTATEDPOINTONE))
-    (var rotatedPointTwoNode (self:getPointNode rotatedSecondPoint self.ROTATEDPOINTTWO))
+    (var rotatedPointOneNode (self:getPointNode rotatedFirstPoint self.ROTATEDPOINTONE_pPointsDomUtil))
+    (var rotatedPointTwoNode (self:getPointNode rotatedSecondPoint self.ROTATEDPOINTTWO_pPointsDomUtil))
     (lineNode:appendChild pointOneNode)
     (lineNode:appendChild pointTwoNode)
     (lineNode:appendChild rotatedPointOneNode)
@@ -103,16 +202,16 @@
     (set firstPoint secondPoint)
     (set rotatedFirstPoint rotatedSecondPoint)
     (linesNode:appendChild lineNode)
-    (set index (+ index 1)))
+    (set index (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))
   linesNode)
 (fn PointsDomUtil.getPointNode [self point pointName]
   (var document (WorkAreaJPanel.getDocument))
   (var pointNode (document:createElement pointName))
   (var xNode (document:createElement (. (PositionStrings.getInstance) "X")))
-  (var xTextNode (document:createTextNode (tostring (point:getX))))
+  (var xTextNode (document:createTextNode ((. (require "java.lang.Integer") "toString") (point:getX))))
   (xNode:appendChild xTextNode)
   (var yNode (document:createElement (. (PositionStrings.getInstance) "Y")))
-  (var yTextNode (document:createTextNode (tostring (point:getY))))
+  (var yTextNode (document:createTextNode ((. (require "java.lang.Integer") "toString") (point:getY))))
   (yNode:appendChild yTextNode)
   (pointNode:appendChild xNode)
   (pointNode:appendChild yNode)

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.input.motion.button.TouchButtonFactory" TouchButtonFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -28,6 +31,7 @@
       class)))
 (var BasicArrayList (java_lazy "org.allbinary.util.BasicArrayList"))
 (var BasicArrayListUtil (java_lazy "org.allbinary.util.BasicArrayListUtil"))
+(var SynchObject (java_lazy "org.allbinary.thread.SynchObject"))
 (fn java_exception [className message cause]
   (var message message)
   (var cause cause)
@@ -49,36 +53,133 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TouchButtonFactory.__index TouchButtonFactory)
 (set TouchButtonFactory.className "TouchButtonFactory")
 (set TouchButtonFactory.javaClassName "org.allbinary.input.motion.button.TouchButtonFactory")
 (fn TouchButtonFactory._init_fields [self]
-  (set self.LIST (: (BasicArrayListUtil.getInstance) "getImmutableInstance"))
-  (tset self "list" self.LIST)
-  (set self.savedList self.LIST)
-  (set self.saved false))
+  (set self.lockObject_pTouchButtonFactory (SynchObject.new))
+  (set self.LIST_pTouchButtonFactory (: (BasicArrayListUtil.getInstance) "getImmutableInstance"))
+  (set self.list_pTouchButtonFactory self.LIST_pTouchButtonFactory)
+  (set self.savedList_pTouchButtonFactory self.LIST_pTouchButtonFactory)
+  (set self.saved_pTouchButtonFactory false))
 (fn TouchButtonFactory.getInstance []
   TouchButtonFactory.SINGLETON)
 (fn TouchButtonFactory._jinit [self]
@@ -89,34 +190,38 @@
   (TouchButtonFactory._jinit self ...)
   self)
 (fn TouchButtonFactory.defaultList [self]
-  (tset self "list" self.LIST)
-  (self:toggle false self.LIST)
+  (set self.list_pTouchButtonFactory self.LIST_pTouchButtonFactory)
+  (self:toggle false self.LIST_pTouchButtonFactory)
   (values))
 (fn TouchButtonFactory.toggle [self save list_jf]
-  (if (not (rawequal list_jf (: (BasicArrayListUtil.getInstance) "getImmutableInstance")))
-    (do
-      (set self.savedList list_jf)
-      (if (not self.saved)
-        (do
-          (tset self "list" self.savedList))))
-    (do
-      (if save
-        (do
-          (if (not self.saved)
-            (do
-              (set self.saved true)
-              (set self.savedList (. self "list"))
-              (tset self "list" self.LIST))))
-        (do
-          (tset self "list" self.savedList)
-          (set self.saved false))))))
+  (do
+    (if (= self.lockObject_pTouchButtonFactory nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (not (rawequal list_jf (: (BasicArrayListUtil.getInstance) "getImmutableInstance")))
+      (do
+        (set self.savedList_pTouchButtonFactory list_jf)
+        (if (not self.saved_pTouchButtonFactory)
+          (do
+            (set self.list_pTouchButtonFactory self.savedList_pTouchButtonFactory))))
+      (do
+        (if save
+          (do
+            (if (not self.saved_pTouchButtonFactory)
+              (do
+                (set self.saved_pTouchButtonFactory true)
+                (set self.savedList_pTouchButtonFactory self.list_pTouchButtonFactory)
+                (set self.list_pTouchButtonFactory self.LIST_pTouchButtonFactory))))
+          (do
+            (set self.list_pTouchButtonFactory self.savedList_pTouchButtonFactory)
+            (set self.saved_pTouchButtonFactory false)))))))
 (fn TouchButtonFactory.setList [self list_jf]
   (if (rawequal list_jf nil)
     (do
       (error ((. (require "java.lang.Exception") "new") "Null List") 0)))
-  (tset self "list" list_jf))
+  (set self.list_pTouchButtonFactory list_jf))
 (fn TouchButtonFactory.getList [self]
-  (. self "list"))
+  self.list_pTouchButtonFactory)
 (set TouchButtonFactory.SINGLETON (TouchButtonFactory.new))
 TouchButtonFactory
 

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.installer.Initializer" Initializer)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -129,138 +132,234 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Initializer.__index Initializer)
 (set Initializer.className "Initializer")
 (set Initializer.javaClassName "org.allbinary.business.installer.Initializer")
 (fn Initializer._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.userJdbcDriver nil)
+  (if (= self.userJdbcDriver_pInitializer nil)
     (do
-      (set self.userJdbcDriver nil)))
-  (if (= self.userName nil)
+      (set self.userJdbcDriver_pInitializer nil)))
+  (if (= self.userName_pInitializer nil)
     (do
-      (set self.userName nil)))
-  (if (= self.userUserName nil)
+      (set self.userName_pInitializer nil)))
+  (if (= self.userUserName_pInitializer nil)
     (do
-      (set self.userUserName nil)))
-  (if (= self.userPassword nil)
+      (set self.userUserName_pInitializer nil)))
+  (if (= self.userPassword_pInitializer nil)
     (do
-      (set self.userPassword nil)))
-  (if (= self.userSchema nil)
+      (set self.userPassword_pInitializer nil)))
+  (if (= self.userSchema_pInitializer nil)
     (do
-      (set self.userSchema nil)))
-  (if (= self.userServer nil)
+      (set self.userSchema_pInitializer nil)))
+  (if (= self.userServer_pInitializer nil)
     (do
-      (set self.userServer nil)))
-  (if (= self.userPort nil)
+      (set self.userServer_pInitializer nil)))
+  (if (= self.userPort_pInitializer nil)
     (do
-      (set self.userPort nil)))
-  (if (= self.historyJdbcDriver nil)
+      (set self.userPort_pInitializer nil)))
+  (if (= self.historyJdbcDriver_pInitializer nil)
     (do
-      (set self.historyJdbcDriver nil)))
-  (if (= self.historyName nil)
+      (set self.historyJdbcDriver_pInitializer nil)))
+  (if (= self.historyName_pInitializer nil)
     (do
-      (set self.historyName nil)))
-  (if (= self.historyUserName nil)
+      (set self.historyName_pInitializer nil)))
+  (if (= self.historyUserName_pInitializer nil)
     (do
-      (set self.historyUserName nil)))
-  (if (= self.historyPassword nil)
+      (set self.historyUserName_pInitializer nil)))
+  (if (= self.historyPassword_pInitializer nil)
     (do
-      (set self.historyPassword nil)))
-  (if (= self.historySchema nil)
+      (set self.historyPassword_pInitializer nil)))
+  (if (= self.historySchema_pInitializer nil)
     (do
-      (set self.historySchema nil)))
-  (if (= self.historyServer nil)
+      (set self.historySchema_pInitializer nil)))
+  (if (= self.historyServer_pInitializer nil)
     (do
-      (set self.historyServer nil)))
-  (if (= self.historyPort nil)
+      (set self.historyServer_pInitializer nil)))
+  (if (= self.historyPort_pInitializer nil)
     (do
-      (set self.historyPort nil)))
-  (if (= self.logJdbcDriver nil)
+      (set self.historyPort_pInitializer nil)))
+  (if (= self.logJdbcDriver_pInitializer nil)
     (do
-      (set self.logJdbcDriver nil)))
-  (if (= self.logName nil)
+      (set self.logJdbcDriver_pInitializer nil)))
+  (if (= self.logName_pInitializer nil)
     (do
-      (set self.logName nil)))
-  (if (= self.logUserName nil)
+      (set self.logName_pInitializer nil)))
+  (if (= self.logUserName_pInitializer nil)
     (do
-      (set self.logUserName nil)))
-  (if (= self.logPassword nil)
+      (set self.logUserName_pInitializer nil)))
+  (if (= self.logPassword_pInitializer nil)
     (do
-      (set self.logPassword nil)))
-  (if (= self.logSchema nil)
+      (set self.logPassword_pInitializer nil)))
+  (if (= self.logSchema_pInitializer nil)
     (do
-      (set self.logSchema nil)))
-  (if (= self.logServer nil)
+      (set self.logSchema_pInitializer nil)))
+  (if (= self.logServer_pInitializer nil)
     (do
-      (set self.logServer nil)))
-  (if (= self.logPort nil)
+      (set self.logServer_pInitializer nil)))
+  (if (= self.logPort_pInitializer nil)
     (do
-      (set self.logPort nil)))
-  (if (= self.inventoryJdbcDriver nil)
+      (set self.logPort_pInitializer nil)))
+  (if (= self.inventoryJdbcDriver_pInitializer nil)
     (do
-      (set self.inventoryJdbcDriver nil)))
-  (if (= self.inventoryName nil)
+      (set self.inventoryJdbcDriver_pInitializer nil)))
+  (if (= self.inventoryName_pInitializer nil)
     (do
-      (set self.inventoryName nil)))
-  (if (= self.inventoryUserName nil)
+      (set self.inventoryName_pInitializer nil)))
+  (if (= self.inventoryUserName_pInitializer nil)
     (do
-      (set self.inventoryUserName nil)))
-  (if (= self.inventoryPassword nil)
+      (set self.inventoryUserName_pInitializer nil)))
+  (if (= self.inventoryPassword_pInitializer nil)
     (do
-      (set self.inventoryPassword nil)))
-  (if (= self.inventorySchema nil)
+      (set self.inventoryPassword_pInitializer nil)))
+  (if (= self.inventorySchema_pInitializer nil)
     (do
-      (set self.inventorySchema nil)))
-  (if (= self.inventoryServer nil)
+      (set self.inventorySchema_pInitializer nil)))
+  (if (= self.inventoryServer_pInitializer nil)
     (do
-      (set self.inventoryServer nil)))
-  (if (= self.inventoryPort nil)
+      (set self.inventoryServer_pInitializer nil)))
+  (if (= self.inventoryPort_pInitializer nil)
     (do
-      (set self.inventoryPort nil)))
-  (if (= self.staticPagesJdbcDriver nil)
+      (set self.inventoryPort_pInitializer nil)))
+  (if (= self.staticPagesJdbcDriver_pInitializer nil)
     (do
-      (set self.staticPagesJdbcDriver nil)))
-  (if (= self.staticPagesName nil)
+      (set self.staticPagesJdbcDriver_pInitializer nil)))
+  (if (= self.staticPagesName_pInitializer nil)
     (do
-      (set self.staticPagesName nil)))
-  (if (= self.staticPagesUserName nil)
+      (set self.staticPagesName_pInitializer nil)))
+  (if (= self.staticPagesUserName_pInitializer nil)
     (do
-      (set self.staticPagesUserName nil)))
-  (if (= self.staticPagesPassword nil)
+      (set self.staticPagesUserName_pInitializer nil)))
+  (if (= self.staticPagesPassword_pInitializer nil)
     (do
-      (set self.staticPagesPassword nil)))
-  (if (= self.staticPagesSchema nil)
+      (set self.staticPagesPassword_pInitializer nil)))
+  (if (= self.staticPagesSchema_pInitializer nil)
     (do
-      (set self.staticPagesSchema nil)))
-  (if (= self.staticPagesServer nil)
+      (set self.staticPagesSchema_pInitializer nil)))
+  (if (= self.staticPagesServer_pInitializer nil)
     (do
-      (set self.staticPagesServer nil)))
-  (if (= self.staticPagesPort nil)
+      (set self.staticPagesServer_pInitializer nil)))
+  (if (= self.staticPagesPort_pInitializer nil)
     (do
-      (set self.staticPagesPort nil))))
+      (set self.staticPagesPort_pInitializer nil))))
 (fn Initializer._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -296,7 +395,7 @@
     (stringBuffer:append key)
     (stringBuffer:append " Value: ")
     (stringBuffer:append (. values_jf 1))
-    (self.logUtil:putF (tostring stringBuffer) self "getFormData()"))
+    (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "getFormData()"))
   (self:getFormData hashMap)
   self)
 (fn Initializer._new1_2 [self initHashMap]
@@ -306,130 +405,141 @@
 (fn Initializer.getFormData [self hashMap]
   (var (try_ok try_error try_value) (pcall (fn []
       (var initializerData (InitializerData.getInstance))
-      (set self.userJdbcDriver (hashMap:get initializerData.CUSTOMERJDBCDRIVER))
-      (set self.userName (hashMap:get initializerData.CUSTOMERNAME))
-      (set self.userUserName (hashMap:get initializerData.CUSTOMERUSERNAME))
-      (set self.userPassword (hashMap:get initializerData.CUSTOMERPASSWORD))
-      (set self.userSchema (hashMap:get initializerData.CUSTOMERSCHEMA))
-      (set self.userServer (hashMap:get initializerData.CUSTOMERSERVER))
-      (set self.userPort (hashMap:get initializerData.CUSTOMERPORT))
-      (set self.historyJdbcDriver (hashMap:get initializerData.HISTORYJDBCDRIVER))
-      (set self.historyName (hashMap:get initializerData.HISTORYNAME))
-      (set self.historyUserName (hashMap:get initializerData.HISTORYUSERNAME))
-      (set self.historyPassword (hashMap:get initializerData.HISTORYPASSWORD))
-      (set self.historySchema (hashMap:get initializerData.HISTORYSCHEMA))
-      (set self.historyServer (hashMap:get initializerData.HISTORYSERVER))
-      (set self.historyPort (hashMap:get initializerData.HISTORYPORT))
-      (set self.logJdbcDriver (hashMap:get initializerData.LOGJDBCDRIVER))
-      (set self.logName (hashMap:get initializerData.LOGNAME))
-      (set self.logUserName (hashMap:get initializerData.LOGUSERNAME))
-      (set self.logPassword (hashMap:get initializerData.LOGPASSWORD))
-      (set self.logSchema (hashMap:get initializerData.LOGSCHEMA))
-      (set self.logServer (hashMap:get initializerData.LOGSERVER))
-      (set self.logPort (hashMap:get initializerData.LOGPORT))
-      (set self.inventoryJdbcDriver (hashMap:get initializerData.INVENTORYJDBCDRIVER))
-      (set self.inventoryName (hashMap:get initializerData.INVENTORYNAME))
-      (set self.inventoryUserName (hashMap:get initializerData.INVENTORYUSERNAME))
-      (set self.inventoryPassword (hashMap:get initializerData.INVENTORYPASSWORD))
-      (set self.inventorySchema (hashMap:get initializerData.INVENTORYSCHEMA))
-      (set self.inventoryServer (hashMap:get initializerData.INVENTORYSERVER))
-      (set self.inventoryPort (hashMap:get initializerData.INVENTORYPORT))
-      (set self.staticPagesJdbcDriver (hashMap:get initializerData.STATICPAGESJDBCDRIVER))
-      (set self.staticPagesName (hashMap:get initializerData.STATICPAGESNAME))
-      (set self.staticPagesUserName (hashMap:get initializerData.STATICPAGESUSERNAME))
-      (set self.staticPagesPassword (hashMap:get initializerData.STATICPAGESPASSWORD))
-      (set self.staticPagesSchema (hashMap:get initializerData.STATICPAGESSCHEMA))
-      (set self.staticPagesServer (hashMap:get initializerData.STATICPAGESSERVER))
-      (set self.staticPagesPort (hashMap:get initializerData.STATICPAGESPORT)))))
+      (set self.userJdbcDriver_pInitializer (hashMap:get initializerData.CUSTOMERJDBCDRIVER))
+      (set self.userName_pInitializer (hashMap:get initializerData.CUSTOMERNAME))
+      (set self.userUserName_pInitializer (hashMap:get initializerData.CUSTOMERUSERNAME))
+      (set self.userPassword_pInitializer (hashMap:get initializerData.CUSTOMERPASSWORD))
+      (set self.userSchema_pInitializer (hashMap:get initializerData.CUSTOMERSCHEMA))
+      (set self.userServer_pInitializer (hashMap:get initializerData.CUSTOMERSERVER))
+      (set self.userPort_pInitializer (hashMap:get initializerData.CUSTOMERPORT))
+      (set self.historyJdbcDriver_pInitializer (hashMap:get initializerData.HISTORYJDBCDRIVER))
+      (set self.historyName_pInitializer (hashMap:get initializerData.HISTORYNAME))
+      (set self.historyUserName_pInitializer (hashMap:get initializerData.HISTORYUSERNAME))
+      (set self.historyPassword_pInitializer (hashMap:get initializerData.HISTORYPASSWORD))
+      (set self.historySchema_pInitializer (hashMap:get initializerData.HISTORYSCHEMA))
+      (set self.historyServer_pInitializer (hashMap:get initializerData.HISTORYSERVER))
+      (set self.historyPort_pInitializer (hashMap:get initializerData.HISTORYPORT))
+      (set self.logJdbcDriver_pInitializer (hashMap:get initializerData.LOGJDBCDRIVER))
+      (set self.logName_pInitializer (hashMap:get initializerData.LOGNAME))
+      (set self.logUserName_pInitializer (hashMap:get initializerData.LOGUSERNAME))
+      (set self.logPassword_pInitializer (hashMap:get initializerData.LOGPASSWORD))
+      (set self.logSchema_pInitializer (hashMap:get initializerData.LOGSCHEMA))
+      (set self.logServer_pInitializer (hashMap:get initializerData.LOGSERVER))
+      (set self.logPort_pInitializer (hashMap:get initializerData.LOGPORT))
+      (set self.inventoryJdbcDriver_pInitializer (hashMap:get initializerData.INVENTORYJDBCDRIVER))
+      (set self.inventoryName_pInitializer (hashMap:get initializerData.INVENTORYNAME))
+      (set self.inventoryUserName_pInitializer (hashMap:get initializerData.INVENTORYUSERNAME))
+      (set self.inventoryPassword_pInitializer (hashMap:get initializerData.INVENTORYPASSWORD))
+      (set self.inventorySchema_pInitializer (hashMap:get initializerData.INVENTORYSCHEMA))
+      (set self.inventoryServer_pInitializer (hashMap:get initializerData.INVENTORYSERVER))
+      (set self.inventoryPort_pInitializer (hashMap:get initializerData.INVENTORYPORT))
+      (set self.staticPagesJdbcDriver_pInitializer (hashMap:get initializerData.STATICPAGESJDBCDRIVER))
+      (set self.staticPagesName_pInitializer (hashMap:get initializerData.STATICPAGESNAME))
+      (set self.staticPagesUserName_pInitializer (hashMap:get initializerData.STATICPAGESUSERNAME))
+      (set self.staticPagesPassword_pInitializer (hashMap:get initializerData.STATICPAGESPASSWORD))
+      (set self.staticPagesSchema_pInitializer (hashMap:get initializerData.STATICPAGESSCHEMA))
+      (set self.staticPagesServer_pInitializer (hashMap:get initializerData.STATICPAGESSERVER))
+      (set self.staticPagesPort_pInitializer (hashMap:get initializerData.STATICPAGESPORT)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put "Unable to get form data" self "getFormData()" e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put "Unable to get form data" self "getFormData()" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn Initializer.isJdbcDriverValid [self jdbcDriverClassPathString]
+  (var jf_ret_30 false)
+  (var jf_val_30 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (: (require jdbcDriverClassPathString) "newInstance")
+      (: ((. (require "java.lang.ClassLoader") "forName") jdbcDriverClassPathString) "newInstance")
       (do
         (values "__jreturn" true)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRELOADERERROR"))
-        (do
-          (var commonStrings (CommonStrings.getInstance))
-          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.IS_VALID e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRELOADERERROR"))
+            (do
+              (var commonStrings (CommonStrings.getInstance))
+              (self.logUtil:put commonStrings.EXCEPTION self commonStrings.IS_VALID e)))
+          (set jf_ret_30 true) (set jf_val_30 false)))))
+  (if jf_ret_30 jf_val_30
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn Initializer.isValid [self]
   (var isValid true)
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.userJdbcDriver)))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.userJdbcDriver_pInitializer)))
     (do
       (set isValid false)))
   (var stringValidationUtil (StringValidationUtil.getInstance))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.userName Initializer.MIN Initializer.MAXDB)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.userName_pInitializer Initializer.MIN Initializer.MAXDB)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.userUserName Initializer.MIN Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.userUserName_pInitializer Initializer.MIN Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.userPassword Initializer.MINPASSWORD Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.userPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.historyJdbcDriver)))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.historyJdbcDriver_pInitializer)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.historyName Initializer.MIN Initializer.MAXDB)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.historyName_pInitializer Initializer.MIN Initializer.MAXDB)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.historyUserName Initializer.MIN Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.historyUserName_pInitializer Initializer.MIN Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.historyPassword Initializer.MINPASSWORD Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.historyPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.logJdbcDriver)))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.logJdbcDriver_pInitializer)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.logName Initializer.MIN Initializer.MAXDB)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.logName_pInitializer Initializer.MIN Initializer.MAXDB)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.logUserName Initializer.MIN Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.logUserName_pInitializer Initializer.MIN Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.logPassword Initializer.MINPASSWORD Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.logPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.inventoryJdbcDriver)))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.inventoryJdbcDriver_pInitializer)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryName Initializer.MIN Initializer.MAXDB)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryName_pInitializer Initializer.MIN Initializer.MAXDB)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryUserName Initializer.MIN Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryUserName_pInitializer Initializer.MIN Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.inventoryPassword Initializer.MINPASSWORD Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.inventoryPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.staticPagesJdbcDriver)))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.staticPagesJdbcDriver_pInitializer)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.staticPagesName Initializer.MIN Initializer.MAXDB)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.staticPagesName_pInitializer Initializer.MIN Initializer.MAXDB)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.staticPagesUserName Initializer.MIN Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.staticPagesUserName_pInitializer Initializer.MIN Initializer.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.staticPagesPassword Initializer.MINPASSWORD Initializer.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.staticPagesPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
     (do
       (set isValid false)))
   isValid)
@@ -438,7 +548,7 @@
   (stringBuffer:append "The JDBC driver (")
   (stringBuffer:append jdbcDriver)
   (stringBuffer:append ") you have provided is not valid.<br/>")
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (fn Initializer.getJdbcDriverSolutionInfo [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "The following describes the possible problems and solutions regarding the Jdbc Driver error(s):<p/>")
@@ -450,130 +560,130 @@
   (stringBuffer:append "Solution: Get a JDBC driver. <br/>")
   (stringBuffer:append "3. The JDBC driver you specified is not valid.<br/>")
   (stringBuffer:append "Solution: Use a valid JDBC driver.<p/>")
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (fn Initializer.getInvalidInfo [self]
   (var isJdbcDriversValid true)
   (var stringBuffer (StringMaker.new))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.userJdbcDriver)))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.userJdbcDriver_pInitializer)))
     (do
       (set isJdbcDriversValid false)
-      (stringBuffer:append (self:getJdbcDriverValidationInfo self.userJdbcDriver))))
+      (stringBuffer:append (self:getJdbcDriverValidationInfo self.userJdbcDriver_pInitializer))))
   (var stringValidationUtil (StringValidationUtil.getInstance))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.userName Initializer.MIN Initializer.MAXDB)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.userName_pInitializer Initializer.MIN Initializer.MAXDB)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "User db name should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAXDB))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.userUserName Initializer.MIN Initializer.MAX)))
+      (stringBuffer:append (.. "User db name should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAXDB) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.userUserName_pInitializer Initializer.MIN Initializer.MAX)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "User db username should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.userPassword Initializer.MINPASSWORD Initializer.MAX)))
+      (stringBuffer:append (.. "User db username should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.userPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "User DB password should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.historyJdbcDriver)))
-    (do
-      (set isJdbcDriversValid false)
-      (stringBuffer:append (self:getJdbcDriverValidationInfo self.historyJdbcDriver))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.historyName Initializer.MIN Initializer.MAXDB)))
-    (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "History db should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAXDB))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.historyUserName Initializer.MIN Initializer.MAX)))
-    (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "History db username should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.historyPassword Initializer.MINPASSWORD Initializer.MAX)))
-    (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "History db password should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.logJdbcDriver)))
+      (stringBuffer:append (.. "User DB password should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.historyJdbcDriver_pInitializer)))
     (do
       (set isJdbcDriversValid false)
-      (stringBuffer:append (self:getJdbcDriverValidationInfo self.logJdbcDriver))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.logName Initializer.MIN Initializer.MAXDB)))
+      (stringBuffer:append (self:getJdbcDriverValidationInfo self.historyJdbcDriver_pInitializer))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.historyName_pInitializer Initializer.MIN Initializer.MAXDB)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Log db should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAXDB))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.logUserName Initializer.MIN Initializer.MAX)))
+      (stringBuffer:append (.. "History db should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAXDB) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.historyUserName_pInitializer Initializer.MIN Initializer.MAX)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Log db username should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.logPassword Initializer.MINPASSWORD Initializer.MAX)))
+      (stringBuffer:append (.. "History db username should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.historyPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Log db password should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.inventoryJdbcDriver)))
-    (do
-      (set isJdbcDriversValid false)
-      (stringBuffer:append (self:getJdbcDriverValidationInfo self.inventoryJdbcDriver))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryName Initializer.MIN Initializer.MAXDB)))
-    (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Inventory db should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAXDB))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryUserName Initializer.MIN Initializer.MAX)))
-    (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Inventory db username should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.inventoryPassword Initializer.MINPASSWORD Initializer.MAX)))
-    (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Inventory DB password should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.staticPagesJdbcDriver)))
+      (stringBuffer:append (.. "History db password should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.logJdbcDriver_pInitializer)))
     (do
       (set isJdbcDriversValid false)
-      (stringBuffer:append (self:getJdbcDriverValidationInfo self.staticPagesJdbcDriver))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.staticPagesName Initializer.MIN Initializer.MAXDB)))
+      (stringBuffer:append (self:getJdbcDriverValidationInfo self.logJdbcDriver_pInitializer))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.logName_pInitializer Initializer.MIN Initializer.MAXDB)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Static Pages db should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAXDB))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.staticPagesUserName Initializer.MIN Initializer.MAX)))
+      (stringBuffer:append (.. "Log db should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAXDB) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.logUserName_pInitializer Initializer.MIN Initializer.MAX)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Static Pages db username should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.staticPagesPassword Initializer.MINPASSWORD Initializer.MAX)))
+      (stringBuffer:append (.. "Log db username should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.logPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Static Pages DB password should be < ") ((. (require "allbinary_java") "to_string") Initializer.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
+      (stringBuffer:append (.. "Log db password should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.inventoryJdbcDriver_pInitializer)))
+    (do
+      (set isJdbcDriversValid false)
+      (stringBuffer:append (self:getJdbcDriverValidationInfo self.inventoryJdbcDriver_pInitializer))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryName_pInitializer Initializer.MIN Initializer.MAXDB)))
+    (do
+      (stringBuffer:append (.. "Inventory db should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAXDB) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryUserName_pInitializer Initializer.MIN Initializer.MAX)))
+    (do
+      (stringBuffer:append (.. "Inventory db username should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.inventoryPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
+    (do
+      (stringBuffer:append (.. "Inventory DB password should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.staticPagesJdbcDriver_pInitializer)))
+    (do
+      (set isJdbcDriversValid false)
+      (stringBuffer:append (self:getJdbcDriverValidationInfo self.staticPagesJdbcDriver_pInitializer))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.staticPagesName_pInitializer Initializer.MIN Initializer.MAXDB)))
+    (do
+      (stringBuffer:append (.. "Static Pages db should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAXDB) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.staticPagesUserName_pInitializer Initializer.MIN Initializer.MAX)))
+    (do
+      (stringBuffer:append (.. "Static Pages db username should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.staticPagesPassword_pInitializer Initializer.MINPASSWORD Initializer.MAX)))
+    (do
+      (stringBuffer:append (.. "Static Pages DB password should be < " (.. ((. (require "allbinary_java") "to_string") Initializer.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") Initializer.MINPASSWORD) " characters in length.<br />")))))))
   (if (not isJdbcDriversValid)
     (do
       (stringBuffer:append (self:getJdbcDriverSolutionInfo))))
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (tset Initializer "set" (fn [self]
   (self.logUtil:putF "Creating DB connection files" self "set()")
   (var userDbInitInfo (UserDbInitInfo.new false))
-  (userDbInitInfo:setJdbcDriver self.userJdbcDriver)
-  (userDbInitInfo:setName self.userName)
-  (userDbInitInfo:setUserName self.userUserName)
-  (userDbInitInfo:setPassword self.userPassword)
-  (userDbInitInfo:setSchema self.userSchema)
-  (userDbInitInfo:setServer self.userServer)
-  (userDbInitInfo:setPort self.userPort)
+  (userDbInitInfo:setJdbcDriver self.userJdbcDriver_pInitializer)
+  (userDbInitInfo:setName self.userName_pInitializer)
+  (userDbInitInfo:setUserName self.userUserName_pInitializer)
+  (userDbInitInfo:setPassword self.userPassword_pInitializer)
+  (userDbInitInfo:setSchema self.userSchema_pInitializer)
+  (userDbInitInfo:setServer self.userServer_pInitializer)
+  (userDbInitInfo:setPort self.userPort_pInitializer)
   (userDbInitInfo:setHasRead true)
   (userDbInitInfo:write)
   (var historyDbInitInfo (HistoryDbInitInfo.new false))
-  (historyDbInitInfo:setJdbcDriver self.historyJdbcDriver)
-  (historyDbInitInfo:setName self.historyName)
-  (historyDbInitInfo:setUserName self.historyUserName)
-  (historyDbInitInfo:setPassword self.historyPassword)
-  (historyDbInitInfo:setSchema self.historySchema)
-  (historyDbInitInfo:setServer self.historyServer)
-  (historyDbInitInfo:setPort self.historyPort)
+  (historyDbInitInfo:setJdbcDriver self.historyJdbcDriver_pInitializer)
+  (historyDbInitInfo:setName self.historyName_pInitializer)
+  (historyDbInitInfo:setUserName self.historyUserName_pInitializer)
+  (historyDbInitInfo:setPassword self.historyPassword_pInitializer)
+  (historyDbInitInfo:setSchema self.historySchema_pInitializer)
+  (historyDbInitInfo:setServer self.historyServer_pInitializer)
+  (historyDbInitInfo:setPort self.historyPort_pInitializer)
   (historyDbInitInfo:setHasRead true)
   (historyDbInitInfo:write)
   (var logDbInitInfo (LogDbInitInfo.new false))
-  (logDbInitInfo:setJdbcDriver self.logJdbcDriver)
-  (logDbInitInfo:setName self.logName)
-  (logDbInitInfo:setUserName self.logUserName)
-  (logDbInitInfo:setPassword self.logPassword)
-  (logDbInitInfo:setSchema self.logSchema)
-  (logDbInitInfo:setServer self.logServer)
-  (logDbInitInfo:setPort self.logPort)
+  (logDbInitInfo:setJdbcDriver self.logJdbcDriver_pInitializer)
+  (logDbInitInfo:setName self.logName_pInitializer)
+  (logDbInitInfo:setUserName self.logUserName_pInitializer)
+  (logDbInitInfo:setPassword self.logPassword_pInitializer)
+  (logDbInitInfo:setSchema self.logSchema_pInitializer)
+  (logDbInitInfo:setServer self.logServer_pInitializer)
+  (logDbInitInfo:setPort self.logPort_pInitializer)
   (logDbInitInfo:setHasRead true)
   (logDbInitInfo:write)
   (var staticPagesDbInitInfo (StaticPagesDbInitInfo.new false))
-  (staticPagesDbInitInfo:setJdbcDriver self.staticPagesJdbcDriver)
-  (staticPagesDbInitInfo:setName self.staticPagesName)
-  (staticPagesDbInitInfo:setUserName self.staticPagesUserName)
-  (staticPagesDbInitInfo:setPassword self.staticPagesPassword)
-  (staticPagesDbInitInfo:setSchema self.staticPagesSchema)
-  (staticPagesDbInitInfo:setServer self.staticPagesServer)
-  (staticPagesDbInitInfo:setPort self.staticPagesPort)
+  (staticPagesDbInitInfo:setJdbcDriver self.staticPagesJdbcDriver_pInitializer)
+  (staticPagesDbInitInfo:setName self.staticPagesName_pInitializer)
+  (staticPagesDbInitInfo:setUserName self.staticPagesUserName_pInitializer)
+  (staticPagesDbInitInfo:setPassword self.staticPagesPassword_pInitializer)
+  (staticPagesDbInitInfo:setSchema self.staticPagesSchema_pInitializer)
+  (staticPagesDbInitInfo:setServer self.staticPagesServer_pInitializer)
+  (staticPagesDbInitInfo:setPort self.staticPagesPort_pInitializer)
   (staticPagesDbInitInfo:setHasRead true)
   (staticPagesDbInitInfo:write)
   (var inventoryDbInitInfo (InventoryDbInitInfo.new false))
-  (inventoryDbInitInfo:setJdbcDriver self.inventoryJdbcDriver)
-  (inventoryDbInitInfo:setName self.inventoryName)
-  (inventoryDbInitInfo:setUserName self.inventoryUserName)
-  (inventoryDbInitInfo:setPassword self.inventoryPassword)
-  (inventoryDbInitInfo:setSchema self.inventorySchema)
-  (inventoryDbInitInfo:setServer self.inventoryServer)
-  (inventoryDbInitInfo:setPort self.inventoryPort)
+  (inventoryDbInitInfo:setJdbcDriver self.inventoryJdbcDriver_pInitializer)
+  (inventoryDbInitInfo:setName self.inventoryName_pInitializer)
+  (inventoryDbInitInfo:setUserName self.inventoryUserName_pInitializer)
+  (inventoryDbInitInfo:setPassword self.inventoryPassword_pInitializer)
+  (inventoryDbInitInfo:setSchema self.inventorySchema_pInitializer)
+  (inventoryDbInitInfo:setServer self.inventoryServer_pInitializer)
+  (inventoryDbInitInfo:setPort self.inventoryPort_pInitializer)
   (inventoryDbInitInfo:setHasRead true)
   (inventoryDbInitInfo:write)
   (self.logUtil:putF "Created DB connection files" self "set()")

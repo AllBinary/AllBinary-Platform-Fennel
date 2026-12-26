@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.category.store.theme.StoreThemeCategoryFactory" StoreThemeCategoryFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -129,28 +132,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set StoreThemeCategoryFactory.__index StoreThemeCategoryFactory)
 (set StoreThemeCategoryFactory.className "StoreThemeCategoryFactory")
 (set StoreThemeCategoryFactory.javaClassName "org.allbinary.business.category.store.theme.StoreThemeCategoryFactory")
@@ -160,62 +259,76 @@
       [CategoryFactoryInterface])))
 (fn StoreThemeCategoryFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.transformInfoInterface nil)
+  (set self.commonStrings_pStoreThemeCategoryFactory (CommonStrings.getInstance))
+  (if (= self.transformInfoInterface_pStoreThemeCategoryFactory nil)
     (do
-      (set self.transformInfoInterface nil))))
+      (set self.transformInfoInterface_pStoreThemeCategoryFactory nil))))
 (fn StoreThemeCategoryFactory._jinit [self transformInfoInterface]
   (StoreThemeCategoryFactory._init_fields self)
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
     (do
-      (self.logUtil:putF self.commonStrings.START self "StoreCategoryFactory(TransformInfoInterface transformInfoInterface)")))
-  (set self.transformInfoInterface transformInfoInterface)
+      (self.logUtil:putF self.commonStrings_pStoreThemeCategoryFactory.START self "StoreCategoryFactory(TransformInfoInterface transformInfoInterface)")))
+  (set self.transformInfoInterface_pStoreThemeCategoryFactory transformInfoInterface)
   self)
 (fn StoreThemeCategoryFactory.new [...]
   (var self (setmetatable {} StoreThemeCategoryFactory))
   (StoreThemeCategoryFactory._jinit self ...)
   self)
 (fn StoreThemeCategoryFactory.getRootInstance_j0 [self]
+  (var jf_ret_26 false)
+  (var jf_val_26 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var categoryPropertiesFactoryInterface (RootStoreThemeCategoryPropertiesFactory.new self.transformInfoInterface))
+      (var categoryPropertiesFactoryInterface (RootStoreThemeCategoryPropertiesFactory.new self.transformInfoInterface_pStoreThemeCategoryFactory))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface categoryPropertiesFactoryInterface 0))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory categoryPropertiesFactoryInterface 0))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getRootInstance()" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getRootInstance()" e)))
+          (set jf_ret_26 true) (set jf_val_26 nil)))))
+  (if jf_ret_26 jf_val_26
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getRootInstance_j1 [self categoryAbPath]
+  (var jf_ret_28 false)
+  (var jf_val_28 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var level (CategoryUtil.getPathLevel categoryAbPath))
-      (var categoryPropertiesFactoryInterface (RootStoreThemeCategoryPropertiesFactory.new self.transformInfoInterface categoryAbPath))
+      (var categoryPropertiesFactoryInterface (RootStoreThemeCategoryPropertiesFactory.new self.transformInfoInterface_pStoreThemeCategoryFactory categoryAbPath))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface categoryPropertiesFactoryInterface level))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory categoryPropertiesFactoryInterface level))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getRootInstance(String)" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getRootInstance(String)" e)))
+          (set jf_ret_28 true) (set jf_val_28 nil)))))
+  (if jf_ret_28 jf_val_28
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getRootInstance [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -230,147 +343,196 @@
           (values))))))
 (set StoreThemeCategoryFactory.getRootInstance__jdispatcher StoreThemeCategoryFactory.getRootInstance)
 (fn StoreThemeCategoryFactory.getRootInstanceFromNode [self node]
+  (var jf_ret_31 false)
+  (var jf_val_31 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var categoryPropertiesFactoryInterface (RootStoreThemeCategoryPropertiesFactory.new self.transformInfoInterface node))
+      (var categoryPropertiesFactoryInterface (RootStoreThemeCategoryPropertiesFactory.new self.transformInfoInterface_pStoreThemeCategoryFactory node))
       (var categoryPath (AbPath.new (CategoryUtil.getNameFromNode node) (. (StringUtil.getInstance) "EMPTY_STRING")))
       (var level (CategoryUtil.getPathLevel categoryPath))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface node categoryPropertiesFactoryInterface level))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory node categoryPropertiesFactoryInterface level))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getRootInstance(node)" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getRootInstance(node)" e)))
+          (set jf_ret_31 true) (set jf_val_31 nil)))))
+  (if jf_ret_31 jf_val_31
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getInstance_j2_1 [self categoryPath level]
+  (var jf_ret_33 false)
+  (var jf_val_33 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var categoryPropertiesFactoryInterface (CategoryPropertiesFactory.new categoryPath))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface categoryPropertiesFactoryInterface level))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory categoryPropertiesFactoryInterface level))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getInstance(String, int)" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getInstance(String, int)" e)))
+          (set jf_ret_33 true) (set jf_val_33 nil)))))
+  (if jf_ret_33 jf_val_33
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getInstance_j3_1 [self rootCategoryInterface parentCategoryInterface categoryPath]
+  (var jf_ret_35 false)
+  (var jf_val_35 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var categoryPropertiesFactoryInterface (CategoryPropertiesFactory.new categoryPath))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface rootCategoryInterface parentCategoryInterface categoryPropertiesFactoryInterface))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory rootCategoryInterface parentCategoryInterface categoryPropertiesFactoryInterface))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getInstance(CategoryInterface, CategoryInterface , String, int)" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getInstance(CategoryInterface, CategoryInterface , String, int)" e)))
+          (set jf_ret_35 true) (set jf_val_35 nil)))))
+  (if jf_ret_35 jf_val_35
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getInstance_j2_2 [self node level]
+  (var jf_ret_37 false)
+  (var jf_val_37 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var categoryPropertiesFactoryInterface (CategoryPropertiesFactory.new node))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface categoryPropertiesFactoryInterface level))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory categoryPropertiesFactoryInterface level))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getInstance(Node, int)" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getInstance(Node, int)" e)))
+          (set jf_ret_37 true) (set jf_val_37 nil)))))
+  (if jf_ret_37 jf_val_37
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getInstance_j3_2 [self rootCategoryInterface parentCategoryInterface node]
+  (var jf_ret_39 false)
+  (var jf_val_39 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var categoryPropertiesFactoryInterface (CategoryPropertiesFactory.new node))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface rootCategoryInterface parentCategoryInterface categoryPropertiesFactoryInterface))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory rootCategoryInterface parentCategoryInterface categoryPropertiesFactoryInterface))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getInstance(CategoryInterface, CategoryInterface, Node, int)" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getInstance(CategoryInterface, CategoryInterface, Node, int)" e)))
+          (set jf_ret_39 true) (set jf_val_39 nil)))))
+  (if jf_ret_39 jf_val_39
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getInstance_j2_3 [self categoryPropertiesHashMap level]
+  (var jf_ret_41 false)
+  (var jf_val_41 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var categoryPropertiesFactoryInterface (CategoryPropertiesFactory.new categoryPropertiesHashMap))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface categoryPropertiesFactoryInterface level))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory categoryPropertiesFactoryInterface level))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getInstance(HashMap)" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getInstance(HashMap)" e)))
+          (set jf_ret_41 true) (set jf_val_41 nil)))))
+  (if jf_ret_41 jf_val_41
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getInstance_j3_3 [self rootCategoryInterface parentCategoryInterface categoryPropertiesHashMap]
+  (var jf_ret_43 false)
+  (var jf_val_43 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var categoryPropertiesFactoryInterface (CategoryPropertiesFactory.new categoryPropertiesHashMap))
       (do
-        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface rootCategoryInterface parentCategoryInterface categoryPropertiesFactoryInterface))))))
+        (values "__jreturn" (StoreThemeCategory.new self.transformInfoInterface_pStoreThemeCategoryFactory rootCategoryInterface parentCategoryInterface categoryPropertiesFactoryInterface))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getInstance(CategoryInterface, CategoryInterface, HashMap)" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "ENTITYFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings_pStoreThemeCategoryFactory.EXCEPTION self "getInstance(CategoryInterface, CategoryInterface, HashMap)" e)))
+          (set jf_ret_43 true) (set jf_val_43 nil)))))
+  (if jf_ret_43 jf_val_43
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreThemeCategoryFactory.getInstance [self ...]
   (var count (select "#" ...))
   (if (= count 2)

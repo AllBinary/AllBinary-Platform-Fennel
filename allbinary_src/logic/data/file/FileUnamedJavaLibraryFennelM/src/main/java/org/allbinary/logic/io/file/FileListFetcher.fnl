@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.io.file.FileListFetcher" FileListFetcher)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -121,33 +124,129 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set FileListFetcher.__index FileListFetcher)
 (set FileListFetcher.className "FileListFetcher")
 (set FileListFetcher.javaClassName "org.allbinary.logic.io.file.FileListFetcher")
 (fn FileListFetcher._init_fields [self]
-  (set self.subDirectory (SubDirectory.getInstance)))
+  (set self.subDirectory_pFileListFetcher (SubDirectory.getInstance)))
 (fn FileListFetcher._jinit [self]
   (FileListFetcher._init_fields self)
   self)
@@ -157,17 +256,21 @@
   FileListFetcher.instance_f)
 (fn FileListFetcher.getFiles_j1 [self path]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var files (self.subDirectory:search (AbFile.createAbFile path)))
+      (var files (self.subDirectory_pFileListFetcher:search (AbFile.createAbFile path)))
       (do
         (values "__jreturn" files)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (debug.traceback (tostring e)))
-      (print (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))) ((. (require "allbinary_java") "to_string") "\nMsg: "))) ((. (require "allbinary_java") "to_string") (tostring e))))))
+          (set try_ok true)
+          (var e try_error)
+          (print (debug.traceback (tostring e)))
+          (print (.. "Error: " (.. ((. (require "allbinary_java") "to_string") e) (.. "\nMsg: " ((. (require "allbinary_java") "to_string") (e:getMessage))))))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -180,17 +283,21 @@
       (for [index 0 (- size 1)]
         (includeExtensionBasicArrayList:add (. includeExtensions (+ index 1))))
       (var visitorFileFilter (VisitorFileFilter.new (DirectoryOrIncludeFileExtensionBooleanFileVisitor.new includeExtensionBasicArrayList)))
-      (var files (self.subDirectory:search visitorFileFilter (AbFile.createAbFile path)))
+      (var files (self.subDirectory_pFileListFetcher:search visitorFileFilter (AbFile.createAbFile path)))
       (do
         (values "__jreturn" files)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (debug.traceback (tostring e)))
-      (print (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))) ((. (require "allbinary_java") "to_string") "\nMsg: "))) ((. (require "allbinary_java") "to_string") (tostring e))))))
+          (set try_ok true)
+          (var e try_error)
+          (print (debug.traceback (tostring e)))
+          (print (.. "Error: " (.. ((. (require "allbinary_java") "to_string") e) (.. "\nMsg: " ((. (require "allbinary_java") "to_string") (e:getMessage))))))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -201,17 +308,21 @@
       (var includeExtensionBasicArrayList (BasicArrayListD.new))
       (includeExtensionBasicArrayList:add includeExtension)
       (var visitorFileFilter (VisitorFileFilter.new (DirectoryOrIncludeFileExtensionBooleanFileVisitor.new includeExtensionBasicArrayList)))
-      (var files (self.subDirectory:search visitorFileFilter (AbFile.createAbFile path)))
+      (var files (self.subDirectory_pFileListFetcher:search visitorFileFilter (AbFile.createAbFile path)))
       (do
         (values "__jreturn" files)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (debug.traceback (tostring e)))
-      (print (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))) ((. (require "allbinary_java") "to_string") "\nMsg: "))) ((. (require "allbinary_java") "to_string") (tostring e))))))
+          (set try_ok true)
+          (var e try_error)
+          (print (debug.traceback (tostring e)))
+          (print (.. "Error: " (.. ((. (require "allbinary_java") "to_string") e) (.. "\nMsg: " ((. (require "allbinary_java") "to_string") (e:getMessage))))))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -222,17 +333,21 @@
       (var includeExtensionBasicArrayList (BasicArrayListD.new))
       (includeExtensionBasicArrayList:add includeExtension)
       (var visitorFileFilter (VisitorFileFilter.new (DirectoryOrIncludeFileExtensionBooleanFileVisitor.new includeExtensionBasicArrayList pathIncludes)))
-      (var files (self.subDirectory:search visitorFileFilter (AbFile.createAbFile path)))
+      (var files (self.subDirectory_pFileListFetcher:search visitorFileFilter (AbFile.createAbFile path)))
       (do
         (values "__jreturn" files)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (debug.traceback (tostring e)))
-      (print (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))) ((. (require "allbinary_java") "to_string") "\nMsg: "))) ((. (require "allbinary_java") "to_string") (tostring e))))))
+          (set try_ok true)
+          (var e try_error)
+          (print (debug.traceback (tostring e)))
+          (print (.. "Error: " (.. ((. (require "allbinary_java") "to_string") e) (.. "\nMsg: " ((. (require "allbinary_java") "to_string") (e:getMessage))))))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -269,17 +384,21 @@
       (for [index 0 (- size 1)]
         (includeExtensionBasicArrayList:add (. includeExtensions (+ index 1))))
       (var visitorFileFilter (VisitorFileFilter.new (DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor.new includeExtensionBasicArrayList)))
-      (var files (self.subDirectory:search visitorFileFilter (AbFile.createAbFile path)))
+      (var files (self.subDirectory_pFileListFetcher:search visitorFileFilter (AbFile.createAbFile path)))
       (do
         (values "__jreturn" files)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (debug.traceback (tostring e)))
-      (print (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))) ((. (require "allbinary_java") "to_string") "\nMsg: "))) ((. (require "allbinary_java") "to_string") (tostring e))))))
+          (set try_ok true)
+          (var e try_error)
+          (print (debug.traceback (tostring e)))
+          (print (.. "Error: " (.. ((. (require "allbinary_java") "to_string") e) (.. "\nMsg: " ((. (require "allbinary_java") "to_string") (e:getMessage))))))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -290,17 +409,21 @@
       (var includeExtensionBasicArrayList (BasicArrayListD.new))
       (includeExtensionBasicArrayList:add includeExtension)
       (var visitorFileFilter (VisitorFileFilter.new (DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor.new includeExtensionBasicArrayList)))
-      (var files (self.subDirectory:search visitorFileFilter (AbFile.createAbFile path)))
+      (var files (self.subDirectory_pFileListFetcher:search visitorFileFilter (AbFile.createAbFile path)))
       (do
         (values "__jreturn" files)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (debug.traceback (tostring e)))
-      (print (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))) ((. (require "allbinary_java") "to_string") "\nMsg: "))) ((. (require "allbinary_java") "to_string") (tostring e))))))
+          (set try_ok true)
+          (var e try_error)
+          (print (debug.traceback (tostring e)))
+          (print (.. "Error: " (.. ((. (require "allbinary_java") "to_string") e) (.. "\nMsg: " ((. (require "allbinary_java") "to_string") (e:getMessage))))))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -325,17 +448,21 @@
 (fn FileListFetcher.getDirectories [self path]
   (var (try_ok try_error try_value) (pcall (fn []
       (var visitorFileFilter (VisitorFileFilter.new (DirectoryBooleanFileVisitor.new)))
-      (var files (self.subDirectory:search visitorFileFilter (AbFile.createAbFile path)))
+      (var files (self.subDirectory_pFileListFetcher:search visitorFileFilter (AbFile.createAbFile path)))
       (do
         (values "__jreturn" files)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (debug.traceback (tostring e)))
-      (print (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))) ((. (require "allbinary_java") "to_string") "\nMsg: "))) ((. (require "allbinary_java") "to_string") (tostring e))))))
+          (set try_ok true)
+          (var e try_error)
+          (print (debug.traceback (tostring e)))
+          (print (.. "Error: " (.. ((. (require "allbinary_java") "to_string") e) (.. "\nMsg: " ((. (require "allbinary_java") "to_string") (e:getMessage))))))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)

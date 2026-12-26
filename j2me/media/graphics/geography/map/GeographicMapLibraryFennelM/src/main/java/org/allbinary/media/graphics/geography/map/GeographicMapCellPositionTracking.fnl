@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.media.graphics.geography.map.GeographicMapCellPositionTracking" GeographicMapCellPositionTracking)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -36,36 +39,132 @@
 (var GeographicMapCellType (java_lazy "org.allbinary.media.graphics.geography.map.GeographicMapCellType"))
 (var GeographicMapCompositeInterface (java_lazy "org.allbinary.media.graphics.geography.map.GeographicMapCompositeInterface"))
 (var SimpleGeographicMapCellPositionFactory (java_lazy "org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GeographicMapCellPositionTracking.__index GeographicMapCellPositionTracking)
 (set GeographicMapCellPositionTracking.className "GeographicMapCellPositionTracking")
 (set GeographicMapCellPositionTracking.javaClassName "org.allbinary.media.graphics.geography.map.GeographicMapCellPositionTracking")
 (fn GeographicMapCellPositionTracking._init_fields [self]
-  (set self.currentGeographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
-  (set self.previousGeographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
-  (set self.newGeographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
-  (set self.currentCellType GeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE))
+  (set self.currentGeographicMapCellPosition_pGeographicMapCellPositionTracking SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
+  (set self.previousGeographicMapCellPosition_pGeographicMapCellPositionTracking SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
+  (set self.newGeographicMapCellPosition_pGeographicMapCellPositionTracking SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)
+  (set self.currentCellType_pGeographicMapCellPositionTracking GeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE))
 (fn GeographicMapCellPositionTracking._jinit [self]
   (GeographicMapCellPositionTracking._init_fields self)
   self)
@@ -74,36 +173,36 @@
   (GeographicMapCellPositionTracking._jinit self ...)
   self)
 (fn GeographicMapCellPositionTracking.getCurrentOverCellType [self geographicMap]
-  (var geographicMapCellPosition self.currentGeographicMapCellPosition)
-  (if (not (rawequal geographicMapCellPosition self.previousGeographicMapCellPosition))
+  (var geographicMapCellPosition self.currentGeographicMapCellPosition_pGeographicMapCellPositionTracking)
+  (if (not (rawequal geographicMapCellPosition self.previousGeographicMapCellPosition_pGeographicMapCellPositionTracking))
     (do
-      (set self.currentCellType (geographicMap:getCellTypeAt geographicMapCellPosition))))
-  self.currentCellType)
+      (set self.currentCellType_pGeographicMapCellPositionTracking (geographicMap:getCellTypeAt geographicMapCellPosition))))
+  self.currentCellType_pGeographicMapCellPositionTracking)
 (fn GeographicMapCellPositionTracking.updateStart [self gameCanvasInterface layer]
-  (var jf_ret_12 false)
-  (var jf_val_12 nil)
+  (var jf_ret_19 false)
+  (var jf_val_19 nil)
   (if (not (rawequal gameCanvasInterface SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION))
     (do
       (var geographicMapCompositeInterface (gameCanvasInterface:getLayerManager))
       (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
-      (set self.newGeographicMapCellPosition (geographicMapInterface:getCellPositionAtXY (+ (layer:getXP) (layer:getHalfWidth)) (+ (layer:getYP) (layer:getHalfHeight))))
-      (if (not (rawequal self.newGeographicMapCellPosition self.currentGeographicMapCellPosition))
+      (set self.newGeographicMapCellPosition_pGeographicMapCellPositionTracking (geographicMapInterface:getCellPositionAtXY (- (band (+ (+ (layer:getXP) (layer:getHalfWidth)) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (+ (layer:getYP) (layer:getHalfHeight)) 0x80000000) 0xFFFFFFFF) 0x80000000)))
+      (if (not (rawequal self.newGeographicMapCellPosition_pGeographicMapCellPositionTracking self.currentGeographicMapCellPosition_pGeographicMapCellPositionTracking))
         (do
-          (set self.currentGeographicMapCellPosition self.newGeographicMapCellPosition)
-          (set jf_ret_12 true) (set jf_val_12 true)))))
-  (if jf_ret_12 jf_val_12
+          (set self.currentGeographicMapCellPosition_pGeographicMapCellPositionTracking self.newGeographicMapCellPosition_pGeographicMapCellPositionTracking)
+          (set jf_ret_19 true) (set jf_val_19 true)))))
+  (if jf_ret_19 jf_val_19
     (do
     false)))
 (fn GeographicMapCellPositionTracking.updateEnd [self]
-  (if (not (rawequal self.currentGeographicMapCellPosition self.previousGeographicMapCellPosition))
+  (if (not (rawequal self.currentGeographicMapCellPosition_pGeographicMapCellPositionTracking self.previousGeographicMapCellPosition_pGeographicMapCellPositionTracking))
     (do
-      (set self.previousGeographicMapCellPosition self.currentGeographicMapCellPosition)
+      (set self.previousGeographicMapCellPosition_pGeographicMapCellPositionTracking self.currentGeographicMapCellPosition_pGeographicMapCellPositionTracking)
       true)
     (do
       false)))
 (fn GeographicMapCellPositionTracking.getPreviousGeographicMapCellPosition [self]
-  self.previousGeographicMapCellPosition)
+  self.previousGeographicMapCellPosition_pGeographicMapCellPositionTracking)
 (fn GeographicMapCellPositionTracking.getCurrentGeographicMapCellPosition [self]
-  self.currentGeographicMapCellPosition)
+  self.currentGeographicMapCellPosition_pGeographicMapCellPositionTracking)
 GeographicMapCellPositionTracking
 

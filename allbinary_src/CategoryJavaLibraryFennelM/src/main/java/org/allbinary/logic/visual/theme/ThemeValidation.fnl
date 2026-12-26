@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.visual.theme.ThemeValidation" ThemeValidation)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -149,28 +152,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ThemeValidation.__index ThemeValidation)
 (set ThemeValidation.className "ThemeValidation")
 (set ThemeValidation.javaClassName "org.allbinary.logic.visual.theme.ThemeValidation")
@@ -181,27 +280,27 @@
 (fn ThemeValidation._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.transformInfoInterface nil)
+  (if (= self.transformInfoInterface_pThemeValidation nil)
     (do
-      (set self.transformInfoInterface nil)))
-  (if (= self.styleValidationInterface nil)
+      (set self.transformInfoInterface_pThemeValidation nil)))
+  (if (= self.styleValidationInterface_pThemeValidation nil)
     (do
-      (set self.styleValidationInterface nil)))
-  (if (= self.themeName nil)
+      (set self.styleValidationInterface_pThemeValidation nil)))
+  (if (= self.themeName_pThemeValidation nil)
     (do
-      (set self.themeName nil)))
-  (if (= self.themePreviewImageName nil)
+      (set self.themeName_pThemeValidation nil)))
+  (if (= self.themePreviewImageName_pThemeValidation nil)
     (do
-      (set self.themePreviewImageName nil)))
-  (if (= self.webAppAbPath nil)
+      (set self.themePreviewImageName_pThemeValidation nil)))
+  (if (= self.webAppAbPath_pThemeValidation nil)
     (do
-      (set self.webAppAbPath nil)))
-  (if (= self.categoryAbPath nil)
+      (set self.webAppAbPath_pThemeValidation nil)))
+  (if (= self.categoryAbPath_pThemeValidation nil)
     (do
-      (set self.categoryAbPath nil)))
-  (if (= self.fileAbPath nil)
+      (set self.categoryAbPath_pThemeValidation nil)))
+  (if (= self.fileAbPath_pThemeValidation nil)
     (do
-      (set self.fileAbPath nil))))
+      (set self.fileAbPath_pThemeValidation nil))))
 (fn ThemeValidation._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 3)
@@ -225,45 +324,45 @@
       (ThemeValidation._new2_2 self ...))))
 (fn ThemeValidation._new3 [self transformInfoInterface cssStyleValidation categoryThemePath]
   (ThemeValidation._init_fields self)
-  (set self.transformInfoInterface transformInfoInterface)
+  (set self.transformInfoInterface_pThemeValidation transformInfoInterface)
   (var pathData (AbPathData.getInstance))
   (var pathUtil (PathUtil.getInstance))
-  (set self.categoryAbPath (pathUtil:removeNameFromPath categoryThemePath))
-  (set self.themeName (pathData:getNameFromPath categoryThemePath))
-  (set self.styleValidationInterface cssStyleValidation)
+  (set self.categoryAbPath_pThemeValidation (pathUtil:removeNameFromPath categoryThemePath))
+  (set self.themeName_pThemeValidation (pathData:getNameFromPath categoryThemePath))
+  (set self.styleValidationInterface_pThemeValidation cssStyleValidation)
   (self:init)
   self)
 (fn ThemeValidation._new2_1 [self transformInfoInterface hashMap]
   (ThemeValidation._init_fields self)
-  (set self.transformInfoInterface transformInfoInterface)
+  (set self.transformInfoInterface_pThemeValidation transformInfoInterface)
   (var categoryThemeAbPath (AbPath.new (hashMap:get (. (ThemeData.getInstance) "PATH")) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (var pathData (AbPathData.getInstance))
   (var pathUtil (PathUtil.getInstance))
-  (set self.categoryAbPath (pathUtil:removeNameFromPath (tostring categoryThemeAbPath)))
-  (set self.themeName (pathData:getNameFromPath (tostring categoryThemeAbPath)))
+  (set self.categoryAbPath_pThemeValidation (pathUtil:removeNameFromPath ((. (require "allbinary_java") "to_string") categoryThemeAbPath)))
+  (set self.themeName_pThemeValidation (pathData:getNameFromPath ((. (require "allbinary_java") "to_string") categoryThemeAbPath)))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "CategoryThemePath: ")
-      (stringBuffer:append (tostring categoryThemeAbPath))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") categoryThemeAbPath))
       (stringBuffer:append " & CategoryPath: ")
-      (stringBuffer:append (tostring self.categoryAbPath))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") self.categoryAbPath_pThemeValidation))
       (stringBuffer:append " & ThemeName: ")
-      (stringBuffer:append self.themeName)
-      (self.logUtil:putF "Http Request Constructor" self (tostring stringBuffer))))
+      (stringBuffer:append self.themeName_pThemeValidation)
+      (self.logUtil:putF "Http Request Constructor" self ((. (require "allbinary_java") "to_string") stringBuffer))))
   (self:init)
   self)
 (fn ThemeValidation._new2_2 [self storeThemeCategoryInterface node]
   (ThemeValidation._init_fields self)
-  (set self.transformInfoInterface (storeThemeCategoryInterface:getTransformInfoInterface))
-  (set self.categoryAbPath (storeThemeCategoryInterface:getPath))
+  (set self.transformInfoInterface_pThemeValidation (storeThemeCategoryInterface:getTransformInfoInterface))
+  (set self.categoryAbPath_pThemeValidation (storeThemeCategoryInterface:getPath))
   (var themeNameNode (DomSearchHelper.getNode (. (ThemeData.getInstance) "NAME") (node:getChildNodes)))
   (var valueNode (DomSearchHelper.getNode DomData.VALUE (themeNameNode:getChildNodes)))
-  (set self.themeName (DomNodeHelper.getTextNodeValue valueNode))
+  (set self.themeName_pThemeValidation (DomNodeHelper.getTextNodeValue valueNode))
   (var previewImageNameNode (DomSearchHelper.getNode (. (ThemeData.getInstance) "PREVIEW_IMAGE_NAME") (node:getChildNodes)))
   (var previewImageNameValueNode (DomSearchHelper.getNode DomData.VALUE (previewImageNameNode:getChildNodes)))
-  (set self.themePreviewImageName (DomNodeHelper.getTextNodeValue previewImageNameValueNode))
-  (set self.webAppAbPath (storeThemeCategoryInterface:getWebAppPath))
+  (set self.themePreviewImageName_pThemeValidation (DomNodeHelper.getTextNodeValue previewImageNameValueNode))
+  (set self.webAppAbPath_pThemeValidation (storeThemeCategoryInterface:getWebAppPath))
   (self:init storeThemeCategoryInterface)
   self)
 (fn ThemeValidation.init_j0 [self]
@@ -273,8 +372,8 @@
   (self:init rootStoreThemeCategoryInterface)
   (values))
 (fn ThemeValidation.init_j1 [self storeThemeCategoryInterface]
-  (set self.fileAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (tostring (storeThemeCategoryInterface:getRootFilePath))) ((. (require "allbinary_java") "to_string") (tostring self.categoryAbPath))) (. (StringUtil.getInstance) "EMPTY_STRING")))
-  (set self.webAppAbPath (storeThemeCategoryInterface:getWebAppPath)))
+  (set self.fileAbPath_pThemeValidation (AbPath.new (.. ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") (storeThemeCategoryInterface:getRootFilePath))) ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self.categoryAbPath_pThemeValidation))) (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (set self.webAppAbPath_pThemeValidation (storeThemeCategoryInterface:getWebAppPath)))
 (fn ThemeValidation.init [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -289,33 +388,35 @@
           (values))))))
 (set ThemeValidation.init__jdispatcher ThemeValidation.init)
 (fn ThemeValidation.getTransformInfoInterface [self]
-  self.transformInfoInterface)
+  self.transformInfoInterface_pThemeValidation)
 (fn ThemeValidation.getName [self]
-  self.themeName)
+  self.themeName_pThemeValidation)
 (fn ThemeValidation.getPreviewImageName [self]
-  self.themePreviewImageName)
+  self.themePreviewImageName_pThemeValidation)
 (fn ThemeValidation.getPreviewImagePath [self]
-  (.. ((. (require "allbinary_java") "to_string") (tostring self.webAppAbPath)) ((. (require "allbinary_java") "to_string") (tostring self.categoryAbPath))))
+  (.. ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self.webAppAbPath_pThemeValidation)) ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self.categoryAbPath_pThemeValidation))))
 (fn ThemeValidation.getPath [self]
-  (tostring self.categoryAbPath))
+  ((. (require "allbinary_java") "to_string") self.categoryAbPath_pThemeValidation))
 (fn ThemeValidation.getCssStyleValidation [self]
-  (if (rawequal self.styleValidationInterface nil)
+  (if (rawequal self.styleValidationInterface_pThemeValidation nil)
     (do
-      (var cssStyleFileAbPath (AbPath.new (tostring self.fileAbPath) (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") self.themeName) ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")))) ((. (require "allbinary_java") "to_string") (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION")))))
+      (var cssStyleFileAbPath (AbPath.new ((. (require "allbinary_java") "to_string") self.fileAbPath_pThemeValidation) (.. ((. (require "allbinary_java") "to_string") self.themeName_pThemeValidation) (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")) ((. (require "allbinary_java") "to_string") (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION"))))))
       (var cryptFileReader (CryptFileReader.new (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION") (. (CategoryData.getInstance) "ENCRYPTED_EXTENSION")))
       (var document (DomDocumentHelper.create (cryptFileReader:get cssStyleFileAbPath)))
-      (set self.styleValidationInterface (CssStyleValidation.new document))))
-  self.styleValidationInterface)
+      (set self.styleValidationInterface_pThemeValidation (CssStyleValidation.new document))))
+  self.styleValidationInterface_pThemeValidation)
 (fn ThemeValidation.isValid [self]
+  (var jf_ret_39 false)
+  (var jf_val_39 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var isValid true)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
         (do
           (self.logUtil:putF self.commonStrings.START self self.commonStrings.IS_VALID)))
-      (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isValidRequired" (tostring self.categoryAbPath) AbSqlData.MINSTRING AbSqlData.MAXSTRING)))
+      (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isValidRequired" ((. (require "allbinary_java") "to_string") self.categoryAbPath_pThemeValidation) AbSqlData.MINSTRING AbSqlData.MAXSTRING)))
         (do
           (set isValid false)))
-      (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isValidRequired" self.themeName AbSqlData.MINSTRING AbSqlData.MAXSTRING)))
+      (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isValidRequired" self.themeName_pThemeValidation AbSqlData.MINSTRING AbSqlData.MAXSTRING)))
         (do
           (set isValid false)))
       (if (not (pick-values 1 (: (self:getCssStyleValidation) "isValid")))
@@ -323,45 +424,57 @@
           (set isValid false)))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "End: ") ((. (require "allbinary_java") "to_string") isValid)) self self.commonStrings.IS_VALID)))
+          (self.logUtil:putF (.. "End: " ((. (require "allbinary_java") "to_string") isValid)) self self.commonStrings.IS_VALID)))
       (do
         (values "__jreturn" isValid)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
-        (do
-          (self.logUtil:put "Failed to validate form" self self.commonStrings.IS_VALID e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+            (do
+              (self.logUtil:put "Failed to validate form" self self.commonStrings.IS_VALID e)))
+          (set jf_ret_39 true) (set jf_val_39 false)))))
+  (if jf_ret_39 jf_val_39
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn ThemeValidation.validationInfo [self]
+  (var jf_ret_41 false)
+  (var jf_val_41 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "Theme Validation Error")
       (do
-        (values "__jreturn" (tostring stringBuffer))))))
+        (values "__jreturn" ((. (require "allbinary_java") "to_string") stringBuffer))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEWERROR"))
-        (do
-          (self.logUtil:put "Failed to generate validation error info" self "validationInfo()" e)))
-      "Error Validating Form")
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEWERROR"))
+            (do
+              (self.logUtil:put "Failed to generate validation error info" self "validationInfo()" e)))
+          (set jf_ret_41 true) (set jf_val_41 "Error Validating Form")))))
+  (if jf_ret_41 jf_val_41
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn ThemeValidation.toValidationInfoDoc [self]
   nil)
 (fn ThemeValidation.toValidationInfoNode [self document]

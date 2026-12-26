@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.communication.http.file.upload.HttpFileUploadUtil" HttpFileUploadUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -58,25 +61,56 @@
           (tostring self.message))
         (do
           self.className)))}))
-(fn java_instanceof [object class]
+(fn java_instanceof_interface [interface wanted depth]
   (var jf_ret_11 false)
   (var jf_val_11 nil)
+  (var interface interface)
+  (set interface (java_real interface))
+  (if (= interface wanted)
+    (do
+      true)
+    (do
+      (if (or (not= (type interface) "table") (> depth 32))
+        (do
+          false)
+        (do
+          (var interfaces (rawget interface "java_interfaces"))
+          (if (not= interfaces nil)
+            (do
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_11]
+                (if (java_instanceof_interface each_jf wanted (+ depth 1))
+                  (do
+                    (set jf_ret_11 true) (set jf_val_11 true))))))
+          (if jf_ret_11 jf_val_11
+            (do
+            false)))))))
+(fn java_instanceof [object class]
+  (var jf_ret_13 false)
+  (var jf_val_13 nil)
   (var class class)
   (set class (java_real class))
   (var metatable (getmetatable object))
-  (while (and (not jf_ret_11) metatable)
+  (while (and (not jf_ret_13) metatable)
     (if (= metatable class)
       (do
-        (set jf_ret_11 true) (set jf_val_11 true)))
-    (when (not jf_ret_11)
-      (var parent (getmetatable metatable))
-      (set metatable (and parent parent.__index))))
-  (if jf_ret_11 jf_val_11
+        (set jf_ret_13 true) (set jf_val_13 true)))
+    (when (not jf_ret_13)
+      (var interfaces (rawget metatable "java_interfaces"))
+      (if (not= interfaces nil)
+        (do
+          (each [_ each_jf (pairs (interfaces)) &until jf_ret_13]
+            (if (java_instanceof_interface each_jf class 0)
+              (do
+                (set jf_ret_13 true) (set jf_val_13 true))))))
+      (when (not jf_ret_13)
+        (var parent (getmetatable metatable))
+        (set metatable (and parent (java_real parent.__index))))))
+  (if jf_ret_13 jf_val_13
     (do
     false)))
 (fn java_is_interface [interface name depth]
-  (var jf_ret_13 false)
-  (var jf_val_13 nil)
+  (var jf_ret_16 false)
+  (var jf_val_16 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -90,37 +124,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_13]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_16]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_13 true) (set jf_val_13 true))))))
-          (if jf_ret_13 jf_val_13
+                    (set jf_ret_16 true) (set jf_val_16 true))))))
+          (if jf_ret_16 jf_val_16
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_15 false)
-  (var jf_val_15 nil)
+  (var jf_ret_18 false)
+  (var jf_val_18 nil)
   (var class class)
-  (while (and (not jf_ret_15) (= (type class) "table"))
+  (while (and (not jf_ret_18) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_15 true) (set jf_val_15 true)))
-    (when (not jf_ret_15)
+        (set jf_ret_18 true) (set jf_val_18 true)))
+    (when (not jf_ret_18)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_15 true) (set jf_val_15 true)))
-      (when (not jf_ret_15)
+          (set jf_ret_18 true) (set jf_val_18 true)))
+      (when (not jf_ret_18)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_15]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_18]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_15 true) (set jf_val_15 true))))))
-        (when (not jf_ret_15)
+                  (set jf_ret_18 true) (set jf_val_18 true))))))
+        (when (not jf_ret_18)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -132,7 +166,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_15 jf_val_15
+  (if jf_ret_18 jf_val_18
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -161,28 +195,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set HttpFileUploadUtil.__index HttpFileUploadUtil)
 (set HttpFileUploadUtil.className "HttpFileUploadUtil")
 (set HttpFileUploadUtil.javaClassName "org.allbinary.logic.communication.http.file.upload.HttpFileUploadUtil")
@@ -198,16 +328,16 @@
   (HttpFileUploadUtil._jinit self ...)
   self)
 (fn HttpFileUploadUtil.isValid [self anyType]
-  (var jf_ret_25 false)
-  (var jf_val_25 nil)
-  (if (and (not (rawequal anyType nil)) (not (pick-values 1 (java_instanceof anyType String))))
+  (var jf_ret_35 false)
+  (var jf_val_35 nil)
+  (if (and (not (rawequal anyType nil)) (not (= (type anyType) "string")))
     (do
       (if (java_instanceof anyType FileItem)
         (do
-          (set jf_ret_25 true) (set jf_val_25 true))
+          (set jf_ret_35 true) (set jf_val_35 true))
         (do
-          (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Object Not Instance Of FileItem but is: ") ((. (require "allbinary_java") "to_string") (ClassUtil.viewAll anyType (. (CommonSeps.getInstance) "NEW_LINE"))))) 0)))))
-  (if jf_ret_25 jf_val_25
+          (error ((. (require "java.lang.Exception") "new") (.. "Object Not Instance Of FileItem but is: " ((. (require "allbinary_java") "to_string") (ClassUtil.viewAll anyType (. (CommonSeps.getInstance) "NEW_LINE"))))) 0)))))
+  (if jf_ret_35 jf_val_35
     (do
     false)))
 (fn HttpFileUploadUtil.log_j1_1 [fileItem]
@@ -229,7 +359,7 @@
   (stringBuffer:append " Not Calculated Yet")
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTP"))
     (do
-      (logUtil:putF (tostring stringBuffer) (HttpFileUploadUtil.getInstance) "log()"))))
+      (logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (HttpFileUploadUtil.getInstance) "log()"))))
 (fn HttpFileUploadUtil.log_j1_2 [fileItem]
   (var logUtil (LogUtil.getInstance))
   (var stringBuffer (StringMaker.new))
@@ -246,10 +376,10 @@
   (stringBuffer:append (fileItem:getName))
   (stringBuffer:append commonSeps.NEW_LINE)
   (stringBuffer:append "Size:")
-  (stringBuffer:appendlong (java_int (fileItem:getSize)))
+  (stringBuffer:appendlong (fileItem:getSize))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
     (do
-      (logUtil:putF (tostring stringBuffer) (HttpFileUploadUtil.getInstance) "log()"))))
+      (logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (HttpFileUploadUtil.getInstance) "log()"))))
 (fn HttpFileUploadUtil.log [...]
   (var count (select "#" ...))
   (if (= count 1)

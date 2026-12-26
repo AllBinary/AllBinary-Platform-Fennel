@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.dom.DomHelper" DomHelper)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -151,28 +154,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set DomHelper.__index DomHelper)
 (set DomHelper.className "DomHelper")
 (set DomHelper.javaClassName "org.allbinary.dom.DomHelper")
@@ -188,6 +287,8 @@
   (DomHelper._jinit self ...)
   self)
 (fn DomHelper.createDocument_j0 [self]
+  (var jf_ret_30 false)
+  (var jf_val_30 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var factory (DocumentBuilderFactory.newInstance))
       (var builder (factory:newDocumentBuilder))
@@ -196,16 +297,21 @@
         (values "__jreturn" document)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (set jf_ret_30 true) (set jf_val_30 nil)))))
+  (if jf_ret_30 jf_val_30
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn DomHelper.createDocument_j1 [self xmlFile]
   (var (try_ok try_error try_value) (pcall (fn []
       (var factory (DocumentBuilderFactory.newInstance))
@@ -215,11 +321,15 @@
         (values "__jreturn" document)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -246,14 +356,18 @@
       (var copyTransformer (copyTransformerFactory:newTransformer))
       (copyTransformer:transform domSource streamResult)
       (do
-        (values "__jreturn" (tostring byteArrayOutputStream))))))
+        (values "__jreturn" ((. (require "allbinary_java") "to_string") byteArrayOutputStream))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -269,23 +383,27 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0))))
-(fn DomHelper.getChildNodeList [self nodeName nodeList]
-  (var jf_ret_32 false)
-  (var jf_pack_32 nil)
-  (var numberOfNodes (nodeList:getLength))
-  (for [index 0 (- numberOfNodes 1) &until jf_ret_32]
-    (var node (nodeList:item index))
-    (if (rawequal (: (node:getNodeName) "compareTo" nodeName) 0)
-      (do
-        (set jf_ret_32 true) (set jf_pack_32 (table.pack (node:getChildNodes))))))
-  (if jf_ret_32 (if jf_pack_32 (table.unpack jf_pack_32 1 jf_pack_32.n))
+          (set try_ok true)
+          (var e try_error)
+          (error e 0)))))
+  (if (not try_ok)
     (do
-    (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") nodeName) ((. (require "allbinary_java") "to_string") " Node Not Found"))) 0)
+      (error try_error 0))))
+(fn DomHelper.getChildNodeList [self nodeName nodeList]
+  (var jf_ret_39 false)
+  (var jf_pack_39 nil)
+  (var numberOfNodes (nodeList:getLength))
+  (for [index 0 (- numberOfNodes 1) &until jf_ret_39]
+    (var node (nodeList:item index))
+    (if (rawequal (or (or (and (< (node:getNodeName) nodeName) (- 1)) (and (> (node:getNodeName) nodeName) 1)) 0) 0)
+      (do
+        (set jf_ret_39 true) (set jf_pack_39 (table.pack (node:getChildNodes))))))
+  (if jf_ret_39 (if jf_pack_39 (table.unpack jf_pack_39 1 jf_pack_39.n))
+    (do
+    (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") nodeName) " Node Not Found")) 0)
     (values))))
 (fn DomHelper.getChildrenWithoutTextNodes [self nodeName nodeList]
   (var list_jf (BasicArrayListD.new))
@@ -307,32 +425,32 @@
         (list_jf:add node))))
   list_jf)
 (fn DomHelper.searchNodeList_j2_1 [self nodeName nodeList]
-  (var jf_ret_38 false)
-  (var jf_val_38 nil)
+  (var jf_ret_45 false)
+  (var jf_val_45 nil)
   (var numberOfNodes (nodeList:getLength))
-  (for [index 0 (- numberOfNodes 1) &until jf_ret_38]
+  (for [index 0 (- numberOfNodes 1) &until jf_ret_45]
     (var node (nodeList:item index))
-    (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "NodeName: ") ((. (require "allbinary_java") "to_string") (node:getNodeName))) self "searchNodeList")
-    (if (rawequal (: (node:getNodeName) "compareTo" nodeName) 0)
+    (self.logUtil:putF (.. "NodeName: " ((. (require "allbinary_java") "to_string") (node:getNodeName))) self "searchNodeList")
+    (if (rawequal (or (or (and (< (node:getNodeName) nodeName) (- 1)) (and (> (node:getNodeName) nodeName) 1)) 0) 0)
       (do
-        (set jf_ret_38 true) (set jf_val_38 node))))
-  (if jf_ret_38 jf_val_38
+        (set jf_ret_45 true) (set jf_val_45 node))))
+  (if jf_ret_45 jf_val_45
     (do
-    (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") nodeName) ((. (require "allbinary_java") "to_string") " Node Not Found in search"))) 0)
+    (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") nodeName) " Node Not Found in search")) 0)
     (values))))
 (fn DomHelper.searchNodeList_j2_2 [self nodeName nodeList]
-  (var jf_ret_40 false)
-  (var jf_val_40 nil)
+  (var jf_ret_47 false)
+  (var jf_val_47 nil)
   (var numberOfNodes (nodeList:size))
-  (for [index 0 (- numberOfNodes 1) &until jf_ret_40]
+  (for [index 0 (- numberOfNodes 1) &until jf_ret_47]
     (var node (nodeList:get index))
-    (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "NodeName: ") ((. (require "allbinary_java") "to_string") (node:getNodeName))) self "searchNodeList")
-    (if (rawequal (: (node:getNodeName) "compareTo" nodeName) 0)
+    (self.logUtil:putF (.. "NodeName: " ((. (require "allbinary_java") "to_string") (node:getNodeName))) self "searchNodeList")
+    (if (rawequal (or (or (and (< (node:getNodeName) nodeName) (- 1)) (and (> (node:getNodeName) nodeName) 1)) 0) 0)
       (do
-        (set jf_ret_40 true) (set jf_val_40 node))))
-  (if jf_ret_40 jf_val_40
+        (set jf_ret_47 true) (set jf_val_47 node))))
+  (if jf_ret_47 jf_val_47
     (do
-    (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") nodeName) ((. (require "allbinary_java") "to_string") " Node Not Found in search"))) 0)
+    (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") nodeName) " Node Not Found in search")) 0)
     (values))))
 (fn DomHelper.searchNodeList [self ...]
   (var count (select "#" ...))

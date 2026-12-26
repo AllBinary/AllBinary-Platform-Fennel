@@ -12,16 +12,16 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.business.user.commerce.money.payment.types
-(var jf_ret_1 false)
-(var jf_val_1 nil)
-(var jf_pack_1 nil)
 (var PaymentTypeUtil {})
 (tset package.loaded "org.allbinary.business.user.commerce.money.payment.types.PaymentTypeUtil" PaymentTypeUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -74,40 +74,136 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PaymentTypeUtil.__index PaymentTypeUtil)
 (set PaymentTypeUtil.className "PaymentTypeUtil")
 (set PaymentTypeUtil.javaClassName "org.allbinary.business.user.commerce.money.payment.types.PaymentTypeUtil")
 (fn PaymentTypeUtil._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.PAYMENTGATEWAYFILEPATHSTRING nil)
+  (set self.commonStrings_pPaymentTypeUtil (CommonStrings.getInstance))
+  (if (= self.PAYMENTGATEWAYFILEPATHSTRING_pPaymentTypeUtil nil)
     (do
-      (set self.PAYMENTGATEWAYFILEPATHSTRING nil)))
-  (set self.SHIPPINGMETHODSFILENAME "paymentGatewayTypes.xml")
-  (set self.defaultName nil)
-  (set self.paymentTypeVector (BasicArrayListD.new)))
+      (set self.PAYMENTGATEWAYFILEPATHSTRING_pPaymentTypeUtil nil)))
+  (set self.SHIPPINGMETHODSFILENAME_pPaymentTypeUtil "paymentGatewayTypes.xml")
+  (set self.defaultName_pPaymentTypeUtil nil)
+  (set self.paymentTypeVector_pPaymentTypeUtil (BasicArrayListD.new)))
 (fn PaymentTypeUtil.getInstance []
   PaymentTypeUtil.instance_f)
 (fn PaymentTypeUtil._jinit [self]
@@ -127,41 +223,41 @@
   (stringBuffer:append sep)
   (stringBuffer:append "gateway")
   (stringBuffer:append sep)
-  (set self.PAYMENTGATEWAYFILEPATHSTRING (tostring stringBuffer))
+  (set self.PAYMENTGATEWAYFILEPATHSTRING_pPaymentTypeUtil ((. (require "allbinary_java") "to_string") stringBuffer))
   self)
 (fn PaymentTypeUtil.new [...]
   (var self (setmetatable {} PaymentTypeUtil))
   (PaymentTypeUtil._jinit self ...)
   self)
 (fn PaymentTypeUtil.add [self paymentType]
-  (self.paymentTypeVector:add paymentType)
+  (self.paymentTypeVector_pPaymentTypeUtil:add paymentType)
   (values))
 (fn PaymentTypeUtil.get [self paymentTypeString]
-  (var jf_ret_18 false)
-  (var jf_val_18 nil)
-  (var size (self.paymentTypeVector:size))
-  (for [i 0 (- size 1) &until jf_ret_18]
-    (var paymentType (self.paymentTypeVector:get i))
-    (if (rawequal (: (: (paymentType:getBasicPaymentType) "getName") "compareTo" paymentTypeString) 0)
+  (var jf_ret_25 false)
+  (var jf_val_25 nil)
+  (var size (self.paymentTypeVector_pPaymentTypeUtil:size))
+  (for [i 0 (- size 1) &until jf_ret_25]
+    (var paymentType (self.paymentTypeVector_pPaymentTypeUtil:get i))
+    (if (rawequal (or (or (and (< (: (paymentType:getBasicPaymentType) "getName") paymentTypeString) (- 1)) (and (> (: (paymentType:getBasicPaymentType) "getName") paymentTypeString) 1)) 0) 0)
       (do
-        (set jf_ret_18 true) (set jf_val_18 paymentType))))
-  (if jf_ret_18 jf_val_18
+        (set jf_ret_25 true) (set jf_val_25 paymentType))))
+  (if jf_ret_25 jf_val_25
     (do
-    (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Unknown PaymentType: ") ((. (require "allbinary_java") "to_string") paymentTypeString))) 0)
+    (error ((. (require "java.lang.Exception") "new") (.. "Unknown PaymentType: " ((. (require "allbinary_java") "to_string") paymentTypeString))) 0)
     (values))))
 (fn PaymentTypeUtil.initDefault [self storeName]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PAYMENT"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "initDefault Payment: ") ((. (require "allbinary_java") "to_string") self.defaultName)) self "initDefault")))
-  (if (: (StringValidationUtil.getInstance) "isEmpty" self.defaultName)
+      (self.logUtil:putF (.. "initDefault Payment: " ((. (require "allbinary_java") "to_string") self.defaultName_pPaymentTypeUtil)) self "initDefault")))
+  (if (: (StringValidationUtil.getInstance) "isEmpty" self.defaultName_pPaymentTypeUtil)
     (do
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append (URLGLOBALS.getMainPath))
       (stringBuffer:append (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))
       (stringBuffer:append storeName)
       (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
-      (stringBuffer:append self.PAYMENTGATEWAYFILEPATHSTRING)
-      (var abPath (AbPath.new (tostring stringBuffer) self.SHIPPINGMETHODSFILENAME))
+      (stringBuffer:append self.PAYMENTGATEWAYFILEPATHSTRING_pPaymentTypeUtil)
+      (var abPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) self.SHIPPINGMETHODSFILENAME_pPaymentTypeUtil))
       (var data (: (CryptFileReader.new (. (TransformInfoObjectConfigData.getInstance) "UNCRYPTED_EXTENSION") (. (TransformInfoObjectConfigData.getInstance) "ENCRYPTED_EXTENSION")) "get" abPath))
       (var document (DomDocumentHelper.create data))
       (var nodeList (document:getElementsByTagName PaymentGatewaysData.NAME))
@@ -171,28 +267,28 @@
         (var defaultPaymentGatewayNodeValue (DomNodeHelper.getTextNodeValue defaultPaymentGatewayNode))
         (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PAYMENT"))
           (do
-            (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "DefaultPaymentGatewayNodeValue: ") ((. (require "allbinary_java") "to_string") defaultPaymentGatewayNodeValue)) self "initDefault")))
+            (self.logUtil:putF (.. "DefaultPaymentGatewayNodeValue: " ((. (require "allbinary_java") "to_string") defaultPaymentGatewayNodeValue)) self "initDefault")))
         (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" defaultPaymentGatewayNodeValue)))
           (do
-            (set self.defaultName defaultPaymentGatewayNodeValue)))))))
+            (set self.defaultName_pPaymentTypeUtil defaultPaymentGatewayNodeValue)))))))
 (fn PaymentTypeUtil.getDefault [self storeName]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PAYMENT"))
     (do
-      (self.logUtil:putF self.commonStrings.START self "getDefault")))
+      (self.logUtil:putF self.commonStrings_pPaymentTypeUtil.START self "getDefault")))
   (self:initDefault storeName)
-  (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" self.defaultName)))
+  (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" self.defaultName_pPaymentTypeUtil)))
     (do
-      (self:get self.defaultName))
+      (self:get self.defaultName_pPaymentTypeUtil))
     (do
-      (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "No Default: ") ((. (require "allbinary_java") "to_string") self.defaultName))) 0)
+      (error ((. (require "java.lang.Exception") "new") (.. "No Default: " ((. (require "allbinary_java") "to_string") self.defaultName_pPaymentTypeUtil))) 0)
       (values))))
 (fn PaymentTypeUtil.isContain [self paymentType]
-  (self.paymentTypeVector:contains paymentType))
+  (self.paymentTypeVector_pPaymentTypeUtil:contains paymentType))
 (fn PaymentTypeUtil.difference [self a_PaymentTypeVector]
   (var diff (BasicArrayListD.new))
-  (var size (self.paymentTypeVector:size))
+  (var size (self.paymentTypeVector_pPaymentTypeUtil:size))
   (for [i 0 (- size 1)]
-    (var paymentType (self.paymentTypeVector:get i))
+    (var paymentType (self.paymentTypeVector_pPaymentTypeUtil:get i))
     (if (not (pick-values 1 (a_PaymentTypeVector:contains paymentType)))
       (do
         (diff:add paymentType))))

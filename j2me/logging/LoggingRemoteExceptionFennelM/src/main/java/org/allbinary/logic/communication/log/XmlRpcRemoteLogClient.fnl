@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.communication.log.XmlRpcRemoteLogClient" XmlRpcRemoteLogClient)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -150,6 +153,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -164,7 +172,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -173,24 +181,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -204,34 +245,130 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set XmlRpcRemoteLogClient.__index XmlRpcRemoteLogClient)
 (set XmlRpcRemoteLogClient.className "XmlRpcRemoteLogClient")
 (set XmlRpcRemoteLogClient.javaClassName "org.allbinary.logic.communication.log.XmlRpcRemoteLogClient")
 (setmetatable XmlRpcRemoteLogClient {"__index" XmlRpcAbeClient})
 (fn XmlRpcRemoteLogClient._init_fields [self]
-  (set self.noCrypt (NoCrypt.new)))
+  (set self.noCrypt_pXmlRpcRemoteLogClient (NoCrypt.new)))
 (fn XmlRpcRemoteLogClient._jinit [self clientInfo]
   (java_super_init XmlRpcAbeClient self clientInfo "SSLLogServ.logUtil")
   (XmlRpcRemoteLogClient._init_fields self)
@@ -241,40 +378,52 @@
   (XmlRpcRemoteLogClient._jinit self ...)
   self)
 (fn XmlRpcRemoteLogClient.get [self anyType]
-  (var jf_ret_27 false)
-  (var jf_pack_27 nil)
+  (var jf_ret_36 false)
+  (var jf_pack_36 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var param (BasicArrayListD.new))
       (var serverUrl (: (self:getClientInfo) "getLicenseServer" (self:getServer)))
       (var index (serverUrl:lastIndexOf "/"))
-      (set serverUrl (.. ((. (require "allbinary_java") "to_string") (string.sub serverUrl (+ 0 1) (+ index 1))) ((. (require "allbinary_java") "to_string") "logservssl.php")))
+      (set serverUrl (.. ((. (require "allbinary_java") "to_string") (string.sub serverUrl (+ 0 1) (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))) "logservssl.php"))
       (var xmlRpcClient (XmlRpcClient.new serverUrl))
       (self:setClient xmlRpcClient)
       (xmlRpcClient:setBasicAuthentication (. (StringUtil.getInstance) "EMPTY_STRING") (. (StringUtil.getInstance) "EMPTY_STRING"))
       (var hashtable anyType)
       (param:add hashtable)
-      (var result (xmlRpcClient:executeWithCrypt (self:getRemoteMethod) param self.noCrypt))
-      (print (.. ((. (require "allbinary_java") "to_string") (+ (. (CommonLabels.getInstance) "RESULT_") (. (CommonSeps.getInstance) "NEW_LINE"))) ((. (require "allbinary_java") "to_string") (tostring result))))
+      (var result (xmlRpcClient:executeWithCrypt (self:getRemoteMethod) param self.noCrypt_pXmlRpcRemoteLogClient))
+      (print (.. ((. (require "allbinary_java") "to_string") (+ (. (CommonLabels.getInstance) "RESULT_") (. (CommonSeps.getInstance) "NEW_LINE"))) ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") result))))
       (do
         (values "__jreturn" result)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "IOException")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print "IOException Trying Other Servers")
-      (if (not (pick-values 1 (: (tostring e) "startsWith" self.HOST_NOT_RESOLVED)))
+          (set try_ok true)
+          (var e try_error)
+          (print "IOException Trying Other Servers")
+          (if (not (pick-values 1 (: (e:getMessage) "startsWith" self.HOST_NOT_RESOLVED)))
+            (do
+              (set jf_ret_36 true) (set jf_pack_36 (table.pack (self:tryAnother anyType))))
+            (do
+              (error ((. (require "java.lang.Exception") "new") self.HOST_NOT_RESOLVED_MSG) 0)))) ((. (require "allbinary_java") "catches") try_error "XmlRpcException")
         (do
-          (set jf_ret_27 true) (set jf_pack_27 (table.pack (self:tryAnother anyType))))
+          (set try_ok true)
+          (var e try_error)
+          (set jf_ret_36 true) (set jf_pack_36 (table.pack (self:tryAnother anyType)))) ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (error ((. (require "java.lang.Exception") "new") self.HOST_NOT_RESOLVED_MSG) 0)))))
-  (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
+          (set try_ok true)
+          (var e try_error)
+          (set jf_ret_36 true) (set jf_pack_36 (table.pack (self:tryAnother anyType)))))))
+  (if jf_ret_36 (if jf_pack_36 (table.unpack jf_pack_36 1 jf_pack_36.n))
     (do
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
     (if (and try_ok (= try_error "__jreturn"))
       (do
         try_value)
       (values)))))
-(java_overload XmlRpcRemoteLogClient "get" 1)
+(java_overload XmlRpcRemoteLogClient "get" 1 nil "ClassOrInterfaceType:Any")
 XmlRpcRemoteLogClient
 

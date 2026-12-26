@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.inventory.item.download.DownloadableItem" DownloadableItem)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -125,71 +128,167 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set DownloadableItem.__index DownloadableItem)
 (set DownloadableItem.className "DownloadableItem")
 (set DownloadableItem.javaClassName "org.allbinary.business.user.commerce.inventory.item.download.DownloadableItem")
 (fn DownloadableItem._init_fields [self]
-  (if (= self.id nil)
+  (if (= self.id_pDownloadableItem nil)
     (do
-      (set self.id nil)))
-  (if (= self.basicItemId nil)
+      (set self.id_pDownloadableItem nil)))
+  (if (= self.basicItemId_pDownloadableItem nil)
     (do
-      (set self.basicItemId nil)))
-  (if (= self.enabled nil)
+      (set self.basicItemId_pDownloadableItem nil)))
+  (if (= self.enabled_pDownloadableItem nil)
     (do
-      (set self.enabled nil)))
-  (if (= self.system nil)
+      (set self.enabled_pDownloadableItem nil)))
+  (if (= self.system_pDownloadableItem nil)
     (do
-      (set self.system nil)))
-  (if (= self.platform nil)
+      (set self.system_pDownloadableItem nil)))
+  (if (= self.platform_pDownloadableItem nil)
     (do
-      (set self.platform nil)))
-  (if (= self.specialName nil)
+      (set self.platform_pDownloadableItem nil)))
+  (if (= self.specialName_pDownloadableItem nil)
     (do
-      (set self.specialName nil)))
-  (if (= self.version nil)
+      (set self.specialName_pDownloadableItem nil)))
+  (if (= self.version_pDownloadableItem nil)
     (do
-      (set self.version nil)))
-  (if (= self.changes nil)
+      (set self.version_pDownloadableItem nil)))
+  (if (= self.changes_pDownloadableItem nil)
     (do
-      (set self.changes nil)))
-  (if (= self.licenseFile nil)
+      (set self.changes_pDownloadableItem nil)))
+  (if (= self.licenseFile_pDownloadableItem nil)
     (do
-      (set self.licenseFile nil)))
-  (if (= self.file nil)
+      (set self.licenseFile_pDownloadableItem nil)))
+  (if (= self.file_pDownloadableItem nil)
     (do
-      (set self.file nil)))
-  (if (= self.size_f nil)
+      (set self.file_pDownloadableItem nil)))
+  (if (= self.size_f_pDownloadableItem nil)
     (do
-      (set self.size_f nil)))
-  (if (= self.validTime nil)
+      (set self.size_f_pDownloadableItem nil)))
+  (if (= self.validTime_pDownloadableItem nil)
     (do
-      (set self.validTime nil)))
-  (if (= self.retries nil)
+      (set self.validTime_pDownloadableItem nil)))
+  (if (= self.retries_pDownloadableItem nil)
     (do
-      (set self.retries nil))))
+      (set self.retries_pDownloadableItem nil))))
 (fn DownloadableItem._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -212,42 +311,42 @@
 (fn DownloadableItem._new1_1 [self id]
   (DownloadableItem._init_fields self)
   (var EMPTY_STRING (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (set self.id (: (ProductIdGenerator.new) "getNext"))
-  (set self.basicItemId id)
-  (set self.enabled (. (EntryData.getInstance) "YES"))
-  (set self.system "Java")
-  (set self.platform "Android")
-  (set self.specialName EMPTY_STRING)
-  (set self.version EMPTY_STRING)
-  (set self.changes EMPTY_STRING)
-  (set self.licenseFile EMPTY_STRING)
-  (set self.file EMPTY_STRING)
-  (set self.size_f (tostring 0))
-  (set self.validTime (tostring 0))
-  (set self.retries EMPTY_STRING)
+  (set self.id_pDownloadableItem (: (ProductIdGenerator.new) "getNext"))
+  (set self.basicItemId_pDownloadableItem id)
+  (set self.enabled_pDownloadableItem (. (EntryData.getInstance) "YES"))
+  (set self.system_pDownloadableItem "Java")
+  (set self.platform_pDownloadableItem "Android")
+  (set self.specialName_pDownloadableItem EMPTY_STRING)
+  (set self.version_pDownloadableItem EMPTY_STRING)
+  (set self.changes_pDownloadableItem EMPTY_STRING)
+  (set self.licenseFile_pDownloadableItem EMPTY_STRING)
+  (set self.file_pDownloadableItem EMPTY_STRING)
+  (set self.size_f_pDownloadableItem ((. (require "java.lang.Long") "valueOf") 0))
+  (set self.validTime_pDownloadableItem ((. (require "java.lang.Long") "valueOf") 0))
+  (set self.retries_pDownloadableItem EMPTY_STRING)
   self)
 (fn DownloadableItem._new1_2 [self hashMap]
   (DownloadableItem._init_fields self)
-  (set self.id (hashMap:get DownloadItemData.ID))
-  (set self.basicItemId (hashMap:get (. (BasicItemData.getInstance) "ID")))
-  (set self.enabled (hashMap:get (. (EntryData.getInstance) "ENABLE")))
-  (set self.system (hashMap:get DownloadItemData.SYSTEM))
-  (set self.platform (hashMap:get DownloadItemData.PLATFORM))
-  (set self.specialName (hashMap:get DownloadItemData.SPECIAL_NAME))
-  (set self.version (hashMap:get DownloadItemData.VERSION))
-  (set self.changes (hashMap:get DownloadItemData.CHANGES))
-  (set self.licenseFile (hashMap:get DownloadItemData.LICENSE_FILE))
-  (set self.file (hashMap:get DownloadItemData.FILE))
+  (set self.id_pDownloadableItem (hashMap:get DownloadItemData.ID))
+  (set self.basicItemId_pDownloadableItem (hashMap:get (. (BasicItemData.getInstance) "ID")))
+  (set self.enabled_pDownloadableItem (hashMap:get (. (EntryData.getInstance) "ENABLE")))
+  (set self.system_pDownloadableItem (hashMap:get DownloadItemData.SYSTEM))
+  (set self.platform_pDownloadableItem (hashMap:get DownloadItemData.PLATFORM))
+  (set self.specialName_pDownloadableItem (hashMap:get DownloadItemData.SPECIAL_NAME))
+  (set self.version_pDownloadableItem (hashMap:get DownloadItemData.VERSION))
+  (set self.changes_pDownloadableItem (hashMap:get DownloadItemData.CHANGES))
+  (set self.licenseFile_pDownloadableItem (hashMap:get DownloadItemData.LICENSE_FILE))
+  (set self.file_pDownloadableItem (hashMap:get DownloadItemData.FILE))
   (var value (hashMap:get DownloadItemData.SIZE))
   (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" value)))
     (do
-      (set self.size_f (tostring value)))
+      (set self.size_f_pDownloadableItem ((. (require "java.lang.Long") "valueOf") value)))
     (do
-      (set self.size_f 0)))
+      (set self.size_f_pDownloadableItem 0)))
   (var validTime (hashMap:get DownloadItemData.VALID_TIME))
   (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" validTime)))
     (do
-      (set self.validTime (tostring validTime)))
+      (set self.validTime_pDownloadableItem ((. (require "java.lang.Long") "valueOf") validTime)))
     (do
       (var totalYears (hashMap:get DownloadItemData.VALID_TIME_YEARS))
       (var totalMonths (hashMap:get DownloadItemData.VALID_TIME_MONTHS))
@@ -256,16 +355,16 @@
       (var totalMinutes (hashMap:get DownloadItemData.VALID_TIME_MINUTES))
       (var totalSeconds (hashMap:get DownloadItemData.VALID_TIME_SECONDS))
       (var totalTime (: (TimeUtil.getInstance) "getTotalTime" totalYears totalMonths totalDays totalHours totalMinutes totalSeconds))
-      (set self.validTime totalTime)))
-  (set self.retries (hashMap:get DownloadItemData.RETRIES))
+      (set self.validTime_pDownloadableItem totalTime)))
+  (set self.retries_pDownloadableItem (hashMap:get DownloadItemData.RETRIES))
   self)
 (fn DownloadableItem.toVector [self]
   (var calendar (Calendar.getInstance))
-  (var time (tostring (calendar:getTimeInMillis)))
+  (var time ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis)))
   (var values_jf (BasicArrayListD.new))
   (values_jf:add (self:getId))
-  (values_jf:add self.basicItemId)
-  (values_jf:add self.enabled)
+  (values_jf:add self.basicItemId_pDownloadableItem)
+  (values_jf:add self.enabled_pDownloadableItem)
   (values_jf:add (self:getSpecialName))
   (values_jf:add (self:getVersion))
   (values_jf:add (self:getChanges))
@@ -273,8 +372,8 @@
   (values_jf:add (self:getPlatform))
   (values_jf:add (self:getLicenseFile))
   (values_jf:add (self:getFile))
-  (values_jf:add (tostring (self:getSize)))
-  (values_jf:add (tostring (self:getValidTime)))
+  (values_jf:add ((. (require "allbinary_java") "to_string") (self:getSize)))
+  (values_jf:add ((. (require "allbinary_java") "to_string") (self:getValidTime)))
   (values_jf:add (self:getRetries))
   (values_jf:add time)
   (values_jf:add time)
@@ -282,8 +381,8 @@
 (fn DownloadableItem.toHashMap [self]
   (var values_jf (: (StdUtil.getInstance) "createHashMap"))
   (values_jf:put DownloadItemData.ID (self:getId))
-  (values_jf:put (. (BasicItemData.getInstance) "ID") self.basicItemId)
-  (values_jf:put (. (EntryData.getInstance) "ENABLE") self.enabled)
+  (values_jf:put (. (BasicItemData.getInstance) "ID") self.basicItemId_pDownloadableItem)
+  (values_jf:put (. (EntryData.getInstance) "ENABLE") self.enabled_pDownloadableItem)
   (values_jf:put DownloadItemData.SYSTEM (self:getSystem))
   (values_jf:put DownloadItemData.PLATFORM (self:getPlatform))
   (values_jf:put DownloadItemData.SPECIAL_NAME (self:getSpecialName))
@@ -291,34 +390,34 @@
   (values_jf:put DownloadItemData.CHANGES (self:getChanges))
   (values_jf:put DownloadItemData.LICENSE_FILE (self:getLicenseFile))
   (values_jf:put DownloadItemData.FILE (self:getFile))
-  (values_jf:put DownloadItemData.SIZE (tostring (self:getSize)))
-  (values_jf:put DownloadItemData.VALID_TIME (tostring (self:getValidTime)))
+  (values_jf:put DownloadItemData.SIZE ((. (require "allbinary_java") "to_string") (self:getSize)))
+  (values_jf:put DownloadItemData.VALID_TIME ((. (require "allbinary_java") "to_string") (self:getValidTime)))
   (values_jf:put DownloadItemData.RETRIES (self:getRetries))
   (var calendar (Calendar.getInstance))
-  (var time (tostring (tostring (calendar:getTimeInMillis))))
+  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   values_jf)
 (fn DownloadableItem.getId [self]
-  self.id)
+  self.id_pDownloadableItem)
 (fn DownloadableItem.getSystem [self]
-  self.system)
+  self.system_pDownloadableItem)
 (fn DownloadableItem.getPlatform [self]
-  self.platform)
+  self.platform_pDownloadableItem)
 (fn DownloadableItem.getSpecialName [self]
-  self.specialName)
+  self.specialName_pDownloadableItem)
 (fn DownloadableItem.getVersion [self]
-  self.version)
+  self.version_pDownloadableItem)
 (fn DownloadableItem.getChanges [self]
-  self.changes)
+  self.changes_pDownloadableItem)
 (fn DownloadableItem.getLicenseFile [self]
-  self.licenseFile)
+  self.licenseFile_pDownloadableItem)
 (fn DownloadableItem.getFile [self]
-  self.file)
+  self.file_pDownloadableItem)
 (fn DownloadableItem.getSize [self]
-  self.size_f)
+  self.size_f_pDownloadableItem)
 (fn DownloadableItem.getValidTime [self]
-  self.validTime)
+  self.validTime_pDownloadableItem)
 (fn DownloadableItem.getRetries [self]
-  self.retries)
+  self.retries_pDownloadableItem)
 DownloadableItem
 

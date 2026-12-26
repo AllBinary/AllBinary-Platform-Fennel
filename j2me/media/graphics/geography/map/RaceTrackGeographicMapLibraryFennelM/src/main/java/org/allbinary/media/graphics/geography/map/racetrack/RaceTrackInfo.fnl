@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackInfo" RaceTrackInfo)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -28,102 +31,198 @@
       class)))
 (var BasicColor (java_lazy "org.allbinary.graphics.color.BasicColor"))
 (var RaceTrackFrictionProperties (java_lazy "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackFrictionProperties"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set RaceTrackInfo.__index RaceTrackInfo)
 (set RaceTrackInfo.className "RaceTrackInfo")
 (set RaceTrackInfo.javaClassName "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackInfo")
 (fn RaceTrackInfo._init_fields [self]
-  (if (= self.id nil)
+  (if (= self.id_pRaceTrackInfo nil)
     (do
-      (set self.id nil)))
-  (if (= self.name_f nil)
+      (set self.id_pRaceTrackInfo nil)))
+  (if (= self.name_f_pRaceTrackInfo nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.raceTrackFrictionProperties nil)
+      (set self.name_f_pRaceTrackInfo nil)))
+  (if (= self.raceTrackFrictionProperties_pRaceTrackInfo nil)
     (do
-      (set self.raceTrackFrictionProperties nil)))
-  (if (= self.foregroundBasicColor nil)
+      (set self.raceTrackFrictionProperties_pRaceTrackInfo nil)))
+  (if (= self.foregroundBasicColor_pRaceTrackInfo nil)
     (do
-      (set self.foregroundBasicColor nil)))
-  (if (= self.backgroundBasicColor nil)
+      (set self.foregroundBasicColor_pRaceTrackInfo nil)))
+  (if (= self.backgroundBasicColor_pRaceTrackInfo nil)
     (do
-      (set self.backgroundBasicColor nil)))
-  (if (= self.qualifyTime nil)
+      (set self.backgroundBasicColor_pRaceTrackInfo nil)))
+  (if (= self.qualifyTime_pRaceTrackInfo nil)
     (do
-      (set self.qualifyTime 0)))
-  (if (= self.worstContinuePosition nil)
+      (set self.qualifyTime_pRaceTrackInfo 0)))
+  (if (= self.worstContinuePosition_pRaceTrackInfo nil)
     (do
-      (set self.worstContinuePosition 0)))
-  (if (= self.totalLaps nil)
+      (set self.worstContinuePosition_pRaceTrackInfo 0)))
+  (if (= self.totalLaps_pRaceTrackInfo nil)
     (do
-      (set self.totalLaps 0))))
+      (set self.totalLaps_pRaceTrackInfo 0))))
 (fn RaceTrackInfo._jinit [self id name raceTrackFrictionProperties foregroundBasicColor backgroundBasicColor qualifyTime worstContinuePosition totalLaps]
   (RaceTrackInfo._init_fields self)
-  (set self.id id)
-  (set self.name_f name)
-  (set self.raceTrackFrictionProperties raceTrackFrictionProperties)
-  (set self.backgroundBasicColor backgroundBasicColor)
-  (set self.foregroundBasicColor foregroundBasicColor)
-  (set self.qualifyTime qualifyTime)
-  (set self.worstContinuePosition worstContinuePosition)
-  (set self.totalLaps totalLaps)
+  (set self.id_pRaceTrackInfo id)
+  (set self.name_f_pRaceTrackInfo name)
+  (set self.raceTrackFrictionProperties_pRaceTrackInfo raceTrackFrictionProperties)
+  (set self.backgroundBasicColor_pRaceTrackInfo backgroundBasicColor)
+  (set self.foregroundBasicColor_pRaceTrackInfo foregroundBasicColor)
+  (set self.qualifyTime_pRaceTrackInfo qualifyTime)
+  (set self.worstContinuePosition_pRaceTrackInfo worstContinuePosition)
+  (set self.totalLaps_pRaceTrackInfo totalLaps)
   self)
 (fn RaceTrackInfo.new [...]
   (var self (setmetatable {} RaceTrackInfo))
   (RaceTrackInfo._jinit self ...)
   self)
 (fn RaceTrackInfo.getId [self]
-  self.id)
+  self.id_pRaceTrackInfo)
 (fn RaceTrackInfo.setId [self id]
-  (set self.id id))
+  (set self.id_pRaceTrackInfo id))
 (fn RaceTrackInfo.getName [self]
-  self.name_f)
+  self.name_f_pRaceTrackInfo)
 (fn RaceTrackInfo.setName [self name]
-  (set self.name_f name))
+  (set self.name_f_pRaceTrackInfo name))
 (fn RaceTrackInfo.getQualifyTime [self]
-  self.qualifyTime)
+  self.qualifyTime_pRaceTrackInfo)
 (fn RaceTrackInfo.setQualifyTime [self qualifyTime]
-  (set self.qualifyTime qualifyTime))
+  (set self.qualifyTime_pRaceTrackInfo qualifyTime))
 (fn RaceTrackInfo.getWorstContinuePosition [self]
-  self.worstContinuePosition)
+  self.worstContinuePosition_pRaceTrackInfo)
 (fn RaceTrackInfo.setWorstContinuePosition [self worstContinuePosition]
-  (set self.worstContinuePosition worstContinuePosition))
+  (set self.worstContinuePosition_pRaceTrackInfo worstContinuePosition))
 (fn RaceTrackInfo.getTotalLaps [self]
-  self.totalLaps)
+  self.totalLaps_pRaceTrackInfo)
 (fn RaceTrackInfo.setTotalLaps [self totalLaps]
-  (set self.totalLaps totalLaps))
+  (set self.totalLaps_pRaceTrackInfo totalLaps))
 (fn RaceTrackInfo.getForegroundBasicColor [self]
-  self.foregroundBasicColor)
+  self.foregroundBasicColor_pRaceTrackInfo)
 (fn RaceTrackInfo.setForegroundBasicColor [self foregroundBasicColor]
-  (set self.foregroundBasicColor foregroundBasicColor))
+  (set self.foregroundBasicColor_pRaceTrackInfo foregroundBasicColor))
 (fn RaceTrackInfo.getBackgroundBasicColor [self]
-  self.backgroundBasicColor)
+  self.backgroundBasicColor_pRaceTrackInfo)
 (fn RaceTrackInfo.setBackgroundBasicColor [self backgroundBasicColor]
-  (set self.backgroundBasicColor backgroundBasicColor))
+  (set self.backgroundBasicColor_pRaceTrackInfo backgroundBasicColor))
 (fn RaceTrackInfo.getRaceTrackFrictionProperties [self]
-  self.raceTrackFrictionProperties)
+  self.raceTrackFrictionProperties_pRaceTrackInfo)
 (fn RaceTrackInfo.setRaceTrackFrictionProperties [self raceTrackFrictionProperties]
-  (set self.raceTrackFrictionProperties raceTrackFrictionProperties))
+  (set self.raceTrackFrictionProperties_pRaceTrackInfo raceTrackFrictionProperties))
 RaceTrackInfo
 

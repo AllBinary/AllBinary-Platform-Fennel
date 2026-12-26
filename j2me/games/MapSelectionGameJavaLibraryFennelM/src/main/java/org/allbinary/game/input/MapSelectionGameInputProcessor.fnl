@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.input
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var MapSelectionGameInputProcessor {})
 (tset package.loaded "org.allbinary.game.input.MapSelectionGameInputProcessor" MapSelectionGameInputProcessor)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -136,6 +142,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -150,7 +161,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -159,24 +170,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -190,28 +234,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set MapSelectionGameInputProcessor.__index MapSelectionGameInputProcessor)
 (set MapSelectionGameInputProcessor.className "MapSelectionGameInputProcessor")
 (set MapSelectionGameInputProcessor.javaClassName "org.allbinary.game.input.MapSelectionGameInputProcessor")
@@ -227,13 +367,13 @@
 (setmetatable MapSelectionRunnable {"__index" ABRunnable})
 (set MapSelectionGameInputProcessor.MapSelectionRunnable MapSelectionRunnable)
 (fn MapSelectionRunnable._init_fields [self]
-  (if (= self.inputProcessor nil)
+  (if (= self.inputProcessor_pMapSelectionRunnable nil)
     (do
-      (set self.inputProcessor nil))))
+      (set self.inputProcessor_pMapSelectionRunnable nil))))
 (fn MapSelectionRunnable._jinit [self inputProcessor]
   (java_super_init ABRunnable self)
   (MapSelectionRunnable._init_fields self)
-  (set self.inputProcessor inputProcessor)
+  (set self.inputProcessor_pMapSelectionRunnable inputProcessor)
   self)
 (fn MapSelectionRunnable.new [...]
   (var self (setmetatable {} MapSelectionRunnable))
@@ -247,51 +387,55 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (self:setRunning true)
       (: (SecondaryPlayerQueueFactory.getInstance) "add" (SelectSound.getInstance))
-      (var track (+ (: (self.inputProcessor.preGameSelectorPaintable:getPreGameSelectionForm) "getSelectedIndex") 1))
-      (var wave (self.inputProcessor.raceTrackGeographicMapInterfaceFactoryInterface:getFirstWaveWithTrack track))
-      (: (: (self.inputProcessor.gameCanvas:getLayerManager) "getGameInfo") "setCurrentLevel" wave)
-      (self.inputProcessor.gameCanvas:buildGameInit false)
-      (: (GameKeyEventHandler.getInstance) "removeListener" (self.inputProcessor:getPlayerGameInput))
+      (var track (- (band (+ (+ (: (self.inputProcessor_pMapSelectionRunnable.preGameSelectorPaintable_pMapSelectionGameInputProcessor:getPreGameSelectionForm) "getSelectedIndex") 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (var wave (self.inputProcessor_pMapSelectionRunnable.raceTrackGeographicMapInterfaceFactoryInterface_pMapSelectionGameInputProcessor:getFirstWaveWithTrack track))
+      (: (: (self.inputProcessor_pMapSelectionRunnable.gameCanvas_pMapSelectionGameInputProcessor:getLayerManager) "getGameInfo") "setCurrentLevel" wave)
+      (self.inputProcessor_pMapSelectionRunnable.gameCanvas_pMapSelectionGameInputProcessor:buildGameInit false)
+      (: (GameKeyEventHandler.getInstance) "removeListener" (self.inputProcessor_pMapSelectionRunnable:getPlayerGameInput))
       (self:setRunning false)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self:setRunning false)
-      (var logUtil (LogUtil.getInstance))
-      (var commonStrings (CommonStrings.getInstance))
-      (logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e))))
-(java_overload MapSelectionRunnable "run" 0)
+          (set try_ok true)
+          (var e try_error)
+          (self:setRunning false)
+          (var logUtil (LogUtil.getInstance))
+          (var commonStrings (CommonStrings.getInstance))
+          (logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
+(java_overload MapSelectionRunnable "run" 0 nil "")
 (fn MapSelectionGameInputProcessor._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.gameCanvas nil)
+  (if (= self.gameCanvas_pMapSelectionGameInputProcessor nil)
     (do
-      (set self.gameCanvas nil)))
-  (if (= self.raceTrackGeographicMapInterfaceFactoryInterface nil)
+      (set self.gameCanvas_pMapSelectionGameInputProcessor nil)))
+  (if (= self.raceTrackGeographicMapInterfaceFactoryInterface_pMapSelectionGameInputProcessor nil)
     (do
-      (set self.raceTrackGeographicMapInterfaceFactoryInterface nil)))
-  (if (= self.preGameSelectorPaintable nil)
+      (set self.raceTrackGeographicMapInterfaceFactoryInterface_pMapSelectionGameInputProcessor nil)))
+  (if (= self.preGameSelectorPaintable_pMapSelectionGameInputProcessor nil)
     (do
-      (set self.preGameSelectorPaintable nil)))
-  (set self.inputTimeHelper (TimeDelayHelper.new 650))
-  (if (= self.playerGameInput nil)
+      (set self.preGameSelectorPaintable_pMapSelectionGameInputProcessor nil)))
+  (set self.inputTimeHelper_pMapSelectionGameInputProcessor (TimeDelayHelper.new 650))
+  (if (= self.playerGameInput_pMapSelectionGameInputProcessor nil)
     (do
-      (set self.playerGameInput nil)))
-  (if (= self.lockedIndex nil)
+      (set self.playerGameInput_pMapSelectionGameInputProcessor nil)))
+  (if (= self.lockedIndex_pMapSelectionGameInputProcessor nil)
     (do
-      (set self.lockedIndex 0)))
-  (set self.abRunnable (MapSelectionRunnable.newEnclosed self self)))
+      (set self.lockedIndex_pMapSelectionGameInputProcessor 0)))
+  (set self.abRunnable_pMapSelectionGameInputProcessor (MapSelectionRunnable.newEnclosed self self)))
 (fn MapSelectionGameInputProcessor._jinit [self gameCanvas raceTrackGeographicMapInterfaceFactoryInterface mapSelectorPaintable lockedIndex]
   (java_super_init Processor self)
   (MapSelectionGameInputProcessor._init_fields self)
-  (set self.gameCanvas gameCanvas)
-  (set self.raceTrackGeographicMapInterfaceFactoryInterface raceTrackGeographicMapInterfaceFactoryInterface)
-  (set self.preGameSelectorPaintable mapSelectorPaintable)
-  (set self.playerGameInput (GameInputProcessorComposite.new "Map Selection" self))
-  (set self.lockedIndex lockedIndex)
+  (set self.gameCanvas_pMapSelectionGameInputProcessor gameCanvas)
+  (set self.raceTrackGeographicMapInterfaceFactoryInterface_pMapSelectionGameInputProcessor raceTrackGeographicMapInterfaceFactoryInterface)
+  (set self.preGameSelectorPaintable_pMapSelectionGameInputProcessor mapSelectorPaintable)
+  (set self.playerGameInput_pMapSelectionGameInputProcessor (GameInputProcessorComposite.new "Map Selection" self))
+  (set self.lockedIndex_pMapSelectionGameInputProcessor lockedIndex)
   self)
 (fn MapSelectionGameInputProcessor.new [...]
   (var self (setmetatable {} MapSelectionGameInputProcessor))
@@ -300,47 +444,47 @@
 (fn MapSelectionGameInputProcessor.process [self]
   (: (self:getPlayerGameInput) "update")
   (values))
-(java_overload MapSelectionGameInputProcessor "process" 0)
+(java_overload MapSelectionGameInputProcessor "process" 0 nil "")
 (fn MapSelectionGameInputProcessor.onInput [self list_jf]
   (var size (list_jf:size))
-  (var jf_brk_32 false)
-  (for [index 0 (- size 1) &until jf_brk_32]
+  (var jf_brk_41 false)
+  (for [index 0 (- size 1) &until jf_brk_41]
     (var anyType (list_jf:get index))
     (var key (GameKeyEventUtil.getKey anyType))
     (if (or (or (or (rawequal key Canvas.LEFT) (rawequal key Canvas.RIGHT)) (rawequal key Canvas.UP)) (rawequal key Canvas.DOWN))
       (do
-        (if (self.inputTimeHelper:isTimeTNT)
+        (if (self.inputTimeHelper_pMapSelectionGameInputProcessor:isTimeTNT)
           (do
             (: (SecondaryPlayerQueueFactory.getInstance) "add" (SelectSound.getInstance))
-            (: (self.preGameSelectorPaintable:getPreGameSelectionForm) "processInputKey" key)
-            (set jf_brk_32 true)))) (rawequal key Canvas.KEY_NUM0)
+            (: (self.preGameSelectorPaintable_pMapSelectionGameInputProcessor:getPreGameSelectionForm) "processInputKey" key)
+            (set jf_brk_41 true)))) (rawequal key Canvas.KEY_NUM0)
       (do
-        (var selectedIndex (: (self.preGameSelectorPaintable:getPreGameSelectionForm) "getSelectedIndex"))
-        (if (or (< selectedIndex self.lockedIndex) (not (pick-values 1 (: (LockedUtil.getInstance) "isLocked"))))
+        (var selectedIndex (: (self.preGameSelectorPaintable_pMapSelectionGameInputProcessor:getPreGameSelectionForm) "getSelectedIndex"))
+        (if (or (< selectedIndex self.lockedIndex_pMapSelectionGameInputProcessor) (not (pick-values 1 (: (LockedUtil.getInstance) "isLocked"))))
           (do
-            (if (not (pick-values 1 (self.abRunnable:isRunning)))
+            (if (not (pick-values 1 (self.abRunnable_pMapSelectionGameInputProcessor:isRunning)))
               (do
-                (self.abRunnable:setRunning true)
-                (: (ThreadObjectUtil.getInstance) "processThread" self.abRunnable)))
-            (set jf_brk_32 true))
+                (self.abRunnable_pMapSelectionGameInputProcessor:setRunning true)
+                (: (ThreadObjectUtil.getInstance) "processThread" self.abRunnable_pMapSelectionGameInputProcessor)))
+            (set jf_brk_41 true))
           (do
             (: (LockedFeatureNotificationUtil.getInstance) "fire")))))
-    (when (not jf_brk_32)
+    (when (not jf_brk_41)
       (list_jf:clear))))
 (do
   (java_overload MapSelectionGameInputProcessor "onInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))) "ClassOrInterfaceType:BasicArrayList"))
 (fn MapSelectionGameInputProcessor.processInput [self layerManager] nil)
 (do
   (java_overload MapSelectionGameInputProcessor "processInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))) "ClassOrInterfaceType:AllBinaryLayerManager"))
 (fn MapSelectionGameInputProcessor.initInputProcessors [self] nil)
-(java_overload MapSelectionGameInputProcessor "initInputProcessors" 0)
+(java_overload MapSelectionGameInputProcessor "initInputProcessors" 0 nil "")
 (fn MapSelectionGameInputProcessor.getName [self]
-  (tostring self))
-(java_overload MapSelectionGameInputProcessor "getName" 0)
+  ((. (require "allbinary_java") "to_string") self))
+(java_overload MapSelectionGameInputProcessor "getName" 0 nil "")
 (fn MapSelectionGameInputProcessor.getPlayerGameInput [self]
-  self.playerGameInput)
-(java_overload MapSelectionGameInputProcessor "getPlayerGameInput" 0)
+  self.playerGameInput_pMapSelectionGameInputProcessor)
+(java_overload MapSelectionGameInputProcessor "getPlayerGameInput" 0 nil "")
 MapSelectionGameInputProcessor
 

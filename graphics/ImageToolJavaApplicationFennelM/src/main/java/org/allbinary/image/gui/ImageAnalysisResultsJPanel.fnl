@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.image.gui.ImageAnalysisResultsJPanel" ImageAnalysisResultsJPanel)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -42,19 +45,20 @@
 (var LayoutStyle (java_lazy "javax.swing.LayoutStyle"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
 (fn java_is_interface [interface name depth]
-  (var jf_ret_9 false)
-  (var jf_val_9 nil)
+  (var jf_ret_10 false)
+  (var jf_val_10 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -68,37 +72,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_9]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_10]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_9 true) (set jf_val_9 true))))))
-          (if jf_ret_9 jf_val_9
+                    (set jf_ret_10 true) (set jf_val_10 true))))))
+          (if jf_ret_10 jf_val_10
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_11 false)
-  (var jf_val_11 nil)
+  (var jf_ret_12 false)
+  (var jf_val_12 nil)
   (var class class)
-  (while (and (not jf_ret_11) (= (type class) "table"))
+  (while (and (not jf_ret_12) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_11 true) (set jf_val_11 true)))
-    (when (not jf_ret_11)
+        (set jf_ret_12 true) (set jf_val_12 true)))
+    (when (not jf_ret_12)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_11 true) (set jf_val_11 true)))
-      (when (not jf_ret_11)
+          (set jf_ret_12 true) (set jf_val_12 true)))
+      (when (not jf_ret_12)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_11]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_12]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_11 true) (set jf_val_11 true))))))
-        (when (not jf_ret_11)
+                  (set jf_ret_12 true) (set jf_val_12 true))))))
+        (when (not jf_ret_12)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -110,7 +114,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_11 jf_val_11
+  (if jf_ret_12 jf_val_12
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -140,6 +144,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -154,7 +163,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -163,24 +172,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_19 false)
+        (var jf_val_19 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_20 false)
+                (while (and (not (or jf_brk_20 jf_ret_19)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_19 true) (set jf_val_19 false)))
+                      (when (not jf_ret_19)
+                        (set jf_brk_20 true))))
+                  (when (not (or jf_brk_20 jf_ret_19))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_19 jf_val_19
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -194,111 +236,207 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageAnalysisResultsJPanel.__index ImageAnalysisResultsJPanel)
 (set ImageAnalysisResultsJPanel.className "ImageAnalysisResultsJPanel")
 (set ImageAnalysisResultsJPanel.javaClassName "org.allbinary.image.gui.ImageAnalysisResultsJPanel")
 (setmetatable ImageAnalysisResultsJPanel {"__index" JPanel})
 (fn ImageAnalysisResultsJPanel._init_fields [self]
-  (if (= self.avgBlueJTextField nil)
+  (if (= self.avgBlueJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.avgBlueJTextField nil)))
-  (if (= self.avgGreenJTextField nil)
+      (set self.avgBlueJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.avgGreenJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.avgGreenJTextField nil)))
-  (if (= self.avgRedJTextField nil)
+      (set self.avgGreenJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.avgRedJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.avgRedJTextField nil)))
-  (if (= self.jComboBox1 nil)
+      (set self.avgRedJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jComboBox1_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jComboBox1 nil)))
-  (if (= self.jLabel1 nil)
+      (set self.jComboBox1_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel1_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel1 nil)))
-  (if (= self.jLabel10 nil)
+      (set self.jLabel1_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel10_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel10 nil)))
-  (if (= self.jLabel11 nil)
+      (set self.jLabel10_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel11_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel11 nil)))
-  (if (= self.jLabel12 nil)
+      (set self.jLabel11_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel12_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel12 nil)))
-  (if (= self.jLabel13 nil)
+      (set self.jLabel12_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel13_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel13 nil)))
-  (if (= self.jLabel2 nil)
+      (set self.jLabel13_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel2_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel2 nil)))
-  (if (= self.jLabel3 nil)
+      (set self.jLabel2_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel3_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel3 nil)))
-  (if (= self.jLabel4 nil)
+      (set self.jLabel3_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel4_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel4 nil)))
-  (if (= self.jLabel5 nil)
+      (set self.jLabel4_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel5_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel5 nil)))
-  (if (= self.jLabel6 nil)
+      (set self.jLabel5_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel6_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel6 nil)))
-  (if (= self.jLabel7 nil)
+      (set self.jLabel6_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel7_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel7 nil)))
-  (if (= self.jLabel8 nil)
+      (set self.jLabel7_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel8_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel8 nil)))
-  (if (= self.jLabel9 nil)
+      (set self.jLabel8_pImageAnalysisResultsJPanel nil)))
+  (if (= self.jLabel9_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.jLabel9 nil)))
-  (if (= self.matchingPixelsJTextField nil)
+      (set self.jLabel9_pImageAnalysisResultsJPanel nil)))
+  (if (= self.matchingPixelsJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.matchingPixelsJTextField nil)))
-  (if (= self.maxBlueJTextField nil)
+      (set self.matchingPixelsJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.maxBlueJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.maxBlueJTextField nil)))
-  (if (= self.maxGreenJTextField nil)
+      (set self.maxBlueJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.maxGreenJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.maxGreenJTextField nil)))
-  (if (= self.maxRedJTextField nil)
+      (set self.maxGreenJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.maxRedJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.maxRedJTextField nil)))
-  (if (= self.minBlueJTextField nil)
+      (set self.maxRedJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.minBlueJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.minBlueJTextField nil)))
-  (if (= self.minGreenJTextField nil)
+      (set self.minBlueJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.minGreenJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.minGreenJTextField nil)))
-  (if (= self.minRedJTextField nil)
+      (set self.minGreenJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.minRedJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.minRedJTextField nil)))
-  (if (= self.percentMatchingJTextField nil)
+      (set self.minRedJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.percentMatchingJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.percentMatchingJTextField nil)))
-  (if (= self.totalPixelsJTextField nil)
+      (set self.percentMatchingJTextField_pImageAnalysisResultsJPanel nil)))
+  (if (= self.totalPixelsJTextField_pImageAnalysisResultsJPanel nil)
     (do
-      (set self.totalPixelsJTextField nil))))
+      (set self.totalPixelsJTextField_pImageAnalysisResultsJPanel nil))))
 (fn ImageAnalysisResultsJPanel._jinit [self imageAnalysisResultsArray]
   (java_super_init JPanel self)
   (ImageAnalysisResultsJPanel._init_fields self)
@@ -311,83 +449,83 @@
   (ImageAnalysisResultsJPanel._jinit self ...)
   self)
 (fn ImageAnalysisResultsJPanel.initComponents [self]
-  (set self.jLabel1 (JLabel.new))
-  (set self.jLabel2 (JLabel.new))
-  (set self.jLabel3 (JLabel.new))
-  (set self.percentMatchingJTextField (JTextField.new))
-  (set self.totalPixelsJTextField (JTextField.new))
-  (set self.matchingPixelsJTextField (JTextField.new))
-  (set self.jComboBox1 (JComboBox.new))
-  (set self.jLabel4 (JLabel.new))
-  (set self.jLabel5 (JLabel.new))
-  (set self.jLabel6 (JLabel.new))
-  (set self.jLabel7 (JLabel.new))
-  (set self.avgRedJTextField (JTextField.new))
-  (set self.avgGreenJTextField (JTextField.new))
-  (set self.avgBlueJTextField (JTextField.new))
-  (set self.minGreenJTextField (JTextField.new))
-  (set self.jLabel8 (JLabel.new))
-  (set self.jLabel9 (JLabel.new))
-  (set self.jLabel10 (JLabel.new))
-  (set self.minRedJTextField (JTextField.new))
-  (set self.minBlueJTextField (JTextField.new))
-  (set self.jLabel11 (JLabel.new))
-  (set self.jLabel12 (JLabel.new))
-  (set self.jLabel13 (JLabel.new))
-  (set self.maxRedJTextField (JTextField.new))
-  (set self.maxGreenJTextField (JTextField.new))
-  (set self.maxBlueJTextField (JTextField.new))
-  (self.jLabel1:setText "Matching Pixels:")
-  (self.jLabel2:setText "Total Pixels:")
-  (self.jLabel3:setText "Percent Matching:")
-  (self.percentMatchingJTextField:setEditable false)
-  (self.totalPixelsJTextField:setEditable false)
-  (self.matchingPixelsJTextField:setEditable false)
-  (self.jComboBox1:setModel (DefaultComboBoxModel.new [(. (CommonPhoneStrings.getInstance) "ONE")]))
-  (self.jComboBox1:setEnabled false)
-  (self.jLabel4:setText "Image:")
-  (self.jLabel5:setText "Average Red:")
-  (self.jLabel6:setText "Average Green:")
-  (self.jLabel7:setText "Average Blue:")
-  (self.avgRedJTextField:setEditable false)
-  (self.avgGreenJTextField:setEditable false)
-  (self.avgBlueJTextField:setEditable false)
-  (self.minGreenJTextField:setEditable false)
-  (self.jLabel8:setText "Min Red:")
-  (self.jLabel9:setText "Min Green:")
-  (self.jLabel10:setText "Min Blue:")
-  (self.minRedJTextField:setEditable false)
-  (self.minBlueJTextField:setEditable false)
-  (self.jLabel11:setText "Max Red:")
-  (self.jLabel12:setText "Max Green:")
-  (self.jLabel13:setText "Max Blue:")
-  (self.maxRedJTextField:setEditable false)
-  (self.maxGreenJTextField:setEditable false)
-  (self.maxBlueJTextField:setEditable false)
+  (set self.jLabel1_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel2_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel3_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.percentMatchingJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.totalPixelsJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.matchingPixelsJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.jComboBox1_pImageAnalysisResultsJPanel (JComboBox.new))
+  (set self.jLabel4_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel5_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel6_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel7_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.avgRedJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.avgGreenJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.avgBlueJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.minGreenJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.jLabel8_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel9_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel10_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.minRedJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.minBlueJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.jLabel11_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel12_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.jLabel13_pImageAnalysisResultsJPanel (JLabel.new))
+  (set self.maxRedJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.maxGreenJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (set self.maxBlueJTextField_pImageAnalysisResultsJPanel (JTextField.new))
+  (self.jLabel1_pImageAnalysisResultsJPanel:setText "Matching Pixels:")
+  (self.jLabel2_pImageAnalysisResultsJPanel:setText "Total Pixels:")
+  (self.jLabel3_pImageAnalysisResultsJPanel:setText "Percent Matching:")
+  (self.percentMatchingJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.totalPixelsJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.matchingPixelsJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.jComboBox1_pImageAnalysisResultsJPanel:setModel (DefaultComboBoxModel.new [(. (CommonPhoneStrings.getInstance) "ONE")]))
+  (self.jComboBox1_pImageAnalysisResultsJPanel:setEnabled false)
+  (self.jLabel4_pImageAnalysisResultsJPanel:setText "Image:")
+  (self.jLabel5_pImageAnalysisResultsJPanel:setText "Average Red:")
+  (self.jLabel6_pImageAnalysisResultsJPanel:setText "Average Green:")
+  (self.jLabel7_pImageAnalysisResultsJPanel:setText "Average Blue:")
+  (self.avgRedJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.avgGreenJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.avgBlueJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.minGreenJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.jLabel8_pImageAnalysisResultsJPanel:setText "Min Red:")
+  (self.jLabel9_pImageAnalysisResultsJPanel:setText "Min Green:")
+  (self.jLabel10_pImageAnalysisResultsJPanel:setText "Min Blue:")
+  (self.minRedJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.minBlueJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.jLabel11_pImageAnalysisResultsJPanel:setText "Max Red:")
+  (self.jLabel12_pImageAnalysisResultsJPanel:setText "Max Green:")
+  (self.jLabel13_pImageAnalysisResultsJPanel:setText "Max Blue:")
+  (self.maxRedJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.maxGreenJTextField_pImageAnalysisResultsJPanel:setEditable false)
+  (self.maxBlueJTextField_pImageAnalysisResultsJPanel:setEditable false)
   (var layout (GroupLayout.new self))
   (self:setLayout layout)
-  (layout:setHorizontalGroup (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addGroup" (: (: (: (: (: (: (: (: (: (layout:createSequentialGroup) "addContainerGap") "addGroup" (: (: (: (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addComponent" self.jLabel3) "addComponent" self.jLabel2) "addComponent" self.jLabel1) "addComponent" self.jLabel5) "addComponent" self.jLabel6) "addComponent" self.jLabel7) "addComponent" self.jLabel4)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addComponent" self.jComboBox1 GroupLayout.PREFERRED_SIZE 81 GroupLayout.PREFERRED_SIZE) "addComponent" self.avgBlueJTextField GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.avgGreenJTextField GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.avgRedJTextField GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.totalPixelsJTextField GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.percentMatchingJTextField GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.matchingPixelsJTextField GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE"))) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addComponent" self.jLabel12) "addComponent" self.jLabel13) "addComponent" self.jLabel8) "addComponent" self.jLabel9) "addComponent" self.jLabel10) "addComponent" self.jLabel11)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addComponent" self.minRedJTextField GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.maxGreenJTextField GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.minGreenJTextField GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.minBlueJTextField GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.maxRedJTextField GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.maxBlueJTextField GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE)) "addContainerGap" 18 (. (require "java.lang.Short") "MAX_VALUE"))))
-  (layout:setVerticalGroup (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addGroup" (: (: (: (: (: (: (: (: (: (: (: (: (: (layout:createSequentialGroup) "addGroup" (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel4) "addComponent" self.jComboBox1 GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel1) "addComponent" self.matchingPixelsJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel8) "addComponent" self.minRedJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel2) "addComponent" self.totalPixelsJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel9) "addComponent" self.minGreenJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel3) "addComponent" self.percentMatchingJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel10) "addComponent" self.minBlueJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel5) "addComponent" self.avgRedJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel11) "addComponent" self.maxRedJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel6) "addComponent" self.avgGreenJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.maxGreenJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel12)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel7) "addComponent" self.avgBlueJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel13) "addComponent" self.maxBlueJTextField GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE))))
+  (layout:setHorizontalGroup (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addGroup" (: (: (: (: (: (: (: (: (: (layout:createSequentialGroup) "addContainerGap") "addGroup" (: (: (: (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addComponent" self.jLabel3_pImageAnalysisResultsJPanel) "addComponent" self.jLabel2_pImageAnalysisResultsJPanel) "addComponent" self.jLabel1_pImageAnalysisResultsJPanel) "addComponent" self.jLabel5_pImageAnalysisResultsJPanel) "addComponent" self.jLabel6_pImageAnalysisResultsJPanel) "addComponent" self.jLabel7_pImageAnalysisResultsJPanel) "addComponent" self.jLabel4_pImageAnalysisResultsJPanel)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addComponent" self.jComboBox1_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE 81 GroupLayout.PREFERRED_SIZE) "addComponent" self.avgBlueJTextField_pImageAnalysisResultsJPanel GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.avgGreenJTextField_pImageAnalysisResultsJPanel GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.avgRedJTextField_pImageAnalysisResultsJPanel GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.totalPixelsJTextField_pImageAnalysisResultsJPanel GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.percentMatchingJTextField_pImageAnalysisResultsJPanel GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE")) "addComponent" self.matchingPixelsJTextField_pImageAnalysisResultsJPanel GroupLayout.DEFAULT_SIZE 81 (. (require "java.lang.Short") "MAX_VALUE"))) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addComponent" self.jLabel12_pImageAnalysisResultsJPanel) "addComponent" self.jLabel13_pImageAnalysisResultsJPanel) "addComponent" self.jLabel8_pImageAnalysisResultsJPanel) "addComponent" self.jLabel9_pImageAnalysisResultsJPanel) "addComponent" self.jLabel10_pImageAnalysisResultsJPanel) "addComponent" self.jLabel11_pImageAnalysisResultsJPanel)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addComponent" self.minRedJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.maxGreenJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.minGreenJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.minBlueJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.maxRedJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE) "addComponent" self.maxBlueJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE 82 GroupLayout.PREFERRED_SIZE)) "addContainerGap" 18 (. (require "java.lang.Short") "MAX_VALUE"))))
+  (layout:setVerticalGroup (: (layout:createParallelGroup GroupLayout.Alignment.LEADING) "addGroup" (: (: (: (: (: (: (: (: (: (: (: (: (: (layout:createSequentialGroup) "addGroup" (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel4_pImageAnalysisResultsJPanel) "addComponent" self.jComboBox1_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel1_pImageAnalysisResultsJPanel) "addComponent" self.matchingPixelsJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel8_pImageAnalysisResultsJPanel) "addComponent" self.minRedJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel2_pImageAnalysisResultsJPanel) "addComponent" self.totalPixelsJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel9_pImageAnalysisResultsJPanel) "addComponent" self.minGreenJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel3_pImageAnalysisResultsJPanel) "addComponent" self.percentMatchingJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel10_pImageAnalysisResultsJPanel) "addComponent" self.minBlueJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel5_pImageAnalysisResultsJPanel) "addComponent" self.avgRedJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel11_pImageAnalysisResultsJPanel) "addComponent" self.maxRedJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel6_pImageAnalysisResultsJPanel) "addComponent" self.avgGreenJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.maxGreenJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel12_pImageAnalysisResultsJPanel)) "addPreferredGap" LayoutStyle.ComponentPlacement.RELATED) "addGroup" (: (: (: (: (layout:createParallelGroup GroupLayout.Alignment.BASELINE) "addComponent" self.jLabel7_pImageAnalysisResultsJPanel) "addComponent" self.avgBlueJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addComponent" self.jLabel13_pImageAnalysisResultsJPanel) "addComponent" self.maxBlueJTextField_pImageAnalysisResultsJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE))))
   (values))
-(java_overload ImageAnalysisResultsJPanel "initComponents" 0)
+(java_overload ImageAnalysisResultsJPanel "initComponents" 0 nil "")
 (fn ImageAnalysisResultsJPanel.updateImageColorRangeResults [self imageAnalysisResults]
   (var imageColorRangeResults (imageAnalysisResults:getImageColorRangeResults))
-  (self.matchingPixelsJTextField:setText (tostring (imageColorRangeResults:getMatchingPixelsChecked)))
-  (self.totalPixelsJTextField:setText (tostring (imageColorRangeResults:getTotalPixelsChecked)))
-  (self.percentMatchingJTextField:setText (tostring (imageColorRangeResults:getPercent)))
+  (self.matchingPixelsJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (imageColorRangeResults:getMatchingPixelsChecked)))
+  (self.totalPixelsJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (imageColorRangeResults:getTotalPixelsChecked)))
+  (self.percentMatchingJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (imageColorRangeResults:getPercent)))
   (var imageColorResults (imageAnalysisResults:getImageColorResults))
-  (self.avgRedJTextField:setText (tostring (: (imageColorResults:getColorAverage) "getAvgRed")))
-  (self.avgGreenJTextField:setText (tostring (: (imageColorResults:getColorAverage) "getAvgGreen")))
-  (self.avgBlueJTextField:setText (tostring (: (imageColorResults:getColorAverage) "getAvgBlue")))
-  (self.minRedJTextField:setText (tostring (: (imageColorResults:getColorRange) "getMinRed")))
-  (self.minGreenJTextField:setText (tostring (: (imageColorResults:getColorRange) "getMinGreen")))
-  (self.minBlueJTextField:setText (tostring (: (imageColorResults:getColorRange) "getMinBlue")))
-  (self.maxRedJTextField:setText (tostring (: (imageColorResults:getColorRange) "getMaxRed")))
-  (self.maxGreenJTextField:setText (tostring (: (imageColorResults:getColorRange) "getMaxGreen")))
-  (self.maxBlueJTextField:setText (tostring (: (imageColorResults:getColorRange) "getMaxBlue")))
+  (self.avgRedJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorAverage) "getAvgRed")))
+  (self.avgGreenJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorAverage) "getAvgGreen")))
+  (self.avgBlueJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorAverage) "getAvgBlue")))
+  (self.minRedJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorRange) "getMinRed")))
+  (self.minGreenJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorRange) "getMinGreen")))
+  (self.minBlueJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorRange) "getMinBlue")))
+  (self.maxRedJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorRange) "getMaxRed")))
+  (self.maxGreenJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorRange) "getMaxGreen")))
+  (self.maxBlueJTextField_pImageAnalysisResultsJPanel:setText ((. (require "allbinary_java") "to_string") (: (imageColorResults:getColorRange) "getMaxBlue")))
   (values))
 (do
   (java_overload ImageAnalysisResultsJPanel "updateImageColorRangeResults" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageAnalysisResults"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageAnalysisResults")))) "ClassOrInterfaceType:ImageAnalysisResults"))
 ImageAnalysisResultsJPanel
 

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfig" TransformInfoObjectConfig)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -138,28 +141,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TransformInfoObjectConfig.__index TransformInfoObjectConfig)
 (set TransformInfoObjectConfig.className "TransformInfoObjectConfig")
 (set TransformInfoObjectConfig.javaClassName "org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfig")
@@ -169,16 +268,16 @@
       [TransformInfoObjectConfigInterface])))
 (fn TransformInfoObjectConfig._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.ownerTransformInfoInterface nil)
+  (set self.commonStrings_pTransformInfoObjectConfig (CommonStrings.getInstance))
+  (if (= self.ownerTransformInfoInterface_pTransformInfoObjectConfig nil)
     (do
-      (set self.ownerTransformInfoInterface nil)))
-  (if (= self.document nil)
+      (set self.ownerTransformInfoInterface_pTransformInfoObjectConfig nil)))
+  (if (= self.document_pTransformInfoObjectConfig nil)
     (do
-      (set self.document nil)))
-  (if (= self.outputTypeName nil)
+      (set self.document_pTransformInfoObjectConfig nil)))
+  (if (= self.outputTypeName_pTransformInfoObjectConfig nil)
     (do
-      (set self.outputTypeName nil))))
+      (set self.outputTypeName_pTransformInfoObjectConfig nil))))
 (fn TransformInfoObjectConfig._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -197,25 +296,25 @@
   self)
 (fn TransformInfoObjectConfig._new1 [self transformInfoInterface]
   (TransformInfoObjectConfig._init_fields self)
-  (set self.ownerTransformInfoInterface transformInfoInterface)
+  (set self.ownerTransformInfoInterface_pTransformInfoObjectConfig transformInfoInterface)
   (self:createDocument)
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "TransformInfo: ")
-      (if (not (rawequal self.ownerTransformInfoInterface nil))
+      (if (not (rawequal self.ownerTransformInfoInterface_pTransformInfoObjectConfig nil))
         (do
-          (stringBuffer:append (self.ownerTransformInfoInterface:getName)))
+          (stringBuffer:append (self.ownerTransformInfoInterface_pTransformInfoObjectConfig:getName)))
         (do
           (stringBuffer:append "No Owner!?#@")))
       (stringBuffer:append "\nConstructed with document: ")
-      (stringBuffer:append (tostring self))
-      (self.logUtil:putF (tostring stringBuffer) self "Constructor(TransformInfoInterface)")))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") self))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "Constructor(TransformInfoInterface)")))
   self)
 (fn TransformInfoObjectConfig._new2 [self transformInfoInterface document]
   (TransformInfoObjectConfig._init_fields self)
-  (set self.ownerTransformInfoInterface transformInfoInterface)
-  (set self.document document)
+  (set self.ownerTransformInfoInterface_pTransformInfoObjectConfig transformInfoInterface)
+  (set self.document_pTransformInfoObjectConfig document)
   (var node (DomSearchHelper.getNodeNoThrow (. (OutputTypeData.getInstance) "NAME") (: (self:getRootNode) "getChildNodes")))
   (if (not (rawequal node nil))
     (do
@@ -224,65 +323,65 @@
     (do
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "TransformInfo: ")
-      (if (not (rawequal self.ownerTransformInfoInterface nil))
+      (if (not (rawequal self.ownerTransformInfoInterface_pTransformInfoObjectConfig nil))
         (do
-          (stringBuffer:append (self.ownerTransformInfoInterface:getName)))
+          (stringBuffer:append (self.ownerTransformInfoInterface_pTransformInfoObjectConfig:getName)))
         (do
           (stringBuffer:append "No Owner!?#@")))
       (stringBuffer:append "\nConstructed with document: ")
-      (stringBuffer:append (tostring self))
-      (self.logUtil:putF (tostring stringBuffer) self "Constructor(TransformInfoInterface, Document)")))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") self))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "Constructor(TransformInfoInterface, Document)")))
   self)
 (fn TransformInfoObjectConfig._new3 [self transformInfoInterface name type]
   (TransformInfoObjectConfig._init_fields self)
-  (set self.ownerTransformInfoInterface transformInfoInterface)
+  (set self.ownerTransformInfoInterface_pTransformInfoObjectConfig transformInfoInterface)
   (self:createDocument)
-  (var configNameAttr (self.document:createAttribute (. (TransformInfoObjectConfigData.getInstance) "NAME")))
+  (var configNameAttr (self.document_pTransformInfoObjectConfig:createAttribute (. (TransformInfoObjectConfigData.getInstance) "NAME")))
   (configNameAttr:setValue name)
-  (var objectConfigNode (: (self.document:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
+  (var objectConfigNode (: (self.document_pTransformInfoObjectConfig:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
   (objectConfigNode:appendChild configNameAttr)
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "TransformInfo: ")
-      (if (not (rawequal self.ownerTransformInfoInterface nil))
+      (if (not (rawequal self.ownerTransformInfoInterface_pTransformInfoObjectConfig nil))
         (do
-          (stringBuffer:append (self.ownerTransformInfoInterface:getName)))
+          (stringBuffer:append (self.ownerTransformInfoInterface_pTransformInfoObjectConfig:getName)))
         (do
           (stringBuffer:append "No Owner!?#@")))
       (stringBuffer:append "\nConstructed with document: ")
-      (stringBuffer:append (tostring self))
-      (self.logUtil:putF (tostring stringBuffer) self "Constructor(TransformInfoInterface, name, type)")))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") self))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "Constructor(TransformInfoInterface, name, type)")))
   self)
 (fn TransformInfoObjectConfig.createDocument [self]
-  (set self.document (DomDocumentHelper.create))
-  (var objectConfigNode (self.document:createElement (. (TransformInfoObjectConfigData.getInstance) "NAME")))
-  (self.document:appendChild objectConfigNode)
+  (set self.document_pTransformInfoObjectConfig (DomDocumentHelper.create))
+  (var objectConfigNode (self.document_pTransformInfoObjectConfig:createElement (. (TransformInfoObjectConfigData.getInstance) "NAME")))
+  (self.document_pTransformInfoObjectConfig:appendChild objectConfigNode)
   (values))
 (fn TransformInfoObjectConfig.getTransformInfoInterface [self]
-  self.ownerTransformInfoInterface)
+  self.ownerTransformInfoInterface_pTransformInfoObjectConfig)
 (fn TransformInfoObjectConfig.toXmlDoc [self]
-  self.document)
+  self.document_pTransformInfoObjectConfig)
 (fn TransformInfoObjectConfig.setDocument [self document]
-  (set self.document document))
+  (set self.document_pTransformInfoObjectConfig document))
 (fn TransformInfoObjectConfig.containsView [self transformInfoInterface]
-  (var jf_ret_26 false)
-  (var jf_val_26 nil)
-  (var objectConfigNode (: (self.document:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
+  (var jf_ret_33 false)
+  (var jf_val_33 nil)
+  (var objectConfigNode (: (self.document_pTransformInfoObjectConfig:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
   (var viewNodeList (objectConfigNode:getChildNodes))
   (var numberOfViews (viewNodeList:getLength))
-  (for [index 0 (- numberOfViews 1) &until jf_ret_26]
+  (for [index 0 (- numberOfViews 1) &until jf_ret_33]
     (var viewNode (viewNodeList:item index))
     (var viewAttributes (viewNode:getAttributes))
     (var attrNode (viewAttributes:getNamedItem (. (TransformInfoData.getInstance) "NAME")))
-    (if (rawequal (: (transformInfoInterface:getName) "compareTo" (attrNode:getValue)) 0)
+    (if (rawequal (or (or (and (< (transformInfoInterface:getName) (attrNode:getValue)) (- 1)) (and (> (transformInfoInterface:getName) (attrNode:getValue)) 1)) 0) 0)
       (do
-        (set jf_ret_26 true) (set jf_val_26 true))))
-  (if jf_ret_26 jf_val_26
+        (set jf_ret_33 true) (set jf_val_33 true))))
+  (if jf_ret_33 jf_val_33
     (do
     false)))
 (fn TransformInfoObjectConfig.getTemplateAttributes [self]
-  (var componentNode (: (self.document:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
+  (var componentNode (: (self.document_pTransformInfoObjectConfig:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
   (componentNode:getAttributes))
 (fn TransformInfoObjectConfig.getName [self]
   (var attrNode (: (self:getTemplateAttributes) "getNamedItem" (. (TransformInfoObjectConfigData.getInstance) "NAME")))
@@ -292,7 +391,7 @@
   (attrNode:setValue name)
   (values))
 (fn TransformInfoObjectConfig.getNodeVector [self nodeName]
-  (var componentsNodeList (self.document:getElementsByTagName nodeName))
+  (var componentsNodeList (self.document_pTransformInfoObjectConfig:getElementsByTagName nodeName))
   (if (and (not (rawequal componentsNodeList nil)) (> (componentsNodeList:getLength) 0))
     (do
       (var viewNodeVector (DomSearchHelper.getAllNodes (. (TransformInfoData.getInstance) "NAME") (: (componentsNodeList:item 0) "getChildNodes")))
@@ -304,7 +403,7 @@
           (stringBuffer:append nodeName)
           (stringBuffer:append " Nodes: ")
           (stringBuffer:appendint numberOfViews)
-          (self.logUtil:putF (tostring stringBuffer) self "getNodeVector(nodename)")))
+          (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "getNodeVector(nodename)")))
       viewNodeVector)
     (do
       (BasicArrayListD.new))))
@@ -327,16 +426,16 @@
 (fn TransformInfoObjectConfig.getTransformsGroup [self group]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Started: ") ((. (require "allbinary_java") "to_string") group)) self "getTransformsGroup()")))
+      (self.logUtil:putF (.. "Started: " ((. (require "allbinary_java") "to_string") group)) self "getTransformsGroup()")))
   (var viewVector (BasicArrayListD.new))
   (var GROUP (. (TransformInfosData.getInstance) "GROUP"))
-  (var componentsNodeList (self.document:getElementsByTagName GROUP))
+  (var componentsNodeList (self.document_pTransformInfoObjectConfig:getElementsByTagName GROUP))
   (if (and (not (rawequal componentsNodeList nil)) (> (componentsNodeList:getLength) 0))
     (do
       (var componentsNode (componentsNodeList:item 0))
       (var length_jf (componentsNodeList:getLength))
-      (var jf_brk_37 false)
-      (for [index 0 (- length_jf 1) &until jf_brk_37]
+      (var jf_brk_44 false)
+      (for [index 0 (- length_jf 1) &until jf_brk_44]
         (var node (componentsNodeList:item index))
         (var attributes (node:getAttributes))
         (var attrNode (attributes:getNamedItem GROUP))
@@ -344,12 +443,12 @@
         (if (rawequal (or (or (and (< value group) (- 1)) (and (> value group) 1)) 0) 0)
           (do
             (set componentsNode node)
-            (set jf_brk_37 true))))
+            (set jf_brk_44 true))))
       (var viewNodeVector (DomSearchHelper.getAllNodes (. (TransformInfoData.getInstance) "NAME") (componentsNode:getChildNodes)))
       (var numberOfViews (viewNodeVector:size))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Number Of Nodes: ") ((. (require "allbinary_java") "to_string") numberOfViews)) self "getTransformsGroup()")))
+          (self.logUtil:putF (.. "Number Of Nodes: " ((. (require "allbinary_java") "to_string") numberOfViews)) self "getTransformsGroup()")))
       (var size (viewNodeVector:size))
       (for [index 0 (- size 1)]
         (var viewNode (viewNodeVector:get index))
@@ -398,11 +497,11 @@
 (fn TransformInfoObjectConfig.getParentTransforms [self]
   (self:getTransforms (. (TransformInfoData.getInstance) "PARENT")))
 (fn TransformInfoObjectConfig.getRootNode [self]
-  (: (self.document:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
+  (: (self.document_pTransformInfoObjectConfig:getElementsByTagName (. (TransformInfoObjectConfigData.getInstance) "NAME")) "item" 0))
 (fn TransformInfoObjectConfig.setOutputTypeName [self outputTypeName]
-  (set self.outputTypeName outputTypeName))
+  (set self.outputTypeName_pTransformInfoObjectConfig outputTypeName))
 (fn TransformInfoObjectConfig.getOutputTypeName [self]
-  self.outputTypeName)
+  self.outputTypeName_pTransformInfoObjectConfig)
 (fn TransformInfoObjectConfig.getInputOutputTypeName [self]
   (var node (DomSearchHelper.getNode (. (InputOutputTypeData.getInstance) "NAME") (: (self:getRootNode) "getChildNodes")))
   (DomNodeHelper.getTextNodeValue node))
@@ -413,29 +512,36 @@
   (var node (DomSearchHelper.getNode (. (XslData.getInstance) "ROOT_IMPORT_URI") (: (self:getRootNode) "getChildNodes")))
   (DomNodeHelper.getTextNodeValue node))
 (fn TransformInfoObjectConfig.toString [self]
+  (var jf_ret_58 false)
+  (var jf_val_58 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (if (not (rawequal self.document nil))
+      (if (not (rawequal self.document_pTransformInfoObjectConfig nil))
         (do
           (do
-            (values "__jreturn" (XmlDocumentHelper.toString self.document))))
+            (values "__jreturn" (XmlDocumentHelper.toString self.document_pTransformInfoObjectConfig))))
         (do
           (do
             (values "__jreturn" nil)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEWERROR"))
-        (do
-          (self.logUtil:putF "DOM Document error" self self.commonStrings.TOSTRING)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEWERROR"))
+            (do
+              (self.logUtil:putF "DOM Document error" self self.commonStrings_pTransformInfoObjectConfig.TOSTRING)))
+          (set jf_ret_58 true) (set jf_val_58 nil)))))
+  (if jf_ret_58 jf_val_58
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (do
   (set TransformInfoObjectConfig.__tostring (fn [self]
       (self:toString))))

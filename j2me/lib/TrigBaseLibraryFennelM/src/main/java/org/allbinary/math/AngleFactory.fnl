@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.math.AngleFactory" AngleFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -61,38 +64,135 @@
           self.className)))}))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AngleFactory.__index AngleFactory)
 (set AngleFactory.className "AngleFactory")
 (set AngleFactory.javaClassName "org.allbinary.math.AngleFactory")
@@ -100,9 +200,9 @@
   (set self.logUtil (LogUtil.getInstance))
   (set self.TOTAL_ANGLE 360)
   (set self.QUARTER_TOTAL_ANGLE 90)
-  (set self.angleArray (java_new_array nil self.TOTAL_ANGLE))
-  (set self.NEGATIVE_ONE (- 1))
-  (set self.NOT_ANGLE (NamedAngle.new self.NEGATIVE_ONE (. (CommonStrings.getInstance) "EMPTY")))
+  (set self.angleArray_pAngleFactory (java_new_array nil self.TOTAL_ANGLE))
+  (set self.NEGATIVE_ONE_pAngleFactory (- (band (+ (- 1) 0x8000) 0xFFFF) 0x8000))
+  (set self.NOT_ANGLE (NamedAngle.new self.NEGATIVE_ONE_pAngleFactory (. (CommonStrings.getInstance) "EMPTY")))
   (if (= self.DOWN nil)
     (do
       (set self.DOWN nil)))
@@ -115,37 +215,37 @@
   (if (= self.RIGHT nil)
     (do
       (set self.RIGHT nil)))
-  (set self.frameUtil (FrameUtil.getInstance)))
+  (set self.frameUtil_pAngleFactory (FrameUtil.getInstance)))
 (fn AngleFactory.getInstance []
   AngleFactory.instance_f)
 (fn AngleFactory._jinit [self]
   (AngleFactory._init_fields self)
   (var commonPhoneStrings (CommonPhoneStrings.getInstance))
-  (var total (or self.angleArray.n (length self.angleArray)))
-  (set self.UP (NamedAngle.new 0 commonPhoneStrings.UP))
-  (tset self.angleArray 1 self.UP)
+  (var total (- (band (+ (or self.angleArray_pAngleFactory.n (length self.angleArray_pAngleFactory)) 0x8000) 0xFFFF) 0x8000))
+  (set self.UP (NamedAngle.new (- (band (+ 0 0x8000) 0xFFFF) 0x8000) commonPhoneStrings.UP))
+  (tset self.angleArray_pAngleFactory 1 self.UP)
   (for [index 1 (- 90 1)]
-    (tset self.angleArray (+ index 1) (Angle.new index)))
-  (set self.RIGHT (NamedAngle.new 90 commonPhoneStrings.RIGHT))
-  (tset self.angleArray 91 self.RIGHT)
+    (tset self.angleArray_pAngleFactory (+ index 1) (Angle.new (- (band (+ index 0x8000) 0xFFFF) 0x8000))))
+  (set self.RIGHT (NamedAngle.new (- (band (+ 90 0x8000) 0xFFFF) 0x8000) commonPhoneStrings.RIGHT))
+  (tset self.angleArray_pAngleFactory 91 self.RIGHT)
   (for [index 91 (- 180 1)]
-    (tset self.angleArray (+ index 1) (Angle.new index)))
-  (set self.DOWN (NamedAngle.new 180 commonPhoneStrings.DOWN))
-  (tset self.angleArray 181 self.DOWN)
+    (tset self.angleArray_pAngleFactory (+ index 1) (Angle.new (- (band (+ index 0x8000) 0xFFFF) 0x8000))))
+  (set self.DOWN (NamedAngle.new (- (band (+ 180 0x8000) 0xFFFF) 0x8000) commonPhoneStrings.DOWN))
+  (tset self.angleArray_pAngleFactory 181 self.DOWN)
   (for [index 181 (- 270 1)]
-    (tset self.angleArray (+ index 1) (Angle.new index)))
-  (set self.LEFT (NamedAngle.new 270 commonPhoneStrings.LEFT))
-  (tset self.angleArray 271 self.LEFT)
+    (tset self.angleArray_pAngleFactory (+ index 1) (Angle.new (- (band (+ index 0x8000) 0xFFFF) 0x8000))))
+  (set self.LEFT (NamedAngle.new (- (band (+ 270 0x8000) 0xFFFF) 0x8000) commonPhoneStrings.LEFT))
+  (tset self.angleArray_pAngleFactory 271 self.LEFT)
   (for [index 271 (- total 1)]
-    (tset self.angleArray (+ index 1) (Angle.new index)))
+    (tset self.angleArray_pAngleFactory (+ index 1) (Angle.new (- (band (+ index 0x8000) 0xFFFF) 0x8000))))
   self)
 (fn AngleFactory.new [...]
   (var self (setmetatable {} AngleFactory))
   (AngleFactory._jinit self ...)
   self)
 (fn AngleFactory.getAt [self index]
-  (var adjustedIndex (java_int (self.frameUtil:adjustAngleToFrameAngle index)))
-  (. self.angleArray (+ adjustedIndex 1)))
+  (var adjustedIndex (self.frameUtil_pAngleFactory:adjustAngleToFrameAngle index))
+  (. self.angleArray_pAngleFactory (+ adjustedIndex 1)))
 (fn AngleFactory.getClosestDirection [self angle]
   (if (or (and (>= angle 315) (< angle 360)) (and (>= angle 0) (< angle 45)))
     (do
@@ -165,8 +265,8 @@
   (var stringMaker (StringMaker.new))
   (var angleFactory (AngleFactory.getInstance))
   (for [index 0 (- 360 1)]
-    (: (: (: (stringMaker:appendint index) "append" (. (CommonSeps.getInstance) "FORWARD_SLASH")) "appendshort" (java_int (: (angleFactory:getClosestDirection index) "getValue"))) "append" (. (CommonSeps.getInstance) "NEW_LINE")))
-  (: (LogUtil.getInstance) "putF" (tostring stringMaker) "main" "main")
+    (: (: (: (stringMaker:appendint index) "append" (. (CommonSeps.getInstance) "FORWARD_SLASH")) "appendshort" (: (angleFactory:getClosestDirection index) "getValue")) "append" (. (CommonSeps.getInstance) "NEW_LINE")))
+  (: (LogUtil.getInstance) "putF" ((. (require "allbinary_java") "to_string") stringMaker) "main" "main")
   (values))
 (set AngleFactory.instance_f (AngleFactory.new))
 AngleFactory

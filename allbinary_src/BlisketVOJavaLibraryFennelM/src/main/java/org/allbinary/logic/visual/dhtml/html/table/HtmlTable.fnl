@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.logic.visual.dhtml.html.table
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var HtmlTable {})
 (tset package.loaded "org.allbinary.logic.visual.dhtml.html.table.HtmlTable" HtmlTable)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -121,6 +127,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -135,7 +146,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -144,24 +155,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -175,126 +219,222 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set HtmlTable.__index HtmlTable)
 (set HtmlTable.className "HtmlTable")
 (set HtmlTable.javaClassName "org.allbinary.logic.visual.dhtml.html.table.HtmlTable")
 (setmetatable HtmlTable {"__index" HtmlTag})
 (fn HtmlTable._init_fields [self]
-  (set self.END ">")
-  (set self.START "<table ")
-  (set self.ENDTAG "</table>")
-  (set self.CLASS "class")
-  (set self.DIRECTION "dir")
-  (set self.ID "id")
-  (set self.LANG "lang")
-  (set self.UNITS "units")
-  (set self.BORDER "border")
-  (set self.CELLPADDING "cellpadding")
-  (set self.CELLSPACING "cellspacing")
-  (set self.COLS "cols")
-  (set self.FLOAT "float")
-  (set self.FRAME "frame")
-  (set self.RULES "rules")
-  (set self.STYLE "style")
+  (set self.END_pHtmlTable ">")
+  (set self.START_pHtmlTable "<table ")
+  (set self.ENDTAG_pHtmlTable "</table>")
+  (set self.CLASS_pHtmlTable "class")
+  (set self.DIRECTION_pHtmlTable "dir")
+  (set self.ID_pHtmlTable "id")
+  (set self.LANG_pHtmlTable "lang")
+  (set self.UNITS_pHtmlTable "units")
+  (set self.BORDER_pHtmlTable "border")
+  (set self.CELLPADDING_pHtmlTable "cellpadding")
+  (set self.CELLSPACING_pHtmlTable "cellspacing")
+  (set self.COLS_pHtmlTable "cols")
+  (set self.FLOAT_pHtmlTable "float")
+  (set self.FRAME_pHtmlTable "frame")
+  (set self.RULES_pHtmlTable "rules")
+  (set self.STYLE_pHtmlTable "style")
   (set self.BORDERCOLLAPSE "border-collapse: collapse")
-  (set self.numberOfColumns 0)
-  (if (= self.before nil)
+  (set self.numberOfColumns_pHtmlTable 0)
+  (if (= self.before_pHtmlTable nil)
     (do
-      (set self.before nil)))
-  (if (= self.border nil)
+      (set self.before_pHtmlTable nil)))
+  (if (= self.border_pHtmlTable nil)
     (do
-      (set self.border nil)))
-  (if (= self.cellpadding nil)
+      (set self.border_pHtmlTable nil)))
+  (if (= self.cellpadding_pHtmlTable nil)
     (do
-      (set self.cellpadding nil)))
-  (if (= self.cellspacing nil)
+      (set self.cellpadding_pHtmlTable nil)))
+  (if (= self.cellspacing_pHtmlTable nil)
     (do
-      (set self.cellspacing nil)))
-  (if (= self.style nil)
+      (set self.cellspacing_pHtmlTable nil)))
+  (if (= self.style_pHtmlTable nil)
     (do
-      (set self.style nil)))
-  (if (= self.name_f nil)
+      (set self.style_pHtmlTable nil)))
+  (if (= self.name_f_pHtmlTable nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.after nil)
+      (set self.name_f_pHtmlTable nil)))
+  (if (= self.after_pHtmlTable nil)
     (do
-      (set self.after nil)))
-  (if (= self.htmlRowsVector nil)
+      (set self.after_pHtmlTable nil)))
+  (if (= self.htmlRowsVector_pHtmlTable nil)
     (do
-      (set self.htmlRowsVector nil))))
+      (set self.htmlRowsVector_pHtmlTable nil))))
 (fn HtmlTable._jinit [self before cellpadding cellspacing after]
   (java_super_init HtmlTag self)
   (HtmlTable._init_fields self)
-  (set self.before before)
-  (set self.cellpadding cellpadding)
-  (set self.cellspacing cellspacing)
-  (set self.after after)
-  (set self.htmlRowsVector (BasicArrayListD.new))
-  (self:addAttribute self.BORDER (. (CommonPhoneStrings.getInstance) "ZERO"))
-  (self:addAttribute self.CELLPADDING self.cellpadding)
-  (self:addAttribute self.CELLSPACING self.cellspacing)
-  (self:addAttribute self.STYLE self.BORDERCOLLAPSE)
+  (set self.before_pHtmlTable before)
+  (set self.cellpadding_pHtmlTable cellpadding)
+  (set self.cellspacing_pHtmlTable cellspacing)
+  (set self.after_pHtmlTable after)
+  (set self.htmlRowsVector_pHtmlTable (BasicArrayListD.new))
+  (self:addAttribute self.BORDER_pHtmlTable (. (CommonPhoneStrings.getInstance) "ZERO"))
+  (self:addAttribute self.CELLPADDING_pHtmlTable self.cellpadding_pHtmlTable)
+  (self:addAttribute self.CELLSPACING_pHtmlTable self.cellspacing_pHtmlTable)
+  (self:addAttribute self.STYLE_pHtmlTable self.BORDERCOLLAPSE)
   self)
 (fn HtmlTable.new [...]
   (var self (setmetatable {} HtmlTable))
   (HtmlTable._jinit self ...)
   self)
 (fn HtmlTable.addRow [self htmlRow]
-  (if (< self.numberOfColumns (htmlRow:getNumberOfColumns))
+  (if (< self.numberOfColumns_pHtmlTable (htmlRow:getNumberOfColumns))
     (do
-      (set self.numberOfColumns (htmlRow:getNumberOfColumns))))
-  (self.htmlRowsVector:add htmlRow)
+      (set self.numberOfColumns_pHtmlTable (htmlRow:getNumberOfColumns))))
+  (self.htmlRowsVector_pHtmlTable:add htmlRow)
   (values))
 (do
   (java_overload HtmlTable "addRow" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "HtmlRow"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "HtmlRow")))) "ClassOrInterfaceType:HtmlRow"))
 (fn HtmlTable.toString [self]
   (var stringUtil (StringUtil.getInstance))
   (var result stringUtil.EMPTY_STRING)
   (var attributeKeys (: (self.otherAttributes:keySet) "toArray"))
-  (set result self.before)
-  (set result (.. result (tostring self.START)))
-  (set result (.. result (tostring " ")))
+  (set result self.before_pHtmlTable)
+  (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") self.START_pHtmlTable)))
+  (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") " ")))
   (for [i 0 (- (or attributeKeys.n (length attributeKeys)) 1)]
     (var key (. attributeKeys (+ i 1)))
     (var value (self.otherAttributes:get key))
     (if (and (not (rawequal value nil)) (not (rawequal (or (or (and (< value stringUtil.EMPTY_STRING) (- 1)) (and (> value stringUtil.EMPTY_STRING) 1)) 0) 0)))
       (do
-        (set result (.. result (tostring key)))
-        (set result (.. result (tostring "=\"")))
-        (set result (.. result (tostring value)))
-        (set result (.. result (tostring "\" "))))))
-  (set result (.. result (tostring self.END)))
-  (var size (self.htmlRowsVector:size))
+        (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") key)))
+        (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") "=\"")))
+        (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") value)))
+        (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") "\" "))))))
+  (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") self.END_pHtmlTable)))
+  (var size (self.htmlRowsVector_pHtmlTable:size))
   (for [i 0 (- size 1)]
-    (set result (.. result (tostring (tostring (self.htmlRowsVector:get i)))))
-    (set result (.. result (tostring " "))))
-  (set result (.. result (tostring self.ENDTAG)))
-  (set result (.. result (tostring self.after)))
+    (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") (pick-values 1 ((. (require "allbinary_java") "to_string") (self.htmlRowsVector_pHtmlTable:get i))))))
+    (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") " "))))
+  (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") self.ENDTAG_pHtmlTable)))
+  (set result (.. ((. (require "allbinary_java") "to_string") result) ((. (require "allbinary_java") "to_string") self.after_pHtmlTable)))
   result)
-(java_overload HtmlTable "toString" 0)
+(java_overload HtmlTable "toString" 0 nil "")
 (do
   (set HtmlTable.__tostring (fn [self]
       (self:toString))))

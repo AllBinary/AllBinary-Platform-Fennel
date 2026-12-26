@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.displayable.canvas
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var PopupMenuInputProcessor {})
 (tset package.loaded "org.allbinary.game.displayable.canvas.PopupMenuInputProcessor" PopupMenuInputProcessor)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -131,6 +137,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -145,7 +156,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -154,24 +165,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -185,53 +229,149 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PopupMenuInputProcessor.__index PopupMenuInputProcessor)
 (set PopupMenuInputProcessor.className "PopupMenuInputProcessor")
 (set PopupMenuInputProcessor.javaClassName "org.allbinary.game.displayable.canvas.PopupMenuInputProcessor")
 (setmetatable PopupMenuInputProcessor {"__index" BasicMenuInputProcessor})
 (fn PopupMenuInputProcessor._init_fields [self]
-  (set self.rectangleCollisionUtil (RectangleCollisionUtil.getInstance))
-  (set self.CLICK_DELAY 120)
-  (set self.clickTimeHelper (TimeDelayHelper.new self.CLICK_DELAY))
-  (if (= self.rectangle nil)
+  (set self.rectangleCollisionUtil_pPopupMenuInputProcessor (RectangleCollisionUtil.getInstance))
+  (set self.CLICK_DELAY_pPopupMenuInputProcessor 120)
+  (set self.clickTimeHelper_pPopupMenuInputProcessor (TimeDelayHelper.new self.CLICK_DELAY_pPopupMenuInputProcessor))
+  (if (= self.rectangle_pPopupMenuInputProcessor nil)
     (do
-      (set self.rectangle nil))))
+      (set self.rectangle_pPopupMenuInputProcessor nil))))
 (fn PopupMenuInputProcessor._jinit [self gameKeyEventList playerInputId gameCanvas rectangle]
   (java_super_init BasicMenuInputProcessor self gameKeyEventList playerInputId gameCanvas)
   (PopupMenuInputProcessor._init_fields self)
-  (set self.rectangle rectangle)
+  (set self.rectangle_pPopupMenuInputProcessor rectangle)
   self)
 (fn PopupMenuInputProcessor.new [...]
   (var self (setmetatable {} PopupMenuInputProcessor))
   (PopupMenuInputProcessor._jinit self ...)
   self)
 (fn PopupMenuInputProcessor.init [self rectangle]
-  (set self.rectangle rectangle))
+  (set self.rectangle_pPopupMenuInputProcessor rectangle))
 (do
   (java_overload PopupMenuInputProcessor "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Rectangle")))) "ClassOrInterfaceType:Rectangle"))
 (fn PopupMenuInputProcessor.processInput [self key]
   (if (rawequal key Canvas.KEY_STAR)
     (do
@@ -242,23 +382,25 @@
       0)))
 (do
   (java_overload PopupMenuInputProcessor "processInput" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn PopupMenuInputProcessor.processInputList [self]
+  (var jf_ret_37 false)
+  (var jf_val_37 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var motionInputsIndex (self:processMotionInputs))
       (var list_jf (self:getGameKeyEventList))
       (var size (list_jf:size))
       (var key 0)
       (var gameKeyEvent nil)
-      (var jf_brk_30 false)
-      (for [index 0 (- size 1) &until jf_brk_30]
+      (var jf_brk_39 false)
+      (for [index 0 (- size 1) &until jf_brk_39]
         (set gameKeyEvent (. list_jf.objectArray (+ index 1)))
         (if (not (rawequal gameKeyEvent nil))
           (do
             (set key (gameKeyEvent:getKey))
             (if (rawequal (self:processInput key) 1)
               (do
-                (set jf_brk_30 true))))))
+                (set jf_brk_39 true))))))
       (self:clear)
       (if (or (> size 0) (>= motionInputsIndex 0))
         (do
@@ -269,18 +411,23 @@
             (values "__jreturn" (- 1))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self (. (GameInputStrings.getInstance) "PROCESS_INPUT") e)
-      (- 1))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self (. (GameInputStrings.getInstance) "PROCESS_INPUT") e)
+          (set jf_ret_37 true) (set jf_val_37 (- 1))))))
+  (if jf_ret_37 jf_val_37
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload PopupMenuInputProcessor "processInputList" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload PopupMenuInputProcessor "processInputList" 0 nil "")
 (fn PopupMenuInputProcessor.processMotionInputs [self]
   (var lastIndex (- (self.motionGestureEventList:size) 1))
   (if (>= lastIndex 0)
@@ -289,7 +436,7 @@
       (self:processMotionInput motionGestureEvent)))
   (self.motionGestureEventList:clear)
   lastIndex)
-(java_overload PopupMenuInputProcessor "processMotionInputs" 0)
+(java_overload PopupMenuInputProcessor "processMotionInputs" 0 nil "")
 (fn PopupMenuInputProcessor.processMotionInput [self motionGestureEvent]
   (if (rawequal motionGestureEvent nil)
     (do
@@ -301,15 +448,15 @@
       (if (rawequal motionGestureInput touchMotionGestureFactory.RELEASED)
         (do
           (var point (motionGestureEvent:getCurrentPoint))
-          (var rectPoint (self.rectangle:getPoint))
-          (if (self.rectangleCollisionUtil:isInside (rectPoint:getX) (rectPoint:getY) (+ (self.rectangle:getMaxX) 20) (self.rectangle:getMaxY) (point:getX) (point:getY))
+          (var rectPoint (self.rectangle_pPopupMenuInputProcessor:getPoint))
+          (if (self.rectangleCollisionUtil_pPopupMenuInputProcessor:isInside (rectPoint:getX) (rectPoint:getY) (- (band (+ (+ (self.rectangle_pPopupMenuInputProcessor:getMaxX) 20) 0x80000000) 0xFFFFFFFF) 0x80000000) (self.rectangle_pPopupMenuInputProcessor:getMaxY) (point:getX) (point:getY))
             (do
-              (if (self.clickTimeHelper:isTimeTNT)
+              (if (self.clickTimeHelper_pPopupMenuInputProcessor:isTimeTNT)
                 (do
                   (var gameCanvas (self:getCanvas))
                   (gameCanvas:toggleMenu))))))))))
 (do
   (java_overload PopupMenuInputProcessor "processMotionInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureEvent")))) "ClassOrInterfaceType:MotionGestureEvent"))
 PopupMenuInputProcessor
 

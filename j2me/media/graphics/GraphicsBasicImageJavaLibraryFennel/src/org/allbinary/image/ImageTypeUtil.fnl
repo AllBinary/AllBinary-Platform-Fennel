@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.image.ImageTypeUtil" ImageTypeUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -30,28 +33,124 @@
     (do
       class)))
 (var BasicArrayList (java_lazy "org.allbinary.util.BasicArrayList"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageTypeUtil.__index ImageTypeUtil)
 (set ImageTypeUtil.className "ImageTypeUtil")
 (set ImageTypeUtil.javaClassName "org.allbinary.image.ImageTypeUtil")
@@ -59,28 +158,28 @@
   (set self.PNG "png")
   (set self.JPG "jpg")
   (set self.GIF "gif")
-  (tset self "list" (BasicArrayListD.new)))
+  (set self.list_pImageTypeUtil (BasicArrayListD.new)))
 (fn ImageTypeUtil._jinit [self]
   (ImageTypeUtil._init_fields self)
-  (: (. self "list") "add" self.JPG)
-  (: (. self "list") "add" self.GIF)
-  (: (. self "list") "add" self.PNG)
+  (self.list_pImageTypeUtil:add self.JPG)
+  (self.list_pImageTypeUtil:add self.GIF)
+  (self.list_pImageTypeUtil:add self.PNG)
   self)
 (fn ImageTypeUtil.new [...]
   (var self (setmetatable {} ImageTypeUtil))
   (ImageTypeUtil._jinit self ...)
   self)
 (fn ImageTypeUtil.isSupported [self mediaFileType]
-  (var jf_ret_11 false)
-  (var jf_val_11 nil)
+  (var jf_ret_18 false)
+  (var jf_val_18 nil)
   (var mediaFileType mediaFileType)
   (set mediaFileType (string.lower mediaFileType))
-  (for [index (- (: (. self "list") "size") 1) 0 (- 1) &until jf_ret_11]
-    (var name (. (. (. self "list") "objectArray") (+ index 1)))
+  (for [index (- (self.list_pImageTypeUtil:size) 1) 0 (- 1) &until jf_ret_18]
+    (var name (. self.list_pImageTypeUtil.objectArray (+ index 1)))
     (if (rawequal (or (or (and (< mediaFileType name) (- 1)) (and (> mediaFileType name) 1)) 0) 0)
       (do
-        (set jf_ret_11 true) (set jf_val_11 true))))
-  (if jf_ret_11 jf_val_11
+        (set jf_ret_18 true) (set jf_val_18 true))))
+  (if jf_ret_18 jf_val_18
     (do
     false)))
 (fn ImageTypeUtil.getInstance []

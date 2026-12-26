@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.image.opengles.OpenGLImageCache" OpenGLImageCache)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -151,6 +154,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -165,7 +173,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -174,24 +182,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -205,39 +246,135 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set OpenGLImageCache.__index OpenGLImageCache)
 (set OpenGLImageCache.className "OpenGLImageCache")
 (set OpenGLImageCache.javaClassName "org.allbinary.image.opengles.OpenGLImageCache")
 (setmetatable OpenGLImageCache {"__index" ImageCache})
 (fn OpenGLImageCache._init_fields [self]
-  (set self.imageCache (ImageCacheFactory.getInstance))
-  (set self.preResourceImageUtil (PreResourceImageUtil.getInstance))
-  (set self.gl NullGL10.NULL_GL10)
-  (set self.lock (SynchObject.new))
-  (tset self "list" (BasicArrayListD.new))
-  (set self.renderer (AllBinaryRendererBase3.new)))
+  (set self.imageCache_pOpenGLImageCache (ImageCacheFactory.getInstance))
+  (set self.preResourceImageUtil_pOpenGLImageCache (PreResourceImageUtil.getInstance))
+  (set self.gl_pOpenGLImageCache NullGL10.NULL_GL10)
+  (set self.lock_pOpenGLImageCache (SynchObject.new))
+  (set self.list_pOpenGLImageCache (BasicArrayListD.new))
+  (set self.renderer_pOpenGLImageCache (AllBinaryRendererBase3.new)))
 (fn OpenGLImageCache._jinit [self]
   (java_super_init ImageCache self)
   (OpenGLImageCache._init_fields self)
@@ -247,19 +384,22 @@
   (OpenGLImageCache._jinit self ...)
   self)
 (fn OpenGLImageCache.addListener [self renderer]
-  (set self.renderer renderer))
-(java_overload OpenGLImageCache "addListener" 1)
+  (set self.renderer_pOpenGLImageCache renderer))
+(java_overload OpenGLImageCache "addListener" 1 nil "ClassOrInterfaceType:Any")
 (fn OpenGLImageCache.update [self gl]
-  (set self.gl gl)
+  (set self.gl_pOpenGLImageCache gl)
   (do
-    (for [index (- (: (. self "list") "size") 1) 0 (- 1)]
-      (var openGLESImage (. (. (. self "list") "objectArray") (+ index 1)))
+    (if (= self.lock_pOpenGLImageCache nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (for [index (- (self.list_pOpenGLImageCache:size) 1) 0 (- 1)]
+      (var openGLESImage (. self.list_pOpenGLImageCache.objectArray (+ index 1)))
       (if (not (rawequal openGLESImage OpenGLESImage.NULL_OPENGL_IMAGE))
         (do
           (: openGLESImage "set" gl))))))
 (do
   (java_overload OpenGLImageCache "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GL10")))) "ClassOrInterfaceType:GL10"))
 (fn OpenGLImageCache.createImage [self caller width height]
   (var width width)
   (var height height)
@@ -267,52 +407,65 @@
   (if (> height width)
     (do
       (set textureSize height)))
-  (while (not (rawequal (pick-values 1 (math.fmod textureSize 4)) 0))
-    (set textureSize (+ textureSize 1)))
+  (while (not (rawequal (pick-values 1 (java_fmod textureSize 4)) 0))
+    (set textureSize (- (band (+ (+ textureSize 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))
   (set width textureSize)
   (set height textureSize)
-  (var image2 (self.imageCache:get caller width height))
-  (var image (self.preResourceImageUtil:encapsulate image2))
+  (var image2 (self.imageCache_pOpenGLImageCache:get caller width height))
+  (var image (self.preResourceImageUtil_pOpenGLImageCache:encapsulate image2))
   (do
+    (if (= self.lock_pOpenGLImageCache nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
     (if (not (rawequal image NullImage.NULL_IMAGE))
       (do
-        (: (. self "list") "add" image))))
+        (self.list_pOpenGLImageCache:add image))))
   image)
 (do
   (java_overload OpenGLImageCache "createImage" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")) (= (type java_a3) "number"))) "ClassOrInterfaceType:String,INT:,INT:"))
 (fn OpenGLImageCache.createImageFromInputStream [self key inputStream]
-  (var cachedImage (self.imageCache:getWithKey key))
-  (var image (self.preResourceImageUtil:encapsulate cachedImage))
+  (var cachedImage (self.imageCache_pOpenGLImageCache:getWithKey key))
+  (var image (self.preResourceImageUtil_pOpenGLImageCache:encapsulate cachedImage))
   (do
+    (if (= self.lock_pOpenGLImageCache nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
     (if (not (rawequal image NullImage.NULL_IMAGE))
       (do
-        (: (. self "list") "add" image))))
+        (self.list_pOpenGLImageCache:add image))))
   image)
 (do
   (java_overload OpenGLImageCache "createImageFromInputStream" 2 (fn [java_a1 java_a2]
-      (and true (or (= java_a2 nil) (java_is java_a2 "InputStream"))))))
+      (and true (or (= java_a2 nil) (java_is java_a2 "InputStream")))) "ClassOrInterfaceType:Any,ClassOrInterfaceType:InputStream"))
 (fn OpenGLImageCache.getGlP [self]
-  self.gl)
-(java_overload OpenGLImageCache "getGlP" 0)
+  self.gl_pOpenGLImageCache)
+(java_overload OpenGLImageCache "getGlP" 0 nil "")
 (fn OpenGLImageCache.init [self image]
   (var (try_ok try_error try_value) (pcall (fn []
       (do
-        (if (: (. self "list") "contains" image)
+        (if (= self.lock_pOpenGLImageCache nil)
+          (do
+            (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+        (if (self.list_pOpenGLImageCache:contains image)
           (do
             (error ((. (require "java.lang.RuntimeException") "new")) 0)))
-        (: (. self "list") "add" image))
-      (self.renderer:add image)
+        (self.list_pOpenGLImageCache:add image))
+      (self.renderer_pOpenGLImageCache:add image)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.INIT e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.INIT e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (do
   (java_overload OpenGLImageCache "init" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Image"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Image")))) "ClassOrInterfaceType:Image"))
 OpenGLImageCache
 

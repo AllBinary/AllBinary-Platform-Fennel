@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.visual.transform.TransformFactory" TransformFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -153,28 +156,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TransformFactory.__index TransformFactory)
 (set TransformFactory.className "TransformFactory")
 (set TransformFactory.javaClassName "org.allbinary.logic.visual.transform.TransformFactory")
@@ -195,30 +294,34 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Creating Transform: ") ((. (require "allbinary_java") "to_string") viewName)) self self.commonStrings.GET_INSTANCE)))
+          (self.logUtil:putF (.. "Creating Transform: " ((. (require "allbinary_java") "to_string") viewName)) self self.commonStrings.GET_INSTANCE)))
       (var ownerTransformInfoHttpInterface ownerTransformInfoInterface)
       (var transformInfoEntity (TransformInfoEntityBuilder.getInstance))
       (var transformInfoInterface (transformInfoEntity:get viewName (ownerTransformInfoHttpInterface:getPropertiesHashMap) (ownerTransformInfoHttpInterface:getPageContext)))
       (if (rawequal transformInfoInterface nil)
         (do
-          (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "No Such View In DB: ") ((. (require "allbinary_java") "to_string") viewName))) 0)))
+          (error ((. (require "java.lang.Exception") "new") (.. "No Such View In DB: " ((. (require "allbinary_java") "to_string") viewName))) 0)))
       (transformInfoInterface:setChild)
       (var anyType (: (TransformInfoObjectFactory.getInstance) "getInstance" abeClientInformation transformInfoInterface))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Created Transform: ") ((. (require "allbinary_java") "to_string") viewName)) self self.commonStrings.GET_INSTANCE)))
+          (self.logUtil:putF (.. "Created Transform: " ((. (require "allbinary_java") "to_string") viewName)) self self.commonStrings.GET_INSTANCE)))
       (do
         (values "__jreturn" anyType)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.GET_INSTANCE e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.GET_INSTANCE e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -228,7 +331,7 @@
       (var transformInfoData (TransformInfoData.getInstance))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Creating Transform: ") ((. (require "allbinary_java") "to_string") (propertiesHashMap:get transformInfoData.NAME))) self self.commonStrings.GET_INSTANCE)))
+          (self.logUtil:putF (.. "Creating Transform: " ((. (require "allbinary_java") "to_string") (propertiesHashMap:get transformInfoData.NAME))) self self.commonStrings.GET_INSTANCE)))
       (var transformInfoEntity (TransformInfoEntityBuilder.getInstance))
       (var transformInfoInterface (transformInfoEntity:get (propertiesHashMap:get transformInfoData.NAME) propertiesHashMap pageContext))
       (if (not (rawequal transformInfoInterface nil))
@@ -239,23 +342,27 @@
       (var anyType (: (TransformInfoObjectFactory.getInstance) "getInstance" abeClientInformation transformInfoInterface))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Created Transform: ") ((. (require "allbinary_java") "to_string") (propertiesHashMap:get transformInfoData.NAME))) self self.commonStrings.GET_INSTANCE)))
+          (self.logUtil:putF (.. "Created Transform: " ((. (require "allbinary_java") "to_string") (propertiesHashMap:get transformInfoData.NAME))) self self.commonStrings.GET_INSTANCE)))
       (do
         (values "__jreturn" anyType)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
-        (do
-          (var stringBuffer (StringMaker.new))
-          (stringBuffer:append "Failed To Get Instance: ")
-          (stringBuffer:append (propertiesHashMap:get (. (TransformInfoData.getInstance) "NAME")))
-          (stringBuffer:append "->TransformFactory")
-          (self.logUtil:put (tostring stringBuffer) self self.commonStrings.GET_INSTANCE e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
+            (do
+              (var stringBuffer (StringMaker.new))
+              (stringBuffer:append "Failed To Get Instance: ")
+              (stringBuffer:append (propertiesHashMap:get (. (TransformInfoData.getInstance) "NAME")))
+              (stringBuffer:append "->TransformFactory")
+              (self.logUtil:put ((. (require "allbinary_java") "to_string") stringBuffer) self self.commonStrings.GET_INSTANCE e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -264,23 +371,27 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Creating Transform: ") ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getInstance(TransformInfoInterface)")))
+          (self.logUtil:putF (.. "Creating Transform: " ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getInstance(TransformInfoInterface)")))
       (var anyType (: (TransformInfoObjectFactory.getInstance) "getInstance" abeClientInformation transformInfoInterface))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Created Transform: ") ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getInstance(TransformInfoInterface)")))
+          (self.logUtil:putF (.. "Created Transform: " ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getInstance(TransformInfoInterface)")))
       (do
         (values "__jreturn" anyType)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "getInstance(TransformInfoInterface)" e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "getInstance(TransformInfoInterface)" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)

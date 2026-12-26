@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.communication.http.request.AbeHttpRequestInfo" AbeHttpRequestInfo)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -123,53 +126,149 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AbeHttpRequestInfo.__index AbeHttpRequestInfo)
 (set AbeHttpRequestInfo.className "AbeHttpRequestInfo")
 (set AbeHttpRequestInfo.javaClassName "org.allbinary.logic.communication.http.request.AbeHttpRequestInfo")
 (fn AbeHttpRequestInfo._init_fields [self]
-  (set self.NAME "AbeHttpRequestInfo")
-  (set self.abeHttpRequestInfoData (AbeHttpRequestInfoData.getInstance))
-  (set self.commonSeps (CommonSeps.getInstance))
-  (if (= self.httpUserAgent nil)
+  (set self.NAME_pAbeHttpRequestInfo "AbeHttpRequestInfo")
+  (set self.abeHttpRequestInfoData_pAbeHttpRequestInfo (AbeHttpRequestInfoData.getInstance))
+  (set self.commonSeps_pAbeHttpRequestInfo (CommonSeps.getInstance))
+  (if (= self.httpUserAgent_pAbeHttpRequestInfo nil)
     (do
-      (set self.httpUserAgent nil)))
-  (if (= self.remoteAddress nil)
+      (set self.httpUserAgent_pAbeHttpRequestInfo nil)))
+  (if (= self.remoteAddress_pAbeHttpRequestInfo nil)
     (do
-      (set self.remoteAddress nil)))
-  (if (= self.remoteHost nil)
+      (set self.remoteAddress_pAbeHttpRequestInfo nil)))
+  (if (= self.remoteHost_pAbeHttpRequestInfo nil)
     (do
-      (set self.remoteHost nil)))
-  (if (= self.remoteHostByAddr nil)
+      (set self.remoteHost_pAbeHttpRequestInfo nil)))
+  (if (= self.remoteHostByAddr_pAbeHttpRequestInfo nil)
     (do
-      (set self.remoteHostByAddr nil)))
-  (if (= self.remotePort nil)
+      (set self.remoteHostByAddr_pAbeHttpRequestInfo nil)))
+  (if (= self.remotePort_pAbeHttpRequestInfo nil)
     (do
-      (set self.remotePort nil)))
-  (if (= self.requestedFilePath nil)
+      (set self.remotePort_pAbeHttpRequestInfo nil)))
+  (if (= self.requestedFilePath_pAbeHttpRequestInfo nil)
     (do
-      (set self.requestedFilePath nil))))
+      (set self.requestedFilePath_pAbeHttpRequestInfo nil))))
 (fn AbeHttpRequestInfo._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -192,50 +291,50 @@
 (fn AbeHttpRequestInfo._new1_1 [self hashMap]
   (AbeHttpRequestInfo._init_fields self)
   (var stringUtil (StringUtil.getInstance))
-  (set self.httpUserAgent (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData.HTTP_USER_AGENT)))
-  (set self.remoteAddress (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData.REMOTE_ADDRESS)))
-  (set self.remoteHost (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData.REMOTE_HOST)))
-  (set self.remoteHostByAddr (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData.REMOTE_HOST_BY_ADDRESS)))
-  (set self.remotePort (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData.REMOTE_PORT)))
-  (set self.requestedFilePath (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData.REQUEST_FILE_PATH)))
+  (set self.httpUserAgent_pAbeHttpRequestInfo (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData_pAbeHttpRequestInfo.HTTP_USER_AGENT)))
+  (set self.remoteAddress_pAbeHttpRequestInfo (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_ADDRESS)))
+  (set self.remoteHost_pAbeHttpRequestInfo (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_HOST)))
+  (set self.remoteHostByAddr_pAbeHttpRequestInfo (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_HOST_BY_ADDRESS)))
+  (set self.remotePort_pAbeHttpRequestInfo (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_PORT)))
+  (set self.requestedFilePath_pAbeHttpRequestInfo (stringUtil:getNonNull (hashMap:get self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REQUEST_FILE_PATH)))
   self)
 (fn AbeHttpRequestInfo._new1_2 [self httpServletRequest]
   (AbeHttpRequestInfo._init_fields self)
   (var stringUtil (StringUtil.getInstance))
-  (set self.httpUserAgent stringUtil.EMPTY_STRING)
+  (set self.httpUserAgent_pAbeHttpRequestInfo stringUtil.EMPTY_STRING)
   (var enumuration (httpServletRequest:getHeaderNames))
   (while (enumuration:hasMoreElements)
     (var key (enumuration:nextElement))
     (var value (httpServletRequest:getHeader key))
     (if (>= (- (or (string.find key "user" 1 true) 0) 1) 0)
       (do
-        (set self.httpUserAgent (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "key: ") ((. (require "allbinary_java") "to_string") key))) ((. (require "allbinary_java") "to_string") " value: "))) ((. (require "allbinary_java") "to_string") value))))))
-  (set self.remoteHostByAddr stringUtil.EMPTY_STRING)
-  (set self.remoteAddress (httpServletRequest:getRemoteAddr))
-  (set self.remoteHost (httpServletRequest:getRemoteHost))
-  (set self.requestedFilePath (httpServletRequest:getServletPath))
-  (set self.remotePort (tostring (httpServletRequest:getRemotePort)))
+        (set self.httpUserAgent_pAbeHttpRequestInfo (.. "key: " (.. ((. (require "allbinary_java") "to_string") key) (.. " value: " ((. (require "allbinary_java") "to_string") value))))))))
+  (set self.remoteHostByAddr_pAbeHttpRequestInfo stringUtil.EMPTY_STRING)
+  (set self.remoteAddress_pAbeHttpRequestInfo (httpServletRequest:getRemoteAddr))
+  (set self.remoteHost_pAbeHttpRequestInfo (httpServletRequest:getRemoteHost))
+  (set self.requestedFilePath_pAbeHttpRequestInfo (httpServletRequest:getServletPath))
+  (set self.remotePort_pAbeHttpRequestInfo ((. (require "java.lang.Integer") "toString") (httpServletRequest:getRemotePort)))
   self)
 (fn AbeHttpRequestInfo.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
-  (hashMap:put self.abeHttpRequestInfoData.HTTP_USER_AGENT self.httpUserAgent)
-  (hashMap:put self.abeHttpRequestInfoData.REMOTE_ADDRESS self.remoteAddress)
-  (hashMap:put self.abeHttpRequestInfoData.REMOTE_HOST self.remoteHost)
-  (hashMap:put self.abeHttpRequestInfoData.REMOTE_HOST_BY_ADDRESS self.remoteHostByAddr)
-  (hashMap:put self.abeHttpRequestInfoData.REMOTE_PORT self.remotePort)
-  (hashMap:put self.abeHttpRequestInfoData.REQUEST_FILE_PATH self.requestedFilePath)
+  (hashMap:put self.abeHttpRequestInfoData_pAbeHttpRequestInfo.HTTP_USER_AGENT self.httpUserAgent_pAbeHttpRequestInfo)
+  (hashMap:put self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_ADDRESS self.remoteAddress_pAbeHttpRequestInfo)
+  (hashMap:put self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_HOST self.remoteHost_pAbeHttpRequestInfo)
+  (hashMap:put self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_HOST_BY_ADDRESS self.remoteHostByAddr_pAbeHttpRequestInfo)
+  (hashMap:put self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_PORT self.remotePort_pAbeHttpRequestInfo)
+  (hashMap:put self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REQUEST_FILE_PATH self.requestedFilePath_pAbeHttpRequestInfo)
   hashMap)
 (fn AbeHttpRequestInfo.toVector [self]
   (var vector (BasicArrayListD.new))
-  (vector:add self.httpUserAgent)
-  (vector:add self.remoteAddress)
-  (vector:add self.remoteHost)
-  (vector:add self.remoteHostByAddr)
-  (vector:add self.remotePort)
-  (vector:add self.requestedFilePath)
+  (vector:add self.httpUserAgent_pAbeHttpRequestInfo)
+  (vector:add self.remoteAddress_pAbeHttpRequestInfo)
+  (vector:add self.remoteHost_pAbeHttpRequestInfo)
+  (vector:add self.remoteHostByAddr_pAbeHttpRequestInfo)
+  (vector:add self.remotePort_pAbeHttpRequestInfo)
+  (vector:add self.requestedFilePath_pAbeHttpRequestInfo)
   vector)
 (fn AbeHttpRequestInfo.toString [self]
-  (tostring (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" self.NAME) "append" self.commonSeps.COLON_SEP) "append" self.abeHttpRequestInfoData.HTTP_USER_AGENT) "append" self.commonSeps.COLON_SEP) "append" self.httpUserAgent) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REMOTE_ADDRESS) "append" self.commonSeps.COLON_SEP) "append" self.remoteAddress) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REMOTE_HOST) "append" self.commonSeps.COLON_SEP) "append" self.remoteHost) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REMOTE_HOST_BY_ADDRESS) "append" self.commonSeps.COLON_SEP) "append" self.remoteHostByAddr) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REMOTE_PORT) "append" self.commonSeps.COLON_SEP) "append" self.remotePort) "append" self.commonSeps.SPACE) "append" self.abeHttpRequestInfoData.REQUEST_FILE_PATH) "append" self.commonSeps.COLON_SEP) "append" self.requestedFilePath)))
+  ((. (require "allbinary_java") "to_string") (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" self.NAME_pAbeHttpRequestInfo) "append" self.commonSeps_pAbeHttpRequestInfo.COLON_SEP) "append" self.abeHttpRequestInfoData_pAbeHttpRequestInfo.HTTP_USER_AGENT) "append" self.commonSeps_pAbeHttpRequestInfo.COLON_SEP) "append" self.httpUserAgent_pAbeHttpRequestInfo) "append" self.commonSeps_pAbeHttpRequestInfo.SPACE) "append" self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_ADDRESS) "append" self.commonSeps_pAbeHttpRequestInfo.COLON_SEP) "append" self.remoteAddress_pAbeHttpRequestInfo) "append" self.commonSeps_pAbeHttpRequestInfo.SPACE) "append" self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_HOST) "append" self.commonSeps_pAbeHttpRequestInfo.COLON_SEP) "append" self.remoteHost_pAbeHttpRequestInfo) "append" self.commonSeps_pAbeHttpRequestInfo.SPACE) "append" self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_HOST_BY_ADDRESS) "append" self.commonSeps_pAbeHttpRequestInfo.COLON_SEP) "append" self.remoteHostByAddr_pAbeHttpRequestInfo) "append" self.commonSeps_pAbeHttpRequestInfo.SPACE) "append" self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REMOTE_PORT) "append" self.commonSeps_pAbeHttpRequestInfo.COLON_SEP) "append" self.remotePort_pAbeHttpRequestInfo) "append" self.commonSeps_pAbeHttpRequestInfo.SPACE) "append" self.abeHttpRequestInfoData_pAbeHttpRequestInfo.REQUEST_FILE_PATH) "append" self.commonSeps_pAbeHttpRequestInfo.COLON_SEP) "append" self.requestedFilePath_pAbeHttpRequestInfo)))
 (do
   (set AbeHttpRequestInfo.__tostring (fn [self]
       (self:toString))))

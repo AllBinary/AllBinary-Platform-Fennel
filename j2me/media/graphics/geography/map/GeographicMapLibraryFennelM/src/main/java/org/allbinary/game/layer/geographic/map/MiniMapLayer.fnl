@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.layer.geographic.map
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var MiniMapLayer {})
 (tset package.loaded "org.allbinary.game.layer.geographic.map.MiniMapLayer" MiniMapLayer)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -48,6 +54,7 @@
 (var GeographicMapCellPositionEvent (java_lazy "org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEvent"))
 (var GeographicMapCellPositionEventHandler (java_lazy "org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventHandler"))
 (var GeographicMapCellPositionEventListenerInterface (java_lazy "org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventListenerInterface"))
+(var SynchObject (java_lazy "org.allbinary.thread.SynchObject"))
 (var ViewPositionBase (java_lazy "org.allbinary.view.ViewPositionBase"))
 (fn java_is_interface [interface name depth]
   (var jf_ret_6 false)
@@ -137,6 +144,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -151,7 +163,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -160,24 +172,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -191,28 +236,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set MiniMapLayer.__index MiniMapLayer)
 (set MiniMapLayer.className "MiniMapLayer")
 (set MiniMapLayer.javaClassName "org.allbinary.game.layer.geographic.map.MiniMapLayer")
@@ -222,33 +363,34 @@
   (set MiniMapLayer.java_interfaces (fn []
       [GeographicMapCellPositionEventListenerInterface])))
 (fn MiniMapLayer._init_fields [self]
+  (set self.lockObject_pMiniMapLayer (SynchObject.new))
   (if (= self.allBinaryTiledLayer nil)
     (do
       (set self.allBinaryTiledLayer nil)))
-  (if (= self.geographicMapCellPositionFactory nil)
+  (if (= self.geographicMapCellPositionFactory_pMiniMapLayer nil)
     (do
-      (set self.geographicMapCellPositionFactory nil)))
-  (if (= (. self "list") nil)
+      (set self.geographicMapCellPositionFactory_pMiniMapLayer nil)))
+  (if (= self.list_pMiniMapLayer nil)
     (do
-      (tset self "list" nil)))
-  (if (= self.basicColorList nil)
+      (set self.list_pMiniMapLayer nil)))
+  (if (= self.basicColorList_pMiniMapLayer nil)
     (do
-      (set self.basicColorList nil)))
-  (if (= self.positionList nil)
+      (set self.basicColorList_pMiniMapLayer nil)))
+  (if (= self.positionList_pMiniMapLayer nil)
     (do
-      (set self.positionList nil)))
-  (if (= self.animationInterface nil)
+      (set self.positionList_pMiniMapLayer nil)))
+  (if (= self.animationInterface_pMiniMapLayer nil)
     (do
-      (set self.animationInterface nil))))
+      (set self.animationInterface_pMiniMapLayer nil))))
 (fn MiniMapLayer._jinit [self geographicMapInterface viewPosition]
   (java_super_init AllBinaryLayer self (. (StringUtil.getInstance) "EMPTY_STRING") (Rectangle.new (: (PointFactory.getInstance) "createXY" 0 (viewPosition:getY)) (: (geographicMapInterface:getAllBinaryTiledLayer) "getWidth") (: (geographicMapInterface:getAllBinaryTiledLayer) "getHeight")) viewPosition)
   (MiniMapLayer._init_fields self)
   (set self.allBinaryTiledLayer (geographicMapInterface:getAllBinaryTiledLayer))
-  (set self.geographicMapCellPositionFactory (geographicMapInterface:getGeographicMapCellPositionFactory))
-  (set self.animationInterface (CircleFilledAnimation.new (self.allBinaryTiledLayer:getCellWidth) (self.allBinaryTiledLayer:getCellHeight) (. (BasicColorFactory.getInstance) "WHITE")))
-  (tset self "list" (BasicArrayListD.new))
-  (set self.basicColorList (BasicArrayListD.new))
-  (set self.positionList (BasicArrayListD.new))
+  (set self.geographicMapCellPositionFactory_pMiniMapLayer (geographicMapInterface:getGeographicMapCellPositionFactory))
+  (set self.animationInterface_pMiniMapLayer (CircleFilledAnimation.new (self.allBinaryTiledLayer:getCellWidth) (self.allBinaryTiledLayer:getCellHeight) (. (BasicColorFactory.getInstance) "WHITE")))
+  (set self.list_pMiniMapLayer (BasicArrayListD.new))
+  (set self.basicColorList_pMiniMapLayer (BasicArrayListD.new))
+  (set self.positionList_pMiniMapLayer (BasicArrayListD.new))
   (: (GeographicMapCellPositionEventHandler.getInstance) "addListener" self)
   (self:init)
   self)
@@ -259,75 +401,84 @@
 (fn MiniMapLayer.init [self]
   (self.allBinaryTiledLayer:setPosition self.x self.y self.z)
   (values))
-(java_overload MiniMapLayer "init" 0)
+(java_overload MiniMapLayer "init" 0 nil "")
 (fn MiniMapLayer.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
 (do
   (java_overload MiniMapLayer "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))) "ClassOrInterfaceType:AllBinaryEventObject"))
 (fn MiniMapLayer.onRemoveGeographicMapCellPositionEvent [self geographicMapCellPositionEvent]
-  (var colorCompositeInterface (geographicMapCellPositionEvent:getSource))
-  (var index (: (. self "list") "indexOf" colorCompositeInterface))
-  (if (>= index 0)
-    (do
-      (: (. self "list") "removeAt" index)
-      (self.basicColorList:removeAt index)
-      (self.positionList:removeAt index))))
+  (do
+    (if (= self.lockObject_pMiniMapLayer nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var colorCompositeInterface (geographicMapCellPositionEvent:getSource))
+    (var index (self.list_pMiniMapLayer:indexOf colorCompositeInterface))
+    (if (>= index 0)
+      (do
+        (self.list_pMiniMapLayer:removeAt index)
+        (self.basicColorList_pMiniMapLayer:removeAt index)
+        (self.positionList_pMiniMapLayer:removeAt index)))))
 (do
   (java_overload MiniMapLayer "onRemoveGeographicMapCellPositionEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPositionEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPositionEvent")))) "ClassOrInterfaceType:GeographicMapCellPositionEvent"))
 (fn MiniMapLayer.onGeographicMapCellPositionEvent [self geographicMapCellPositionEvent]
-  (var colorCompositeInterface (geographicMapCellPositionEvent:getSource))
-  (var layerIndex (- 1))
-  (var size (: (. self "list") "size"))
-  (var nextColorCompositeInterface nil)
-  (var jf_brk_32 false)
-  (for [index 0 (- size 1) &until jf_brk_32]
-    (set nextColorCompositeInterface (: (. self "list") "get" index))
-    (if (rawequal nextColorCompositeInterface colorCompositeInterface)
+  (do
+    (if (= self.lockObject_pMiniMapLayer nil)
       (do
-        (set layerIndex index)
-        (set jf_brk_32 true))))
-  (var geographicMapCellPosition (self.geographicMapCellPositionFactory:getInstance (geographicMapCellPositionEvent:getGeographicMapCellPosition)))
-  (var point (geographicMapCellPosition:getPoint))
-  (if (rawequal layerIndex (- 1))
-    (do
-      (: (. self "list") "add" colorCompositeInterface)
-      (var basicColor (colorCompositeInterface:getBasicColorP))
-      (self.basicColorList:add basicColor)
-      (self.positionList:add point)
-      (set layerIndex (- (self.basicColorList:size) 1)))
-    (do
-      (: self.positionList "set" layerIndex point))))
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var colorCompositeInterface (geographicMapCellPositionEvent:getSource))
+    (var layerIndex (- 1))
+    (var size (self.list_pMiniMapLayer:size))
+    (var nextColorCompositeInterface nil)
+    (var jf_brk_41 false)
+    (for [index 0 (- size 1) &until jf_brk_41]
+      (set nextColorCompositeInterface (self.list_pMiniMapLayer:get index))
+      (if (rawequal nextColorCompositeInterface colorCompositeInterface)
+        (do
+          (set layerIndex index)
+          (set jf_brk_41 true))))
+    (var geographicMapCellPosition (self.geographicMapCellPositionFactory_pMiniMapLayer:getInstance (geographicMapCellPositionEvent:getGeographicMapCellPosition)))
+    (var point (geographicMapCellPosition:getPoint))
+    (if (rawequal layerIndex (- 1))
+      (do
+        (self.list_pMiniMapLayer:add colorCompositeInterface)
+        (var basicColor (colorCompositeInterface:getBasicColorP))
+        (self.basicColorList_pMiniMapLayer:add basicColor)
+        (self.positionList_pMiniMapLayer:add point)
+        (set layerIndex (- (self.basicColorList_pMiniMapLayer:size) 1)))
+      (do
+        (: self.positionList_pMiniMapLayer "set" layerIndex point)))))
 (do
   (java_overload MiniMapLayer "onGeographicMapCellPositionEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPositionEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPositionEvent")))) "ClassOrInterfaceType:GeographicMapCellPositionEvent"))
 (fn MiniMapLayer.paintDots [self graphics]
-  (var localPositionList self.positionList)
-  (var localBasicColorList self.basicColorList)
+  (var localPositionList self.positionList_pMiniMapLayer)
+  (var localBasicColorList self.basicColorList_pMiniMapLayer)
   (var length_jf (localPositionList:size))
   (var point nil)
   (var basicColor nil)
   (do
     (var index length_jf)
     (while (>= ((fn []
-      (set index (- index 1))
-      index)) 0)
+      (var java_v (- (band (+ (- index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set index java_v)
+      java_v)) 0)
       (set point (localPositionList:get index))
       (set basicColor (localBasicColorList:get index))
       (graphics:setColor ((. (require "allbinary_java") "number_value") basicColor "intValue"))
-      (self.animationInterface:setBasicColorP basicColor)
-      (self.animationInterface:paintXY graphics (+ (point:getX) self.x) (+ (point:getY) self.y)))))
+      (self.animationInterface_pMiniMapLayer:setBasicColorP basicColor)
+      (self.animationInterface_pMiniMapLayer:paintXY graphics (- (band (+ (+ (point:getX) self.x) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (+ (point:getY) self.y) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
 (do
   (java_overload MiniMapLayer "paintDots" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn MiniMapLayer.paint [self graphics]
   (self.allBinaryTiledLayer:paint graphics)
   (self:paintDots graphics)
   (values))
 (do
   (java_overload MiniMapLayer "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 MiniMapLayer
 

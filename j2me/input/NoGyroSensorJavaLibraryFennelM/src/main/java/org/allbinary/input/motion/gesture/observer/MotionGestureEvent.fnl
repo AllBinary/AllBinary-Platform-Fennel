@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.input.motion.gesture.observer
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var MotionGestureEvent {})
 (tset package.loaded "org.allbinary.input.motion.gesture.observer.MotionGestureEvent" MotionGestureEvent)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -123,6 +129,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -137,7 +148,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -146,24 +157,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -177,44 +221,140 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set MotionGestureEvent.__index MotionGestureEvent)
 (set MotionGestureEvent.className "MotionGestureEvent")
 (set MotionGestureEvent.javaClassName "org.allbinary.input.motion.gesture.observer.MotionGestureEvent")
 (setmetatable MotionGestureEvent {"__index" AllBinaryEventObject})
 (fn MotionGestureEvent._init_fields [self]
-  (set self.motionGesture (. (TouchMotionGestureFactory.getInstance) "NO_MOTION"))
-  (if (= self.id nil)
+  (set self.motionGesture_pMotionGestureEvent (. (TouchMotionGestureFactory.getInstance) "NO_MOTION"))
+  (if (= self.id_pMotionGestureEvent nil)
     (do
-      (set self.id 0)))
-  (set self.previousPoint (. (PointFactory.getInstance) "ZERO_ZERO"))
-  (set self.currentPoint (. (PointFactory.getInstance) "ZERO_ZERO"))
-  (set self.commonLabels (CommonLabels.getInstance)))
+      (set self.id_pMotionGestureEvent 0)))
+  (set self.previousPoint_pMotionGestureEvent (. (PointFactory.getInstance) "ZERO_ZERO"))
+  (set self.currentPoint_pMotionGestureEvent (. (PointFactory.getInstance) "ZERO_ZERO"))
+  (set self.commonLabels_pMotionGestureEvent (CommonLabels.getInstance)))
 (fn MotionGestureEvent._jinit [self source id motionGesture]
   (java_super_init AllBinaryEventObject self source)
   (MotionGestureEvent._init_fields self)
-  (set self.id id)
+  (set self.id_pMotionGestureEvent id)
   (self:setMotionGesture motionGesture)
   self)
 (fn MotionGestureEvent.new [...]
@@ -222,47 +362,47 @@
   (MotionGestureEvent._jinit self ...)
   self)
 (fn MotionGestureEvent.getMotionGesture [self]
-  self.motionGesture)
-(java_overload MotionGestureEvent "getMotionGesture" 0)
+  self.motionGesture_pMotionGestureEvent)
+(java_overload MotionGestureEvent "getMotionGesture" 0 nil "")
 (fn MotionGestureEvent.setMotionGesture [self motionGesture]
-  (set self.motionGesture motionGesture))
+  (set self.motionGesture_pMotionGestureEvent motionGesture))
 (do
   (java_overload MotionGestureEvent "setMotionGesture" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureInput"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "MotionGestureInput")))) "ClassOrInterfaceType:MotionGestureInput"))
 (fn MotionGestureEvent.getPreviousPoint [self]
-  self.previousPoint)
-(java_overload MotionGestureEvent "getPreviousPoint" 0)
+  self.previousPoint_pMotionGestureEvent)
+(java_overload MotionGestureEvent "getPreviousPoint" 0 nil "")
 (fn MotionGestureEvent.setPreviousPoint [self previousPoint]
-  (set self.previousPoint previousPoint))
+  (set self.previousPoint_pMotionGestureEvent previousPoint))
 (do
   (java_overload MotionGestureEvent "setPreviousPoint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GPoint"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GPoint")))) "ClassOrInterfaceType:GPoint"))
 (fn MotionGestureEvent.getCurrentPoint [self]
-  self.currentPoint)
-(java_overload MotionGestureEvent "getCurrentPoint" 0)
+  self.currentPoint_pMotionGestureEvent)
+(java_overload MotionGestureEvent "getCurrentPoint" 0 nil "")
 (fn MotionGestureEvent.setCurrentPoint [self currentPoint]
-  (set self.currentPoint currentPoint))
+  (set self.currentPoint_pMotionGestureEvent currentPoint))
 (do
   (java_overload MotionGestureEvent "setCurrentPoint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GPoint"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GPoint")))) "ClassOrInterfaceType:GPoint"))
 (fn MotionGestureEvent.toString [self]
   (var stringBuffer (StringMaker.new))
   (var stringUtil (StringUtil.getInstance))
-  (stringBuffer:append (stringUtil:toString self.motionGesture))
-  (stringBuffer:append self.commonLabels.CURRENT)
-  (stringBuffer:append (stringUtil:toString self.currentPoint))
+  (stringBuffer:append (stringUtil:toString self.motionGesture_pMotionGestureEvent))
+  (stringBuffer:append self.commonLabels_pMotionGestureEvent.CURRENT)
+  (stringBuffer:append (stringUtil:toString self.currentPoint_pMotionGestureEvent))
   (stringBuffer:append MotionGestureEvent.PREVIOUS)
-  (stringBuffer:append (stringUtil:toString self.previousPoint))
+  (stringBuffer:append (stringUtil:toString self.previousPoint_pMotionGestureEvent))
   (stringBuffer:append MotionGestureEvent.HASHCODE)
-  (stringBuffer:appendint (java_int (: (TsUtil.getInstance) "hashCode" self)))
-  (tostring stringBuffer))
-(java_overload MotionGestureEvent "toString" 0)
+  (stringBuffer:appendint (: (TsUtil.getInstance) "hashCode" self))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
+(java_overload MotionGestureEvent "toString" 0 nil "")
 (do
   (set MotionGestureEvent.__tostring (fn [self]
       (self:toString))))
 (fn MotionGestureEvent.getId [self]
-  self.id)
-(java_overload MotionGestureEvent "getId" 0)
+  self.id_pMotionGestureEvent)
+(java_overload MotionGestureEvent "getId" 0 nil "")
 (set MotionGestureEvent.PREVIOUS " Previous: ")
 (set MotionGestureEvent.HASHCODE " hashcode: ")
 MotionGestureEvent

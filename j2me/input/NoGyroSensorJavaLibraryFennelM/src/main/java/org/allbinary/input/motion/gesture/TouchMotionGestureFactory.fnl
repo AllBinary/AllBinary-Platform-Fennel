@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.input.motion.gesture.TouchMotionGestureFactory" TouchMotionGestureFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -29,28 +32,124 @@
 (var InputFactory (java_lazy "org.allbinary.game.input.InputFactory"))
 (var NullUtil (java_lazy "org.allbinary.logic.NullUtil"))
 (var MotionGestureInput (java_lazy "org.allbinary.input.motion.gesture.MotionGestureInput"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TouchMotionGestureFactory.__index TouchMotionGestureFactory)
 (set TouchMotionGestureFactory.className "TouchMotionGestureFactory")
 (set TouchMotionGestureFactory.javaClassName "org.allbinary.input.motion.gesture.TouchMotionGestureFactory")
@@ -105,20 +204,20 @@
 (fn TouchMotionGestureFactory._jinit [self]
   (TouchMotionGestureFactory._init_fields self)
   (var MAX (. (InputFactory.getInstance) "MAX"))
-  (set self.LEFT (MotionGestureInput.new (- MAX 3) "Left Touch"))
-  (set self.RIGHT (MotionGestureInput.new (- MAX 4) "Right Touch"))
-  (set self.UP (MotionGestureInput.new (- MAX 5) "Up Touch"))
-  (set self.DOWN (MotionGestureInput.new (- MAX 6) "Down Touch"))
-  (set self.PRESSED (MotionGestureInput.new (- MAX 7) "Screen Press"))
-  (set self.RELEASED (MotionGestureInput.new (- MAX 8) "Released"))
-  (set self.DIAGONAL_DOWN_RIGHT (MotionGestureInput.new (- MAX 9) "Diagonal Dn R"))
-  (set self.DIAGONAL_DOWN_LEFT (MotionGestureInput.new (- MAX 10) "Diagonal Dn L"))
-  (set self.DIAGONAL_UP_RIGHT (MotionGestureInput.new (- MAX 11) "Diagonal Up R"))
-  (set self.DIAGONAL_UP_LEFT (MotionGestureInput.new (- MAX 12) "Diagonal Up L"))
-  (set self.SCROLL_UP (MotionGestureInput.new (- MAX 13) "Scroll Up"))
-  (set self.SCROLL_DOWN (MotionGestureInput.new (- MAX 14) "Scroll Down"))
-  (set self.NO_MOTION (MotionGestureInput.new (- MAX 2) "No Motion"))
-  (set self.LAST_MOTION (MotionGestureInput.new (- MAX 19) "Last Motion"))
+  (set self.LEFT (MotionGestureInput.new (- (band (+ (- MAX 3) 0x80000000) 0xFFFFFFFF) 0x80000000) "Left Touch"))
+  (set self.RIGHT (MotionGestureInput.new (- (band (+ (- MAX 4) 0x80000000) 0xFFFFFFFF) 0x80000000) "Right Touch"))
+  (set self.UP (MotionGestureInput.new (- (band (+ (- MAX 5) 0x80000000) 0xFFFFFFFF) 0x80000000) "Up Touch"))
+  (set self.DOWN (MotionGestureInput.new (- (band (+ (- MAX 6) 0x80000000) 0xFFFFFFFF) 0x80000000) "Down Touch"))
+  (set self.PRESSED (MotionGestureInput.new (- (band (+ (- MAX 7) 0x80000000) 0xFFFFFFFF) 0x80000000) "Screen Press"))
+  (set self.RELEASED (MotionGestureInput.new (- (band (+ (- MAX 8) 0x80000000) 0xFFFFFFFF) 0x80000000) "Released"))
+  (set self.DIAGONAL_DOWN_RIGHT (MotionGestureInput.new (- (band (+ (- MAX 9) 0x80000000) 0xFFFFFFFF) 0x80000000) "Diagonal Dn R"))
+  (set self.DIAGONAL_DOWN_LEFT (MotionGestureInput.new (- (band (+ (- MAX 10) 0x80000000) 0xFFFFFFFF) 0x80000000) "Diagonal Dn L"))
+  (set self.DIAGONAL_UP_RIGHT (MotionGestureInput.new (- (band (+ (- MAX 11) 0x80000000) 0xFFFFFFFF) 0x80000000) "Diagonal Up R"))
+  (set self.DIAGONAL_UP_LEFT (MotionGestureInput.new (- (band (+ (- MAX 12) 0x80000000) 0xFFFFFFFF) 0x80000000) "Diagonal Up L"))
+  (set self.SCROLL_UP (MotionGestureInput.new (- (band (+ (- MAX 13) 0x80000000) 0xFFFFFFFF) 0x80000000) "Scroll Up"))
+  (set self.SCROLL_DOWN (MotionGestureInput.new (- (band (+ (- MAX 14) 0x80000000) 0xFFFFFFFF) 0x80000000) "Scroll Down"))
+  (set self.NO_MOTION (MotionGestureInput.new (- (band (+ (- MAX 2) 0x80000000) 0xFFFFFFFF) 0x80000000) "No Motion"))
+  (set self.LAST_MOTION (MotionGestureInput.new (- (band (+ (- MAX 19) 0x80000000) 0xFFFFFFFF) 0x80000000) "Last Motion"))
   self)
 (fn TouchMotionGestureFactory.new [...]
   (var self (setmetatable {} TouchMotionGestureFactory))

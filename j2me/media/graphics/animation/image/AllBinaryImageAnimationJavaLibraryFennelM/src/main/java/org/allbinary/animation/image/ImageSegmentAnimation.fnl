@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.animation.image
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var ImageSegmentAnimation {})
 (tset package.loaded "org.allbinary.animation.image.ImageSegmentAnimation" ImageSegmentAnimation)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -119,6 +125,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -133,7 +144,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -142,24 +153,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -173,128 +217,224 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageSegmentAnimation.__index ImageSegmentAnimation)
 (set ImageSegmentAnimation.className "ImageSegmentAnimation")
 (set ImageSegmentAnimation.javaClassName "org.allbinary.animation.image.ImageSegmentAnimation")
 (setmetatable ImageSegmentAnimation {"__index" ImageAnimation})
 (fn ImageSegmentAnimation._init_fields [self]
-  (if (= self.startX nil)
+  (if (= self.startX_pImageSegmentAnimation nil)
     (do
-      (set self.startX 0)))
-  (if (= self.startY nil)
+      (set self.startX_pImageSegmentAnimation 0)))
+  (if (= self.startY_pImageSegmentAnimation nil)
     (do
-      (set self.startY 0)))
-  (if (= self.drawWidth nil)
+      (set self.startY_pImageSegmentAnimation 0)))
+  (if (= self.drawWidth_pImageSegmentAnimation nil)
     (do
-      (set self.drawWidth 0)))
-  (if (= self.drawHeight nil)
+      (set self.drawWidth_pImageSegmentAnimation 0)))
+  (if (= self.drawHeight_pImageSegmentAnimation nil)
     (do
-      (set self.drawHeight 0)))
-  (if (= self.circularIndexUtil nil)
+      (set self.drawHeight_pImageSegmentAnimation 0)))
+  (if (= self.circularIndexUtil_pImageSegmentAnimation nil)
     (do
-      (set self.circularIndexUtil nil)))
-  (if (= self.sequenceArray nil)
+      (set self.circularIndexUtil_pImageSegmentAnimation nil)))
+  (if (= self.sequenceArray_pImageSegmentAnimation nil)
     (do
-      (set self.sequenceArray nil))))
+      (set self.sequenceArray_pImageSegmentAnimation nil))))
 (fn ImageSegmentAnimation._jinit [self image sequenceArray animationBehavior]
   (java_super_init ImageAnimation self image animationBehavior)
   (ImageSegmentAnimation._init_fields self)
-  (set self.startX 0)
-  (set self.startY 0)
-  (set self.drawWidth (: (self:getImage) "getWidth"))
-  (set self.drawHeight (: (self:getImage) "getHeight"))
-  (set self.circularIndexUtil (CircularIndexUtil.createInstance self.drawHeight))
-  (set self.sequenceArray sequenceArray)
+  (set self.startX_pImageSegmentAnimation 0)
+  (set self.startY_pImageSegmentAnimation 0)
+  (set self.drawWidth_pImageSegmentAnimation (: (self:getImage) "getWidth"))
+  (set self.drawHeight_pImageSegmentAnimation (: (self:getImage) "getHeight"))
+  (set self.circularIndexUtil_pImageSegmentAnimation (CircularIndexUtil.createInstance self.drawHeight_pImageSegmentAnimation))
+  (set self.sequenceArray_pImageSegmentAnimation sequenceArray)
   self)
 (fn ImageSegmentAnimation.new [...]
   (var self (setmetatable {} ImageSegmentAnimation))
   (ImageSegmentAnimation._jinit self ...)
   self)
 (fn ImageSegmentAnimation.nextFrame [self]
-  (self.circularIndexUtil:next)
+  (self.circularIndexUtil_pImageSegmentAnimation:next)
   (values))
-(java_overload ImageSegmentAnimation "nextFrame" 0)
+(java_overload ImageSegmentAnimation "nextFrame" 0 nil "")
 (fn ImageSegmentAnimation.previousFrame [self]
-  (self.circularIndexUtil:previous)
+  (self.circularIndexUtil_pImageSegmentAnimation:previous)
   (values))
-(java_overload ImageSegmentAnimation "previousFrame" 0)
+(java_overload ImageSegmentAnimation "previousFrame" 0 nil "")
 (fn ImageSegmentAnimation.setFrame [self index]
-  (self.circularIndexUtil:setIndex index)
+  (self.circularIndexUtil_pImageSegmentAnimation:setIndex index)
   (values))
 (do
   (java_overload ImageSegmentAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn ImageSegmentAnimation.getFrame [self]
-  (self.circularIndexUtil:getIndex))
-(java_overload ImageSegmentAnimation "getFrame" 0)
+  (self.circularIndexUtil_pImageSegmentAnimation:getIndex))
+(java_overload ImageSegmentAnimation "getFrame" 0 nil "")
 (fn ImageSegmentAnimation.getSize [self]
-  (self.circularIndexUtil:getSize))
-(java_overload ImageSegmentAnimation "getSize" 0)
+  (self.circularIndexUtil_pImageSegmentAnimation:getSize))
+(java_overload ImageSegmentAnimation "getSize" 0 nil "")
 (fn ImageSegmentAnimation.setSequence [self sequenceArray]
-  (set self.sequenceArray sequenceArray))
+  (set self.sequenceArray_pImageSegmentAnimation sequenceArray))
 (do
   (java_overload ImageSegmentAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))) "ArrayType:[INT:"))
 (fn ImageSegmentAnimation.getSequence [self]
-  self.sequenceArray)
-(java_overload ImageSegmentAnimation "getSequence" 0)
+  self.sequenceArray_pImageSegmentAnimation)
+(java_overload ImageSegmentAnimation "getSequence" 0 nil "")
 (fn ImageSegmentAnimation.paintXY [self graphics x y] nil)
 (do
   (java_overload ImageSegmentAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))) "ClassOrInterfaceType:Graphics,INT:,INT:"))
 (fn ImageSegmentAnimation.getStartX [self]
-  self.startX)
-(java_overload ImageSegmentAnimation "getStartX" 0)
+  self.startX_pImageSegmentAnimation)
+(java_overload ImageSegmentAnimation "getStartX" 0 nil "")
 (fn ImageSegmentAnimation.setStartX [self startX]
-  (set self.startX startX))
+  (set self.startX_pImageSegmentAnimation startX))
 (do
   (java_overload ImageSegmentAnimation "setStartX" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn ImageSegmentAnimation.getStartY [self]
-  self.startY)
-(java_overload ImageSegmentAnimation "getStartY" 0)
+  self.startY_pImageSegmentAnimation)
+(java_overload ImageSegmentAnimation "getStartY" 0 nil "")
 (fn ImageSegmentAnimation.setStartY [self startY]
-  (set self.startY startY))
+  (set self.startY_pImageSegmentAnimation startY))
 (do
   (java_overload ImageSegmentAnimation "setStartY" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn ImageSegmentAnimation.getDrawWidth [self]
-  self.drawWidth)
-(java_overload ImageSegmentAnimation "getDrawWidth" 0)
+  self.drawWidth_pImageSegmentAnimation)
+(java_overload ImageSegmentAnimation "getDrawWidth" 0 nil "")
 (fn ImageSegmentAnimation.setDrawWidth [self drawWidth]
-  (set self.drawWidth drawWidth))
+  (set self.drawWidth_pImageSegmentAnimation drawWidth))
 (do
   (java_overload ImageSegmentAnimation "setDrawWidth" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn ImageSegmentAnimation.getDrawHeight [self]
-  self.drawHeight)
-(java_overload ImageSegmentAnimation "getDrawHeight" 0)
+  self.drawHeight_pImageSegmentAnimation)
+(java_overload ImageSegmentAnimation "getDrawHeight" 0 nil "")
 (fn ImageSegmentAnimation.setDrawHeight [self drawHeight]
-  (set self.drawHeight drawHeight))
+  (set self.drawHeight_pImageSegmentAnimation drawHeight))
 (do
   (java_overload ImageSegmentAnimation "setDrawHeight" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 ImageSegmentAnimation
 

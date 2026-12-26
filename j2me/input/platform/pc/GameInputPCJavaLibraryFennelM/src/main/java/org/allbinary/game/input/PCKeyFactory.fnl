@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.input.PCKeyFactory" PCKeyFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -32,61 +35,157 @@
 (var ABKeyEventWrapper (java_lazy "org.allbinary.game.input.ABKeyEventWrapper"))
 (var Input (java_lazy "org.allbinary.game.input.Input"))
 (var PCGameKey (java_lazy "org.allbinary.game.input.PCGameKey"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PCKeyFactory.__index PCKeyFactory)
 (set PCKeyFactory.className "PCKeyFactory")
 (set PCKeyFactory.javaClassName "org.allbinary.game.input.PCKeyFactory")
 (fn PCKeyFactory._init_fields [self]
-  (set self.keyEventWrapper (ABKeyEventWrapper.getInstance))
-  (set self.UNKNOWN (PCGameKey.new self.keyEventWrapper.VK_UNDEFINED "UNKNOWN"))
+  (set self.keyEventWrapper_pPCKeyFactory (ABKeyEventWrapper.getInstance))
+  (set self.UNKNOWN (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_UNDEFINED "UNKNOWN"))
   (set self.ENTER (PCGameKey.new 5 "Enter"))
-  (set self._A (PCGameKey.new self.keyEventWrapper.VK_A "A"))
-  (set self._B (PCGameKey.new self.keyEventWrapper.VK_B "B"))
-  (set self._C (PCGameKey.new self.keyEventWrapper.VK_C "C"))
-  (set self._D (PCGameKey.new self.keyEventWrapper.VK_D "D"))
-  (set self._E (PCGameKey.new self.keyEventWrapper.VK_E "E"))
-  (set self._F (PCGameKey.new self.keyEventWrapper.VK_F "F"))
-  (set self._G (PCGameKey.new self.keyEventWrapper.VK_G "G"))
-  (set self._H (PCGameKey.new self.keyEventWrapper.VK_H "H"))
-  (set self._I (PCGameKey.new self.keyEventWrapper.VK_I "I"))
-  (set self._J (PCGameKey.new self.keyEventWrapper.VK_J "J"))
-  (set self._K (PCGameKey.new self.keyEventWrapper.VK_K "K"))
-  (set self._L (PCGameKey.new self.keyEventWrapper.VK_L "L"))
-  (set self._M (PCGameKey.new self.keyEventWrapper.VK_M "M"))
-  (set self._N (PCGameKey.new self.keyEventWrapper.VK_N "N"))
-  (set self._O (PCGameKey.new self.keyEventWrapper.VK_O "O"))
-  (set self._P (PCGameKey.new self.keyEventWrapper.VK_P "P"))
-  (set self._Q (PCGameKey.new self.keyEventWrapper.VK_Q "Q"))
-  (set self._R (PCGameKey.new self.keyEventWrapper.VK_R "R"))
-  (set self._S (PCGameKey.new self.keyEventWrapper.VK_S "S"))
-  (set self._T (PCGameKey.new self.keyEventWrapper.VK_T "T"))
-  (set self._U (PCGameKey.new self.keyEventWrapper.VK_U "U"))
-  (set self._V (PCGameKey.new self.keyEventWrapper.VK_V "V"))
-  (set self._W (PCGameKey.new self.keyEventWrapper.VK_W "W"))
-  (set self._X (PCGameKey.new self.keyEventWrapper.VK_X "X"))
-  (set self._Y (PCGameKey.new self.keyEventWrapper.VK_Y "Y"))
-  (set self._Z (PCGameKey.new self.keyEventWrapper.VK_Z "Z"))
+  (set self._A (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_A "A"))
+  (set self._B (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_B "B"))
+  (set self._C (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_C "C"))
+  (set self._D (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_D "D"))
+  (set self._E (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_E "E"))
+  (set self._F (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_F "F"))
+  (set self._G (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_G "G"))
+  (set self._H (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_H "H"))
+  (set self._I (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_I "I"))
+  (set self._J (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_J "J"))
+  (set self._K (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_K "K"))
+  (set self._L (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_L "L"))
+  (set self._M (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_M "M"))
+  (set self._N (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_N "N"))
+  (set self._O (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_O "O"))
+  (set self._P (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_P "P"))
+  (set self._Q (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_Q "Q"))
+  (set self._R (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_R "R"))
+  (set self._S (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_S "S"))
+  (set self._T (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_T "T"))
+  (set self._U (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_U "U"))
+  (set self._V (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_V "V"))
+  (set self._W (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_W "W"))
+  (set self._X (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_X "X"))
+  (set self._Y (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_Y "Y"))
+  (set self._Z (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_Z "Z"))
   (set self.a (PCGameKey.new 97 "a"))
   (set self.b (PCGameKey.new 98 "b"))
   (set self.c (PCGameKey.new 99 "c"))
@@ -113,32 +212,32 @@
   (set self.x (PCGameKey.new 120 (. (PositionStrings.getInstance) "X")))
   (set self.y (PCGameKey.new 121 (. (PositionStrings.getInstance) "Y")))
   (set self.z (PCGameKey.new 122 "z"))
-  (set self.ZERO (PCGameKey.new self.keyEventWrapper.VK_0 (. (CommonPhoneStrings.getInstance) "ZERO")))
-  (set self.ONE (PCGameKey.new self.keyEventWrapper.VK_1 (. (CommonPhoneStrings.getInstance) "ONE")))
-  (set self.TWO (PCGameKey.new self.keyEventWrapper.VK_2 (. (CommonPhoneStrings.getInstance) "TWO")))
-  (set self.THREE (PCGameKey.new self.keyEventWrapper.VK_3 (. (CommonPhoneStrings.getInstance) "THREE")))
-  (set self.FOUR (PCGameKey.new self.keyEventWrapper.VK_4 (. (CommonPhoneStrings.getInstance) "FOUR")))
-  (set self.FIVE (PCGameKey.new self.keyEventWrapper.VK_5 (. (CommonPhoneStrings.getInstance) "FIVE")))
-  (set self.SIX (PCGameKey.new self.keyEventWrapper.VK_6 (. (CommonPhoneStrings.getInstance) "SIX")))
-  (set self.SEVEN (PCGameKey.new self.keyEventWrapper.VK_7 (. (CommonPhoneStrings.getInstance) "SEVEN")))
-  (set self.EIGHT (PCGameKey.new self.keyEventWrapper.VK_8 (. (CommonPhoneStrings.getInstance) "EIGHT")))
-  (set self.NINE (PCGameKey.new self.keyEventWrapper.VK_9 (. (CommonPhoneStrings.getInstance) "NINE")))
-  (set self.DPAD_UP (PCGameKey.new self.keyEventWrapper.VK_UP (. (CommonPhoneStrings.getInstance) "UP")))
-  (set self.DPAD_DOWN (PCGameKey.new self.keyEventWrapper.VK_DOWN (. (CommonPhoneStrings.getInstance) "DOWN")))
-  (set self.DPAD_LEFT (PCGameKey.new self.keyEventWrapper.VK_LEFT (. (CommonPhoneStrings.getInstance) "LEFT")))
-  (set self.DPAD_RIGHT (PCGameKey.new self.keyEventWrapper.VK_RIGHT (. (CommonPhoneStrings.getInstance) "RIGHT")))
+  (set self.ZERO (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_0 (. (CommonPhoneStrings.getInstance) "ZERO")))
+  (set self.ONE (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_1 (. (CommonPhoneStrings.getInstance) "ONE")))
+  (set self.TWO (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_2 (. (CommonPhoneStrings.getInstance) "TWO")))
+  (set self.THREE (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_3 (. (CommonPhoneStrings.getInstance) "THREE")))
+  (set self.FOUR (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_4 (. (CommonPhoneStrings.getInstance) "FOUR")))
+  (set self.FIVE (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_5 (. (CommonPhoneStrings.getInstance) "FIVE")))
+  (set self.SIX (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_6 (. (CommonPhoneStrings.getInstance) "SIX")))
+  (set self.SEVEN (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_7 (. (CommonPhoneStrings.getInstance) "SEVEN")))
+  (set self.EIGHT (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_8 (. (CommonPhoneStrings.getInstance) "EIGHT")))
+  (set self.NINE (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_9 (. (CommonPhoneStrings.getInstance) "NINE")))
+  (set self.DPAD_UP (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_UP (. (CommonPhoneStrings.getInstance) "UP")))
+  (set self.DPAD_DOWN (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_DOWN (. (CommonPhoneStrings.getInstance) "DOWN")))
+  (set self.DPAD_LEFT (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_LEFT (. (CommonPhoneStrings.getInstance) "LEFT")))
+  (set self.DPAD_RIGHT (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_RIGHT (. (CommonPhoneStrings.getInstance) "RIGHT")))
   (set self.DPAD_UP2 self.DPAD_UP)
   (set self.DPAD_DOWN2 self.DPAD_DOWN)
   (set self.DPAD_LEFT2 self.DPAD_LEFT)
   (set self.DPAD_RIGHT2 self.DPAD_RIGHT)
-  (set self.COMMA (PCGameKey.new self.keyEventWrapper.VK_COMMA "COMMA"))
-  (set self.SPACE (PCGameKey.new self.keyEventWrapper.VK_SPACE "SPACE"))
-  (set self.DEL (PCGameKey.new self.keyEventWrapper.VK_DELETE "DEL"))
+  (set self.COMMA (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_COMMA "COMMA"))
+  (set self.SPACE (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_SPACE "SPACE"))
+  (set self.DEL (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_DELETE "DEL"))
   (set self.STAR (PCGameKey.new 42 (. (CommonPhoneStrings.getInstance) "STAR")))
   (set self.QUESTION (PCGameKey.new 47 "?"))
-  (set self.PERIOD (PCGameKey.new self.keyEventWrapper.VK_PERIOD (. (CommonSeps.getInstance) "PERIOD")))
-  (set self.ESCAPE (PCGameKey.new self.keyEventWrapper.VK_ESCAPE "Esc"))
-  (set self.BACK_SPACE (PCGameKey.new self.keyEventWrapper.VK_BACK_SPACE "Backspace")))
+  (set self.PERIOD (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_PERIOD (. (CommonSeps.getInstance) "PERIOD")))
+  (set self.ESCAPE (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_ESCAPE "Esc"))
+  (set self.BACK_SPACE (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_BACK_SPACE "Backspace")))
 (fn PCKeyFactory._jinit [self]
   (PCKeyFactory._init_fields self)
   self)

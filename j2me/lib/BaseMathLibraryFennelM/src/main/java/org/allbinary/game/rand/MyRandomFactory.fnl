@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.rand.MyRandomFactory" MyRandomFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -56,71 +59,168 @@
           self.className)))}))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set MyRandomFactory.__index MyRandomFactory)
 (set MyRandomFactory.className "MyRandomFactory")
 (set MyRandomFactory.javaClassName "org.allbinary.game.rand.MyRandomFactory")
 (fn MyRandomFactory._init_fields [self]
-  (set self.mathUtil (MathUtil.getInstance))
-  (if (= self.rand nil)
+  (set self.mathUtil_pMyRandomFactory (MathUtil.getInstance))
+  (if (= self.rand_pMyRandomFactory nil)
     (do
-      (set self.rand nil))))
+      (set self.rand_pMyRandomFactory nil))))
 (fn MyRandomFactory.getInstance []
   MyRandomFactory.instance_f)
 (fn MyRandomFactory._jinit [self]
   (MyRandomFactory._init_fields self)
-  (set self.rand (Random.new ((. (require "java.lang.System") "currentTimeMillis"))))
+  (set self.rand_pMyRandomFactory (Random.new ((. (require "java.lang.System") "currentTimeMillis"))))
   self)
 (fn MyRandomFactory.new [...]
   (var self (setmetatable {} MyRandomFactory))
   (MyRandomFactory._jinit self ...)
   self)
 (fn MyRandomFactory.setSeed [self seed]
-  (set self.rand (Random.new seed)))
+  (set self.rand_pMyRandomFactory (Random.new seed)))
 (fn MyRandomFactory.getNextInt [self range]
-  (var div (+ (/ (. (require "java.lang.Integer") "MAX_VALUE") range) 1))
-  (java_int (/ (self.rand:nextInt) div)))
+  (var div (- (band (+ (+ (pick-values 1 (java_idiv (. (require "java.lang.Integer") "MAX_VALUE") range)) 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (pick-values 1 (java_idiv (self.rand_pMyRandomFactory:nextInt) div)))
 (fn MyRandomFactory.getAbsoluteNextInt [self range]
-  (self.mathUtil:abs (self:getNextInt range)))
+  (self.mathUtil_pMyRandomFactory:abs (self:getNextInt range)))
 (fn MyRandomFactory.getAbsoluteNextIntAllowZero [self range]
   (if (rawequal range 0)
     (do
       0)
     (do
-      (self.mathUtil:abs (self:getNextInt range)))))
+      (self.mathUtil_pMyRandomFactory:abs (self:getNextInt range)))))
 (fn MyRandomFactory.shuffle [self intArray]
-  (self:shuffleTotal intArray (* (or intArray.n (length intArray)) 7))
+  (self:shuffleTotal intArray (- (band (+ (* (or intArray.n (length intArray)) 7) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (values))
 (fn MyRandomFactory.shuffleTotal [self intArray shuffleTotal]
   (var size (or intArray.n (length intArray)))
@@ -134,7 +234,7 @@
     (tset intArray (+ randomIndex 1) (. intArray (+ randomIndex2 1)))
     (tset intArray (+ randomIndex2 1) value)))
 (fn MyRandomFactory.shuffle2 [self intArray intArray2]
-  (self:shuffle2Total intArray intArray2 (* (or intArray.n (length intArray)) 7))
+  (self:shuffle2Total intArray intArray2 (- (band (+ (* (or intArray.n (length intArray)) 7) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (values))
 (fn MyRandomFactory.shuffle2Total [self intArray intArray2 shuffleTotal]
   (var size (or intArray.n (length intArray)))
@@ -157,8 +257,8 @@
   (var commonSeps (CommonSeps.getInstance))
   (var size2 100)
   (for [index 0 (- size2 1)]
-    (: (stringBuilder:appendint (java_int (randomFactory:getAbsoluteNextInt 3))) "append" commonSeps.COMMA))
-  (print (tostring stringBuilder))
+    (: (stringBuilder:appendint (randomFactory:getAbsoluteNextInt 3)) "append" commonSeps.COMMA))
+  (print ((. (require "allbinary_java") "to_string") stringBuilder))
   (stringBuilder:delete 0 (: stringBuilder "length"))
   (var intArray (java_typed_array "I" (java_new_array 0 52)))
   (var intArray2 (java_typed_array "I" (java_new_array 0 52)))
@@ -169,11 +269,11 @@
   (randomFactory:shuffle2 intArray intArray2)
   (for [index 0 (- size 1)]
     (: (stringBuilder:appendint (. intArray (+ index 1))) "append" commonSeps.COMMA))
-  (print (tostring stringBuilder))
+  (print ((. (require "allbinary_java") "to_string") stringBuilder))
   (stringBuilder:delete 0 (: stringBuilder "length"))
   (for [index 0 (- size 1)]
     (: (stringBuilder:appendint (. intArray2 (+ index 1))) "append" commonSeps.COMMA))
-  (print (tostring stringBuilder))
+  (print ((. (require "allbinary_java") "to_string") stringBuilder))
   (var found false)
   (for [index 0 (- size 1)]
     (set found false)

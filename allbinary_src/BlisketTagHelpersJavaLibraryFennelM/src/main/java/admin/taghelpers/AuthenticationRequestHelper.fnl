@@ -19,9 +19,12 @@
 (tset package.loaded "admin.taghelpers.AuthenticationRequestHelper" AuthenticationRequestHelper)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -161,6 +164,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -175,7 +183,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -184,24 +192,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -215,28 +256,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AuthenticationRequestHelper.__index AuthenticationRequestHelper)
 (set AuthenticationRequestHelper.className "AuthenticationRequestHelper")
 (set AuthenticationRequestHelper.javaClassName "admin.taghelpers.AuthenticationRequestHelper")
@@ -284,38 +421,40 @@
 (fn AuthenticationRequestHelper.generateNewPassword [self]
   (if (and (not (rawequal self.weblisketSession nil)) (not (rawequal (self.weblisketSession:getId) nil)))
     (do
-      (var startIndex (: (self.weblisketSession:getId) "length"))
+      (var startIndex (length (self.weblisketSession:getId)))
       (if (>= startIndex 8)
         (do
-          (: (self.weblisketSession:getId) "substring" (- startIndex 8)))
+          (string.sub (self.weblisketSession:getId) (+ (- startIndex 8) 1)))
         (do
           (error ((. (require "java.lang.Exception") "new") "Error Generating New Password") 0)
           (values))))
     (do
       (error ((. (require "java.lang.Exception") "new") "No Session Available For Generating New Password") 0)
       (values))))
-(java_overload AuthenticationRequestHelper "generateNewPassword" 0)
+(java_overload AuthenticationRequestHelper "generateNewPassword" 0 nil "")
 (fn AuthenticationRequestHelper.newPassword [self]
+  (var jf_ret_40 false)
+  (var jf_val_40 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_32 false)
-      (var jf_pack_32 nil)
+      (var jf_ret_41 false)
+      (var jf_pack_41 nil)
       (var userName (self.request:getParameter WeblisketSessionData.REMOVABLEUSERNAME))
       (var email (self.request:getParameter UserData.MAINEMAIL))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPER"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Generating New Password For: ") ((. (require "allbinary_java") "to_string") userName)) self "newPassword()")))
+          (self.logUtil:putF (.. "Generating New Password For: " ((. (require "allbinary_java") "to_string") userName)) self "newPassword()")))
       (var userEntityInterface (UserEntityFactory.getInstance))
       (var userInterface (userEntityInterface:getUser userName))
-      (if (not (rawequal (: (userInterface:getMainEmail) "compareTo" email) 0))
+      (if (not (rawequal (or (or (and (< (userInterface:getMainEmail) email) (- 1)) (and (> (userInterface:getMainEmail) email) 1)) 0) 0))
         (do
-          (if (and (not (rawequal (userInterface:getSecondaryEmail) nil)) (not (rawequal (: (userInterface:getSecondaryEmail) "compareTo" email) 0)))
+          (if (and (not (rawequal (userInterface:getSecondaryEmail) nil)) (not (rawequal (or (or (and (< (userInterface:getSecondaryEmail) email) (- 1)) (and (> (userInterface:getSecondaryEmail) email) 1)) 0) 0)))
             (do
               (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPER"))
                 (do
                   (self.logUtil:putF "Requested Email Is Not In User Profile" self "newPassword()")))
               (do
-                (set jf_ret_32 true) (set jf_pack_32 (table.pack "__jreturn" false)))))))
-      (if jf_ret_32 (if jf_pack_32 (table.unpack jf_pack_32 1 jf_pack_32.n))
+                (set jf_ret_41 true) (set jf_pack_41 (table.pack "__jreturn" false)))))))
+      (if jf_ret_41 (if jf_pack_41 (table.unpack jf_pack_41 1 jf_pack_41.n))
         (do
         (var newPassword (self:generateNewPassword))
         (userInterface:setPassword newPassword)
@@ -324,26 +463,33 @@
         (: (NewPasswordEmail.new self.abeClientInformation userInterface newPassword) "process")
         (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPER"))
           (do
-            (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Generated New Password For: ") ((. (require "allbinary_java") "to_string") userName)) self "newPassword()")))
+            (self.logUtil:putF (.. "Generated New Password For: " ((. (require "allbinary_java") "to_string") userName)) self "newPassword()")))
         (do
           (values "__jreturn" true)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "newPassword()" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "newPassword()" e)))
+          (set jf_ret_40 true) (set jf_val_40 false)))))
+  (if jf_ret_40 jf_val_40
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload AuthenticationRequestHelper "newPassword" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload AuthenticationRequestHelper "newPassword" 0 nil "")
 (fn AuthenticationRequestHelper.changePassword [self]
+  (var jf_ret_42 false)
+  (var jf_val_42 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var userName (self.request:getParameter WeblisketSessionData.REMOVABLEUSERNAME))
       (var passwordString (self.request:getParameter WeblisketSessionData.REMOVABLEPASSWORD))
@@ -351,7 +497,7 @@
       (var newReenteredPassword (self.request:getParameter WeblisketSessionData.REMOVABLEREENTERNEWPASSWORD))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPER"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Changing Password For User: ") ((. (require "allbinary_java") "to_string") userName)) self "changePassword()")))
+          (self.logUtil:putF (.. "Changing Password For User: " ((. (require "allbinary_java") "to_string") userName)) self "changePassword()")))
       (var password (Password.new newPassword))
       (if (not (pick-values 1 (password:isValid)))
         (do
@@ -391,37 +537,44 @@
                     (values "__jreturn" false)))))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
-        (do
-          (self.logUtil:put "Authentication Failed" self "changePassword()" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
+            (do
+              (self.logUtil:put "Authentication Failed" self "changePassword()" e)))
+          (set jf_ret_42 true) (set jf_val_42 false)))))
+  (if jf_ret_42 jf_val_42
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload AuthenticationRequestHelper "changePassword" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload AuthenticationRequestHelper "changePassword" 0 nil "")
 (fn AuthenticationRequestHelper.isRoleValid [self userName password roles]
+  (var jf_ret_44 false)
+  (var jf_val_44 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_36 false)
-      (var jf_pack_36 nil)
+      (var jf_ret_45 false)
+      (var jf_pack_45 nil)
       (var userEntityInterface (UserEntityFactory.getInstance))
       (var userInterface (userEntityInterface:getUser userName))
       (if (rawequal (userInterface:getRole) nil)
         (do
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPER"))
             (do
-              (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Role is null: ") ((. (require "allbinary_java") "to_string") (userInterface:getRole)))) ((. (require "allbinary_java") "to_string") " Valid Roles: "))) ((. (require "allbinary_java") "to_string") (tostring roles))) self "isRoleValid()")))
+              (self.logUtil:putF (.. "Role is null: " (.. ((. (require "allbinary_java") "to_string") (userInterface:getRole)) (.. " Valid Roles: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") roles))))) self "isRoleValid()")))
           (do
             (values "__jreturn" false)))
         (do
           (var basicUserRoleArray (roles:toArray))
           (var size (or basicUserRoleArray.n (length basicUserRoleArray)))
-          (for [index 0 (- size 1) &until jf_ret_36]
+          (for [index 0 (- size 1) &until jf_ret_45]
             (var nextRole (. basicUserRoleArray (+ index 1)))
             (if ((. (require "allbinary_java") "equals") (: (userInterface:getRole) "getBasicUserRole") nextRole)
               (do
@@ -429,36 +582,41 @@
                 (self.request:removeAttribute WeblisketSessionData.REMOVABLEUSERNAME)
                 (self.request:removeAttribute WeblisketSessionData.REMOVABLEPASSWORD)
                 (do
-                  (set jf_ret_36 true) (set jf_pack_36 (table.pack "__jreturn" true))))))
-          (if jf_ret_36 (if jf_pack_36 (table.unpack jf_pack_36 1 jf_pack_36.n))
+                  (set jf_ret_45 true) (set jf_pack_45 (table.pack "__jreturn" true))))))
+          (if jf_ret_45 (if jf_pack_45 (table.unpack jf_pack_45 1 jf_pack_45.n))
             (do
             (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPER"))
               (do
                 (var stringBuffer (StringMaker.new))
                 (stringBuffer:append "Role is not valid: ")
-                (stringBuffer:append (tostring (userInterface:getRole)))
+                (stringBuffer:append ((. (require "allbinary_java") "to_string") (userInterface:getRole)))
                 (stringBuffer:append " Valid Roles: ")
-                (stringBuffer:append (tostring roles))
-                (self.logUtil:putF (tostring stringBuffer) self "isRoleValid()")))
+                (stringBuffer:append ((. (require "allbinary_java") "to_string") roles))
+                (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "isRoleValid()")))
             (do
               (values "__jreturn" false)))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "isRoleValid()" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "isRoleValid()" e)))
+          (set jf_ret_44 true) (set jf_val_44 false)))))
+  (if jf_ret_44 jf_val_44
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (do
   (java_overload AuthenticationRequestHelper "isRoleValid" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList"))))))
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "BasicArrayList")))) "ClassOrInterfaceType:String,ClassOrInterfaceType:String,ClassOrInterfaceType:BasicArrayList"))
 AuthenticationRequestHelper
 

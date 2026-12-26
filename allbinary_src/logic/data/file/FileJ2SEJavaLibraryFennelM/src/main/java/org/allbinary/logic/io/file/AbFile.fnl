@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.io.file.AbFile" AbFile)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -122,28 +125,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AbFile.__index AbFile)
 (set AbFile.className "AbFile")
 (set AbFile.javaClassName "org.allbinary.logic.io.file.AbFile")
@@ -152,9 +251,9 @@
   (set AbFile.java_interfaces (fn []
       [AbFileInterface])))
 (fn AbFile._init_fields [self]
-  (if (= self.file nil)
+  (if (= self.file_pAbFile nil)
     (do
-      (set self.file nil))))
+      (set self.file_pAbFile nil))))
 (fn AbFile.createAbFileWithChild [file childPathName]
   (AbFile.new (File.new (file:getFile) childPathName)))
 (fn AbFile.createAbFile [filePath]
@@ -167,81 +266,81 @@
   (AbFile.new (File.new filePath)))
 (fn AbFile._jinit [self file]
   (AbFile._init_fields self)
-  (set self.file file)
+  (set self.file_pAbFile file)
   self)
 (fn AbFile.new [...]
   (var self (setmetatable {} AbFile))
   (AbFile._jinit self ...)
   self)
 (fn AbFile.getFile [self]
-  self.file)
+  self.file_pAbFile)
 (fn AbFile.getName [self]
-  (self.file:getName))
+  (self.file_pAbFile:getName))
 (fn AbFile.getParent [self]
-  (self.file:getParent))
+  (self.file_pAbFile:getParent))
 (fn AbFile.getParentFile [self]
-  (self.file:getParentFile))
+  (self.file_pAbFile:getParentFile))
 (fn AbFile.getPath [self]
-  (self.file:getPath))
+  (self.file_pAbFile:getPath))
 (fn AbFile.isAbsolute [self]
-  (self.file:isAbsolute))
+  (self.file_pAbFile:isAbsolute))
 (fn AbFile.getAbsolutePath [self]
-  (self.file:getAbsolutePath))
+  (self.file_pAbFile:getAbsolutePath))
 (fn AbFile.getAbsoluteFile [self]
-  (self.file:getAbsoluteFile))
+  (self.file_pAbFile:getAbsoluteFile))
 (fn AbFile.getCanonicalPath [self]
-  (self.file:getCanonicalPath))
+  (self.file_pAbFile:getCanonicalPath))
 (fn AbFile.getCanonicalFile [self]
-  (self.file:getCanonicalFile))
+  (self.file_pAbFile:getCanonicalFile))
 (fn AbFile.toURI [self]
-  (self.file:toURI))
+  (self.file_pAbFile:toURI))
 (fn AbFile.canRead [self]
-  (self.file:canRead))
+  (self.file_pAbFile:canRead))
 (fn AbFile.canWrite [self]
-  (self.file:canWrite))
+  (self.file_pAbFile:canWrite))
 (fn AbFile.exists [self]
-  (self.file:exists))
+  (self.file_pAbFile:exists))
 (fn AbFile.isDirectory [self]
-  (self.file:isDirectory))
+  (self.file_pAbFile:isDirectory))
 (fn AbFile.isFile [self]
-  (self.file:isFile))
+  (self.file_pAbFile:isFile))
 (fn AbFile.isHidden [self]
-  (self.file:isHidden))
+  (self.file_pAbFile:isHidden))
 (fn AbFile.lastModified [self]
-  (self.file:lastModified))
+  (self.file_pAbFile:lastModified))
 (tset AbFile "length" (fn [self]
-  (: self.file "length")))
+  (: self.file_pAbFile "length")))
 (fn AbFile.createNewFile [self]
-  (self.file:createNewFile))
+  (self.file_pAbFile:createNewFile))
 (fn AbFile.delete [self]
-  (self.file:delete))
+  (self.file_pAbFile:delete))
 (fn AbFile.deleteOnExit [self]
-  (self.file:deleteOnExit)
+  (self.file_pAbFile:deleteOnExit)
   (values))
 (tset AbFile "list" (fn [self]
-  (: self.file "list")))
+  (: self.file_pAbFile "list")))
 (fn AbFile.listWithFilter [self filter]
-  (: self.file "list" filter))
+  (: self.file_pAbFile "list" filter))
 (fn AbFile.listFiles [self]
-  (self.file:listFiles))
+  (self.file_pAbFile:listFiles))
 (fn AbFile.listFilesFileNameFilter [self filter]
-  (self.file:listFiles filter))
+  (self.file_pAbFile:listFiles filter))
 (fn AbFile.listFilesFileFilter [self filter]
-  (self.file:listFiles filter))
+  (self.file_pAbFile:listFiles filter))
 (fn AbFile.mkdir [self]
-  (self.file:mkdir))
+  (self.file_pAbFile:mkdir))
 (fn AbFile.mkdirs [self]
-  (self.file:mkdirs))
+  (self.file_pAbFile:mkdirs))
 (fn AbFile.renameTo [self dest]
-  (self.file:renameTo (dest:getFile)))
+  (self.file_pAbFile:renameTo (dest:getFile)))
 (fn AbFile.setLastModified [self time]
-  (self.file:setLastModified time))
+  (self.file_pAbFile:setLastModified time))
 (fn AbFile.setReadOnly [self]
-  (self.file:setReadOnly))
+  (self.file_pAbFile:setReadOnly))
 (fn AbFile.setWritable_j2 [self writable ownerOnly]
-  (self.file:setExecutable writable ownerOnly))
+  (self.file_pAbFile:setExecutable writable ownerOnly))
 (fn AbFile.setWritable_j1 [self writable]
-  (self.file:setWritable writable))
+  (self.file_pAbFile:setWritable writable))
 (fn AbFile.setWritable [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -256,9 +355,9 @@
           (values))))))
 (set AbFile.setWritable__jdispatcher AbFile.setWritable)
 (fn AbFile.setReadable_j2 [self readable ownerOnly]
-  (self.file:setReadable readable ownerOnly))
+  (self.file_pAbFile:setReadable readable ownerOnly))
 (fn AbFile.setReadable_j1 [self readable]
-  (self.file:setReadable readable))
+  (self.file_pAbFile:setReadable readable))
 (fn AbFile.setReadable [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -273,9 +372,9 @@
           (values))))))
 (set AbFile.setReadable__jdispatcher AbFile.setReadable)
 (fn AbFile.setExecutable_j2 [self executable ownerOnly]
-  (self.file:setExecutable executable ownerOnly))
+  (self.file_pAbFile:setExecutable executable ownerOnly))
 (fn AbFile.setExecutable_j1 [self executable]
-  (self.file:setExecutable executable))
+  (self.file_pAbFile:setExecutable executable))
 (fn AbFile.setExecutable [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -290,24 +389,24 @@
           (values))))))
 (set AbFile.setExecutable__jdispatcher AbFile.setExecutable)
 (fn AbFile.canExecute [self]
-  (self.file:canExecute))
+  (self.file_pAbFile:canExecute))
 (fn AbFile.getTotalSpace [self]
-  (self.file:getTotalSpace))
+  (self.file_pAbFile:getTotalSpace))
 (fn AbFile.getFreeSpace [self]
-  (self.file:getFreeSpace))
+  (self.file_pAbFile:getFreeSpace))
 (fn AbFile.getUsableSpace [self]
-  (self.file:getUsableSpace))
+  (self.file_pAbFile:getUsableSpace))
 (fn AbFile.compareTo [self pathname]
-  (self.file:compareTo pathname))
+  (self.file_pAbFile:compareTo pathname))
 (fn AbFile.equals [self obj]
-  (: (TsUtil.getInstance) "equalsNotstring" self.file obj))
+  (: (TsUtil.getInstance) "equalsNotstring" self.file_pAbFile obj))
 (do
   (set AbFile.__eq (fn [self other]
       (self:equals other))))
 (fn AbFile.hashCode [self]
-  ((. (require "allbinary_java") "hash_code") self.file))
+  ((. (require "allbinary_java") "hash_code") self.file_pAbFile))
 (fn AbFile.toString [self]
-  (tostring self.file))
+  ((. (require "allbinary_java") "to_string") self.file_pAbFile))
 (do
   (set AbFile.__tostring (fn [self]
       (self:toString))))

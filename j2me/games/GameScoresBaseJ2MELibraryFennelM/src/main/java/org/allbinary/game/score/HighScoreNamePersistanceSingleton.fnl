@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.score.HighScoreNamePersistanceSingleton" HighScoreNamePersistanceSingleton)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -49,39 +52,135 @@
 (var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
 (var BasicArrayList (java_lazy "org.allbinary.util.BasicArrayList"))
 (var BasicArrayListD (java_lazy "org.allbinary.util.BasicArrayListD"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set HighScoreNamePersistanceSingleton.__index HighScoreNamePersistanceSingleton)
 (set HighScoreNamePersistanceSingleton.className "HighScoreNamePersistanceSingleton")
 (set HighScoreNamePersistanceSingleton.javaClassName "org.allbinary.game.score.HighScoreNamePersistanceSingleton")
 (fn HighScoreNamePersistanceSingleton._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.tsUtil (TsUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (set self.platformRecordIdUtil (PlatformRecordIdUtil.getInstance))
-  (set self.RECORD_ID "_SN")
-  (set self.name_f (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (set self.nameBasicArrayList (BasicArrayListD.new)))
+  (set self.tsUtil_pHighScoreNamePersistanceSingleton (TsUtil.getInstance))
+  (set self.commonStrings_pHighScoreNamePersistanceSingleton (CommonStrings.getInstance))
+  (set self.platformRecordIdUtil_pHighScoreNamePersistanceSingleton (PlatformRecordIdUtil.getInstance))
+  (set self.RECORD_ID_pHighScoreNamePersistanceSingleton "_SN")
+  (set self.name_f_pHighScoreNamePersistanceSingleton (. (StringUtil.getInstance) "EMPTY_STRING"))
+  (set self.nameBasicArrayList_pHighScoreNamePersistanceSingleton (BasicArrayListD.new)))
 (fn HighScoreNamePersistanceSingleton._jinit [self]
   (HighScoreNamePersistanceSingleton._init_fields self)
   self)
@@ -90,41 +189,45 @@
 (fn HighScoreNamePersistanceSingleton.getInstance []
   HighScoreNamePersistanceSingleton.SINGLETON)
 (fn HighScoreNamePersistanceSingleton.clear [self]
-  (set self.name_f (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (set self.name_f_pHighScoreNamePersistanceSingleton (. (StringUtil.getInstance) "EMPTY_STRING")))
 (fn HighScoreNamePersistanceSingleton.deleteAll [self abeClientInformation gameInfo]
-  (var size (self.nameBasicArrayList:size))
+  (var size (self.nameBasicArrayList_pHighScoreNamePersistanceSingleton:size))
   (for [index 0 (- size 1)]
-    (var integer (. self.nameBasicArrayList.objectArray (+ index 1)))
+    (var integer (. self.nameBasicArrayList_pHighScoreNamePersistanceSingleton.objectArray (+ index 1)))
     (self:delete abeClientInformation gameInfo ((. (require "allbinary_java") "number_value") integer "intValue")))
   (self:clear)
   (values))
 (fn HighScoreNamePersistanceSingleton.getRecordId [self abeClientInformation]
-  (self.platformRecordIdUtil:getRecordId abeClientInformation self.RECORD_ID))
+  (self.platformRecordIdUtil_pHighScoreNamePersistanceSingleton:getRecordId abeClientInformation self.RECORD_ID_pHighScoreNamePersistanceSingleton))
 (fn HighScoreNamePersistanceSingleton.delete [self abeClientInformation gameInfo deleteId]
   (var recordStore NullRecordStore.NULL_RECORD_STORE)
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Deleting: ") "appendint" deleteId)) self self.commonStrings.delete)
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Deleting: ") "appendint" deleteId)) self self.commonStrings_pHighScoreNamePersistanceSingleton.delete)
       (set recordStore (RecordStore.openRecordStore (self:getRecordId abeClientInformation) true))
       (recordStore:deleteRecord deleteId)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0)))
+          (let [(jf_a25_0 jf_a25_1 jf_a25_2) (values (pcall (fn [e]
+      (error e 0)
+      (values)) try_error))] (set try_ok jf_a25_0) (set try_error jf_a25_1) (set try_value jf_a25_2))))))
   (do
     (if (not (rawequal recordStore nil))
       (do
-        (PreLogUtil.put "Closing RecordStore" self self.commonStrings.delete)
-        (recordStore:closeRecordStore)))))
+        (PreLogUtil.put "Closing RecordStore" self self.commonStrings_pHighScoreNamePersistanceSingleton.delete)
+        (recordStore:closeRecordStore))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn HighScoreNamePersistanceSingleton.getIds [self]
-  self.nameBasicArrayList)
+  self.nameBasicArrayList_pHighScoreNamePersistanceSingleton)
 (fn HighScoreNamePersistanceSingleton.load [self abeClientInformation gameInfo]
   (var recordStore NullRecordStore.NULL_RECORD_STORE)
   (var (try_ok try_error try_value) (pcall (fn []
-      (if (rawequal self.name_f (. (StringUtil.getInstance) "EMPTY_STRING"))
+      (if (rawequal self.name_f_pHighScoreNamePersistanceSingleton (. (StringUtil.getInstance) "EMPTY_STRING"))
         (do
           (var LOADING_ID "Loading id: ")
           (set recordStore (RecordStore.openRecordStore (self:getRecordId abeClientInformation) true))
@@ -135,66 +238,82 @@
           (var inputStream nil)
           (while (recordEnum:hasNextElement)
             (var id (recordEnum:nextRecordId))
-            (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" LOADING_ID) "appendint" id)) self self.commonStrings.LOAD)
-            (set recordAsBytes (self.tsUtil:getRecord recordStore id))
+            (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" LOADING_ID) "appendint" id)) self self.commonStrings_pHighScoreNamePersistanceSingleton.LOAD)
+            (set recordAsBytes (self.tsUtil_pHighScoreNamePersistanceSingleton:getRecord recordStore id))
             (set byteArrayInputStream (ByteArrayInputStream.new recordAsBytes))
             (set inputStream (DataInputStream.new byteArrayInputStream))
             (while (> (inputStream:available) 0)
-              (set self.name_f (inputStream:readUTF)))
-            (self.nameBasicArrayList:add (smallIntegerSingletonFactory:getAt id))))))))
+              (set self.name_f_pHighScoreNamePersistanceSingleton (inputStream:readUTF)))
+            (self.nameBasicArrayList_pHighScoreNamePersistanceSingleton:add (smallIntegerSingletonFactory:getAt id))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self:save abeClientInformation gameInfo self.name_f)
-      (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" self.commonStrings.EXCEPTION_LABEL) "append" (: (ExceptionUtil.getInstance) "getStackTrace" e))) self self.commonStrings.LOAD)))
+          (let [(jf_a32_0 jf_a32_1 jf_a32_2) (values (pcall (fn [e]
+      (self:save abeClientInformation gameInfo self.name_f_pHighScoreNamePersistanceSingleton)
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" self.commonStrings_pHighScoreNamePersistanceSingleton.EXCEPTION_LABEL) "append" (: (ExceptionUtil.getInstance) "getStackTrace" e))) self self.commonStrings_pHighScoreNamePersistanceSingleton.LOAD)
+      (values)) try_error))] (set try_ok jf_a32_0) (set try_error jf_a32_1) (set try_value jf_a32_2))))))
   (do
     (var (try_ok try_error try_value) (pcall (fn []
       (if (not (rawequal recordStore nil))
         (do
-          (PreLogUtil.put "Closing RecordStore" self self.commonStrings.LOAD)
+          (PreLogUtil.put "Closing RecordStore" self self.commonStrings_pHighScoreNamePersistanceSingleton.LOAD)
           (recordStore:closeRecordStore))))))
     (if (not try_ok)
       (do
-        (var e try_error)
-        (if (not= (type e) "table")
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "RecordStoreException")
           (do
-            (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-        (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.LOAD e))))
-  self.name_f)
+            (set try_ok true)
+            (var e try_error)
+            (self.logUtil:put self.commonStrings_pHighScoreNamePersistanceSingleton.EXCEPTION self self.commonStrings_pHighScoreNamePersistanceSingleton.LOAD e)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
+  self.name_f_pHighScoreNamePersistanceSingleton)
 (fn HighScoreNamePersistanceSingleton.save [self abeClientInformation gameInfo name]
   (var recordStore NullRecordStore.NULL_RECORD_STORE)
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Saving: ") "append" name)) self self.commonStrings.SAVE)
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Saving: ") "append" name)) self self.commonStrings_pHighScoreNamePersistanceSingleton.SAVE)
       (set recordStore (RecordStore.openRecordStore (self:getRecordId abeClientInformation) true))
       (var byteArrayOutputStream ((. (require "java.io.ByteArrayOutputStream") "new")))
       (var outputStream (DataOutputStream.new byteArrayOutputStream))
       (outputStream:writeUTF name)
       (var savedGameBytes (byteArrayOutputStream:toByteArray))
       (recordStore:addRecord savedGameBytes 0 (or savedGameBytes.n (length savedGameBytes)))
-      (set self.name_f name))))
+      (set self.name_f_pHighScoreNamePersistanceSingleton name))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.SAVE e)))
+          (let [(jf_a37_0 jf_a37_1 jf_a37_2) (values (pcall (fn [e]
+      (self.logUtil:put self.commonStrings_pHighScoreNamePersistanceSingleton.EXCEPTION self self.commonStrings_pHighScoreNamePersistanceSingleton.SAVE e)
+      (values)) try_error))] (set try_ok jf_a37_0) (set try_error jf_a37_1) (set try_value jf_a37_2))))))
   (do
     (var (try_ok try_error try_value) (pcall (fn []
       (if (not (rawequal recordStore nil))
         (do
-          (PreLogUtil.put "Closing RecordStore" self self.commonStrings.SAVE)
+          (PreLogUtil.put "Closing RecordStore" self self.commonStrings_pHighScoreNamePersistanceSingleton.SAVE)
           (recordStore:closeRecordStore))))))
     (if (not try_ok)
       (do
-        (var e try_error)
-        (if (not= (type e) "table")
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "RecordStoreException")
           (do
-            (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-        (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.SAVE e)))))
+            (set try_ok true)
+            (var e try_error)
+            (self.logUtil:put self.commonStrings_pHighScoreNamePersistanceSingleton.EXCEPTION self self.commonStrings_pHighScoreNamePersistanceSingleton.SAVE e)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (set HighScoreNamePersistanceSingleton.SINGLETON (HighScoreNamePersistanceSingleton.new))
 HighScoreNamePersistanceSingleton
 

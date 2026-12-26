@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.java.runtime.process.git.GitProcessHelper" GitProcessHelper)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -148,33 +151,129 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GitProcessHelper.__index GitProcessHelper)
 (set GitProcessHelper.className "GitProcessHelper")
 (set GitProcessHelper.javaClassName "org.allbinary.java.runtime.process.git.GitProcessHelper")
 (fn GitProcessHelper._init_fields [self]
-  (set self.trackedStrings (TrackedStrings.getInstance)))
+  (set self.trackedStrings_pGitProcessHelper (TrackedStrings.getInstance)))
 (fn GitProcessHelper.getInstance []
   GitProcessHelper.instance_f)
 (fn GitProcessHelper._jinit [self]
@@ -191,12 +290,12 @@
 (fn GitProcessHelper.trackedFiles_j2 [self rootAsString pathspec]
   (self:trackedFiles rootAsString pathspec ".java"))
 (fn GitProcessHelper.trackedFiles_j3 [self rootAsString pathspec suffix]
-  (var process (: (: (ProcessBuilder.new self.trackedStrings.GIT_COMMAND self.trackedStrings.CHANGE_DIRECTORY_OPTION rootAsString self.trackedStrings.LIST_FILES_COMMAND self.trackedStrings.SEP_BY_NULL_CHAR_INSTEAD_OF_NEW_LINE self.trackedStrings.PATHSPEC_SEPARATOR pathspec) "redirectError" ProcessBuilder.Redirect.INHERIT) "start"))
+  (var process (: (: (ProcessBuilder.new self.trackedStrings_pGitProcessHelper.GIT_COMMAND self.trackedStrings_pGitProcessHelper.CHANGE_DIRECTORY_OPTION rootAsString self.trackedStrings_pGitProcessHelper.LIST_FILES_COMMAND self.trackedStrings_pGitProcessHelper.SEP_BY_NULL_CHAR_INSTEAD_OF_NEW_LINE self.trackedStrings_pGitProcessHelper.PATHSPEC_SEPARATOR pathspec) "redirectError" ProcessBuilder.Redirect.INHERIT) "start"))
   (var output (: (process:getInputStream) "readAllBytes"))
   (var exitCode (process:waitFor))
   (if (not (rawequal exitCode 0))
     (do
-      (error ((. (require "java.lang.IllegalStateException") "new") (tostring (: (: (: (: (StringMaker.new) "append" "git ls-files failed for ") "append" rootAsString) "append" " with exit code ") "appendint" exitCode))) 0)))
+      (error ((. (require "java.lang.IllegalStateException") "new") ((. (require "allbinary_java") "to_string") (: (: (: (: (StringMaker.new) "append" "git ls-files failed for ") "append" rootAsString) "append" " with exit code ") "appendint" exitCode))) 0)))
   (var files (ArrayList.new))
   (var start 0)
   (var relativePath nil)
@@ -207,7 +306,7 @@
       (var parts {})
       (for [index 1 (or value.n (length value))]
         (tset parts index (string.char (band (. value index) 0xFF))))
-      (table.concat parts)) output start (- index start) StandardCharsets.UTF_8))
+      (table.concat parts)) output start (- (band (+ (- index start) 0x80000000) 0xFFFFFFFF) 0x80000000) StandardCharsets.UTF_8))
         (if (or (= suffix "") (= (string.sub relativePath (- (length suffix))) suffix))
           (do
             (files:add relativePath)))
@@ -227,25 +326,32 @@
           (values))))))
 (set GitProcessHelper.trackedFiles__jdispatcher GitProcessHelper.trackedFiles)
 (fn GitProcessHelper.isTracked [self file]
+  (var jf_ret_36 false)
+  (var jf_val_36 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var nativeFile (AbFileNativeUtil.get file))
       (var parentFile (nativeFile:getParentFile))
-      (var process (: (: (ProcessBuilder.new self.trackedStrings.GIT_COMMAND self.trackedStrings.CHANGE_DIRECTORY_OPTION (parentFile:getPath) self.trackedStrings.LIST_FILES_COMMAND self.trackedStrings.ERROR_UNMATCH_OPTION self.trackedStrings.PATHSPEC_SEPARATOR (nativeFile:getName)) "redirectErrorStream" true) "start"))
+      (var process (: (: (ProcessBuilder.new self.trackedStrings_pGitProcessHelper.GIT_COMMAND self.trackedStrings_pGitProcessHelper.CHANGE_DIRECTORY_OPTION (parentFile:getPath) self.trackedStrings_pGitProcessHelper.LIST_FILES_COMMAND self.trackedStrings_pGitProcessHelper.ERROR_UNMATCH_OPTION self.trackedStrings_pGitProcessHelper.PATHSPEC_SEPARATOR (nativeFile:getName)) "redirectErrorStream" true) "start"))
       (: (process:getInputStream) "readAllBytes")
       (do
         (values "__jreturn" (rawequal (process:waitFor) 0))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (set jf_ret_36 true) (set jf_val_36 false)))))
+  (if jf_ret_36 jf_val_36
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (set GitProcessHelper.instance_f (GitProcessHelper.new))
 GitProcessHelper
 

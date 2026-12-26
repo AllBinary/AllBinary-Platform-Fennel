@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.input.mapping.PersistentInputMapping" PersistentInputMapping)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -64,41 +67,137 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PersistentInputMapping.__index PersistentInputMapping)
 (set PersistentInputMapping.className "PersistentInputMapping")
 (set PersistentInputMapping.javaClassName "org.allbinary.game.input.mapping.PersistentInputMapping")
 (fn PersistentInputMapping._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (set self.enumerationUtil (EnumerationUtil.getInstance))
-  (set self.inputMapping (InputToGameKeyMapping.new))
-  (set self.inputMappingEventListenerInterface NullInputMappingEventListener.NULL_INPUT_MAPPING_EVENT_LISTENER)
-  (if (= self.inputPersistance nil)
+  (set self.enumerationUtil_pPersistentInputMapping (EnumerationUtil.getInstance))
+  (set self.inputMapping_pPersistentInputMapping (InputToGameKeyMapping.new))
+  (set self.inputMappingEventListenerInterface_pPersistentInputMapping NullInputMappingEventListener.NULL_INPUT_MAPPING_EVENT_LISTENER)
+  (if (= self.inputPersistance_pPersistentInputMapping nil)
     (do
-      (set self.inputPersistance nil)))
-  (set self.inputMappingEvent (InputMappingEvent.new self)))
+      (set self.inputPersistance_pPersistentInputMapping nil)))
+  (set self.inputMappingEvent_pPersistentInputMapping (InputMappingEvent.new self)))
 (fn PersistentInputMapping.getNullInstance []
   (if (rawequal PersistentInputMapping.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
     (do
@@ -106,7 +205,7 @@
   PersistentInputMapping.instance_f)
 (fn PersistentInputMapping._jinit [self name]
   (PersistentInputMapping._init_fields self)
-  (set self.inputPersistance (InputPersistance.new name))
+  (set self.inputPersistance_pPersistentInputMapping (InputPersistance.new name))
   self)
 (fn PersistentInputMapping.new [...]
   (var self (setmetatable {} PersistentInputMapping))
@@ -124,31 +223,35 @@
   (self:save abeClientInformation)
   (values))
 (fn PersistentInputMapping.update [self abeClientInformation]
-  (self.inputPersistance:deleteAll abeClientInformation)
+  (self.inputPersistance_pPersistentInputMapping:deleteAll abeClientInformation)
   (self:save abeClientInformation)
   (values))
 (fn PersistentInputMapping.save [self abeClientInformation]
-  (self.inputPersistance:save abeClientInformation (: (self:getInputMapping) "getHashtable"))
-  (self.inputMappingEvent:setInputToGameKeyMapping (self:getInputMapping))
+  (self.inputPersistance_pPersistentInputMapping:save abeClientInformation (: (self:getInputMapping) "getHashtable"))
+  (self.inputMappingEvent_pPersistentInputMapping:setInputToGameKeyMapping (self:getInputMapping))
   (if (not (rawequal (self:getInputMappingEventListenerInterface) nil))
     (do
-      (: (self:getInputMappingEventListenerInterface) "onInputMappingEvent" self.inputMappingEvent))))
+      (: (self:getInputMappingEventListenerInterface) "onInputMappingEvent" self.inputMappingEvent_pPersistentInputMapping))))
 (fn PersistentInputMapping.init [self abeClientInformation]
   (self.logUtil:putF self.commonStrings.START self self.commonStrings.INIT)
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.inputPersistance:loadAll abeClientInformation)
+      (self.inputPersistance_pPersistentInputMapping:loadAll abeClientInformation)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (PreLogUtil.putOE self.commonStrings.EXCEPTION self self.commonStrings.INIT e)
-      (self.inputPersistance:deleteRecoreStore abeClientInformation)
-      (self:setDefault abeClientInformation)
-      (self.inputPersistance:loadAll abeClientInformation)))
-  (var list_jf (self.inputPersistance:getList))
+          (set try_ok true)
+          (var e try_error)
+          (PreLogUtil.putOE self.commonStrings.EXCEPTION self self.commonStrings.INIT e)
+          (self.inputPersistance_pPersistentInputMapping:deleteRecoreStore abeClientInformation)
+          (self:setDefault abeClientInformation)
+          (self.inputPersistance_pPersistentInputMapping:loadAll abeClientInformation)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
+  (var list_jf (self.inputPersistance_pPersistentInputMapping:getList))
   (var totalMappedTo 0)
   (var size (list_jf:size))
   (var hashtable nil)
@@ -158,24 +261,24 @@
   (for [index 0 (- size 1)]
     (set hashtable (. list_jf.objectArray (+ index 1)))
     (set enumeration (hashtable:keys))
-    (while (self.enumerationUtil:hasMoreElements enumeration)
-      (set mappedToInput (self.enumerationUtil:nextElement enumeration))
+    (while (self.enumerationUtil_pPersistentInputMapping:hasMoreElements enumeration)
+      (set mappedToInput (self.enumerationUtil_pPersistentInputMapping:nextElement enumeration))
       (set gameActionInput (hashtable:get mappedToInput))
-      (set totalMappedTo (+ totalMappedTo 1))
+      (set totalMappedTo (- (band (+ (+ totalMappedTo 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
       (: (self:getInputMapping) "add" gameActionInput mappedToInput)))
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "End - Total Loaded Keys Mapped: ")
   (stringBuffer:appendint (self:getTotalMapped))
   (stringBuffer:append " to: ")
   (stringBuffer:appendint totalMappedTo)
-  (self.logUtil:putF (tostring stringBuffer) self self.commonStrings.INIT)
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self self.commonStrings.INIT)
   (values))
 (fn PersistentInputMapping.setInputMappingEventListenerInterface [self inputMappingEventListenerInterface]
-  (set self.inputMappingEventListenerInterface inputMappingEventListenerInterface))
+  (set self.inputMappingEventListenerInterface_pPersistentInputMapping inputMappingEventListenerInterface))
 (fn PersistentInputMapping.getInputMappingEventListenerInterface [self]
-  self.inputMappingEventListenerInterface)
+  self.inputMappingEventListenerInterface_pPersistentInputMapping)
 (fn PersistentInputMapping.getInputMapping [self]
-  self.inputMapping)
+  self.inputMapping_pPersistentInputMapping)
 (fn PersistentInputMapping.isDelete [self input]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))

@@ -19,9 +19,12 @@
 (tset package.loaded "views.generic.basket.BasketView" BasketView)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -139,6 +142,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -153,7 +161,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -162,24 +170,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -193,53 +234,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BasketView.__index BasketView)
 (set BasketView.className "BasketView")
 (set BasketView.javaClassName "views.generic.basket.BasketView")
@@ -279,24 +436,24 @@
           (do
             (var basicItemView (BasicItemView.new itemInterface (BasicArrayListD.new)))
             (var node (basicItemView:toXmlNode document))
-            (var numberInBasket (tostring (basketInterface:getNumberOf product)))
+            (var numberInBasket ((. (require "allbinary_java") "to_string") (basketInterface:getNumberOf product)))
             (node:appendChild (ModDomHelper.createNameValueNodes document BasketData.ITEMTOTALINBASKET numberInBasket))
             (var itemPrice (itemInterface:getPrice))
             (var itemTotal (Money.new itemPrice))
             (itemTotal:multiply ((. (require "allbinary_java") "number_value") (basketInterface:getNumberOf product) "intValue"))
-            (node:appendChild (ModDomHelper.createNameValueNodes document BasketData.ITEMTOTAL (tostring itemTotal)))
+            (node:appendChild (ModDomHelper.createNameValueNodes document BasketData.ITEMTOTAL ((. (require "allbinary_java") "to_string") itemTotal)))
             (basketNode:appendChild node))
           (do
-            (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Product Failed: ") ((. (require "allbinary_java") "to_string") product)) self "toXmlNode")))
-        (set numberOfResults (+ numberOfResults 1)))
+            (self.logUtil:putF (.. "Product Failed: " ((. (require "allbinary_java") "to_string") product)) self "toXmlNode")))
+        (set numberOfResults (- (band (+ (+ numberOfResults 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))
       (var totalNumberNode (document:createElement SearchData.TOTAL_NUMBER_ITEMS))
-      (var totalNumberTextNode (document:createTextNode (tostring (basketInterface:getNumberOfItems))))
+      (var totalNumberTextNode (document:createTextNode ((. (require "allbinary_java") "to_string") (basketInterface:getNumberOfItems))))
       (totalNumberNode:appendChild totalNumberTextNode)
       (var totalWeightNode (document:createElement BasketData.TOTALWEIGHT))
-      (var totalWeightTextNode (document:createTextNode (tostring (basketInterface:getTotalWeight))))
+      (var totalWeightTextNode (document:createTextNode (basketInterface:getTotalWeight)))
       (totalWeightNode:appendChild totalWeightTextNode)
       (var subTotalNode (document:createElement BasketData.SUBTOTAL))
-      (var subTotalTextNode (document:createTextNode (tostring (basketInterface:getSubTotal))))
+      (var subTotalTextNode (document:createTextNode ((. (require "allbinary_java") "to_string") (basketInterface:getSubTotal))))
       (subTotalNode:appendChild subTotalTextNode)
       (basketNode:appendChild totalNumberNode)
       (basketNode:appendChild totalWeightNode)
@@ -305,25 +462,29 @@
         (values "__jreturn" basketNode)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "XSLLOGGINGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "toXmlNode" e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "XSLLOGGINGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "toXmlNode" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
     (values)))
 (do
   (java_overload BasketView "toXmlNode" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Document"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Document")))) "ClassOrInterfaceType:Document"))
 (fn BasketView.addDomNodeInterfaces [self]
   (self:addDomNodeInterface self)
   (values))
-(java_overload BasketView "addDomNodeInterfaces" 0)
+(java_overload BasketView "addDomNodeInterfaces" 0 nil "")
 (fn BasketView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (self:addDomNodeInterfaces)
@@ -331,18 +492,22 @@
         (values "__jreturn" ((java_super HttpStoreComponentView "view" 0) self))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "view()" e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "view()" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
     (values)))
-(java_overload BasketView "view" 0)
+(java_overload BasketView "view" 0 nil "")
 BasketView
 

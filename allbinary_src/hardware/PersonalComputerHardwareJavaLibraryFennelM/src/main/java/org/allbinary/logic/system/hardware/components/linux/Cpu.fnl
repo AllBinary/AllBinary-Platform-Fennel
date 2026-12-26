@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.system.hardware.components.linux.Cpu" Cpu)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -131,28 +134,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Cpu.__index Cpu)
 (set Cpu.className "Cpu")
 (set Cpu.javaClassName "org.allbinary.logic.system.hardware.components.linux.Cpu")
@@ -163,10 +262,10 @@
 (fn Cpu._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (set self.CPUFILE "/proc/cpuinfo")
-  (if (= self.cpuHashMap nil)
+  (set self.CPUFILE_pCpu "/proc/cpuinfo")
+  (if (= self.cpuHashMap_pCpu nil)
     (do
-      (set self.cpuHashMap nil))))
+      (set self.cpuHashMap_pCpu nil))))
 (fn Cpu._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -187,7 +286,7 @@
   self)
 (fn Cpu._new0 [self]
   (Cpu._init_fields self)
-  (self:init self.CPUFILE)
+  (self:init self.CPUFILE_pCpu)
   self)
 (fn Cpu.init_j1 [self filePath]
   (var lineNumberReader nil)
@@ -196,26 +295,30 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "OS"))
-        (do
-          (self.logUtil:put (tostring (: (: (StringMaker.new) "append" "Cpu Data: ") "append" (tostring self))) self self.commonStrings.CONSTRUCTOR e)))
-      (error e 0))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "OS"))
+            (do
+              (self.logUtil:put ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Cpu Data: ") "append" ((. (require "allbinary_java") "to_string") self))) self self.commonStrings.CONSTRUCTOR e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn Cpu.init_j2 [self lineNumberReader filePath]
   (var lineNumberReader lineNumberReader)
   (var (try_ok try_error try_value) (pcall (fn []
       (var fileReader (FileReader.new filePath))
       (set lineNumberReader (LineNumberReader.new fileReader))
-      (set self.cpuHashMap (: (StdUtil.getInstance) "createHashMap"))
+      (set self.cpuHashMap_pCpu (: (StdUtil.getInstance) "createHashMap"))
       (if (rawequal lineNumberReader nil)
         (do
           (var fileVector (: (SubDirectory.getInstance) "search" filePath (AbFile.createAbFile (. (FilePathData.getInstance) "PATH_START"))))
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "OS"))
             (do
-              (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Cpu File BasicArrayList Size: ") "appendint" (fileVector:size))) self self.commonStrings.CONSTRUCTOR)))
+              (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Cpu File BasicArrayList Size: ") "appendint" (fileVector:size))) self self.commonStrings.CONSTRUCTOR)))
           (if (not (pick-values 1 (fileVector:isEmpty)))
             (do
               (var file (fileVector:get 0))
@@ -228,32 +331,32 @@
             (if (>= index 0)
               (do
                 (var key (string.sub nextLine (+ 0 1) index))
-                (var valueIndex (+ index 1))
+                (var valueIndex (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
                 (var value (string.sub nextLine (+ valueIndex 1) (length nextLine)))
-                (if (>= (- (or (string.find key (tostring CpuInfo.PROCESSOR) 1 true) 0) 1) 0)
+                (if (>= (- (or (string.find key ((. (require "allbinary_java") "to_string") CpuInfo.PROCESSOR) 1 true) 0) 1) 0)
                   (do
-                    (self.cpuHashMap:put CpuInfo.PROCESSOR value)))
-                (if (>= (- (or (string.find key (tostring CpuInfo.VENDORID) 1 true) 0) 1) 0)
+                    (self.cpuHashMap_pCpu:put CpuInfo.PROCESSOR value)))
+                (if (>= (- (or (string.find key ((. (require "allbinary_java") "to_string") CpuInfo.VENDORID) 1 true) 0) 1) 0)
                   (do
-                    (self.cpuHashMap:put CpuInfo.VENDORID value)))
-                (if (>= (- (or (string.find key (tostring CpuInfo.CPUFAMILY) 1 true) 0) 1) 0)
+                    (self.cpuHashMap_pCpu:put CpuInfo.VENDORID value)))
+                (if (>= (- (or (string.find key ((. (require "allbinary_java") "to_string") CpuInfo.CPUFAMILY) 1 true) 0) 1) 0)
                   (do
-                    (self.cpuHashMap:put CpuInfo.CPUFAMILY value)))
-                (if (>= (- (or (string.find key (tostring CpuInfo.MODEL) 1 true) 0) 1) 0)
+                    (self.cpuHashMap_pCpu:put CpuInfo.CPUFAMILY value)))
+                (if (>= (- (or (string.find key ((. (require "allbinary_java") "to_string") CpuInfo.MODEL) 1 true) 0) 1) 0)
                   (do
-                    (self.cpuHashMap:put CpuInfo.MODEL value)))
-                (if (>= (- (or (string.find key (tostring CpuInfo.MODELNAME) 1 true) 0) 1) 0)
+                    (self.cpuHashMap_pCpu:put CpuInfo.MODEL value)))
+                (if (>= (- (or (string.find key ((. (require "allbinary_java") "to_string") CpuInfo.MODELNAME) 1 true) 0) 1) 0)
                   (do
-                    (self.cpuHashMap:put CpuInfo.MODELNAME value)))
-                (if (>= (- (or (string.find key (tostring CpuInfo.STEPPING) 1 true) 0) 1) 0)
+                    (self.cpuHashMap_pCpu:put CpuInfo.MODELNAME value)))
+                (if (>= (- (or (string.find key ((. (require "allbinary_java") "to_string") CpuInfo.STEPPING) 1 true) 0) 1) 0)
                   (do
-                    (self.cpuHashMap:put CpuInfo.STEPPING value)))
-                (if (>= (- (or (string.find key (tostring CpuInfo.CPUMHZ) 1 true) 0) 1) 0)
+                    (self.cpuHashMap_pCpu:put CpuInfo.STEPPING value)))
+                (if (>= (- (or (string.find key ((. (require "allbinary_java") "to_string") CpuInfo.CPUMHZ) 1 true) 0) 1) 0)
                   (do
-                    (self.cpuHashMap:put CpuInfo.CPUMHZ value)))
-                (if (>= (- (or (string.find key (tostring CpuInfo.CACHESIZE) 1 true) 0) 1) 0)
+                    (self.cpuHashMap_pCpu:put CpuInfo.CPUMHZ value)))
+                (if (>= (- (or (string.find key ((. (require "allbinary_java") "to_string") CpuInfo.CACHESIZE) 1 true) 0) 1) 0)
                   (do
-                    (self.cpuHashMap:put CpuInfo.CACHESIZE value)))))
+                    (self.cpuHashMap_pCpu:put CpuInfo.CACHESIZE value)))))
             (set nextLine (lineNumberReader:readLine))))))))
   (do
     (if (not (rawequal lineNumberReader nil))
@@ -276,21 +379,21 @@
           (values))))))
 (set Cpu.init__jdispatcher Cpu.init)
 (fn Cpu.getProcessor [self]
-  (self.cpuHashMap:get CpuInfo.PROCESSOR))
+  (self.cpuHashMap_pCpu:get CpuInfo.PROCESSOR))
 (fn Cpu.getVendorId [self]
-  (self.cpuHashMap:get CpuInfo.VENDORID))
+  (self.cpuHashMap_pCpu:get CpuInfo.VENDORID))
 (fn Cpu.getCpuFamily [self]
-  (self.cpuHashMap:get CpuInfo.CPUFAMILY))
+  (self.cpuHashMap_pCpu:get CpuInfo.CPUFAMILY))
 (fn Cpu.getModel [self]
-  (self.cpuHashMap:get CpuInfo.MODEL))
+  (self.cpuHashMap_pCpu:get CpuInfo.MODEL))
 (fn Cpu.getModelName [self]
-  (self.cpuHashMap:get CpuInfo.MODELNAME))
+  (self.cpuHashMap_pCpu:get CpuInfo.MODELNAME))
 (fn Cpu.getStepping [self]
-  (self.cpuHashMap:get CpuInfo.STEPPING))
+  (self.cpuHashMap_pCpu:get CpuInfo.STEPPING))
 (fn Cpu.getCpuSpeed [self]
-  (self.cpuHashMap:get CpuInfo.CPUMHZ))
+  (self.cpuHashMap_pCpu:get CpuInfo.CPUMHZ))
 (fn Cpu.getCacheSize [self]
-  (self.cpuHashMap:get CpuInfo.CACHESIZE))
+  (self.cpuHashMap_pCpu:get CpuInfo.CACHESIZE))
 (fn Cpu.compareTo_j1_1 [self cpuInterface]
   true)
 (fn Cpu.compareTo_j1_2 [self componentInterface]
@@ -315,22 +418,22 @@
   (var commonLabels (CommonLabels.getInstance))
   (var commonSeps (CommonSeps.getInstance))
   (var stringMaker (StringMaker.new))
-  (: (: (stringMaker:append (tostring CpuInfo.PROCESSOR)) "append" commonLabels.COLON_SEP) "append" (self:getProcessor))
+  (: (: (stringMaker:append ((. (require "allbinary_java") "to_string") CpuInfo.PROCESSOR)) "append" commonLabels.COLON_SEP) "append" (self:getProcessor))
   (stringMaker:append commonSeps.NEW_LINE)
-  (: (: (stringMaker:append (tostring CpuInfo.VENDORID)) "append" commonLabels.COLON_SEP) "append" (self:getVendorId))
+  (: (: (stringMaker:append ((. (require "allbinary_java") "to_string") CpuInfo.VENDORID)) "append" commonLabels.COLON_SEP) "append" (self:getVendorId))
   (stringMaker:append commonSeps.NEW_LINE)
-  (: (: (stringMaker:append (tostring CpuInfo.CPUFAMILY)) "append" commonLabels.COLON_SEP) "append" (self:getCpuFamily))
+  (: (: (stringMaker:append ((. (require "allbinary_java") "to_string") CpuInfo.CPUFAMILY)) "append" commonLabels.COLON_SEP) "append" (self:getCpuFamily))
   (stringMaker:append commonSeps.NEW_LINE)
-  (: (: (stringMaker:append (tostring CpuInfo.MODEL)) "append" commonLabels.COLON_SEP) "append" (self:getModel))
+  (: (: (stringMaker:append ((. (require "allbinary_java") "to_string") CpuInfo.MODEL)) "append" commonLabels.COLON_SEP) "append" (self:getModel))
   (stringMaker:append commonSeps.NEW_LINE)
-  (: (: (stringMaker:append (tostring CpuInfo.MODELNAME)) "append" commonLabels.COLON_SEP) "append" (self:getModelName))
+  (: (: (stringMaker:append ((. (require "allbinary_java") "to_string") CpuInfo.MODELNAME)) "append" commonLabels.COLON_SEP) "append" (self:getModelName))
   (stringMaker:append commonSeps.NEW_LINE)
-  (: (: (stringMaker:append (tostring CpuInfo.STEPPING)) "append" commonLabels.COLON_SEP) "append" (self:getStepping))
+  (: (: (stringMaker:append ((. (require "allbinary_java") "to_string") CpuInfo.STEPPING)) "append" commonLabels.COLON_SEP) "append" (self:getStepping))
   (stringMaker:append commonSeps.NEW_LINE)
-  (: (: (stringMaker:append (tostring CpuInfo.CPUMHZ)) "append" commonLabels.COLON_SEP) "append" (self:getCpuSpeed))
+  (: (: (stringMaker:append ((. (require "allbinary_java") "to_string") CpuInfo.CPUMHZ)) "append" commonLabels.COLON_SEP) "append" (self:getCpuSpeed))
   (stringMaker:append commonSeps.NEW_LINE)
-  (: (: (stringMaker:append (tostring CpuInfo.CACHESIZE)) "append" commonLabels.COLON_SEP) "append" (self:getCacheSize))
-  (tostring stringMaker))
+  (: (: (stringMaker:append ((. (require "allbinary_java") "to_string") CpuInfo.CACHESIZE)) "append" commonLabels.COLON_SEP) "append" (self:getCacheSize))
+  ((. (require "allbinary_java") "to_string") stringMaker))
 (do
   (set Cpu.__tostring (fn [self]
       (self:toString))))

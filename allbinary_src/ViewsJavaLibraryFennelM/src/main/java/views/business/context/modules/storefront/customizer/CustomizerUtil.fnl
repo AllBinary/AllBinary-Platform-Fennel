@@ -16,9 +16,12 @@
 (tset package.loaded "views.business.context.modules.storefront.customizer.CustomizerUtil" CustomizerUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -62,28 +65,124 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set CustomizerUtil.__index CustomizerUtil)
 (set CustomizerUtil.className "CustomizerUtil")
 (set CustomizerUtil.javaClassName "views.business.context.modules.storefront.customizer.CustomizerUtil")
@@ -101,7 +200,7 @@
 (fn CustomizerUtil.getTransformInfoInterfaceToCustomize [self customizerTransformInfoInterface transformInfoInterface]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "View Name: ") ((. (require "allbinary_java") "to_string") (customizerTransformInfoInterface:getName))) self "getTransformInfoInterfaceToCustomize()")))
+      (self.logUtil:putF (.. "View Name: " ((. (require "allbinary_java") "to_string") (customizerTransformInfoInterface:getName))) self "getTransformInfoInterfaceToCustomize()")))
   (var transformInfoEntityInterface (TransformInfoEntityBuilder.getInstance))
   (var viewName (transformInfoInterface:getName))
   (var httpTransformInfoInterface customizerTransformInfoInterface)
@@ -110,7 +209,7 @@
 (fn CustomizerUtil.getTransformInfoObjectConfigComponentNodesToCustomize [self customizerTransformInfoInterface transformInfoInterface]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "View Name: ") ((. (require "allbinary_java") "to_string") (customizerTransformInfoInterface:getName))) self "getTransformInfoObjectConfigComponentNodesToCustomize()")))
+      (self.logUtil:putF (.. "View Name: " ((. (require "allbinary_java") "to_string") (customizerTransformInfoInterface:getName))) self "getTransformInfoObjectConfigComponentNodesToCustomize()")))
   (var transformInfoEntityInterface (TransformInfoEntityBuilder.getInstance))
   (var viewName (transformInfoInterface:getName))
   (var httpTransformInfoInterface customizerTransformInfoInterface)
@@ -119,19 +218,19 @@
 (fn CustomizerUtil.getTransformInfoObjectConfigComponentNodes [self transformInfoInterface]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "View Name: ") ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getTransformInfoObjectConfigComponentNodes()")))
+      (self.logUtil:putF (.. "View Name: " ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getTransformInfoObjectConfigComponentNodes()")))
   (var transformInfoObjectConfigInterface (transformInfoInterface:getObjectConfigInterface))
   (transformInfoObjectConfigInterface:getTransforms))
 (fn CustomizerUtil.getTransformInfoObjectConfigGroupComponentNodes [self transformInfoInterface]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "View Name: ") ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getTransformInfoObjectConfigComponentNodes()")))
+      (self.logUtil:putF (.. "View Name: " ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getTransformInfoObjectConfigComponentNodes()")))
   (var transformInfoObjectConfigInterface (transformInfoInterface:getObjectConfigInterface))
   (transformInfoObjectConfigInterface:getGroupTransforms))
 (fn CustomizerUtil.insert [self transformInfoInterface domNodeInterface]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "View Name: ") ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "insert()")))
+      (self.logUtil:putF (.. "View Name: " ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "insert()")))
   (var transformInfoEntityInterface (TransformInfoEntityBuilder.getInstance))
   (var allViewsToBeModified (self:getTransformInfoObjectConfigGroupComponentNodes transformInfoInterface))
   (var document (DomDocumentHelper.create))
@@ -144,7 +243,7 @@
       (stringBuffer:appendint (allViewsToBeModified:size))
       (stringBuffer:append " New Xml/Data: ")
       (stringBuffer:append documentString)
-      (self.logUtil:putF (tostring stringBuffer) self "insert()")))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "insert()")))
   (transformInfoInterface:setData documentString)
   (var size (allViewsToBeModified:size))
   (for [index 0 (- size 1)]
@@ -156,7 +255,7 @@
         (stringBuffer:append (transformInfoInterface:getName))
         (stringBuffer:append " is modifying view: ")
         (stringBuffer:append viewNameOfViewToBeModified)
-        (self.logUtil:putF (tostring stringBuffer) self "insert()")))
+        (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "insert()")))
     (var httpTransformInfoInterface transformInfoInterface)
     (var specifiedTransformInfoInterface (transformInfoEntityInterface:get viewNameOfViewToBeModified (httpTransformInfoInterface:getPropertiesHashMap) (httpTransformInfoInterface:getPageContext)))
     (if (rawequal specifiedTransformInfoInterface nil)
@@ -168,46 +267,46 @@
             (stringBuffer:append " is unable to add data to view: ")
             (stringBuffer:append viewNameOfViewToBeModified)
             (stringBuffer:append " since it does not exist")
-            (self.logUtil:putF (tostring stringBuffer) self "insert()"))))
+            (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "insert()"))))
       (do
         (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
           (do
-            (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName)) ((. (require "allbinary_java") "to_string") " is adding data to view: "))) ((. (require "allbinary_java") "to_string") viewNameOfViewToBeModified)) self "insert()")))
+            (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName)) (.. " is adding data to view: " ((. (require "allbinary_java") "to_string") viewNameOfViewToBeModified))) self "insert()")))
         (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
           (do
             (stringBuffer:delete 0 (: stringBuffer "length"))
             (stringBuffer:append viewNameOfViewToBeModified)
             (stringBuffer:append " is changing data in ")
-            (stringBuffer:append (tostring (specifiedTransformInfoInterface:getDataFilePath)))
+            (stringBuffer:append ((. (require "allbinary_java") "to_string") (specifiedTransformInfoInterface:getDataFilePath)))
             (stringBuffer:append " to the following data:\n")
             (stringBuffer:append documentString)
-            (self.logUtil:putF (tostring stringBuffer) self "insert()")))
+            (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "insert()")))
         (self:write specifiedTransformInfoInterface documentString)))))
 (fn CustomizerUtil.write [self specifiedTransformInfoInterface documentString]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "View Name: ") ((. (require "allbinary_java") "to_string") (specifiedTransformInfoInterface:getName))) self "write()")))
+      (self.logUtil:putF (.. "View Name: " ((. (require "allbinary_java") "to_string") (specifiedTransformInfoInterface:getName))) self "write()")))
   (var transformInfoEntityInterface (TransformInfoEntityBuilder.getInstance))
   (specifiedTransformInfoInterface:setData documentString)
   (transformInfoEntityInterface:update (specifiedTransformInfoInterface:toHashMap))
   (values))
 (fn CustomizerUtil.getViewDataForComponentsInObjectConfig [self transformInfoInterface]
-  (var jf_ret_24 false)
-  (var jf_pack_24 nil)
+  (var jf_ret_31 false)
+  (var jf_pack_31 nil)
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "View Name: ") ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getViewDataForComponentsInObjectConfig()")))
+      (self.logUtil:putF (.. "View Name: " ((. (require "allbinary_java") "to_string") (transformInfoInterface:getName))) self "getViewDataForComponentsInObjectConfig()")))
   (var transformInfoObjectConfigInterface (transformInfoInterface:getObjectConfigInterface))
   (var allViewsToBeModified (transformInfoObjectConfigInterface:getGroupTransforms))
   (var transformInfoEntityInterface (TransformInfoEntityBuilder.getInstance))
   (var size (allViewsToBeModified:size))
-  (for [index 0 (- size 1) &until jf_ret_24]
+  (for [index 0 (- size 1) &until jf_ret_31]
     (var nextTransformInfoInterface (allViewsToBeModified:get index))
     (var viewNameOfViewToBeModified (nextTransformInfoInterface:getName))
     (var httpTransformInfoInterface transformInfoInterface)
     (var specifiedTransformInfoInterface (transformInfoEntityInterface:get viewNameOfViewToBeModified (httpTransformInfoInterface:getPropertiesHashMap) (httpTransformInfoInterface:getPageContext)))
-    (set jf_ret_24 true) (set jf_pack_24 (table.pack (specifiedTransformInfoInterface:getDataDocument))))
-  (if jf_ret_24 (if jf_pack_24 (table.unpack jf_pack_24 1 jf_pack_24.n))
+    (set jf_ret_31 true) (set jf_pack_31 (table.pack (specifiedTransformInfoInterface:getDataDocument))))
+  (if jf_ret_31 (if jf_pack_31 (table.unpack jf_pack_31 1 jf_pack_31.n))
     (do
     (error ((. (require "java.lang.Exception") "new") "No Components Specified in ObjectConfig") 0)
     (values))))

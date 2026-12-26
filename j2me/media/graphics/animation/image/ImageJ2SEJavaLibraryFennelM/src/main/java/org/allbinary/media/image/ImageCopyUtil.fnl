@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.media.image.ImageCopyUtil" ImageCopyUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -54,36 +57,132 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageCopyUtil.__index ImageCopyUtil)
 (set ImageCopyUtil.className "ImageCopyUtil")
 (set ImageCopyUtil.javaClassName "org.allbinary.media.image.ImageCopyUtil")
 (fn ImageCopyUtil._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.imageUtil (ImageUtil.getInstance))
-  (set self.imageCreationUtil (ImageCreationUtil.getInstance))
-  (set self.anchor Anchor.TOP_LEFT))
+  (set self.imageUtil_pImageCopyUtil (ImageUtil.getInstance))
+  (set self.imageCreationUtil_pImageCopyUtil (ImageCreationUtil.getInstance))
+  (set self.anchor_pImageCopyUtil Anchor.TOP_LEFT))
 (fn ImageCopyUtil.getInstance []
   ImageCopyUtil.instance_f)
 (fn ImageCopyUtil._jinit [self]
@@ -96,17 +195,19 @@
 (fn ImageCopyUtil.createImageForRotation [self originalImage]
   (self:createImage originalImage))
 (fn ImageCopyUtil.createImage [self originalImage]
-  (var image (self.imageCreationUtil:createImageWH (originalImage:getWidth) (originalImage:getHeight)))
+  (var image (self.imageCreationUtil_pImageCopyUtil:createImageWH (originalImage:getWidth) (originalImage:getHeight)))
   (if (image:isMutable)
     (do
-      (: (image:getGraphics) "drawImage" originalImage 0 0 self.anchor)
+      (: (image:getGraphics) "drawImage" originalImage 0 0 self.anchor_pImageCopyUtil)
       image)
     (do
       (error ((. (require "java.lang.Exception") "new") "Not Mutable") 0)
       (values))))
 (fn ImageCopyUtil.createImageScale [self originalImage canvasScale resize]
-  (var newWidth (java_int (* (originalImage:getWidth) canvasScale)))
-  (var newHeight (java_int (* (originalImage:getHeight) canvasScale)))
+  (var canvasScale canvasScale)
+  (set canvasScale (+ canvasScale 0.0))
+  (var newWidth (java_int (* (+ (originalImage:getWidth) 0.0) canvasScale)))
+  (var newHeight (java_int (* (+ (originalImage:getHeight) 0.0) canvasScale)))
   (if resize
     (do
       (if (< newWidth newHeight)
@@ -115,8 +216,8 @@
       (if (< newHeight newWidth)
         (do
           (set newHeight newWidth)))))
-  (var originalBufferedImage (self.imageUtil:getBufferedImage originalImage))
-  (var bufferedImage (self.imageUtil:createBufferedImageWithLargerCanvas originalBufferedImage newWidth newHeight))
+  (var originalBufferedImage (self.imageUtil_pImageCopyUtil:getBufferedImage originalImage))
+  (var bufferedImage (self.imageUtil_pImageCopyUtil:createBufferedImageWithLargerCanvas originalBufferedImage newWidth newHeight))
   (var image (J2SEImmutableImage.new bufferedImage))
   image)
 (set ImageCopyUtil.instance_f (ImageCopyUtil.new))

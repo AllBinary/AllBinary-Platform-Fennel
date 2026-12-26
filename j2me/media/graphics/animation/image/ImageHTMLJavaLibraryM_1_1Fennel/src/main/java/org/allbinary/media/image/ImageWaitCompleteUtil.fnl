@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.media.image.ImageWaitCompleteUtil" ImageWaitCompleteUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -37,6 +40,7 @@
 (var ABHashtable (java_lazy "org.allbinary.util.ABHashtable"))
 (var HashtableUtil (java_lazy "org.allbinary.util.HashtableUtil"))
 (var PlaynImage (java_lazy "org.microemu.device.playn.PlaynImage"))
+(var CoreImage (java_lazy "playn.core.CoreImage"))
 (var ImageCompleteUtil (require "org.allbinary.media.image.ImageCompleteUtil"))
 (fn java_exception [className message cause]
   (var message message)
@@ -147,6 +151,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -161,7 +170,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -170,24 +179,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -201,36 +243,132 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageWaitCompleteUtil.__index ImageWaitCompleteUtil)
 (set ImageWaitCompleteUtil.className "ImageWaitCompleteUtil")
 (set ImageWaitCompleteUtil.javaClassName "org.allbinary.media.image.ImageWaitCompleteUtil")
 (setmetatable ImageWaitCompleteUtil {"__index" ImageCompleteUtil})
 (fn ImageWaitCompleteUtil._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.timeDelayHelper (TimeDelayHelper.new 18000))
-  (set self.allTimeDelayHelper (TimeDelayHelper.new 120000)))
+  (set self.timeDelayHelper_pImageWaitCompleteUtil (TimeDelayHelper.new 18000))
+  (set self.allTimeDelayHelper_pImageWaitCompleteUtil (TimeDelayHelper.new 120000)))
 (fn ImageWaitCompleteUtil._jinit [self]
   (java_super_init ImageCompleteUtil self)
   (ImageWaitCompleteUtil._init_fields self)
@@ -240,40 +378,40 @@
   (ImageWaitCompleteUtil._jinit self ...)
   self)
 (fn ImageWaitCompleteUtil.waitForImage [self image name]
-  (self.timeDelayHelper:setStartTimeTNT)
-  (self:waitForATime image name self.timeDelayHelper)
+  (self.timeDelayHelper_pImageWaitCompleteUtil:setStartTimeTNT)
+  (self:waitForATime image name self.timeDelayHelper_pImageWaitCompleteUtil)
   (values))
 (do
   (java_overload ImageWaitCompleteUtil "waitForImage" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (= (type java_a2) "string")))) "ClassOrInterfaceType:Image,ClassOrInterfaceType:String"))
 (fn ImageWaitCompleteUtil.handleTimeout [self name]
-  (if (self.timeDelayHelper:isTimeTNT)
+  (if (self.timeDelayHelper_pImageWaitCompleteUtil:isTimeTNT)
     (do
-      (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "isReady: Timeout Waiting or GameHtmlHasLoadedResourcesProcessor does not have this Image: ") ((. (require "allbinary_java") "to_string") name))) 0))))
+      (error ((. (require "java.lang.Exception") "new") (.. "isReady: Timeout Waiting or GameHtmlHasLoadedResourcesProcessor does not have this Image: " ((. (require "allbinary_java") "to_string") name))) 0))))
 (do
   (java_overload ImageWaitCompleteUtil "handleTimeout" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn ImageWaitCompleteUtil.waitForATime [self image name timeDelayHelper]
   (var playnImage image)
   (var playnCoreImage (playnImage:getImage))
-  (while (or (not (pick-values 1 (playnCoreImage:isReady))) (<= (+ (playnCoreImage:width) (playnCoreImage:height)) 0))
+  (while (or (not (pick-values 1 (playnCoreImage:isReady))) (<= (+ (playnCoreImage:width) (playnCoreImage:height)) 0.0))
     (if (timeDelayHelper:isTimeTNT)
       (do
-        (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "waitFor: Timeout Waiting or GameHtmlHasLoadedResourcesProcessor does not have this Image: ") ((. (require "allbinary_java") "to_string") name))) 0))))
+        (error ((. (require "java.lang.Exception") "new") (.. "waitFor: Timeout Waiting or GameHtmlHasLoadedResourcesProcessor does not have this Image: " ((. (require "allbinary_java") "to_string") name))) 0))))
   (if (not (pick-values 1 (image:isReady)))
     (do
       (image:init (image:getImage)))))
 (do
   (java_overload ImageWaitCompleteUtil "waitForATime" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "TimeDelayHelper"))))))
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Image"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (java_is java_a3 "TimeDelayHelper")))) "ClassOrInterfaceType:Image,ClassOrInterfaceType:String,ClassOrInterfaceType:TimeDelayHelper"))
 (fn ImageWaitCompleteUtil.waitForAll [self]
-  (self.allTimeDelayHelper:setStartTimeTNT)
+  (self.allTimeDelayHelper_pImageWaitCompleteUtil:setStartTimeTNT)
   (var hashtable (: (GameFeatureImageCacheFactory.getInstance) "getHashtableP"))
   (var objectArray (: (HashtableUtil.getInstance) "getKeysAsArray" hashtable))
   (var size (or objectArray.n (length objectArray)))
-  (PreLogUtil.put (.. ((. (require "allbinary_java") "to_string") "Image Total: ") ((. (require "allbinary_java") "to_string") size)) self "waitForAll")
+  (PreLogUtil.put (.. "Image Total: " ((. (require "allbinary_java") "to_string") size)) self "waitForAll")
   (for [index 0 (- size 1)]
-    (self:waitForATime (hashtable:get (. objectArray (+ index 1))) (. objectArray (+ index 1)) self.allTimeDelayHelper)))
-(java_overload ImageWaitCompleteUtil "waitForAll" 0)
+    (self:waitForATime (hashtable:get (. objectArray (+ index 1))) (. objectArray (+ index 1)) self.allTimeDelayHelper_pImageWaitCompleteUtil)))
+(java_overload ImageWaitCompleteUtil "waitForAll" 0 nil "")
 ImageWaitCompleteUtil
 

@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.media.image.comparison.motion.AllMotionRectangles" AllMotionRectangles)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -145,6 +148,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -159,7 +167,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -168,24 +176,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -199,28 +240,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AllMotionRectangles.__index AllMotionRectangles)
 (set AllMotionRectangles.className "AllMotionRectangles")
 (set AllMotionRectangles.javaClassName "org.allbinary.media.image.comparison.motion.AllMotionRectangles")
@@ -241,18 +378,18 @@
     (self:addPixelDeltaToAMotionRectangle pixelDelta)))
 (do
   (java_overload AllMotionRectangles "createMotionRectangles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageComparisonResult"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageComparisonResult")))) "ClassOrInterfaceType:ImageComparisonResult"))
 (fn AllMotionRectangles.addPixelDeltaToExistingMotionRectangle [self pixelDelta]
-  (var jf_ret_30 false)
-  (var jf_val_30 nil)
+  (var jf_ret_39 false)
+  (var jf_val_39 nil)
   (var vector (self:getVector))
   (var size (vector:size))
-  (for [index 0 (- size 1) &until jf_ret_30]
+  (for [index 0 (- size 1) &until jf_ret_39]
     (var motionRectangle (vector:get index))
     (if (self:shouldPixelDeltaPartOfMotionRectangle motionRectangle pixelDelta)
       (do
-        (var newWidth (- (: (pixelDelta:getPoint) "getX") (. (motionRectangle:getRectangle) "x")))
-        (var newHeight (- (: (pixelDelta:getPoint) "getY") (. (motionRectangle:getRectangle) "y")))
+        (var newWidth (- (band (+ (- (: (pixelDelta:getPoint) "getX") (. (motionRectangle:getRectangle) "x")) 0x80000000) 0xFFFFFFFF) 0x80000000))
+        (var newHeight (- (band (+ (- (: (pixelDelta:getPoint) "getY") (. (motionRectangle:getRectangle) "y")) 0x80000000) 0xFFFFFFFF) 0x80000000))
         (if (< newWidth (. (motionRectangle:getRectangle) "width"))
           (do
             (set newWidth (. (motionRectangle:getRectangle) "width"))))
@@ -260,13 +397,13 @@
           (do
             (set newHeight (. (motionRectangle:getRectangle) "height"))))
         (: (motionRectangle:getRectangle) "setSize" newWidth newHeight)
-        (set jf_ret_30 true) (set jf_val_30 true))))
-  (if jf_ret_30 jf_val_30
+        (set jf_ret_39 true) (set jf_val_39 true))))
+  (if jf_ret_39 jf_val_39
     (do
     false)))
 (do
   (java_overload AllMotionRectangles "addPixelDeltaToExistingMotionRectangle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PixelDelta"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "PixelDelta")))) "ClassOrInterfaceType:PixelDelta"))
 (fn AllMotionRectangles.addPixelDeltaToAMotionRectangle [self pixelDelta]
   (if (not (pick-values 1 (self:addPixelDeltaToExistingMotionRectangle pixelDelta)))
     (do
@@ -276,7 +413,7 @@
       (: (self:getVector) "add" motionRectangle))))
 (do
   (java_overload AllMotionRectangles "addPixelDeltaToAMotionRectangle" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PixelDelta"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "PixelDelta")))) "ClassOrInterfaceType:PixelDelta"))
 (fn AllMotionRectangles.shouldPixelDeltaPartOfMotionRectangle [self motionRectangle pixelDelta]
   (var isPixelLeftOfTheRectangle false)
   (if (> (. (motionRectangle:getRectangle) "y") (: (pixelDelta:getPoint) "getY"))
@@ -292,12 +429,12 @@
       false)))
 (do
   (java_overload AllMotionRectangles "shouldPixelDeltaPartOfMotionRectangle" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangle"))) (or (= java_a2 nil) (java_is java_a2 "PixelDelta"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangle"))) (or (= java_a2 nil) (java_is java_a2 "PixelDelta")))) "ClassOrInterfaceType:MotionRectangle,ClassOrInterfaceType:PixelDelta"))
 (fn AllMotionRectangles.isPixelDeltaLikelyPartOfMotionRectangle [self motionRectangle pixelDelta]
-  (var maxX (+ (. (motionRectangle:getRectangle) "x") (. (motionRectangle:getRectangle) "width")))
-  (var maxY (+ (. (motionRectangle:getRectangle) "y") (. (motionRectangle:getRectangle) "height")))
-  (var horizontalDistance (- (: (pixelDelta:getPoint) "getX") maxX))
-  (var verticalDistance (- (: (pixelDelta:getPoint) "getY") maxY))
+  (var maxX (- (band (+ (+ (. (motionRectangle:getRectangle) "x") (. (motionRectangle:getRectangle) "width")) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var maxY (- (band (+ (+ (. (motionRectangle:getRectangle) "y") (. (motionRectangle:getRectangle) "height")) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var horizontalDistance (- (band (+ (- (: (pixelDelta:getPoint) "getX") maxX) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var verticalDistance (- (band (+ (- (: (pixelDelta:getPoint) "getY") maxY) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (if (and (< horizontalDistance self.MAX_PIXEL_DISTANCE_THRESHOLD) (< verticalDistance self.MAX_PIXEL_DISTANCE_THRESHOLD))
     (do
       true)
@@ -305,7 +442,7 @@
       false)))
 (do
   (java_overload AllMotionRectangles "isPixelDeltaLikelyPartOfMotionRectangle" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangle"))) (or (= java_a2 nil) (java_is java_a2 "PixelDelta"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "MotionRectangle"))) (or (= java_a2 nil) (java_is java_a2 "PixelDelta")))) "ClassOrInterfaceType:MotionRectangle,ClassOrInterfaceType:PixelDelta"))
 (set AllMotionRectangles.NAME "allMotionRectangles_")
 AllMotionRectangles
 

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.configuration.GameConfigurationCentral" GameConfigurationCentral)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -38,28 +41,124 @@
 (var ABHashtable (java_lazy "org.allbinary.util.ABHashtable"))
 (var BasicArrayList (java_lazy "org.allbinary.util.BasicArrayList"))
 (var GameConfiguration (java_lazy "org.allbinary.game.configuration.GameConfiguration"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GameConfigurationCentral.__index GameConfigurationCentral)
 (set GameConfigurationCentral.className "GameConfigurationCentral")
 (set GameConfigurationCentral.javaClassName "org.allbinary.game.configuration.GameConfigurationCentral")
@@ -110,7 +209,7 @@
   (if (= self.MAX_LAYERS nil)
     (do
       (set self.MAX_LAYERS nil)))
-  (set self.gameControlFidelity 36))
+  (set self.gameControlFidelity_pGameConfigurationCentral 36))
 (fn GameConfigurationCentral.getInstance []
   (if (rawequal GameConfigurationCentral.SINGLETON (. (NullUtil.getInstance) "NULL_OBJECT"))
     (do
@@ -152,76 +251,80 @@
           (var hashtable (keyValuePersistance:get 0))
           (var anyType (self.SCALE:getName))
           (var value (hashtable:get anyType))
-          (self.SCALE:setValue (smallIntegerSingletonFactory:getAt ((. (require "allbinary_java") "number_value") (tostring value) "intValue"))))
+          (self.SCALE:setValue (smallIntegerSingletonFactory:getAt ((. (require "allbinary_java") "number_value") ((. (require "java.lang.Integer") "valueOf") value) "intValue"))))
         (do
           (self.logUtil:putF "No Game Configuration To Load" self commonStrings.LOAD))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put commonStrings.EXCEPTION self commonStrings.LOAD e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.LOAD e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn GameConfigurationCentral.setGameControlFidelity [self gameControlFidelity]
-  (set self.gameControlFidelity gameControlFidelity))
+  (set self.gameControlFidelity_pGameConfigurationCentral gameControlFidelity))
 (fn GameConfigurationCentral.getGameControlFidelity [self]
-  self.gameControlFidelity)
+  self.gameControlFidelity_pGameConfigurationCentral)
 (fn GameConfigurationCentral.toString [self]
   (var stringBuffer (StringMaker.new))
   (var commonStrings (CommonSeps.getInstance))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.SCALE:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.SCALE:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.SCALE:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.ORIENTATION:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.ORIENTATION:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.ORIENTATION:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.SENSOR_UPDATE_RATE:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.SENSOR_UPDATE_RATE:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.SENSOR_UPDATE_RATE:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.VIBRATION:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.VIBRATION:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.VIBRATION:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.CHALLENGE_LEVEL:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.CHALLENGE_LEVEL:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.CHALLENGE_LEVEL:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.COLLIDE_DAMAGE:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.COLLIDE_DAMAGE:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.COLLIDE_DAMAGE:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.DURABILITY_CHALLENGE_LEVEL:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.DURABILITY_CHALLENGE_LEVEL:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.DURABILITY_CHALLENGE_LEVEL:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.SPEED_CHALLENGE_LEVEL:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.SPEED_CHALLENGE_LEVEL:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.SPEED_CHALLENGE_LEVEL:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.ATTACK_CHALLENGE_LEVEL:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.ATTACK_CHALLENGE_LEVEL:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.ATTACK_CHALLENGE_LEVEL:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.CONTROL_LEVEL:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.CONTROL_LEVEL:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.CONTROL_LEVEL:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.SPEED:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.SPEED:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.SPEED:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.MAX_GAME_OBJECTS:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.MAX_GAME_OBJECTS:getValue) "intValue")))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.MAX_GAME_OBJECTS:getValue) "intValue"))
   (stringBuffer:append commonStrings.COMMA_SEP)
   (stringBuffer:append (self.MAX_LAYERS:getName))
   (stringBuffer:append commonStrings.EQUALS)
-  (stringBuffer:appendint (java_int ((. (require "allbinary_java") "number_value") (self.MAX_LAYERS:getValue) "intValue")))
-  (tostring stringBuffer))
+  (stringBuffer:appendint ((. (require "allbinary_java") "number_value") (self.MAX_LAYERS:getValue) "intValue"))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (do
   (set GameConfigurationCentral.__tostring (fn [self]
       (self:toString))))

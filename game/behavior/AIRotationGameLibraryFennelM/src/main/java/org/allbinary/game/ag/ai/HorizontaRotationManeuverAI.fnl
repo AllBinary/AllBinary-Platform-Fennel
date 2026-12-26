@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.ag.ai.HorizontaRotationManeuverAI" HorizontaRotationManeuverAI)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -133,6 +136,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -147,7 +155,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -156,24 +164,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -187,53 +228,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set HorizontaRotationManeuverAI.__index HorizontaRotationManeuverAI)
 (set HorizontaRotationManeuverAI.className "HorizontaRotationManeuverAI")
 (set HorizontaRotationManeuverAI.javaClassName "org.allbinary.game.ag.ai.HorizontaRotationManeuverAI")
@@ -243,26 +400,26 @@
   (set HorizontaRotationManeuverAI.java_interfaces (fn []
       [ArtificialIntelligenceTransitionInterface])))
 (fn HorizontaRotationManeuverAI._init_fields [self]
-  (set self.circularIndexUtil (CircularIndexUtil.createInstanceAt 10 (. (require "java.lang.Integer") "MAX_VALUE")))
-  (set self.currentSpeedDivisor 5)
-  (if (= self.rotationAnimationInterface nil)
+  (set self.circularIndexUtil_pHorizontaRotationManeuverAI (CircularIndexUtil.createInstanceAt 10 (. (require "java.lang.Integer") "MAX_VALUE")))
+  (set self.currentSpeedDivisor_pHorizontaRotationManeuverAI 5)
+  (if (= self.rotationAnimationInterface_pHorizontaRotationManeuverAI nil)
     (do
-      (set self.rotationAnimationInterface nil)))
-  (if (= self.baseVelocityInterface nil)
+      (set self.rotationAnimationInterface_pHorizontaRotationManeuverAI nil)))
+  (if (= self.baseVelocityInterface_pHorizontaRotationManeuverAI nil)
     (do
-      (set self.baseVelocityInterface nil)))
-  (if (= self.velocityInterface nil)
+      (set self.baseVelocityInterface_pHorizontaRotationManeuverAI nil)))
+  (if (= self.velocityInterface_pHorizontaRotationManeuverAI nil)
     (do
-      (set self.velocityInterface nil))))
+      (set self.velocityInterface_pHorizontaRotationManeuverAI nil))))
 (fn HorizontaRotationManeuverAI._jinit [self ownerLayerInterface gameInput]
   (java_super_init BasicAI self ownerLayerInterface gameInput)
   (HorizontaRotationManeuverAI._init_fields self)
   (var rotationAnimationInterfaceCompositeInterface (self:getOwnerLayerInterface))
-  (set self.rotationAnimationInterface (rotationAnimationInterfaceCompositeInterface:getRotationAnimationInterface))
+  (set self.rotationAnimationInterface_pHorizontaRotationManeuverAI (rotationAnimationInterfaceCompositeInterface:getRotationAnimationInterface))
   (var velocityInterfaceCompositeInterface (self:getOwnerLayerInterface))
-  (set self.baseVelocityInterface (velocityInterfaceCompositeInterface:getVelocityProperties))
-  (set self.velocityInterface self.baseVelocityInterface)
-  (var rotationAnimationInterface self.rotationAnimationInterface)
+  (set self.baseVelocityInterface_pHorizontaRotationManeuverAI (velocityInterfaceCompositeInterface:getVelocityProperties))
+  (set self.velocityInterface_pHorizontaRotationManeuverAI self.baseVelocityInterface_pHorizontaRotationManeuverAI)
+  (var rotationAnimationInterface self.rotationAnimationInterface_pHorizontaRotationManeuverAI)
   (var angleIncrementInfo (: (rotationAnimationInterface:getAngleInfoP) "getAngleIncrementInfo"))
   (rotationAnimationInterfaceCompositeInterface:setFrame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue"))
   self)
@@ -271,35 +428,35 @@
   (HorizontaRotationManeuverAI._jinit self ...)
   self)
 (fn HorizontaRotationManeuverAI.transition [self]
-  (var rotationAnimationInterface self.rotationAnimationInterface)
+  (var rotationAnimationInterface self.rotationAnimationInterface_pHorizontaRotationManeuverAI)
   (var angleIncrementInfo (: (rotationAnimationInterface:getAngleInfoP) "getAngleIncrementInfo"))
   (var rotationAnimationInterfaceCompositeInterface (self:getOwnerLayerInterface))
   (rotationAnimationInterfaceCompositeInterface:setFrame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue"))
   (var allbinaryLayer (self:getOwnerLayerInterface))
   (allbinaryLayer:setPosition (allbinaryLayer:getXP) 1 (allbinaryLayer:getZP))
   (values))
-(java_overload HorizontaRotationManeuverAI "transition" 0)
+(java_overload HorizontaRotationManeuverAI "transition" 0 nil "")
 (fn HorizontaRotationManeuverAI.processAI [self allBinaryLayerManager]
-  (var rotationAnimationInterface self.rotationAnimationInterface)
+  (var rotationAnimationInterface self.rotationAnimationInterface_pHorizontaRotationManeuverAI)
   (var angleIncrementInfo (: (rotationAnimationInterface:getAngleInfoP) "getAngleIncrementInfo"))
-  (var frame (self.rotationAnimationInterface:getFrame))
+  (var frame (self.rotationAnimationInterface_pHorizontaRotationManeuverAI:getFrame))
   (var ownerLayerInterface (self:getOwnerLayerInterface))
-  (if (and (<= (- (ownerLayerInterface:getXP) (ownerLayerInterface:getWidth)) 0) (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.LEFT_FRAME "intValue")))
+  (if (and (<= (- (band (+ (- (ownerLayerInterface:getXP) (ownerLayerInterface:getWidth)) 0x80000000) 0xFFFFFFFF) 0x80000000) 0) (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.LEFT_FRAME "intValue")))
     (do
       (self:reverse)
       (self:drop)))
   (var displayInfo (DisplayInfoSingleton.getInstance))
-  (if (and (> (+ (ownerLayerInterface:getX2) (ownerLayerInterface:getWidth)) (displayInfo:getLastWidth)) (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue")))
+  (if (and (> (- (band (+ (+ (ownerLayerInterface:getX2) (ownerLayerInterface:getWidth)) 0x80000000) 0xFFFFFFFF) 0x80000000) (displayInfo:getLastWidth)) (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue")))
     (do
       (self:reverse)
       (self:accelerate)
       (self:drop)))
-  (var index (self.circularIndexUtil:getIndex))
-  (if (and (rawequal (math.fmod index self.currentSpeedDivisor) 0) (rawequal (math.fmod index 2) 0))
+  (var index (self.circularIndexUtil_pHorizontaRotationManeuverAI:getIndex))
+  (if (and (rawequal (java_irem index self.currentSpeedDivisor_pHorizontaRotationManeuverAI) 0) (rawequal (java_fmod index 2) 0))
     (do
       ((java_super BasicAI "processKeyAI" 1) self Canvas.UP)
-      (self.velocityInterface:limitMaxXYVelocity (/ (self.velocityInterface:getMaxForwardVelocity) self.currentSpeedDivisor))))
-  (self.circularIndexUtil:next)
+      (self.velocityInterface_pHorizontaRotationManeuverAI:limitMaxXYVelocity (java_idiv (self.velocityInterface_pHorizontaRotationManeuverAI:getMaxForwardVelocity) self.currentSpeedDivisor_pHorizontaRotationManeuverAI))))
+  (self.circularIndexUtil_pHorizontaRotationManeuverAI:next)
   (if (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.LEFT_FRAME "intValue"))
     (do
       ((java_super BasicAI "processKeyAI" 1) self Canvas.KEY_NUM0)) (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue"))
@@ -307,40 +464,40 @@
       ((java_super BasicAI "processKeyAI" 1) self Canvas.KEY_POUND))))
 (do
   (java_overload HorizontaRotationManeuverAI "processAI" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))) "ClassOrInterfaceType:AllBinaryLayerManager"))
 (fn HorizontaRotationManeuverAI.reverse [self]
-  (var rotationAnimationInterface self.rotationAnimationInterface)
+  (var rotationAnimationInterface self.rotationAnimationInterface_pHorizontaRotationManeuverAI)
   (var angleIncrementInfo (: (rotationAnimationInterface:getAngleInfoP) "getAngleIncrementInfo"))
-  (var frame (self.rotationAnimationInterface:getFrame))
+  (var frame (self.rotationAnimationInterface_pHorizontaRotationManeuverAI:getFrame))
   (if (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.LEFT_FRAME "intValue"))
     (do
       (var rotationAnimationInterfaceCompositeInterface (self:getOwnerLayerInterface))
       (rotationAnimationInterfaceCompositeInterface:setFrame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue"))
-      (self.baseVelocityInterface:zero)) (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue"))
+      (self.baseVelocityInterface_pHorizontaRotationManeuverAI:zero)) (rawequal frame ((. (require "allbinary_java") "number_value") angleIncrementInfo.RIGHT_FRAME "intValue"))
     (do
       (var rotationAnimationInterfaceCompositeInterface (self:getOwnerLayerInterface))
       (rotationAnimationInterfaceCompositeInterface:setFrame ((. (require "allbinary_java") "number_value") angleIncrementInfo.LEFT_FRAME "intValue"))
-      (self.baseVelocityInterface:zero))))
-(java_overload HorizontaRotationManeuverAI "reverse" 0)
+      (self.baseVelocityInterface_pHorizontaRotationManeuverAI:zero))))
+(java_overload HorizontaRotationManeuverAI "reverse" 0 nil "")
 (fn HorizontaRotationManeuverAI.accelerate [self]
-  (if (> self.currentSpeedDivisor 1)
+  (if (> self.currentSpeedDivisor_pHorizontaRotationManeuverAI 1)
     (do
-      (set self.currentSpeedDivisor (- self.currentSpeedDivisor 1)))))
-(java_overload HorizontaRotationManeuverAI "accelerate" 0)
+      (set self.currentSpeedDivisor_pHorizontaRotationManeuverAI (- (band (+ (- self.currentSpeedDivisor_pHorizontaRotationManeuverAI 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
+(java_overload HorizontaRotationManeuverAI "accelerate" 0 nil "")
 (fn HorizontaRotationManeuverAI.drop [self]
   (var displayInfo (DisplayInfoSingleton.getInstance))
   (var ownerLayerInterface (self:getOwnerLayerInterface))
   (var y (ownerLayerInterface:getYP))
-  (if (> (+ (ownerLayerInterface:getY2) (ownerLayerInterface:getHeight)) (displayInfo:getLastHeight))
+  (if (> (- (band (+ (+ (ownerLayerInterface:getY2) (ownerLayerInterface:getHeight)) 0x80000000) 0xFFFFFFFF) 0x80000000) (displayInfo:getLastHeight))
     (do
       (set y 0))
     (do
-      (set y (+ y (+ (ownerLayerInterface:getHeight) 1)))))
+      (set y (- (band (+ (+ y (+ (ownerLayerInterface:getHeight) 1)) 0x80000000) 0xFFFFFFFF) 0x80000000))))
   (ownerLayerInterface:setPosition (ownerLayerInterface:getXP) y (ownerLayerInterface:getZP))
   (values))
-(java_overload HorizontaRotationManeuverAI "drop" 0)
+(java_overload HorizontaRotationManeuverAI "drop" 0 nil "")
 (fn HorizontaRotationManeuverAI.getId [self]
   ArtificialIntelligence.AI_ID)
-(java_overload HorizontaRotationManeuverAI "getId" 0)
+(java_overload HorizontaRotationManeuverAI "getId" 0 nil "")
 HorizontaRotationManeuverAI
 

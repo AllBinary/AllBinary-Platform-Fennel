@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.input.automation.module.configuration.InputAutomationModuleConfiguration" InputAutomationModuleConfiguration)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -156,43 +159,139 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set InputAutomationModuleConfiguration.__index InputAutomationModuleConfiguration)
 (set InputAutomationModuleConfiguration.className "InputAutomationModuleConfiguration")
 (set InputAutomationModuleConfiguration.javaClassName "org.allbinary.input.automation.module.configuration.InputAutomationModuleConfiguration")
 (fn InputAutomationModuleConfiguration._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.className nil)
+  (set self.commonStrings_pInputAutomationModuleConfiguration (CommonStrings.getInstance))
+  (if (= self.className_pInputAutomationModuleConfiguration nil)
     (do
-      (set self.className nil)))
-  (if (= self.name_f nil)
+      (set self.className_pInputAutomationModuleConfiguration nil)))
+  (if (= self.name_f_pInputAutomationModuleConfiguration nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.inputAutomationModuleInterface nil)
+      (set self.name_f_pInputAutomationModuleConfiguration nil)))
+  (if (= self.inputAutomationModuleInterface_pInputAutomationModuleConfiguration nil)
     (do
-      (set self.inputAutomationModuleInterface nil))))
+      (set self.inputAutomationModuleInterface_pInputAutomationModuleConfiguration nil))))
 (fn InputAutomationModuleConfiguration._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -227,7 +326,7 @@
 (fn InputAutomationModuleConfiguration._new1 [self inputAutomationModuleInterface]
   (InputAutomationModuleConfiguration._init_fields self)
   (self:setInputAutomationModuleInterface inputAutomationModuleInterface)
-  (self:setClassName (or (. (getmetatable self.inputAutomationModuleInterface) "javaClassName") (. (getmetatable self.inputAutomationModuleInterface) "className")))
+  (self:setClassName (or (. ((. (require "allbinary_java") "get_class") self.inputAutomationModuleInterface_pInputAutomationModuleConfiguration) "javaClassName") (. ((. (require "allbinary_java") "get_class") self.inputAutomationModuleInterface_pInputAutomationModuleConfiguration) "className")))
   self)
 (fn InputAutomationModuleConfiguration.init_j2 [self abeClientInformation node]
   (var nodeList (node:getChildNodes))
@@ -239,23 +338,27 @@
           (self:setClassName (DomNodeHelper.getTextNodeValue classNameNode))
           (self:init abeClientInformation))
         (do
-          (self.logUtil:putF "Class Node Null" self self.commonStrings.INIT))))
+          (self.logUtil:putF "Class Node Null" self self.commonStrings_pInputAutomationModuleConfiguration.INIT))))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") InputAutomationData.NAME) ((. (require "allbinary_java") "to_string") " Node Has No Children")) self "Contructor"))))
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") InputAutomationData.NAME) " Node Has No Children") self "Contructor"))))
 (fn InputAutomationModuleConfiguration.init_j1 [self abeClientInformation]
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Name: ") ((. (require "allbinary_java") "to_string") (self:getName))) self self.commonStrings.INIT)
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "ClassName: ") ((. (require "allbinary_java") "to_string") self.className)) self self.commonStrings.INIT)
+      (self.logUtil:putF (.. "Name: " ((. (require "allbinary_java") "to_string") (self:getName))) self self.commonStrings_pInputAutomationModuleConfiguration.INIT)
+      (self.logUtil:putF (.. "ClassName: " ((. (require "allbinary_java") "to_string") self.className_pInputAutomationModuleConfiguration)) self self.commonStrings_pInputAutomationModuleConfiguration.INIT)
       (self:setInputAutomationModuleInterface (: (: (AbeFactory.getInstance) "getInstance") "getInstance" abeClientInformation (self:getClassName)))
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.INIT e)
-      (error ((. (require "java.lang.RuntimeException") "new")) 0))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings_pInputAutomationModuleConfiguration.EXCEPTION self self.commonStrings_pInputAutomationModuleConfiguration.INIT e)
+          (error ((. (require "java.lang.RuntimeException") "new")) 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn InputAutomationModuleConfiguration.init [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -275,21 +378,21 @@
   (node:appendChild classNameNode)
   node)
 (fn InputAutomationModuleConfiguration.getName [self]
-  self.name_f)
+  self.name_f_pInputAutomationModuleConfiguration)
 (fn InputAutomationModuleConfiguration.setName [self name]
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Name: ") ((. (require "allbinary_java") "to_string") name)) self "setName")
-  (set self.name_f name))
+  (self.logUtil:putF (.. "Name: " ((. (require "allbinary_java") "to_string") name)) self "setName")
+  (set self.name_f_pInputAutomationModuleConfiguration name))
 (fn InputAutomationModuleConfiguration.getClassName [self]
-  self.className)
+  self.className_pInputAutomationModuleConfiguration)
 (fn InputAutomationModuleConfiguration.setClassName [self className]
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "ClassName : ") ((. (require "allbinary_java") "to_string") className)) self "setClassName")
-  (set self.className className))
+  (self.logUtil:putF (.. "ClassName : " ((. (require "allbinary_java") "to_string") className)) self "setClassName")
+  (set self.className_pInputAutomationModuleConfiguration className))
 (fn InputAutomationModuleConfiguration.getInputAutomationModuleInterface [self]
-  self.inputAutomationModuleInterface)
+  self.inputAutomationModuleInterface_pInputAutomationModuleConfiguration)
 (fn InputAutomationModuleConfiguration.setInputAutomationModuleInterface [self inputAutomationModuleInterface]
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "InputAutomationModuleFactoryInterface : ") ((. (require "allbinary_java") "to_string") inputAutomationModuleInterface)) self "setInputAutomationModuleInterface")
-  (set self.inputAutomationModuleInterface inputAutomationModuleInterface)
-  (self:setName (self.inputAutomationModuleInterface:getName))
+  (self.logUtil:putF (.. "InputAutomationModuleFactoryInterface : " ((. (require "allbinary_java") "to_string") inputAutomationModuleInterface)) self "setInputAutomationModuleInterface")
+  (set self.inputAutomationModuleInterface_pInputAutomationModuleConfiguration inputAutomationModuleInterface)
+  (self:setName (self.inputAutomationModuleInterface_pInputAutomationModuleConfiguration:getName))
   (values))
 InputAutomationModuleConfiguration
 

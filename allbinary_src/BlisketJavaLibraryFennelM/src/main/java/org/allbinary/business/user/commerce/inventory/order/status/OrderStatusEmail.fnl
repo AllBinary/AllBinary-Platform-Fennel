@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.inventory.order.status.OrderStatusEmail" OrderStatusEmail)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -45,53 +48,149 @@
 (var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
 (var LogConfigTypeFactory (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory"))
 (var LogConfigTypes (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypes"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set OrderStatusEmail.__index OrderStatusEmail)
 (set OrderStatusEmail.className "OrderStatusEmail")
 (set OrderStatusEmail.javaClassName "org.allbinary.business.user.commerce.inventory.order.status.OrderStatusEmail")
 (fn OrderStatusEmail._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.abeClientInformation nil)
+  (if (= self.abeClientInformation_pOrderStatusEmail nil)
     (do
-      (set self.abeClientInformation nil)))
-  (if (= self.orderHistory nil)
+      (set self.abeClientInformation_pOrderStatusEmail nil)))
+  (if (= self.orderHistory_pOrderStatusEmail nil)
     (do
-      (set self.orderHistory nil)))
-  (if (= self.storeFrontInterface nil)
+      (set self.orderHistory_pOrderStatusEmail nil)))
+  (if (= self.storeFrontInterface_pOrderStatusEmail nil)
     (do
-      (set self.storeFrontInterface nil)))
-  (if (= self.user nil)
+      (set self.storeFrontInterface_pOrderStatusEmail nil)))
+  (if (= self.user_pOrderStatusEmail nil)
     (do
-      (set self.user nil))))
+      (set self.user_pOrderStatusEmail nil))))
 (fn OrderStatusEmail._jinit [self abeClientInformation orderHistory]
   (OrderStatusEmail._init_fields self)
-  (set self.abeClientInformation abeClientInformation)
-  (set self.orderHistory orderHistory)
+  (set self.abeClientInformation_pOrderStatusEmail abeClientInformation)
+  (set self.orderHistory_pOrderStatusEmail orderHistory)
   (var storeName (orderHistory:getStoreName))
-  (set self.storeFrontInterface (StoreFrontFactory.getInstance storeName))
-  (set self.user (: (UserEntityFactory.getInstance) "getUser" (orderHistory:getUserName)))
+  (set self.storeFrontInterface_pOrderStatusEmail (StoreFrontFactory.getInstance storeName))
+  (set self.user_pOrderStatusEmail (: (UserEntityFactory.getInstance) "getUser" (orderHistory:getUserName)))
   self)
 (fn OrderStatusEmail.new [...]
   (var self (setmetatable {} OrderStatusEmail))
@@ -106,49 +205,57 @@
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGING"))
         (do
           (self.logUtil:putF "Order Email" self "emailStoreAdmin")))
-      (var adminEmailSubject (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Order ") ((. (require "allbinary_java") "to_string") (self.orderHistory:getStatus)))) ((. (require "allbinary_java") "to_string") " Attempt")))
-      (var adminEmailTextBody (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Order attempt: ") ((. (require "allbinary_java") "to_string") (self.orderHistory:getId)))) ((. (require "allbinary_java") "to_string") " Preprocessing by: "))) ((. (require "allbinary_java") "to_string") (self.user:getUserName))))
+      (var adminEmailSubject (.. "Order " (.. ((. (require "allbinary_java") "to_string") (self.orderHistory_pOrderStatusEmail:getStatus)) " Attempt")))
+      (var adminEmailTextBody (.. "Order attempt: " (.. ((. (require "allbinary_java") "to_string") (self.orderHistory_pOrderStatusEmail:getId)) (.. " Preprocessing by: " ((. (require "allbinary_java") "to_string") (self.user_pOrderStatusEmail:getUserName))))))
       (var adminBasicEmailInfo (AdminEmailInfo.new adminEmailSubject adminEmailTextBody))
-      (var storeAdminBasicEmailInfo (StoreEmailInfo.new self.storeFrontInterface adminEmailSubject adminEmailTextBody))
+      (var storeAdminBasicEmailInfo (StoreEmailInfo.new self.storeFrontInterface_pOrderStatusEmail adminEmailSubject adminEmailTextBody))
       (var storeAdminEmailInfo (EmailInfo.new storeAdminBasicEmailInfo))
       (var adminEmailInfo (EmailInfo.new adminBasicEmailInfo))
-      (var userEmailEventNameData (UserEmailEventNameData.getInstance (self.orderHistory:getStatus)))
-      (var adminUserEmailEventHandler (: (AdminUserEmailEventHandlerSingletons.getInstance) "getInstance" self.abeClientInformation userEmailEventNameData))
-      (var storeAdminUserEmailEventHandler (: (StoreAdminUserEmailEventHandlerSingletons.getInstance) "getInstance" userEmailEventNameData self.abeClientInformation self.storeFrontInterface))
+      (var userEmailEventNameData (UserEmailEventNameData.getInstance (self.orderHistory_pOrderStatusEmail:getStatus)))
+      (var adminUserEmailEventHandler (: (AdminUserEmailEventHandlerSingletons.getInstance) "getInstance" self.abeClientInformation_pOrderStatusEmail userEmailEventNameData))
+      (var storeAdminUserEmailEventHandler (: (StoreAdminUserEmailEventHandlerSingletons.getInstance) "getInstance" userEmailEventNameData self.abeClientInformation_pOrderStatusEmail self.storeFrontInterface_pOrderStatusEmail))
       (storeAdminUserEmailEventHandler:receiveEmailInfo userEmailEventNameData storeAdminEmailInfo)
       (adminUserEmailEventHandler:receiveEmailInfo userEmailEventNameData adminEmailInfo)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "emailAdmin" e))))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "emailAdmin" e)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn OrderStatusEmail.notifyUser [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGING"))
         (do
           (self.logUtil:putF "Email User" self "notifyUser()")))
-      (var subject (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Order ") ((. (require "allbinary_java") "to_string") (self.orderHistory:getStatus)))) ((. (require "allbinary_java") "to_string") " Attempt")))
-      (var textBody (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Order attempt: ") ((. (require "allbinary_java") "to_string") (self.orderHistory:getId)))) ((. (require "allbinary_java") "to_string") " Preprocessing by: "))) ((. (require "allbinary_java") "to_string") (self.user:getUserName))))
-      (var basicEmailInfo (StoreEmailInfo.new self.storeFrontInterface subject textBody))
+      (var subject (.. "Order " (.. ((. (require "allbinary_java") "to_string") (self.orderHistory_pOrderStatusEmail:getStatus)) " Attempt")))
+      (var textBody (.. "Order attempt: " (.. ((. (require "allbinary_java") "to_string") (self.orderHistory_pOrderStatusEmail:getId)) (.. " Preprocessing by: " ((. (require "allbinary_java") "to_string") (self.user_pOrderStatusEmail:getUserName))))))
+      (var basicEmailInfo (StoreEmailInfo.new self.storeFrontInterface_pOrderStatusEmail subject textBody))
       (var emailInfo (EmailInfo.new basicEmailInfo))
-      (var userEmailEventNameData (UserEmailEventNameData.getInstance (self.orderHistory:getStatus)))
-      (var userEmailEventHandler (: (UserEmailEventHandlerSingletons.getInstance) "getInstance" self.abeClientInformation userEmailEventNameData self.user))
+      (var userEmailEventNameData (UserEmailEventNameData.getInstance (self.orderHistory_pOrderStatusEmail:getStatus)))
+      (var userEmailEventHandler (: (UserEmailEventHandlerSingletons.getInstance) "getInstance" self.abeClientInformation_pOrderStatusEmail userEmailEventNameData self.user_pOrderStatusEmail))
       (userEmailEventHandler:receiveEmailInfo userEmailEventNameData emailInfo)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "notifyUser" e)))
-      (error e 0))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "notifyUser" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 OrderStatusEmail
 

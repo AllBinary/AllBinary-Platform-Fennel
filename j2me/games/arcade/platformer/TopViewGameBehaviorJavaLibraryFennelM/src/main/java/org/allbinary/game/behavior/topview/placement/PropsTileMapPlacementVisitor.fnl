@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.behavior.topview.placement
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var PropsTileMapPlacementVisitor {})
 (tset package.loaded "org.allbinary.game.behavior.topview.placement.PropsTileMapPlacementVisitor" PropsTileMapPlacementVisitor)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -120,6 +126,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -134,7 +145,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -143,24 +154,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -174,35 +218,131 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PropsTileMapPlacementVisitor.__index PropsTileMapPlacementVisitor)
 (set PropsTileMapPlacementVisitor.className "PropsTileMapPlacementVisitor")
 (set PropsTileMapPlacementVisitor.javaClassName "org.allbinary.game.behavior.topview.placement.PropsTileMapPlacementVisitor")
 (setmetatable PropsTileMapPlacementVisitor {"__index" TileMapPlacementVisitor})
 (fn PropsTileMapPlacementVisitor._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.randomFactory (MyRandomFactory.getInstance)))
+  (set self.randomFactory_pPropsTileMapPlacementVisitor (MyRandomFactory.getInstance)))
 (fn PropsTileMapPlacementVisitor._jinit [self]
   (java_super_init TileMapPlacementVisitor self)
   (PropsTileMapPlacementVisitor._init_fields self)
@@ -221,11 +361,11 @@
         nil
         (do
           (self:visit2 mapArray mapData index index2)))
-      (if (rawequal (math.fmod index 7) 0)
+      (if (rawequal (java_fmod index 7) 0)
         (do
           (if (rawequal (. (. mapArray (+ index 1)) (+ index2 1)) 19)
             (do
-              (var randomInt (self.randomFactory:getAbsoluteNextIntAllowZero 3))
+              (var randomInt (self.randomFactory_pPropsTileMapPlacementVisitor:getAbsoluteNextIntAllowZero 3))
               (if (rawequal randomInt 0)
                 (do
                   (tset (. mapData (+ index 1)) (+ index2 1) 1)) (rawequal randomInt 1)
@@ -234,7 +374,7 @@
                 (do
                   (tset (. mapData (+ index 1)) (+ index2 1) 97)))) (rawequal (. (. mapArray (+ index 1)) (+ index2 1)) 17)
             (do
-              (var randomInt (self.randomFactory:getAbsoluteNextIntAllowZero 3))
+              (var randomInt (self.randomFactory_pPropsTileMapPlacementVisitor:getAbsoluteNextIntAllowZero 3))
               (if (rawequal randomInt 0)
                 (do
                   (tset (. mapData (+ index 1)) (+ index2 1) 17)) (rawequal randomInt 1)
@@ -242,11 +382,11 @@
                   (tset (. mapData (+ index 1)) (+ index2 1) 81)) (rawequal randomInt 2)
                 (do
                   (tset (. mapData (+ index 1)) (+ index2 1) 97)))))))
-      (if (rawequal (math.fmod index2 7) 0)
+      (if (rawequal (java_fmod index2 7) 0)
         (do
           (if (rawequal (. (. mapArray (+ index 1)) (+ index2 1)) 34)
             (do
-              (var randomInt (self.randomFactory:getAbsoluteNextIntAllowZero 4))
+              (var randomInt (self.randomFactory_pPropsTileMapPlacementVisitor:getAbsoluteNextIntAllowZero 4))
               (if (rawequal randomInt 0)
                 (do
                   (tset (. mapData (+ index 1)) (+ index2 1) 33)) (rawequal randomInt 1)
@@ -258,42 +398,42 @@
                   (tset (. mapData (+ index 1)) (+ index2 1) 97))))))))))
 (do
   (java_overload PropsTileMapPlacementVisitor "visit" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "TiledMap"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "TiledMap"))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table")))))) "ClassOrInterfaceType:TiledMap,ArrayType:[ArrayType:"))
 (fn PropsTileMapPlacementVisitor.visit2 [self mapArray mapData index index2]
-  (var jf_ret_27 false)
-  (var jf_val_27 nil)
+  (var jf_ret_36 false)
+  (var jf_val_36 nil)
   (var commonStrings (CommonStrings.getInstance))
   (var countX 0)
   (var countY 0)
-  (var index3 (- index 1))
-  (for [index4 (- index2 1) (+ 0 1) (- 1) &until jf_ret_27]
-    (set index3 (- index3 1))
+  (var index3 (- (band (+ (- index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (for [index4 (- (band (+ (- index2 1) 0x80000000) 0xFFFFFFFF) 0x80000000) (+ 0 1) (- 1) &until jf_ret_36]
+    (set index3 (- (band (+ (- index3 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
     (if (or (< index3 0) (< index4 0))
       (do
-        (set jf_ret_27 true)))
-    (when (not jf_ret_27)
+        (set jf_ret_36 true)))
+    (when (not jf_ret_36)
       (if (or (not (rawequal (. (. mapArray (+ index3 1)) (+ index4 1)) 14)) (not (rawequal (. (. mapData (+ index3 1)) (+ index4 1)) 0)))
         (do
           (if (and (> countX 10) (> countY 10))
             (do
-              (for [index5 (+ index3 1) (- (- index 1) 1) &until jf_ret_27]
-                (for [index6 (+ index4 1) (- (- index2 1) 1) &until jf_ret_27]
+              (for [index5 (- (band (+ (+ index3 1) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (- (band (+ (- index 1) 0x80000000) 0xFFFFFFFF) 0x80000000) 1) &until jf_ret_36]
+                (for [index6 (+ index4 1) (- (- (band (+ (- index2 1) 0x80000000) 0xFFFFFFFF) 0x80000000) 1) &until jf_ret_36]
                   (if (or (not (rawequal (. (. mapArray (+ index5 1)) (+ index6 1)) 14)) (not (rawequal (. (. mapData (+ index5 1)) (+ index6 1)) 0)))
                     (do
-                      (set jf_ret_27 true)))))
-              (when (not jf_ret_27)
-                (var x (- index (pick-values 1 (java_idiv countX 2))))
-                (var y (- index2 (pick-values 1 (java_idiv countY 2))))
+                      (set jf_ret_36 true)))))
+              (when (not jf_ret_36)
+                (var x (- (band (+ (- index (pick-values 1 (java_idiv countX 2))) 0x80000000) 0xFFFFFFFF) 0x80000000))
+                (var y (- (band (+ (- index2 (pick-values 1 (java_idiv countY 2))) 0x80000000) 0xFFFFFFFF) 0x80000000))
                 (if (and (and (and (>= x 0) (>= y 0)) (< x (or mapData.n (length mapData)))) (< y (or (. (. mapData 1) "n") (length (. mapData 1)))))
                   nil))))
-          (when (not jf_ret_27)
-            (set jf_ret_27 true))))
-      (when (not jf_ret_27)
-        (set countY (+ countY 1))
-        (set countX (+ countX 1)))))
-  (if jf_ret_27 jf_val_27))
+          (when (not jf_ret_36)
+            (set jf_ret_36 true))))
+      (when (not jf_ret_36)
+        (set countY (- (band (+ (+ countY 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+        (set countX (- (band (+ (+ countX 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
+  (if jf_ret_36 jf_val_36))
 (do
   (java_overload PropsTileMapPlacementVisitor "visit2" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (= (type java_a3) "number")) (= (type java_a4) "number")))))
+      (and (and (and (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))) (or (= java_a2 nil) (and (and (and (= (type java_a2) "table") (= (getmetatable java_a2) nil)) (= java_a2.jt nil)) (or (= (. java_a2 1) nil) (= (type (. java_a2 1)) "table"))))) (= (type java_a3) "number")) (= (type java_a4) "number"))) "ArrayType:[ArrayType:,ArrayType:[ArrayType:,INT:,INT:"))
 PropsTileMapPlacementVisitor
 

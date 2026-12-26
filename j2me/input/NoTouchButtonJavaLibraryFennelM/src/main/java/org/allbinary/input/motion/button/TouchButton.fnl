@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.input.motion.button
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var TouchButton {})
 (tset package.loaded "org.allbinary.input.motion.button.TouchButton" TouchButton)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -128,6 +134,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -142,7 +153,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -151,24 +162,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -182,28 +226,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TouchButton.__index TouchButton)
 (set TouchButton.className "TouchButton")
 (set TouchButton.javaClassName "org.allbinary.input.motion.button.TouchButton")
@@ -211,12 +351,12 @@
 (fn TouchButton._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.touchButtonInput nil)
+  (if (= self.touchButtonInput_pTouchButton nil)
     (do
-      (set self.touchButtonInput nil)))
-  (if (= self.animationInterface nil)
+      (set self.touchButtonInput_pTouchButton nil)))
+  (if (= self.animationInterface_pTouchButton nil)
     (do
-      (set self.animationInterface nil)))
+      (set self.animationInterface_pTouchButton nil)))
   (if (= self.rawRectangle nil)
     (do
       (set self.rawRectangle nil)))
@@ -239,51 +379,55 @@
 (fn TouchButton._jinit [self touchButtonInput animationInterface rawRectangle cellPosition xBorder yBorder]
   (java_super_init Paintable self)
   (TouchButton._init_fields self)
-  (set self.touchButtonInput touchButtonInput)
-  (set self.animationInterface animationInterface)
+  (set self.touchButtonInput_pTouchButton touchButtonInput)
+  (set self.animationInterface_pTouchButton animationInterface)
   (set self.rawRectangle rawRectangle)
   (set self.cellPosition cellPosition)
   (set self.xBorder xBorder)
   (set self.yBorder yBorder)
   (self:updateRectangle)
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Created: ") "append" (tostring self))) self self.commonStrings.CONSTRUCTOR)
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Created: ") "append" ((. (require "allbinary_java") "to_string") self))) self self.commonStrings.CONSTRUCTOR)
   self)
 (fn TouchButton.new [...]
   (var self (setmetatable {} TouchButton))
   (TouchButton._jinit self ...)
   self)
 (fn TouchButton.paint [self graphics]
-  (self.animationInterface:paintXY graphics self.animationX self.animationY)
+  (self.animationInterface_pTouchButton:paintXY graphics self.animationX self.animationY)
   (values))
 (do
   (java_overload TouchButton "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn TouchButton.updateRectangle [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (var x (* (self.rawRectangle:getWidth) (self.cellPosition:getColumn)))
-      (var y (* (self.rawRectangle:getHeight) (self.cellPosition:getRow)))
+      (var x (- (band (+ (* (self.rawRectangle:getWidth) (self.cellPosition:getColumn)) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (var y (- (band (+ (* (self.rawRectangle:getHeight) (self.cellPosition:getRow)) 0x80000000) 0xFFFFFFFF) 0x80000000))
       (var pointFactory (PointFactory.getInstance))
-      (set self.rectangle (Rectangle.new (pointFactory:createXY (+ x self.xBorder) (+ y self.yBorder)) (self.rawRectangle:getWidth) (self.rawRectangle:getHeight)))
+      (set self.rectangle (Rectangle.new (pointFactory:createXY (- (band (+ (+ x self.xBorder) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (+ y self.yBorder) 0x80000000) 0xFFFFFFFF) 0x80000000)) (self.rawRectangle:getWidth) (self.rawRectangle:getHeight)))
       (var point (self.rectangle:getPoint))
       (set self.animationX (point:getX))
       (set self.animationY (point:getY)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self "updateRectangle" e))))
-(java_overload TouchButton "updateRectangle" 0)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self "updateRectangle" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
+(java_overload TouchButton "updateRectangle" 0 nil "")
 (fn TouchButton.getCellPositionP [self]
   self.cellPosition)
-(java_overload TouchButton "getCellPositionP" 0)
+(java_overload TouchButton "getCellPositionP" 0 nil "")
 (fn TouchButton.getRectangleP [self]
   self.rectangle)
-(java_overload TouchButton "getRectangleP" 0)
+(java_overload TouchButton "getRectangleP" 0 nil "")
 (fn TouchButton.getTouchButtonInput [self]
-  self.touchButtonInput)
-(java_overload TouchButton "getTouchButtonInput" 0)
+  self.touchButtonInput_pTouchButton)
+(java_overload TouchButton "getTouchButtonInput" 0 nil "")
 (fn TouchButton.toString [self]
   (var stringBuffer (StringMaker.new))
   (var stringUtil (StringUtil.getInstance))
@@ -295,8 +439,8 @@
   (stringBuffer:appendint self.xBorder)
   (stringBuffer:append " yBorder: ")
   (stringBuffer:appendint self.yBorder)
-  (tostring stringBuffer))
-(java_overload TouchButton "toString" 0)
+  ((. (require "allbinary_java") "to_string") stringBuffer))
+(java_overload TouchButton "toString" 0 nil "")
 (do
   (set TouchButton.__tostring (fn [self]
       (self:toString))))

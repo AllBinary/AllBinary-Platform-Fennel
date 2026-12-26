@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.installer.InitializerDatabase" InitializerDatabase)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -129,54 +132,150 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set InitializerDatabase.__index InitializerDatabase)
 (set InitializerDatabase.className "InitializerDatabase")
 (set InitializerDatabase.javaClassName "org.allbinary.business.installer.InitializerDatabase")
 (fn InitializerDatabase._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.adminDbUserName nil)
+  (if (= self.adminDbUserName_pInitializerDatabase nil)
     (do
-      (set self.adminDbUserName nil)))
-  (if (= self.adminDbPassword nil)
+      (set self.adminDbUserName_pInitializerDatabase nil)))
+  (if (= self.adminDbPassword_pInitializerDatabase nil)
     (do
-      (set self.adminDbPassword nil)))
-  (if (= self.adminJdbcDriver nil)
+      (set self.adminDbPassword_pInitializerDatabase nil)))
+  (if (= self.adminJdbcDriver_pInitializerDatabase nil)
     (do
-      (set self.adminJdbcDriver nil)))
-  (if (= self.adminSchema nil)
+      (set self.adminJdbcDriver_pInitializerDatabase nil)))
+  (if (= self.adminSchema_pInitializerDatabase nil)
     (do
-      (set self.adminSchema nil)))
-  (if (= self.adminServer nil)
+      (set self.adminSchema_pInitializerDatabase nil)))
+  (if (= self.adminServer_pInitializerDatabase nil)
     (do
-      (set self.adminServer nil)))
-  (if (= self.adminPort nil)
+      (set self.adminServer_pInitializerDatabase nil)))
+  (if (= self.adminPort_pInitializerDatabase nil)
     (do
-      (set self.adminPort nil)))
-  (if (= self.initDb nil)
+      (set self.adminPort_pInitializerDatabase nil)))
+  (if (= self.initDb_pInitializerDatabase nil)
     (do
-      (set self.initDb nil))))
+      (set self.initDb_pInitializerDatabase nil))))
 (fn InitializerDatabase._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -212,7 +311,7 @@
     (stringBuffer:append key)
     (stringBuffer:append " Value: ")
     (stringBuffer:append (. values_jf 1))
-    (self.logUtil:putF (tostring stringBuffer) self "getFormData()"))
+    (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "getFormData()"))
   (self:getFormData abeClientInformation hashMap)
   self)
 (fn InitializerDatabase._new2_2 [self abeClientInformation initHashMap]
@@ -237,45 +336,56 @@
       (dbConnectionInfo:setSchema (self:getAdminSchema))
       (dbConnectionInfo:setServer (self:getAdminServer))
       (dbConnectionInfo:setPort (self:getAdminPort))
-      (set self.initDb (DynamicInitDb.new abeClientInformation dbConnectionInfo)))))
+      (set self.initDb_pInitializerDatabase (DynamicInitDb.new abeClientInformation dbConnectionInfo)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put "Unable to get form data" self "getFormData()" e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put "Unable to get form data" self "getFormData()" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn InitializerDatabase.isJdbcDriverValid [self jdbcDriverClassPathString]
+  (var jf_ret_30 false)
+  (var jf_val_30 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (: (require jdbcDriverClassPathString) "newInstance")
+      (: ((. (require "java.lang.ClassLoader") "forName") jdbcDriverClassPathString) "newInstance")
       (do
         (values "__jreturn" true)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRELOADERERROR"))
-        (do
-          (var commonStrings (CommonStrings.getInstance))
-          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.IS_VALID e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRELOADERERROR"))
+            (do
+              (var commonStrings (CommonStrings.getInstance))
+              (self.logUtil:put commonStrings.EXCEPTION self commonStrings.IS_VALID e)))
+          (set jf_ret_30 true) (set jf_val_30 false)))))
+  (if jf_ret_30 jf_val_30
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn InitializerDatabase.isValid [self]
   (var isValid true)
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.adminJdbcDriver)))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.adminJdbcDriver_pInitializerDatabase)))
     (do
       (set isValid false)))
   (var stringValidationUtil (StringValidationUtil.getInstance))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.adminDbUserName InitializerDatabase.MIN InitializerDatabase.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.adminDbUserName_pInitializerDatabase InitializerDatabase.MIN InitializerDatabase.MAX)))
     (do
       (set isValid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.adminDbPassword InitializerDatabase.MINPASSWORD InitializerDatabase.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.adminDbPassword_pInitializerDatabase InitializerDatabase.MINPASSWORD InitializerDatabase.MAX)))
     (do
       (set isValid false)))
   isValid)
@@ -284,104 +394,125 @@
   (stringBuffer:append "The JDBC driver (")
   (stringBuffer:append jdbcDriver)
   (stringBuffer:append ") you have provided is not valid.<br/>")
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (fn InitializerDatabase.getInvalidInfo [self]
   (var isValid true)
   (var isJdbcDriversValid true)
   (var stringBuffer (StringMaker.new))
-  (if (not (pick-values 1 (self:isJdbcDriverValid self.adminJdbcDriver)))
+  (if (not (pick-values 1 (self:isJdbcDriverValid self.adminJdbcDriver_pInitializerDatabase)))
     (do
       (set isJdbcDriversValid false)
       (stringBuffer:append (self:getJdbcDriverValidationInfo (self:getAdminJdbcDriver)))))
   (var stringValidationUtil (StringValidationUtil.getInstance))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.adminDbUserName InitializerDatabase.MIN InitializerDatabase.MAX)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.adminDbUserName_pInitializerDatabase InitializerDatabase.MIN InitializerDatabase.MAX)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Admin username should be < ") ((. (require "allbinary_java") "to_string") InitializerDatabase.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") InitializerDatabase.MIN))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.adminDbPassword InitializerDatabase.MINPASSWORD InitializerDatabase.MAX)))
+      (stringBuffer:append (.. "Admin username should be < " (.. ((. (require "allbinary_java") "to_string") InitializerDatabase.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") InitializerDatabase.MIN) " characters in length.<br />")))))))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.adminDbPassword_pInitializerDatabase InitializerDatabase.MINPASSWORD InitializerDatabase.MAX)))
     (do
-      (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Admin password should be < ") ((. (require "allbinary_java") "to_string") InitializerDatabase.MAX))) ((. (require "allbinary_java") "to_string") " and > "))) ((. (require "allbinary_java") "to_string") InitializerDatabase.MINPASSWORD))) ((. (require "allbinary_java") "to_string") " characters in length.<br />")))))
+      (stringBuffer:append (.. "Admin password should be < " (.. ((. (require "allbinary_java") "to_string") InitializerDatabase.MAX) (.. " and > " (.. ((. (require "allbinary_java") "to_string") InitializerDatabase.MINPASSWORD) " characters in length.<br />")))))))
   (if (not isJdbcDriversValid)
     (do
       (stringBuffer:append (: (InitializerData.getInstance) "getJdbcDriverSolutionInfo"))))
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (fn InitializerDatabase.createUsers [self]
+  (var jf_ret_35 false)
+  (var jf_val_35 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.initDb:addUsers)
+      (self.initDb_pInitializerDatabase:addUsers)
       (do
         (values "__jreturn" true)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put "Unable to Create Users" self "createUsers()" e)
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put "Unable to Create Users" self "createUsers()" e)
+          (set jf_ret_35 true) (set jf_val_35 false)))))
+  (if jf_ret_35 jf_val_35
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn InitializerDatabase.createDatabases [self]
+  (var jf_ret_37 false)
+  (var jf_val_37 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.initDb:addDatabases)
+      (self.initDb_pInitializerDatabase:addDatabases)
       (do
         (values "__jreturn" true)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put "Unable to Create Databases" self "createDatabases()" e)
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put "Unable to Create Databases" self "createDatabases()" e)
+          (set jf_ret_37 true) (set jf_val_37 false)))))
+  (if jf_ret_37 jf_val_37
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn InitializerDatabase.createTables [self]
+  (var jf_ret_39 false)
+  (var jf_val_39 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.initDb:addTables)
+      (self.initDb_pInitializerDatabase:addTables)
       (do
         (values "__jreturn" true)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put "Unable to Create Tables" self "createTables()" e)
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put "Unable to Create Tables" self "createTables()" e)
+          (set jf_ret_39 true) (set jf_val_39 false)))))
+  (if jf_ret_39 jf_val_39
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn InitializerDatabase.getAdminDbUserName [self]
-  self.adminDbUserName)
+  self.adminDbUserName_pInitializerDatabase)
 (fn InitializerDatabase.setAdminDbUserName [self adminDbUserName]
-  (set self.adminDbUserName adminDbUserName))
+  (set self.adminDbUserName_pInitializerDatabase adminDbUserName))
 (fn InitializerDatabase.getAdminDbPassword [self]
-  self.adminDbPassword)
+  self.adminDbPassword_pInitializerDatabase)
 (fn InitializerDatabase.setAdminDbPassword [self adminDbPassword]
-  (set self.adminDbPassword adminDbPassword))
+  (set self.adminDbPassword_pInitializerDatabase adminDbPassword))
 (fn InitializerDatabase.getAdminJdbcDriver [self]
-  self.adminJdbcDriver)
+  self.adminJdbcDriver_pInitializerDatabase)
 (fn InitializerDatabase.setAdminJdbcDriver [self adminJdbcDriver]
-  (set self.adminJdbcDriver adminJdbcDriver))
+  (set self.adminJdbcDriver_pInitializerDatabase adminJdbcDriver))
 (fn InitializerDatabase.getAdminSchema [self]
-  self.adminSchema)
+  self.adminSchema_pInitializerDatabase)
 (fn InitializerDatabase.setAdminSchema [self adminSchema]
-  (set self.adminSchema adminSchema))
+  (set self.adminSchema_pInitializerDatabase adminSchema))
 (fn InitializerDatabase.getAdminServer [self]
-  self.adminServer)
+  self.adminServer_pInitializerDatabase)
 (fn InitializerDatabase.setAdminServer [self adminServer]
-  (set self.adminServer adminServer))
+  (set self.adminServer_pInitializerDatabase adminServer))
 (fn InitializerDatabase.getAdminPort [self]
-  self.adminPort)
+  self.adminPort_pInitializerDatabase)
 (fn InitializerDatabase.setAdminPort [self adminPort]
-  (set self.adminPort adminPort))
+  (set self.adminPort_pInitializerDatabase adminPort))
 (set InitializerDatabase.MAXDB 30)
 (set InitializerDatabase.MAX 16)
 (set InitializerDatabase.MIN 4)

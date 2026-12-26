@@ -4,9 +4,12 @@
 (tset package.loaded "org.allbinary.media.image.BufferedImageUtil2" BufferedImageUtil2)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -17,33 +20,129 @@
 (var Graphics2D (java_lazy "java.awt.Graphics2D"))
 (var BufferedImage (java_lazy "java.awt.image.BufferedImage"))
 (var ImageUtil (java_lazy "org.allbinary.media.image.ImageUtil"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BufferedImageUtil2.__index BufferedImageUtil2)
 (set BufferedImageUtil2.className "BufferedImageUtil2")
 (set BufferedImageUtil2.javaClassName "org.allbinary.media.image.BufferedImageUtil2")
 (fn BufferedImageUtil2._init_fields [self]
-  (set self.imageUtil (ImageUtil.getInstance)))
+  (set self.imageUtil_pBufferedImageUtil2 (ImageUtil.getInstance)))
 (fn BufferedImageUtil2._jinit [self]
   (BufferedImageUtil2._init_fields self)
   self)
@@ -59,20 +158,20 @@
     (do
       (set columns (or bufferedImageArray.n (length bufferedImageArray)))))
   (set rows (pick-values 1 (java_idiv (or bufferedImageArray.n (length bufferedImageArray)) columns)))
-  (if (not (rawequal (math.fmod (or bufferedImageArray.n (length bufferedImageArray)) columns) 0))
+  (if (not (rawequal (java_irem (or bufferedImageArray.n (length bufferedImageArray)) columns) 0))
     (do
-      (set rows (+ rows 1))))
-  (var bufferedImage (self.imageUtil:create (* (: (. bufferedImageArray 1) "getWidth" nil) columns) (* (: (. bufferedImageArray 1) "getHeight" nil) rows)))
+      (set rows (- (band (+ (+ rows 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
+  (var bufferedImage (self.imageUtil_pBufferedImageUtil2:create (* (: (. bufferedImageArray 1) "getWidth" nil) columns) (* (: (. bufferedImageArray 1) "getHeight" nil) rows)))
   (var g (bufferedImage:createGraphics))
   (var columnIndex 0)
   (var rowIndex 0)
   (for [index 0 (- (or bufferedImageArray.n (length bufferedImageArray)) 1)]
-    (if (and (not (rawequal (java_idiv index max) 0)) (rawequal (math.fmod index max) 0))
+    (if (and (not (rawequal (java_idiv index max) 0)) (rawequal (java_irem index max) 0))
       (do
-        (set rowIndex (+ rowIndex 1))
+        (set rowIndex (- (band (+ (+ rowIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
         (set columnIndex 0)))
     (g:drawImage (. bufferedImageArray (+ index 1)) (* (: (. bufferedImageArray (+ index 1)) "getWidth" nil) columnIndex) (* (: (. bufferedImageArray (+ index 1)) "getHeight" nil) rowIndex) (: (. bufferedImageArray (+ index 1)) "getWidth" nil) (: (. bufferedImageArray (+ index 1)) "getHeight" nil) nil)
-    (set columnIndex (+ columnIndex 1)))
+    (set columnIndex (- (band (+ (+ columnIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))
   (g:dispose)
   bufferedImage)
 (set BufferedImageUtil2.instance_f (BufferedImageUtil2.new))

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.device.NullGL10" NullGL10)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -118,28 +121,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set NullGL10.__index NullGL10)
 (set NullGL10.className "NullGL10")
 (set NullGL10.javaClassName "org.allbinary.device.NullGL10")
@@ -154,6 +253,8 @@
 (fn NullGL10.glActiveTexture [self texture]
   (values))
 (fn NullGL10.glAlphaFunc [self func ref]
+  (var ref ref)
+  (set ref (+ ref 0.0))
   (values))
 (fn NullGL10.glAlphaFuncx [self func ref] nil)
 (fn NullGL10.glBindTexture [self target texture]
@@ -163,9 +264,19 @@
 (fn NullGL10.glClear [self mask]
   (values))
 (fn NullGL10.glClearColor [self red green blue alpha]
+  (var red red)
+  (var green green)
+  (var blue blue)
+  (var alpha alpha)
+  (set red (+ red 0.0))
+  (set green (+ green 0.0))
+  (set blue (+ blue 0.0))
+  (set alpha (+ alpha 0.0))
   (values))
 (fn NullGL10.glClearColorx [self red green blue alpha] nil)
 (fn NullGL10.glClearDepthf [self depth]
+  (var depth depth)
+  (set depth (+ depth 0.0))
   (values))
 (fn NullGL10.glClearDepthx [self depth] nil)
 (fn NullGL10.glClearStencil [self s]
@@ -173,6 +284,14 @@
 (fn NullGL10.glClientActiveTexture [self texture]
   (values))
 (fn NullGL10.glColor4f [self red green blue alpha]
+  (var red red)
+  (var green green)
+  (var blue blue)
+  (var alpha alpha)
+  (set red (+ red 0.0))
+  (set green (+ green 0.0))
+  (set blue (+ blue 0.0))
+  (set alpha (+ alpha 0.0))
   (values))
 (fn NullGL10.glColor4x [self red green blue alpha] nil)
 (fn NullGL10.glColorMask [self red green blue alpha]
@@ -211,6 +330,10 @@
 (fn NullGL10.glDepthMask [self flag]
   (values))
 (fn NullGL10.glDepthRangef [self zNear zFar]
+  (var zNear zNear)
+  (var zFar zFar)
+  (set zNear (+ zNear 0.0))
+  (set zFar (+ zFar 0.0))
   (values))
 (fn NullGL10.glDepthRangex [self zNear zFar] nil)
 (fn NullGL10.glDisable [self cap]
@@ -230,6 +353,8 @@
 (fn NullGL10.glFlush [self]
   (values))
 (fn NullGL10.glFogf [self pname param]
+  (var param param)
+  (set param (+ param 0.0))
   (values))
 (fn NullGL10.glFogfv_j3 [self pname params offset]
   (values))
@@ -267,6 +392,18 @@
 (fn NullGL10.glFrontFace [self mode]
   (values))
 (fn NullGL10.glFrustumf [self left right bottom top zNear zFar]
+  (var left left)
+  (var right right)
+  (var bottom bottom)
+  (var top top)
+  (var zNear zNear)
+  (var zFar zFar)
+  (set left (+ left 0.0))
+  (set right (+ right 0.0))
+  (set bottom (+ bottom 0.0))
+  (set top (+ top 0.0))
+  (set zNear (+ zNear 0.0))
+  (set zFar (+ zFar 0.0))
   (values))
 (fn NullGL10.glFrustumx [self left right bottom top zNear zFar] nil)
 (fn NullGL10.glGenTextures_j3 [self n textures offset]
@@ -310,6 +447,8 @@
 (fn NullGL10.glHint [self target mode]
   (values))
 (fn NullGL10.glLightModelf [self pname param]
+  (var param param)
+  (set param (+ param 0.0))
   (values))
 (fn NullGL10.glLightModelfv_j3 [self pname params offset]
   (values))
@@ -345,6 +484,8 @@
           (values))))))
 (set NullGL10.glLightModelxv__jdispatcher NullGL10.glLightModelxv)
 (fn NullGL10.glLightf [self light pname param]
+  (var param param)
+  (set param (+ param 0.0))
   (values))
 (fn NullGL10.glLightfv_j4 [self light pname params offset]
   (values))
@@ -380,6 +521,8 @@
           (values))))))
 (set NullGL10.glLightxv__jdispatcher NullGL10.glLightxv)
 (fn NullGL10.glLineWidth [self width]
+  (var width width)
+  (set width (+ width 0.0))
   (values))
 (fn NullGL10.glLineWidthx [self width] nil)
 (fn NullGL10.glLoadIdentity [self]
@@ -419,6 +562,8 @@
 (fn NullGL10.glLogicOp [self opcode]
   (values))
 (fn NullGL10.glMaterialf [self face pname param]
+  (var param param)
+  (set param (+ param 0.0))
   (values))
 (fn NullGL10.glMaterialfv_j4 [self face pname params offset]
   (values))
@@ -488,22 +633,54 @@
           (values))))))
 (set NullGL10.glMultMatrixx__jdispatcher NullGL10.glMultMatrixx)
 (fn NullGL10.glMultiTexCoord4f [self target s t r q]
+  (var s s)
+  (var t t)
+  (var r r)
+  (var q q)
+  (set s (+ s 0.0))
+  (set t (+ t 0.0))
+  (set r (+ r 0.0))
+  (set q (+ q 0.0))
   (values))
 (fn NullGL10.glMultiTexCoord4x [self target s t r q] nil)
 (fn NullGL10.glNormal3f [self nx ny nz]
+  (var nx nx)
+  (var ny ny)
+  (var nz nz)
+  (set nx (+ nx 0.0))
+  (set ny (+ ny 0.0))
+  (set nz (+ nz 0.0))
   (values))
 (fn NullGL10.glNormal3x [self nx ny nz] nil)
 (fn NullGL10.glNormalPointer [self type stride pointer]
   (values))
 (fn NullGL10.glOrthof [self left right bottom top zNear zFar]
+  (var left left)
+  (var right right)
+  (var bottom bottom)
+  (var top top)
+  (var zNear zNear)
+  (var zFar zFar)
+  (set left (+ left 0.0))
+  (set right (+ right 0.0))
+  (set bottom (+ bottom 0.0))
+  (set top (+ top 0.0))
+  (set zNear (+ zNear 0.0))
+  (set zFar (+ zFar 0.0))
   (values))
 (fn NullGL10.glOrthox [self left right bottom top zNear zFar] nil)
 (fn NullGL10.glPixelStorei [self pname param]
   (values))
 (fn NullGL10.glPointSize [self size]
+  (var size size)
+  (set size (+ size 0.0))
   (values))
 (fn NullGL10.glPointSizex [self size] nil)
 (fn NullGL10.glPolygonOffset [self factor units]
+  (var factor factor)
+  (var units units)
+  (set factor (+ factor 0.0))
+  (set units (+ units 0.0))
   (values))
 (fn NullGL10.glPolygonOffsetx [self factor units] nil)
 (fn NullGL10.glPopMatrix [self]
@@ -513,13 +690,29 @@
 (fn NullGL10.glReadPixels [self x y width height format type pixels]
   (values))
 (fn NullGL10.glRotatef [self angle x y z]
+  (var angle angle)
+  (var x x)
+  (var y y)
+  (var z z)
+  (set angle (+ angle 0.0))
+  (set x (+ x 0.0))
+  (set y (+ y 0.0))
+  (set z (+ z 0.0))
   (values))
 (fn NullGL10.glRotatex [self angle x y z]
   (values))
 (fn NullGL10.glSampleCoverage [self value invert]
+  (var value value)
+  (set value (+ value 0.0))
   (values))
 (fn NullGL10.glSampleCoveragex [self value invert] nil)
 (fn NullGL10.glScalef [self x y z]
+  (var x x)
+  (var y y)
+  (var z z)
+  (set x (+ x 0.0))
+  (set y (+ y 0.0))
+  (set z (+ z 0.0))
   (values))
 (fn NullGL10.glScalex [self x y z]
   (values))
@@ -536,6 +729,8 @@
 (fn NullGL10.glTexCoordPointer [self size type stride pointer]
   (values))
 (fn NullGL10.glTexEnvf [self target pname param]
+  (var param param)
+  (set param (+ param 0.0))
   (values))
 (fn NullGL10.glTexEnvfv_j4 [self target pname params offset]
   (values))
@@ -573,11 +768,19 @@
 (fn NullGL10.glTexImage2D [self target level internalformat width height border format type pixels]
   (values))
 (fn NullGL10.glTexParameterf [self target pname param]
+  (var param param)
+  (set param (+ param 0.0))
   (values))
 (fn NullGL10.glTexParameterx [self target pname param] nil)
 (fn NullGL10.glTexSubImage2D [self target level xoffset yoffset width height format type pixels]
   (values))
 (fn NullGL10.glTranslatef [self x y z]
+  (var x x)
+  (var y y)
+  (var z z)
+  (set x (+ x 0.0))
+  (set y (+ y 0.0))
+  (set z (+ z 0.0))
   (values))
 (fn NullGL10.glTranslatex [self x y z] nil)
 (fn NullGL10.glVertexPointer [self size type stride pointer]

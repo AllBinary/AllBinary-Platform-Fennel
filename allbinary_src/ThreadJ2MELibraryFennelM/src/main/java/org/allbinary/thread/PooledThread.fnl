@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.thread
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var PooledThread {})
 (tset package.loaded "org.allbinary.thread.PooledThread" PooledThread)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -121,6 +127,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -135,7 +146,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -144,24 +155,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -175,88 +219,192 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PooledThread.__index PooledThread)
 (set PooledThread.className "PooledThread")
 (set PooledThread.javaClassName "org.allbinary.thread.PooledThread")
 (setmetatable PooledThread {"__index" Thread})
 (fn PooledThread._init_fields [self]
-  (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (set self.threadObjectUtil (ThreadObjectUtil.getInstance))
-  (if (= self.threadPool nil)
+  (set self.logUtil_pPooledThread (LogUtil.getInstance))
+  (set self.commonStrings_pPooledThread (CommonStrings.getInstance))
+  (set self.threadObjectUtil_pPooledThread (ThreadObjectUtil.getInstance))
+  (if (= self.threadPool_pPooledThread nil)
     (do
-      (set self.threadPool nil)))
-  (set self.INTERRUPT_EXCEPTION "Exit InterruptedException"))
+      (set self.threadPool_pPooledThread nil)))
+  (set self.INTERRUPT_EXCEPTION_pPooledThread "Exit InterruptedException"))
 (fn PooledThread._jinit [self threadPool]
   (java_super_init Thread self (threadPool:createName))
   (PooledThread._init_fields self)
-  (self.logUtil:putF self.commonStrings.CONSTRUCTOR self self.commonStrings.CONSTRUCTOR)
-  (set self.threadPool threadPool)
+  (self.logUtil_pPooledThread:putF self.commonStrings_pPooledThread.CONSTRUCTOR self self.commonStrings_pPooledThread.CONSTRUCTOR)
+  (set self.threadPool_pPooledThread threadPool)
   self)
 (fn PooledThread.new [...]
   (var self (setmetatable {} PooledThread))
   (PooledThread._jinit self ...)
   self)
 (fn PooledThread.run [self]
-  (self.threadPool:threadStarted)
-  (var jf_brk_23 false)
-  (while (and (not jf_brk_23) true)
-    (var task2 self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)
+  (self.threadPool_pPooledThread:threadStarted)
+  (var jf_brk_32 false)
+  (while (and (not jf_brk_32) true)
+    (var task2 self.threadObjectUtil_pPooledThread.NULL_PRIORITY_RUNNABLE)
     (var (try_ok try_error try_value) (pcall (fn []
-      (set task2 (self.threadPool:getTask))
-      (set self.threadPool.runningTask true)
-      (self.threadPool:startTask task2)
+      (set task2 (self.threadPool_pPooledThread:getTask))
+      (set self.threadPool_pPooledThread.runningTask true)
+      (self.threadPool_pPooledThread:startTask task2)
       (values))))
     (if (not try_ok)
       (do
-        (var ex try_error)
-        (if (not= (type ex) "table")
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "InterruptedException")
           (do
-            (set ex ((. (require "java.lang.RuntimeException") "new") (tostring ex)))))
-        (var logUtil (LogUtil.getInstance))
-        (logUtil:putF self.INTERRUPT_EXCEPTION self self.commonStrings.RUN)
-        (set jf_brk_23 true)))
-    (when (not jf_brk_23)
-      (if (rawequal task2 self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)
+            (set try_ok true)
+            (var ex try_error)
+            (var logUtil (LogUtil.getInstance))
+            (logUtil:putF self.INTERRUPT_EXCEPTION_pPooledThread self self.commonStrings_pPooledThread.RUN)
+            (set jf_brk_32 true)))))
+    (when (not jf_brk_32)
+      (if (not try_ok)
         (do
-          (set jf_brk_23 true)))
-      (when (not jf_brk_23)
+          (error try_error 0)))
+      (if (rawequal task2 self.threadObjectUtil_pPooledThread.NULL_PRIORITY_RUNNABLE)
+        (do
+          (set jf_brk_32 true)))
+      (when (not jf_brk_32)
         (var (try_ok try_error try_value) (pcall (fn []
       (task2:run)
-      (self.threadPool:completedTask task2)
-      (set self.threadPool.runningTask false))))
+      (self.threadPool_pPooledThread:completedTask task2)
+      (set self.threadPool_pPooledThread.runningTask false))))
         (if (not try_ok)
           (do
-            (var e try_error)
-            (if (not= (type e) "table")
+            (set try_error ((. (require "allbinary_java") "throwable") try_error))
+            (if ((. (require "allbinary_java") "catches") try_error "Exception")
               (do
-                (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-            (var logUtil (LogUtil.getInstance))
-            (logUtil:put (tostring (: (: (StringMaker.new) "append" self.commonStrings.EXCEPTION_LABEL) "append" (: (StringUtil.getInstance) "toString" task2))) self self.commonStrings.RUN e))))))
-  (self.threadPool:threadStopped)
+                (set try_ok true)
+                (var e try_error)
+                (var logUtil (LogUtil.getInstance))
+                (logUtil:put ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" self.commonStrings_pPooledThread.EXCEPTION_LABEL) "append" (: (StringUtil.getInstance) "toString" task2))) self self.commonStrings_pPooledThread.RUN e)))))
+        (if (not try_ok)
+          (do
+            (error try_error 0))))))
+  (self.threadPool_pPooledThread:threadStopped)
   (values))
-(java_overload PooledThread "run" 0)
+(java_overload PooledThread "run" 0 nil "")
 PooledThread
 

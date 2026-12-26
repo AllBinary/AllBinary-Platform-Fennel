@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.money.payment.gateway.transaction.TransactionResult" TransactionResult)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -124,28 +127,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TransactionResult.__index TransactionResult)
 (set TransactionResult.className "TransactionResult")
 (set TransactionResult.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.transaction.TransactionResult")
@@ -156,12 +255,12 @@
 (fn TransactionResult._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.keyValuePairs nil)
+  (if (= self.keyValuePairs_pTransactionResult nil)
     (do
-      (set self.keyValuePairs nil)))
-  (if (= self.result nil)
+      (set self.keyValuePairs_pTransactionResult nil)))
+  (if (= self.result_pTransactionResult nil)
     (do
-      (set self.result nil))))
+      (set self.result_pTransactionResult nil))))
 (fn TransactionResult._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -184,60 +283,64 @@
 (fn TransactionResult._new1_1 [self result]
   (TransactionResult._init_fields self)
   (var (try_ok try_error try_value) (pcall (fn []
-      (set self.result result)
+      (set self.result_pTransactionResult result)
       (var tokenizer (Tokenizer.new (. (CommonSeps.getInstance) "AMPERSAND")))
       (var tokens (tokenizer:getTokensFromString result (BasicArrayListD.new)))
       (var tokenizer2 (Tokenizer.new (. (CommonSeps.getInstance) "EQUALS")))
       (var hashtable (tokenizer2:getTokens tokens))
-      (self.keyValuePairs:putAll hashtable)
+      (self.keyValuePairs_pTransactionResult:putAll hashtable)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var exceptionMessage "TransactionResult Constructor Failed")
-      (self.logUtil:putF exceptionMessage self self.commonStrings.CONSTRUCTOR)))
+          (set try_ok true)
+          (var e try_error)
+          (var exceptionMessage "TransactionResult Constructor Failed")
+          (self.logUtil:putF exceptionMessage self self.commonStrings.CONSTRUCTOR)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   self)
 (fn TransactionResult._new1_2 [self keyValuePairs]
   (var keyValuePairs keyValuePairs)
   (TransactionResult._init_fields self)
   (set keyValuePairs keyValuePairs)
-  (set self.result "Needs to have the hashmap converted to string for other constructor")
+  (set self.result_pTransactionResult "Needs to have the hashmap converted to string for other constructor")
   self)
 (fn TransactionResult.toString [self]
-  self.result)
+  self.result_pTransactionResult)
 (do
   (set TransactionResult.__tostring (fn [self]
       (self:toString))))
 (fn TransactionResult.toHashMap [self]
-  self.keyValuePairs)
+  self.keyValuePairs_pTransactionResult)
 (fn TransactionResult.getAllPossibleKeys [self]
   (var paymentTransactionKeysFactory (PaymentTransactionKeysFactory.getInstance))
   (var verisignResponseKeys (BasicArrayListD.new))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.RESULT))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.PNREF))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.RESPMSG))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.AUTHCODE))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.AVSADDR))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.AVSZIP))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.ORIGRESULT))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.STATUS))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.FRAUDCODE))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.FRAUDMSG))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.ERRCODE))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.SCORE))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.REASON1))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.REASON2))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.REASON3))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.EXCEPTION1))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.EXCEPTION2))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.EXCEPTION3))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.EXCEPTION4))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.EXCEPTION5))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.EXCEPTION6))
-  (verisignResponseKeys:add (tostring paymentTransactionKeysFactory.EXCEPTION7))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.RESULT))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.PNREF))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.RESPMSG))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.AUTHCODE))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.AVSADDR))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.AVSZIP))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.ORIGRESULT))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.STATUS))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.FRAUDCODE))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.FRAUDMSG))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.ERRCODE))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.SCORE))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.REASON1))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.REASON2))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.REASON3))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.EXCEPTION1))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.EXCEPTION2))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.EXCEPTION3))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.EXCEPTION4))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.EXCEPTION5))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.EXCEPTION6))
+  (verisignResponseKeys:add ((. (require "allbinary_java") "to_string") paymentTransactionKeysFactory.EXCEPTION7))
   verisignResponseKeys)
 (fn TransactionResult.getValues [self]
   (var keyVector (self:getAllPossibleKeys))
@@ -245,54 +348,54 @@
   (var size (keyVector:size))
   (for [i 0 (- size 1)]
     (var key (keyVector:get i))
-    (if (self.keyValuePairs:containsKey key)
+    (if (self.keyValuePairs_pTransactionResult:containsKey key)
       (do
-        (valueVector:add (self.keyValuePairs:get key)))
+        (valueVector:add (self.keyValuePairs_pTransactionResult:get key)))
       (do
         (var stringUtil (StringUtil.getInstance))
         (valueVector:add stringUtil.EMPTY_STRING))))
   valueVector)
 (fn TransactionResult.getPnRef [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "PNREF"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "PNREF"))))
 (fn TransactionResult.getRespMsg [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "RESPMSG"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "RESPMSG"))))
 (fn TransactionResult.getResult [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "RESULT"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "RESULT"))))
 (fn TransactionResult.getScore [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "SCORE"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "SCORE"))))
 (fn TransactionResult.getStatus [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "STATUS"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "STATUS"))))
 (fn TransactionResult.getFraudCode [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "FRAUDCODE"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "FRAUDCODE"))))
 (fn TransactionResult.getFraudMsg [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "FRAUDMSG"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "FRAUDMSG"))))
 (fn TransactionResult.getOrigResult [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "ORIGRESULT"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "ORIGRESULT"))))
 (fn TransactionResult.getAvsAddr [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "AVSADDR"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "AVSADDR"))))
 (fn TransactionResult.getAvsZip [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "AVSZIP"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "AVSZIP"))))
 (fn TransactionResult.getErrCode [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "ERRCODE"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "ERRCODE"))))
 (fn TransactionResult.getException1 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION1"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION1"))))
 (fn TransactionResult.getException2 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION2"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION2"))))
 (fn TransactionResult.getException3 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION3"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION3"))))
 (fn TransactionResult.getException4 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION4"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION4"))))
 (fn TransactionResult.getException5 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION5"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION5"))))
 (fn TransactionResult.getException6 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION6"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION6"))))
 (fn TransactionResult.getException7 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION7"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "EXCEPTION7"))))
 (fn TransactionResult.getReason1 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "REASON1"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "REASON1"))))
 (fn TransactionResult.getReason2 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "REASON2"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "REASON2"))))
 (fn TransactionResult.getReason3 [self]
-  (self.keyValuePairs:get (tostring (. (PaymentTransactionKeysFactory.getInstance) "REASON3"))))
+  (self.keyValuePairs_pTransactionResult:get ((. (require "allbinary_java") "to_string") (. (PaymentTransactionKeysFactory.getInstance) "REASON3"))))
 TransactionResult
 

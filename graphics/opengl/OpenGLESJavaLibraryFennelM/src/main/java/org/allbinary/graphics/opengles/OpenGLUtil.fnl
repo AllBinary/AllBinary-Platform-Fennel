@@ -4,9 +4,12 @@
 (tset package.loaded "org.allbinary.graphics.opengles.OpenGLUtil" OpenGLUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -123,44 +126,140 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set OpenGLUtil.__index OpenGLUtil)
 (set OpenGLUtil.className "OpenGLUtil")
 (set OpenGLUtil.javaClassName "org.allbinary.graphics.opengles.OpenGLUtil")
 (fn OpenGLUtil._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (set self.renderStrings (RendererStrings.getInstance))
+  (set self.commonStrings_pOpenGLUtil (CommonStrings.getInstance))
+  (set self.renderStrings_pOpenGLUtil (RendererStrings.getInstance))
   (set self.canvasStrings (CanvasStrings.getInstance))
   (set self.displayInfoSingleton (DisplayInfoSingleton.getInstance))
-  (set self.preResourceImageUtil (PreResourceImageUtil.getInstance))
-  (set self.lockObject (SynchObject.new))
-  (set self.anyType (SynchObject.new))
-  (tset self "list" (BasicArrayListD.new))
+  (set self.preResourceImageUtil_pOpenGLUtil (PreResourceImageUtil.getInstance))
+  (set self.lockObject_pOpenGLUtil (SynchObject.new))
+  (set self.anyType_pOpenGLUtil (SynchObject.new))
+  (set self.list_pOpenGLUtil (BasicArrayListD.new))
   (set self.runnableList (BasicArrayListD.new))
-  (set self.created false)
-  (set self.surfaceCreatedAndInitialized false))
+  (set self.created_pOpenGLUtil false)
+  (set self.surfaceCreatedAndInitialized_pOpenGLUtil false))
 (fn OpenGLUtil._jinit [self]
   (OpenGLUtil._init_fields self)
   self)
@@ -170,17 +269,21 @@
   OpenGLUtil.instance_f)
 (fn OpenGLUtil.onSurfaceCreated_j1 [self gl]
   (var (try_ok try_error try_value) (pcall (fn []
-      (if (not self.created)
+      (if (not self.created_pOpenGLUtil)
         (do
-          (set self.created true)
-          (PreLogUtil.put (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "START_LABEL")) ((. (require "allbinary_java") "to_string") (tostring (OpenGLCapabilities.getInstance)))) self self.renderStrings.ON_SURFACE_CREATED))))))
+          (set self.created_pOpenGLUtil true)
+          (PreLogUtil.put (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "START_LABEL")) ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") (OpenGLCapabilities.getInstance)))) self self.renderStrings_pOpenGLUtil.ON_SURFACE_CREATED))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.renderStrings.ON_SURFACE_CREATED e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings_pOpenGLUtil.EXCEPTION self self.renderStrings_pOpenGLUtil.ON_SURFACE_CREATED e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn OpenGLUtil.onSurfaceCreated_j2 [self gl loadTextures]
   (var (try_ok try_error try_value) (pcall (fn []
       (loadTextures:load gl)
@@ -188,11 +291,15 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.renderStrings.ON_SURFACE_CREATED e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings_pOpenGLUtil.EXCEPTION self self.renderStrings_pOpenGLUtil.ON_SURFACE_CREATED e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn OpenGLUtil.onSurfaceCreated [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -207,10 +314,10 @@
           (values))))))
 (set OpenGLUtil.onSurfaceCreated__jdispatcher OpenGLUtil.onSurfaceCreated)
 (fn OpenGLUtil.onSurfaceChanged [self gl graphics]
-  (if (not self.surfaceCreatedAndInitialized)
+  (if (not self.surfaceCreatedAndInitialized_pOpenGLUtil)
     (do
       (graphics:init)
-      (set self.surfaceCreatedAndInitialized true)))
+      (set self.surfaceCreatedAndInitialized_pOpenGLUtil true)))
   (graphics:update)
   (var progressCanvas (ProgressCanvasFactory.getInstance))
   (progressCanvas:update graphics)
@@ -219,25 +326,37 @@
   (: self "set" gl)
   (values))
 (fn OpenGLUtil.addImage [self image]
-  (var encapsulateImage (self.preResourceImageUtil:encapsulate image))
+  (var encapsulateImage (self.preResourceImageUtil_pOpenGLUtil:encapsulate image))
   (if (not (rawequal encapsulateImage image))
     (do
       (do
-        (: (. self "list") "add" encapsulateImage))
+        (if (= self.anyType_pOpenGLUtil nil)
+          (do
+            (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+        (self.list_pOpenGLUtil:add encapsulateImage))
       encapsulateImage)
     (do
       image)))
 (fn OpenGLUtil.clear [self]
   (do
-    (: (. self "list") "clear")))
+    (if (= self.anyType_pOpenGLUtil nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self.list_pOpenGLUtil:clear)))
 (fn OpenGLUtil.addRunnable [self runnable]
   (do
+    (if (= self.lockObject_pOpenGLUtil nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
     (if (not (pick-values 1 (self.runnableList:contains runnable)))
       (do
         (self.runnableList:add runnable)
         (self.displayInfoSingleton:add self.canvasStrings.SCALED_IMAGES)))))
 (fn OpenGLUtil.processRunnables [self]
   (do
+    (if (= self.lockObject_pOpenGLUtil nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
     (var runnable nil)
     (var size (self.runnableList:size))
     (for [index 0 (- size 1)]
@@ -245,10 +364,10 @@
       (runnable:run))
     (self.runnableList:clear)))
 (tset OpenGLUtil "set" (fn [self gl]
-  (var size (: (. self "list") "size"))
+  (var size (self.list_pOpenGLUtil:size))
   (var image nil)
   (for [index2 0 (- size 1)]
-    (set image (: (. self "list") "get" index2))
+    (set image (self.list_pOpenGLUtil:get index2))
     (: image "set" gl))))
 (set OpenGLUtil.instance_f (OpenGLUtil.new))
 OpenGLUtil

@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package admin.tags
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var FileAuthenticationTag {})
 (tset package.loaded "admin.tags.FileAuthenticationTag" FileAuthenticationTag)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -136,6 +142,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -150,7 +161,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -159,24 +170,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -190,28 +234,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set FileAuthenticationTag.__index FileAuthenticationTag)
 (set FileAuthenticationTag.className "FileAuthenticationTag")
 (set FileAuthenticationTag.javaClassName "admin.tags.FileAuthenticationTag")
@@ -266,27 +406,27 @@
   (set self.command command))
 (do
   (java_overload FileAuthenticationTag "setCommand" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn FileAuthenticationTag.setUserName [self userName]
   (set self.userName userName))
 (do
   (java_overload FileAuthenticationTag "setUserName" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn FileAuthenticationTag.setPassword [self value]
   (set self.password value))
 (do
   (java_overload FileAuthenticationTag "setPassword" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn FileAuthenticationTag.setNewPassword [self value]
   (set self.newPassword_f value))
 (do
   (java_overload FileAuthenticationTag "setNewPassword" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn FileAuthenticationTag.setRoles [self values_jf]
   (set self.roles values_jf))
 (do
   (java_overload FileAuthenticationTag "setRoles" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicArrayList")))) "ClassOrInterfaceType:BasicArrayList"))
 (fn FileAuthenticationTag.makeSessionValid [self storedRole userName]
   (self.weblisketSession:setAuthenticated)
   (self.weblisketSession:setRole storedRole)
@@ -296,22 +436,24 @@
   (values))
 (do
   (java_overload FileAuthenticationTag "makeSessionValid" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicUserRole"))) (or (= java_a2 nil) (= (type java_a2) "string"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "BasicUserRole"))) (or (= java_a2 nil) (= (type java_a2) "string")))) "ClassOrInterfaceType:BasicUserRole,ClassOrInterfaceType:String"))
 (fn FileAuthenticationTag.getFormData [self]
   (set self.authenticated (self.weblisketSession:getAuthentication))
   (set self.sessionUserName (self.weblisketSession:getUserName))
   (set self.role (self.weblisketSession:getRole))
   (set self.attemptsInteger (self.weblisketSession:getAttempts))
   (set self.timeout (self.weblisketSession:getTimeout)))
-(java_overload FileAuthenticationTag "getFormData" 0)
+(java_overload FileAuthenticationTag "getFormData" 0 nil "")
 (fn FileAuthenticationTag.nextAttempt [self]
   (if (and (not (rawequal self.attemptsInteger nil)) (> ((. (require "allbinary_java") "number_value") self.attemptsInteger "intValue") 0))
     (do
-      (self.weblisketSession:setAttempts (+ ((. (require "allbinary_java") "number_value") self.attemptsInteger "intValue") 1)))
+      (self.weblisketSession:setAttempts (- (band (+ (+ ((. (require "allbinary_java") "number_value") self.attemptsInteger "intValue") 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))
     (do
       (self.weblisketSession:setAttempts 1))))
-(java_overload FileAuthenticationTag "nextAttempt" 0)
+(java_overload FileAuthenticationTag "nextAttempt" 0 nil "")
 (fn FileAuthenticationTag.changePassword [self]
+  (var jf_ret_51 false)
+  (var jf_val_51 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var userName (self.request:getParameter WeblisketSessionData.REMOVABLEUSERNAME))
       (var password (self.request:getParameter WeblisketSessionData.REMOVABLEPASSWORD))
@@ -336,41 +478,63 @@
                 (values "__jreturn" false)))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "LicensingException")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0)))
-  (if (and try_ok (= try_error "__jreturn"))
+          (set try_ok true)
+          (var e try_error)
+          (error e 0)) ((. (require "allbinary_java") "catches") try_error "Exception")
+        (do
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "invalidateSession()" e)))
+          (set jf_ret_51 true) (set jf_val_51 false)))))
+  (if jf_ret_51 jf_val_51
     (do
-      try_value)
-    (values)))
-(java_overload FileAuthenticationTag "changePassword" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "changePassword" 0 nil "")
 (fn FileAuthenticationTag.invalidateSession [self]
+  (var jf_ret_53 false)
+  (var jf_val_53 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (self.weblisketSession:clear)
       (do
         (values "__jreturn" ((. (require "allbinary_java") "number_value") TagSupport.EVAL_BODY_INCLUDE "intValue"))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "invalidateSession()" e)))
-      TagSupport.SKIP_BODY)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "invalidateSession()" e)))
+          (set jf_ret_53 true) (set jf_val_53 TagSupport.SKIP_BODY)))))
+  (if jf_ret_53 jf_val_53
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "invalidateSession" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "invalidateSession" 0 nil "")
 (fn FileAuthenticationTag.isSessionOld [self]
+  (var jf_ret_55 false)
+  (var jf_val_55 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_47 false)
-      (var jf_pack_47 nil)
+      (var jf_ret_56 false)
+      (var jf_pack_56 nil)
       (if (not (rawequal self.role nil))
         (do
           (var timeCreated (self.weblisketSession:getCreationTime))
@@ -388,33 +552,38 @@
                   (stringBuffer:appendlong timeFirst)
                   (stringBuffer:append " > ")
                   (stringBuffer:appendlong timeCreated)
-                  (self.logUtil:putF (tostring stringBuffer) self "isSessionOld()")))
+                  (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "isSessionOld()")))
               (do
-                (set jf_ret_47 true) (set jf_pack_47 (table.pack "__jreturn" true))))))
+                (set jf_ret_56 true) (set jf_pack_56 (table.pack "__jreturn" true))))))
         (do
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "AUTHENTICATION"))
             (do
               (self.logUtil:putF "Role Is Not In Session" self "isSessionOld()")))))
-      (if jf_ret_47 (if jf_pack_47 (table.unpack jf_pack_47 1 jf_pack_47.n))
+      (if jf_ret_56 (if jf_pack_56 (table.unpack jf_pack_56 1 jf_pack_56.n))
         (do
         (do
           (values "__jreturn" (self:isRarelyUsedSession))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "isSessionOld()" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "isSessionOld()" e)))
+          (set jf_ret_55 true) (set jf_val_55 false)))))
+  (if jf_ret_55 jf_val_55
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "isSessionOld" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "isSessionOld" 0 nil "")
 (fn FileAuthenticationTag.isRarelyUsedSession [self]
   (if (not (rawequal self.role nil))
     (do
@@ -432,96 +601,119 @@
           (stringBuffer:appendlong timeFirst)
           (stringBuffer:append " > ")
           (stringBuffer:appendlong timePassed)
-          (self.logUtil:putF (tostring stringBuffer) self "isRarelyUsedSession()"))))
+          (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "isRarelyUsedSession()"))))
     (do
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "AUTHENTICATION"))
         (do
           (self.logUtil:putF "Role Is Not In Session" self "isRarelyUsedSession()")))))
   false)
-(java_overload FileAuthenticationTag "isRarelyUsedSession" 0)
+(java_overload FileAuthenticationTag "isRarelyUsedSession" 0 nil "")
 (fn FileAuthenticationTag.isRoleValid [self]
+  (var jf_ret_58 false)
+  (var jf_val_58 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (self:makeSessionValid (. (BasicUserRoleFactory.getInstance) "INSTALLER") self.userName)
       (do
         (values "__jreturn" true)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "isRoleValid()" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "isRoleValid()" e)))
+          (set jf_ret_58 true) (set jf_val_58 false)))))
+  (if jf_ret_58 jf_val_58
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "isRoleValid" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "isRoleValid" 0 nil "")
 (fn FileAuthenticationTag.validRole [self]
+  (var jf_ret_60 false)
+  (var jf_val_60 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "Trying New login<p>")
       (do
-        (values "__jreturn" (tostring stringBuffer))))))
+        (values "__jreturn" ((. (require "allbinary_java") "to_string") stringBuffer))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var error "Failed to set valid role")
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "validRole()" e)))
-      error)
+          (set try_ok true)
+          (var e try_error)
+          (var error "Failed to set valid role")
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "validRole()" e)))
+          (set jf_ret_60 true) (set jf_val_60 error)))))
+  (if jf_ret_60 jf_val_60
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "validRole" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "validRole" 0 nil "")
 (fn FileAuthenticationTag.invalidRole [self]
+  (var jf_ret_62 false)
+  (var jf_val_62 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (self.weblisketSession:setAuthenticated false)
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "Sorry your username and password is invalid on this page.")
       (stringBuffer:append "Trying New login<p>")
       (do
-        (values "__jreturn" (tostring stringBuffer))))))
+        (values "__jreturn" ((. (require "allbinary_java") "to_string") stringBuffer))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var error "Failed to set role invalid")
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "invalidRole()" e)))
-      error)
+          (set try_ok true)
+          (var e try_error)
+          (var error "Failed to set role invalid")
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "invalidRole()" e)))
+          (set jf_ret_62 true) (set jf_val_62 error)))))
+  (if jf_ret_62 jf_val_62
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "invalidRole" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "invalidRole" 0 nil "")
 (fn FileAuthenticationTag.isAuthenticationSessionValid [self]
+  (var jf_ret_64 false)
+  (var jf_val_64 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_56 false)
-      (var jf_pack_56 nil)
+      (var jf_ret_65 false)
+      (var jf_pack_65 nil)
       (if (: (BooleanUtil.getInstance) "getFromString" self.authenticated)
         (do
           (var size (self.roles:size))
-          (for [index 0 (- size 1) &until jf_ret_56]
+          (for [index 0 (- size 1) &until jf_ret_65]
             (var mustBeOfRole (self.roles:get index))
             (if (and (not (rawequal self.sessionUserName nil)) ((. (require "allbinary_java") "equals") self.role mustBeOfRole))
               (do
                 (do
-                  (set jf_ret_56 true) (set jf_pack_56 (table.pack "__jreturn" true))))))
-          (if jf_ret_56 (if jf_pack_56 (table.unpack jf_pack_56 1 jf_pack_56.n))
+                  (set jf_ret_65 true) (set jf_pack_65 (table.pack "__jreturn" true))))))
+          (if jf_ret_65 (if jf_pack_65 (table.unpack jf_pack_65 1 jf_pack_65.n))
             (do
             (do
               (values "__jreturn" false)))))
@@ -530,25 +722,32 @@
             (values "__jreturn" false)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "isAuthenticationSessionValid()" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "isAuthenticationSessionValid()" e)))
+          (set jf_ret_64 true) (set jf_val_64 false)))))
+  (if jf_ret_64 jf_val_64
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "isAuthenticationSessionValid" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "isAuthenticationSessionValid" 0 nil "")
 (fn FileAuthenticationTag.processIfNewLogin [self]
+  (var jf_ret_67 false)
+  (var jf_val_67 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERERROR"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Starting for User: ") ((. (require "allbinary_java") "to_string") self.userName))) ((. (require "allbinary_java") "to_string") " Attempt: "))) ((. (require "allbinary_java") "to_string") (self.weblisketSession:getAttempts))) self "processIfNewLogin()")))
+          (self.logUtil:putF (.. "Starting for User: " (.. ((. (require "allbinary_java") "to_string") self.userName) (.. " Attempt: " ((. (require "allbinary_java") "to_string") (self.weblisketSession:getAttempts))))) self "processIfNewLogin()")))
       (if (and (and (and (not (rawequal self.userName nil)) (not (rawequal (or (or (and (< self.userName (. (StringUtil.getInstance) "EMPTY_STRING")) (- 1)) (and (> self.userName (. (StringUtil.getInstance) "EMPTY_STRING")) 1)) 0) 0))) (not (rawequal self.password nil))) (not (rawequal (or (or (and (< self.password (. (StringUtil.getInstance) "EMPTY_STRING")) (- 1)) (and (> self.password (. (StringUtil.getInstance) "EMPTY_STRING")) 1)) 0) 0)))
         (do
           (var login nil)
@@ -573,21 +772,28 @@
             (values "__jreturn" false)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "processIfNewLogin()" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "processIfNewLogin()" e)))
+          (set jf_ret_67 true) (set jf_val_67 false)))))
+  (if jf_ret_67 jf_val_67
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "processIfNewLogin" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "processIfNewLogin" 0 nil "")
 (fn FileAuthenticationTag.processInvalidation [self]
+  (var jf_ret_69 false)
+  (var jf_val_69 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (if (: (BooleanUtil.getInstance) "getFromString" self.timeout)
         (do
@@ -601,21 +807,28 @@
               (values "__jreturn" false))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "isSetToInvalidate()" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "JSPTAGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "isSetToInvalidate()" e)))
+          (set jf_ret_69 true) (set jf_val_69 false)))))
+  (if jf_ret_69 jf_val_69
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "processInvalidation" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "processInvalidation" 0 nil "")
 (fn FileAuthenticationTag.doStartTag [self]
+  (var jf_ret_71 false)
+  (var jf_val_71 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringUtil (StringUtil.getInstance))
       (set self.request (self.pageContext:getRequest))
@@ -733,7 +946,7 @@
                               (stringBuffer:append self.password)
                               (stringBuffer:append " Command: ")
                               (stringBuffer:append self.command)
-                              (self.logUtil:putF (tostring stringBuffer) self self.tagStrings.DO_START_TAG)))
+                              (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self self.tagStrings.DO_START_TAG)))
                           (if (rawequal (or (or (and (< self.command GLOBALS2.PROCESSBODYIFAUTHENTICATED) (- 1)) (and (> self.command GLOBALS2.PROCESSBODYIFAUTHENTICATED) 1)) 0) 0)
                             (do
                               (do
@@ -746,17 +959,27 @@
             (values "__jreturn" self.SKIP_BODY)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "LicensingException")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (AbResponseHandler.sendJspTagLicensingRedirect self.pageContext e)
-      self.SKIP_BODY)
+          (set try_ok true)
+          (var e try_error)
+          (AbResponseHandler.sendJspTagLicensingRedirect self.pageContext e)
+          (set jf_ret_71 true) (set jf_val_71 self.SKIP_BODY)) ((. (require "allbinary_java") "catches") try_error "Exception")
+        (do
+          (set try_ok true)
+          (var e try_error)
+          (AbResponseHandler.sendJspTagRedirect self.pageContext e)
+          (set jf_ret_71 true) (set jf_val_71 self.SKIP_BODY)))))
+  (if jf_ret_71 jf_val_71
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload FileAuthenticationTag "doStartTag" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload FileAuthenticationTag "doStartTag" 0 nil "")
 FileAuthenticationTag
 

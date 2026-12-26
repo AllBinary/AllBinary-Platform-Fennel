@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.layer.MultipassWaypointPathRunnable" MultipassWaypointPathRunnable)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -149,6 +152,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -163,7 +171,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -172,24 +180,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -203,28 +244,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set MultipassWaypointPathRunnable.__index MultipassWaypointPathRunnable)
 (set MultipassWaypointPathRunnable.className "MultipassWaypointPathRunnable")
 (set MultipassWaypointPathRunnable.javaClassName "org.allbinary.game.layer.MultipassWaypointPathRunnable")
@@ -236,13 +373,13 @@
 (setmetatable FirstRunnable {"__index" ARunnable})
 (set MultipassWaypointPathRunnable.FirstRunnable FirstRunnable)
 (fn FirstRunnable._init_fields [self]
-  (if (= self.multipassWaypointPathRunnable nil)
+  (if (= self.multipassWaypointPathRunnable_pFirstRunnable nil)
     (do
-      (set self.multipassWaypointPathRunnable nil))))
+      (set self.multipassWaypointPathRunnable_pFirstRunnable nil))))
 (fn FirstRunnable._jinit [self multipassWaypointPathRunnable]
   (java_super_init ARunnable self)
   (FirstRunnable._init_fields self)
-  (set self.multipassWaypointPathRunnable multipassWaypointPathRunnable)
+  (set self.multipassWaypointPathRunnable_pFirstRunnable multipassWaypointPathRunnable)
   self)
 (fn FirstRunnable.new [...]
   (var self (setmetatable {} FirstRunnable))
@@ -253,9 +390,9 @@
   (FirstRunnable._jinit self ...)
   self)
 (fn FirstRunnable.run [self]
-  (self.multipassWaypointPathRunnable:processFirstRunnable)
+  (self.multipassWaypointPathRunnable_pFirstRunnable:processFirstRunnable)
   (values))
-(java_overload FirstRunnable "run" 0)
+(java_overload FirstRunnable "run" 0 nil "")
 (var SecondRunnable {})
 (set SecondRunnable.__index SecondRunnable)
 (set SecondRunnable.className "SecondRunnable")
@@ -263,13 +400,13 @@
 (setmetatable SecondRunnable {"__index" ARunnable})
 (set MultipassWaypointPathRunnable.SecondRunnable SecondRunnable)
 (fn SecondRunnable._init_fields [self]
-  (if (= self.multipassWaypointPathRunnable nil)
+  (if (= self.multipassWaypointPathRunnable_pSecondRunnable nil)
     (do
-      (set self.multipassWaypointPathRunnable nil))))
+      (set self.multipassWaypointPathRunnable_pSecondRunnable nil))))
 (fn SecondRunnable._jinit [self multipassWaypointPathRunnable]
   (java_super_init ARunnable self)
   (SecondRunnable._init_fields self)
-  (set self.multipassWaypointPathRunnable multipassWaypointPathRunnable)
+  (set self.multipassWaypointPathRunnable_pSecondRunnable multipassWaypointPathRunnable)
   self)
 (fn SecondRunnable.new [...]
   (var self (setmetatable {} SecondRunnable))
@@ -280,9 +417,9 @@
   (SecondRunnable._jinit self ...)
   self)
 (fn SecondRunnable.run [self]
-  (self.multipassWaypointPathRunnable:processSecondRunnable)
+  (self.multipassWaypointPathRunnable_pSecondRunnable:processSecondRunnable)
   (values))
-(java_overload SecondRunnable "run" 0)
+(java_overload SecondRunnable "run" 0 nil "")
 (var EndRunnable {})
 (set EndRunnable.__index EndRunnable)
 (set EndRunnable.className "EndRunnable")
@@ -290,13 +427,13 @@
 (setmetatable EndRunnable {"__index" ARunnable})
 (set MultipassWaypointPathRunnable.EndRunnable EndRunnable)
 (fn EndRunnable._init_fields [self]
-  (if (= self.multipassWaypointPathRunnable nil)
+  (if (= self.multipassWaypointPathRunnable_pEndRunnable nil)
     (do
-      (set self.multipassWaypointPathRunnable nil))))
+      (set self.multipassWaypointPathRunnable_pEndRunnable nil))))
 (fn EndRunnable._jinit [self multipassWaypointPathRunnable]
   (java_super_init ARunnable self)
   (EndRunnable._init_fields self)
-  (set self.multipassWaypointPathRunnable multipassWaypointPathRunnable)
+  (set self.multipassWaypointPathRunnable_pEndRunnable multipassWaypointPathRunnable)
   self)
 (fn EndRunnable.new [...]
   (var self (setmetatable {} EndRunnable))
@@ -307,27 +444,27 @@
   (EndRunnable._jinit self ...)
   self)
 (fn EndRunnable.run [self]
-  (self.multipassWaypointPathRunnable:processEndRunnable)
+  (self.multipassWaypointPathRunnable_pEndRunnable:processEndRunnable)
   (values))
-(java_overload EndRunnable "run" 0)
+(java_overload EndRunnable "run" 0 nil "")
 (fn MultipassWaypointPathRunnable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.basicArrayListUtil (BasicArrayListUtil.getInstance))
-  (set self.multipassState (MultipassState.new))
-  (set self.done false)
-  (tset self "list" (self.basicArrayListUtil:getImmutableInstance))
-  (set self.pathFindingInfo (. (NullUtil.getInstance) "NULL_OBJECT"))
-  (set self.FIRST_RUNNABLE (FirstRunnable.newEnclosed self self))
-  (set self.SECOND_RUNNABLE (SecondRunnable.newEnclosed self self))
-  (set self.END_RUNNABLE (EndRunnable.newEnclosed self self))
-  (set self.ALREADY_ENDED_RUNNABLE ((fn []
+  (set self.basicArrayListUtil_pMultipassWaypointPathRunnable (BasicArrayListUtil.getInstance))
+  (set self.multipassState_pMultipassWaypointPathRunnable (MultipassState.new))
+  (set self.done_pMultipassWaypointPathRunnable false)
+  (set self.list_pMultipassWaypointPathRunnable (self.basicArrayListUtil_pMultipassWaypointPathRunnable:getImmutableInstance))
+  (set self.pathFindingInfo_pMultipassWaypointPathRunnable (. (NullUtil.getInstance) "NULL_OBJECT"))
+  (set self.FIRST_RUNNABLE_pMultipassWaypointPathRunnable (FirstRunnable.newEnclosed self self))
+  (set self.SECOND_RUNNABLE_pMultipassWaypointPathRunnable (SecondRunnable.newEnclosed self self))
+  (set self.END_RUNNABLE_pMultipassWaypointPathRunnable (EndRunnable.newEnclosed self self))
+  (set self.ALREADY_ENDED_RUNNABLE_pMultipassWaypointPathRunnable ((fn []
       (var o (or (and ARunnable.new (ARunnable.new)) (setmetatable {} {"__index" ARunnable})))
       (fn o.run [self]
         (error ((. (require "java.lang.RuntimeException") "new")) 0)
         (values))
-      (java_overload o "run" 0)
+      (java_overload o "run" 0 nil "")
       o)))
-  (set self.currentPassRunnable self.FIRST_RUNNABLE))
+  (set self.currentPassRunnable_pMultipassWaypointPathRunnable self.FIRST_RUNNABLE_pMultipassWaypointPathRunnable))
 (fn MultipassWaypointPathRunnable._jinit [self]
   (java_super_init WaypointPathRunnableBase self)
   (MultipassWaypointPathRunnable._init_fields self)
@@ -341,44 +478,48 @@
   (if self.runningP
     (do
       (self:reset)
-      (set self.done false))))
+      (set self.done_pMultipassWaypointPathRunnable false))))
 (do
   (java_overload MultipassWaypointPathRunnable "setRunning" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn MultipassWaypointPathRunnable.run [self]
   (var logUtil (LogUtil.getInstance))
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.currentPassRunnable:run)
+      (self.currentPassRunnable_pMultipassWaypointPathRunnable:run)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)
-      (self:setRunning false))))
-(java_overload MultipassWaypointPathRunnable "run" 0)
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)
+          (self:setRunning false)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
+(java_overload MultipassWaypointPathRunnable "run" 0 nil "")
 (fn MultipassWaypointPathRunnable.reset2 [self]
-  (set self.multipassState.step 0)
-  (set self.multipassState.iteration 0)
-  (set self.multipassState.iteration2 0)
-  (set self.pathFindingInfo (. (NullUtil.getInstance) "NULL_OBJECT")))
-(java_overload MultipassWaypointPathRunnable "reset2" 0)
+  (set self.multipassState_pMultipassWaypointPathRunnable.step 0)
+  (set self.multipassState_pMultipassWaypointPathRunnable.iteration 0)
+  (set self.multipassState_pMultipassWaypointPathRunnable.iteration2 0)
+  (set self.pathFindingInfo_pMultipassWaypointPathRunnable (. (NullUtil.getInstance) "NULL_OBJECT")))
+(java_overload MultipassWaypointPathRunnable "reset2" 0 nil "")
 (fn MultipassWaypointPathRunnable.finish [self]
   (self:reset2)
-  (set self.currentPassRunnable self.ALREADY_ENDED_RUNNABLE)
-  (set self.done true))
-(java_overload MultipassWaypointPathRunnable "finish" 0)
+  (set self.currentPassRunnable_pMultipassWaypointPathRunnable self.ALREADY_ENDED_RUNNABLE_pMultipassWaypointPathRunnable)
+  (set self.done_pMultipassWaypointPathRunnable true))
+(java_overload MultipassWaypointPathRunnable "finish" 0 nil "")
 (fn MultipassWaypointPathRunnable.isDone [self]
-  self.done)
-(java_overload MultipassWaypointPathRunnable "isDone" 0)
+  self.done_pMultipassWaypointPathRunnable)
+(java_overload MultipassWaypointPathRunnable "isDone" 0 nil "")
 (fn MultipassWaypointPathRunnable.reset [self]
   (self:reset2)
-  (set self.currentPassRunnable self.FIRST_RUNNABLE)
-  (set self.done false))
-(java_overload MultipassWaypointPathRunnable "reset" 0)
+  (set self.currentPassRunnable_pMultipassWaypointPathRunnable self.FIRST_RUNNABLE_pMultipassWaypointPathRunnable)
+  (set self.done_pMultipassWaypointPathRunnable false))
+(java_overload MultipassWaypointPathRunnable "reset" 0 nil "")
 (fn MultipassWaypointPathRunnable.processFirstRunnable [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (: (self.pathFindingLayer:getWaypointRunnableLogHelper) "start" self.pathFindingLayer)
@@ -387,61 +528,73 @@
       (if (rawequal geographicMapCellPosition nil)
         (do
           (error ((. (require "java.lang.Exception") "new") "Should never be running here") 0)))
-      (set self.pathFindingInfo (: (: (self.targetPathFindingLayer:getWaypointBehavior) "getWaypoint") "getPathFindingInfo" geographicMapCellPosition))
-      (var localPathFindingInfo self.pathFindingInfo)
-      (tset self "list" (: (: (self.targetPathFindingLayer:getWaypointBehavior) "getWaypoint") "getPathsList" geographicMapCellPosition localPathFindingInfo self.multipassState))
-      (if (not (rawequal (. self "list") (self.basicArrayListUtil:getImmutableInstance)))
+      (set self.pathFindingInfo_pMultipassWaypointPathRunnable (: (: (self.targetPathFindingLayer:getWaypointBehavior) "getWaypoint") "getPathFindingInfo" geographicMapCellPosition))
+      (var localPathFindingInfo self.pathFindingInfo_pMultipassWaypointPathRunnable)
+      (set self.list_pMultipassWaypointPathRunnable (: (: (self.targetPathFindingLayer:getWaypointBehavior) "getWaypoint") "getPathsList" geographicMapCellPosition localPathFindingInfo self.multipassState_pMultipassWaypointPathRunnable))
+      (if (not (rawequal self.list_pMultipassWaypointPathRunnable (self.basicArrayListUtil_pMultipassWaypointPathRunnable:getImmutableInstance)))
         (do
-          (self.END_RUNNABLE:run))
+          (self.END_RUNNABLE_pMultipassWaypointPathRunnable:run))
         (do
-          (set self.currentPassRunnable self.SECOND_RUNNABLE))))))
+          (set self.currentPassRunnable_pMultipassWaypointPathRunnable self.SECOND_RUNNABLE_pMultipassWaypointPathRunnable))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (self.logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)
-      (self:setRunning false)
-      (self:finish))))
-(java_overload MultipassWaypointPathRunnable "processFirstRunnable" 0)
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)
+          (self:setRunning false)
+          (self:finish)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
+(java_overload MultipassWaypointPathRunnable "processFirstRunnable" 0 nil "")
 (fn MultipassWaypointPathRunnable.processSecondRunnable [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var geographicMapCellPosition (self.pathFindingLayer:getCurrentGeographicMapCellPosition))
-      (var localPathFindingInfo self.pathFindingInfo)
-      (tset self "list" (: (: (self.targetPathFindingLayer:getWaypointBehavior) "getWaypoint") "getPathsList" geographicMapCellPosition localPathFindingInfo self.multipassState))
-      (if (not (rawequal (. self "list") (self.basicArrayListUtil:getImmutableInstance)))
+      (var localPathFindingInfo self.pathFindingInfo_pMultipassWaypointPathRunnable)
+      (set self.list_pMultipassWaypointPathRunnable (: (: (self.targetPathFindingLayer:getWaypointBehavior) "getWaypoint") "getPathsList" geographicMapCellPosition localPathFindingInfo self.multipassState_pMultipassWaypointPathRunnable))
+      (if (not (rawequal self.list_pMultipassWaypointPathRunnable (self.basicArrayListUtil_pMultipassWaypointPathRunnable:getImmutableInstance)))
         (do
-          (self.END_RUNNABLE:run))))))
+          (self.END_RUNNABLE_pMultipassWaypointPathRunnable:run))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (self.logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)
-      (self:setRunning false)
-      (self:finish))))
-(java_overload MultipassWaypointPathRunnable "processSecondRunnable" 0)
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)
+          (self:setRunning false)
+          (self:finish)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
+(java_overload MultipassWaypointPathRunnable "processSecondRunnable" 0 nil "")
 (fn MultipassWaypointPathRunnable.processEndRunnable [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var waypointBehavior (self.pathFindingLayer:getWaypointBehavior))
-      (waypointBehavior:setWaypointPathsList (. self "list"))
+      (waypointBehavior:setWaypointPathsList self.list_pMultipassWaypointPathRunnable)
       (: (self.pathFindingLayer:getWaypointRunnableLogHelper) "end_" self.pathFindingLayer)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (self.logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)
-      (self:setRunning false)))
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.RUN e)
+          (self:setRunning false)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (self:finish)
   (values))
-(java_overload MultipassWaypointPathRunnable "processEndRunnable" 0)
+(java_overload MultipassWaypointPathRunnable "processEndRunnable" 0 nil "")
 MultipassWaypointPathRunnable
 

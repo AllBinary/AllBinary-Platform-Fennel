@@ -16,9 +16,12 @@
 (tset package.loaded "views.admin.inventory.InventoryUploadMediaUtil" InventoryUploadMediaUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -64,28 +67,124 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set InventoryUploadMediaUtil.__index InventoryUploadMediaUtil)
 (set InventoryUploadMediaUtil.className "InventoryUploadMediaUtil")
 (set InventoryUploadMediaUtil.javaClassName "views.admin.inventory.InventoryUploadMediaUtil")
@@ -119,7 +218,7 @@
 (fn InventoryUploadMediaUtil.saveFiles [self byteArray fileName mediaData]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Start FileName: ") ((. (require "allbinary_java") "to_string") fileName)) self "saveFiles()")))
+      (self.logUtil:putF (.. "Start FileName: " ((. (require "allbinary_java") "to_string") fileName)) self "saveFiles()")))
   (if (: (StringValidationUtil.getInstance) "isEmpty" fileName)
     (do
       (error ((. (require "java.lang.Exception") "new") "Image File Name Was Null") 0)))
@@ -128,7 +227,7 @@
   (stringBuffer:append (URLGLOBALS.getWebappPath))
   (stringBuffer:append (self.storeFrontInterface:getCurrentHostNamePath))
   (stringBuffer:append (self.itemInterface:getCategory))
-  (var fullPath (tostring stringBuffer))
+  (var fullPath ((. (require "allbinary_java") "to_string") stringBuffer))
   (var imageDirectoryFile (AbFile.createAbFile fullPath))
   (if (not (pick-values 1 (imageDirectoryFile:isDirectory)))
     (do
@@ -138,10 +237,10 @@
   (stringBuffer:append fileName)
   (stringBuffer:append (. (AbPathData.getInstance) "EXTENSION_SEP"))
   (stringBuffer:append (mediaData:getName))
-  (var originalImageFile (AbFile.createAbFile (tostring stringBuffer)))
+  (var originalImageFile (AbFile.createAbFile ((. (require "allbinary_java") "to_string") stringBuffer)))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Saving Original Image: ") ((. (require "allbinary_java") "to_string") originalImageFile)) self "saveFiles()")))
+      (self.logUtil:putF (.. "Saving Original Image: " ((. (require "allbinary_java") "to_string") originalImageFile)) self "saveFiles()")))
   (originalImageFile:createNewFile)
   (fileUtil:write (ByteArrayInputStream.new byteArray) originalImageFile)
   (var uploadMedia (UploadMediaSingleton.getInstance))
@@ -153,7 +252,7 @@
       (stringBuffer:append (mediaData:getName))
       (stringBuffer:append " supported: ")
       (stringBuffer:appendboolean isMediaSupported)
-      (self.logUtil:putF (tostring stringBuffer) self "saveFiles()")))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "saveFiles()")))
   (var defaultMediaData (MediaData.getDefault))
   (self:setFileNames fileName)
   (if isMediaSupported
@@ -163,17 +262,17 @@
         (do
           (stringBuffer:delete 0 (: stringBuffer "length"))
           (stringBuffer:append "Is ")
-          (stringBuffer:append (tostring mediaData))
+          (stringBuffer:append ((. (require "allbinary_java") "to_string") mediaData))
           (stringBuffer:append " Image Resize Supported:")
           (stringBuffer:appendboolean (uploadMedia:isSupported (mediaData:getName)))
           (stringBuffer:append " WriterMedia: ")
           (stringBuffer:appendboolean isMediaResizable)
-          (self.logUtil:putF (tostring stringBuffer) self "saveFiles()")))
+          (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "saveFiles()")))
       (if isMediaResizable
         (do
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
             (do
-              (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Saving Small Image: ") ((. (require "allbinary_java") "to_string") (self.itemInterface:getSmallImage))) self "saveFiles()")))
+              (self.logUtil:putF (.. "Saving Small Image: " ((. (require "allbinary_java") "to_string") (self.itemInterface:getSmallImage))) self "saveFiles()")))
           (self.mediaUtil:saveImageFile originalImageFile (self.itemInterface:getSmallImage) fullPath mediaData self.SMALLWIDTH self.SMALLHEIGHT)
           (self.mediaUtil:saveImageFile originalImageFile (self.itemInterface:getMediumImage) fullPath mediaData self.MEDIUMWIDTH self.MEDIUMHEIGHT)
           (self.mediaUtil:saveImageFile originalImageFile (self.itemInterface:getLargeImage) fullPath mediaData self.LARGEWIDTH self.LARGEHEIGHT))
@@ -188,12 +287,12 @@
               (stringBuffer:append (mediaData:getName))
               (stringBuffer:append " if Convertable is it: ")
               (stringBuffer:appendboolean isConvertable)
-              (self.logUtil:putF (tostring stringBuffer) self "saveFiles()")))
+              (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "saveFiles()")))
           (if isConvertable
             (do
               (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
                 (do
-                  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Saving Small Image: ") ((. (require "allbinary_java") "to_string") (self.itemInterface:getSmallImage))) self "saveFiles()")))
+                  (self.logUtil:putF (.. "Saving Small Image: " ((. (require "allbinary_java") "to_string") (self.itemInterface:getSmallImage))) self "saveFiles()")))
               (self.mediaUtil:saveImageFile originalImageFile (self.itemInterface:getSmallImage) fullPath defaultMediaData self.SMALLWIDTH self.SMALLHEIGHT)
               (self.mediaUtil:saveImageFile originalImageFile (self.itemInterface:getMediumImage) fullPath defaultMediaData self.MEDIUMWIDTH self.MEDIUMHEIGHT)
               (self.mediaUtil:saveImageFile originalImageFile (self.itemInterface:getLargeImage) fullPath defaultMediaData self.LARGEWIDTH self.LARGEHEIGHT))
@@ -217,24 +316,24 @@
   (stringBuffer:append (self.itemInterface:getId))
   (stringBuffer:append (. (AbPathData.getInstance) "EXTENSION_SEP"))
   (stringBuffer:append (: (MediaData.getDefault) "getName"))
-  (var END (tostring stringBuffer))
+  (var END ((. (require "allbinary_java") "to_string") stringBuffer))
   (stringBuffer:delete 0 (: stringBuffer "length"))
   (stringBuffer:append fileName)
   (stringBuffer:append self.SMALL)
   (stringBuffer:append END)
-  (var newImageFileName (tostring stringBuffer))
+  (var newImageFileName ((. (require "allbinary_java") "to_string") stringBuffer))
   (self.itemInterface:setSmallImage newImageFileName)
   (stringBuffer:delete 0 (: stringBuffer "length"))
   (stringBuffer:append fileName)
   (stringBuffer:append self.MEDIUM)
   (stringBuffer:append END)
-  (set newImageFileName (tostring stringBuffer))
+  (set newImageFileName ((. (require "allbinary_java") "to_string") stringBuffer))
   (self.itemInterface:setMediumImage newImageFileName)
   (stringBuffer:delete 0 (: stringBuffer "length"))
   (stringBuffer:append fileName)
   (stringBuffer:append self.LARGE)
   (stringBuffer:append END)
-  (set newImageFileName (tostring stringBuffer))
+  (set newImageFileName ((. (require "allbinary_java") "to_string") stringBuffer))
   (self.itemInterface:setLargeImage newImageFileName)
   (values))
 InventoryUploadMediaUtil

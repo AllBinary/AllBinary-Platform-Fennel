@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.opengles.JOGL10" JOGL10)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -120,28 +123,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set JOGL10.__index JOGL10)
 (set JOGL10.className "JOGL10")
 (set JOGL10.javaClassName "org.allbinary.opengles.JOGL10")
@@ -161,9 +260,9 @@
   (set self.LIGHT "light: ")
   (set self.FACE "face: ")
   (set self.TARGET "target: ")
-  (if (= self.gl10 nil)
+  (if (= self.gl10_pJOGL10 nil)
     (do
-      (set self.gl10 nil)))
+      (set self.gl10_pJOGL10 nil)))
   (if (= self.glu nil)
     (do
       (set self.glu nil)))
@@ -175,8 +274,8 @@
       (set self.GL_QUAD_STRIP 0))))
 (fn JOGL10._jinit [self gl gl2]
   (JOGL10._init_fields self)
-  (set self.gl10 gl2)
-  (set self.glu (GLU.createGLU self.gl10))
+  (set self.gl10_pJOGL10 gl2)
+  (set self.glu (GLU.createGLU self.gl10_pJOGL10))
   (set self.GL_LINE GL2.GL_LINE)
   (set self.GL_QUAD_STRIP GL2.GL_QUAD_STRIP)
   self)
@@ -185,63 +284,83 @@
   (JOGL10._jinit self ...)
   self)
 (fn JOGL10.getJOGLGL [self]
-  self.gl10)
+  self.gl10_pJOGL10)
 (fn JOGL10.glActiveTexture [self texture]
-  (self.gl10:glActiveTexture texture)
+  (self.gl10_pJOGL10:glActiveTexture texture)
   (values))
 (fn JOGL10.glAlphaFunc [self func ref]
-  (self.gl10:glAlphaFunc func ref)
+  (var ref ref)
+  (set ref (+ ref 0.0))
+  (self.gl10_pJOGL10:glAlphaFunc func ref)
   (values))
 (fn JOGL10.glBindTexture [self target texture]
-  (self.gl10:glBindTexture target texture)
+  (self.gl10_pJOGL10:glBindTexture target texture)
   (values))
 (fn JOGL10.glBlendFunc [self sfactor dfactor]
-  (self.gl10:glBlendFunc sfactor dfactor)
+  (self.gl10_pJOGL10:glBlendFunc sfactor dfactor)
   (values))
 (fn JOGL10.glClear [self mask]
-  (self.gl10:glClear mask)
+  (self.gl10_pJOGL10:glClear mask)
   (values))
 (fn JOGL10.glClearColor [self red green blue alpha]
-  (self.gl10:glClearColor red green blue alpha)
+  (var red red)
+  (var green green)
+  (var blue blue)
+  (var alpha alpha)
+  (set red (+ red 0.0))
+  (set green (+ green 0.0))
+  (set blue (+ blue 0.0))
+  (set alpha (+ alpha 0.0))
+  (self.gl10_pJOGL10:glClearColor red green blue alpha)
   (values))
 (fn JOGL10.glClearDepthf [self depth]
-  (self.gl10:glClearDepthf depth)
+  (var depth depth)
+  (set depth (+ depth 0.0))
+  (self.gl10_pJOGL10:glClearDepthf depth)
   (values))
 (fn JOGL10.glClearStencil [self s]
-  (self.gl10:glClearStencil s)
+  (self.gl10_pJOGL10:glClearStencil s)
   (values))
 (fn JOGL10.glClientActiveTexture [self texture]
-  (self.gl10:glClientActiveTexture texture)
+  (self.gl10_pJOGL10:glClientActiveTexture texture)
   (values))
 (fn JOGL10.glColor4f [self red green blue alpha]
-  (self.gl10:glColor4f red green blue alpha)
+  (var red red)
+  (var green green)
+  (var blue blue)
+  (var alpha alpha)
+  (set red (+ red 0.0))
+  (set green (+ green 0.0))
+  (set blue (+ blue 0.0))
+  (set alpha (+ alpha 0.0))
+  (self.gl10_pJOGL10:glColor4f red green blue alpha)
   (values))
 (fn JOGL10.glColorMask [self red green blue alpha]
-  (self.gl10:glColorMask red green blue alpha)
+  (self.gl10_pJOGL10:glColorMask red green blue alpha)
   (values))
 (fn JOGL10.glColorPointer [self size type stride pointer]
-  (self.gl10:glColorPointer size type stride pointer)
+  (self.gl10_pJOGL10:glColorPointer size type stride pointer)
   (values))
 (fn JOGL10.glCompressedTexImage2D [self target level internalformat width height border imageSize data]
-  (self.gl10:glCompressedTexImage2D target level internalformat width height border imageSize data)
+  (self.gl10_pJOGL10:glCompressedTexImage2D target level internalformat width height border imageSize data)
   (values))
 (fn JOGL10.glCompressedTexSubImage2D [self target level xoffset yoffset width height format imageSize data]
-  (self.gl10:glCompressedTexSubImage2D target level xoffset yoffset width height format imageSize data)
+  (self.gl10_pJOGL10:glCompressedTexSubImage2D target level xoffset yoffset width height format imageSize data)
   (values))
 (fn JOGL10.glCopyTexImage2D [self target level internalformat x y width height border]
-  (self.gl10:glCopyTexImage2D target level internalformat x y width height border)
+  (self.gl10_pJOGL10:glCopyTexImage2D target level internalformat x y width height border)
   (values))
 (fn JOGL10.glCopyTexSubImage2D [self target level xoffset yoffset x y width height]
-  (self.gl10:glCopyTexSubImage2D target level xoffset yoffset x y width height)
+  (self.gl10_pJOGL10:glCopyTexSubImage2D target level xoffset yoffset x y width height)
   (values))
 (fn JOGL10.glCullFace [self mode]
-  (self.gl10:glCullFace mode)
+  (self.gl10_pJOGL10:glCullFace mode)
   (values))
 (fn JOGL10.glDeleteTextures_j3 [self n textures offset]
-  (self.gl10:glDeleteTextures n textures offset)
+  (self.gl10_pJOGL10:glDeleteTextures n textures offset)
   (values))
 (fn JOGL10.glDeleteTextures_j2 [self n textures]
-  (self.gl10:glDeleteTextures n textures)
+  (self.gl10_pJOGL10:glDeleteTextures n textures)
   (values))
 (fn JOGL10.glDeleteTextures [self ...]
   (var count (select "#" ...))
@@ -257,46 +376,52 @@
           (values))))))
 (set JOGL10.glDeleteTextures__jdispatcher JOGL10.glDeleteTextures)
 (fn JOGL10.glDepthFunc [self func]
-  (self.gl10:glDepthFunc func)
+  (self.gl10_pJOGL10:glDepthFunc func)
   (values))
 (fn JOGL10.glDepthMask [self flag]
-  (self.gl10:glDepthMask flag)
+  (self.gl10_pJOGL10:glDepthMask flag)
   (values))
 (fn JOGL10.glDepthRangef [self zNear zFar]
-  (self.gl10:glDepthRangef zNear zFar)
+  (var zNear zNear)
+  (var zFar zFar)
+  (set zNear (+ zNear 0.0))
+  (set zFar (+ zFar 0.0))
+  (self.gl10_pJOGL10:glDepthRangef zNear zFar)
   (values))
 (fn JOGL10.glDisable [self cap]
-  (self.gl10:glDisable cap)
+  (self.gl10_pJOGL10:glDisable cap)
   (values))
 (fn JOGL10.glDisableClientState [self array]
-  (self.gl10:glDisableClientState array)
+  (self.gl10_pJOGL10:glDisableClientState array)
   (values))
 (fn JOGL10.glDrawArrays [self mode first count]
-  (self.gl10:glDrawArrays mode first count)
+  (self.gl10_pJOGL10:glDrawArrays mode first count)
   (values))
 (fn JOGL10.glDrawElements [self mode count type indices]
-  (self.gl10:glDrawElements mode count type indices)
+  (self.gl10_pJOGL10:glDrawElements mode count type indices)
   (values))
 (fn JOGL10.glEnable [self cap]
-  (self.gl10:glEnable cap)
+  (self.gl10_pJOGL10:glEnable cap)
   (values))
 (fn JOGL10.glEnableClientState [self array]
-  (self.gl10:glEnableClientState array)
+  (self.gl10_pJOGL10:glEnableClientState array)
   (values))
 (fn JOGL10.glFinish [self]
-  (self.gl10:glFinish)
+  (self.gl10_pJOGL10:glFinish)
   (values))
 (fn JOGL10.glFlush [self]
-  (self.gl10:glFlush)
+  (self.gl10_pJOGL10:glFlush)
   (values))
 (fn JOGL10.glFogf [self pname param]
-  (self.gl10:glFogf pname param)
+  (var param param)
+  (set param (+ param 0.0))
+  (self.gl10_pJOGL10:glFogf pname param)
   (values))
 (fn JOGL10.glFogfv_j3 [self pname params offset]
-  (self.gl10:glFogfv pname params offset)
+  (self.gl10_pJOGL10:glFogfv pname params offset)
   (values))
 (fn JOGL10.glFogfv_j2 [self pname params]
-  (self.gl10:glFogfv pname params)
+  (self.gl10_pJOGL10:glFogfv pname params)
   (values))
 (fn JOGL10.glFogfv [self ...]
   (var count (select "#" ...))
@@ -312,16 +437,28 @@
           (values))))))
 (set JOGL10.glFogfv__jdispatcher JOGL10.glFogfv)
 (fn JOGL10.glFrontFace [self mode]
-  (self.gl10:glFrontFace mode)
+  (self.gl10_pJOGL10:glFrontFace mode)
   (values))
 (fn JOGL10.glFrustumf [self left right bottom top zNear zFar]
-  (self.gl10:glFrustumf left right bottom top zNear zFar)
+  (var left left)
+  (var right right)
+  (var bottom bottom)
+  (var top top)
+  (var zNear zNear)
+  (var zFar zFar)
+  (set left (+ left 0.0))
+  (set right (+ right 0.0))
+  (set bottom (+ bottom 0.0))
+  (set top (+ top 0.0))
+  (set zNear (+ zNear 0.0))
+  (set zFar (+ zFar 0.0))
+  (self.gl10_pJOGL10:glFrustumf left right bottom top zNear zFar)
   (values))
 (fn JOGL10.glGenTextures_j3 [self n textures offset]
-  (self.gl10:glGenTextures n textures offset)
+  (self.gl10_pJOGL10:glGenTextures n textures offset)
   (values))
 (fn JOGL10.glGenTextures_j2 [self n textures]
-  (self.gl10:glGenTextures n textures)
+  (self.gl10_pJOGL10:glGenTextures n textures)
   (values))
 (fn JOGL10.glGenTextures [self ...]
   (var count (select "#" ...))
@@ -337,12 +474,12 @@
           (values))))))
 (set JOGL10.glGenTextures__jdispatcher JOGL10.glGenTextures)
 (fn JOGL10.glGetError [self]
-  (self.gl10:glGetError))
+  (self.gl10_pJOGL10:glGetError))
 (fn JOGL10.glGetIntegerv_j3 [self pname params offset]
-  (self.gl10:glGetIntegerv pname params offset)
+  (self.gl10_pJOGL10:glGetIntegerv pname params offset)
   (values))
 (fn JOGL10.glGetIntegerv_j2 [self pname params]
-  (self.gl10:glGetIntegerv pname params)
+  (self.gl10_pJOGL10:glGetIntegerv pname params)
   (values))
 (fn JOGL10.glGetIntegerv [self ...]
   (var count (select "#" ...))
@@ -358,18 +495,20 @@
           (values))))))
 (set JOGL10.glGetIntegerv__jdispatcher JOGL10.glGetIntegerv)
 (fn JOGL10.glGetString [self name]
-  (self.gl10:glGetString name))
+  (self.gl10_pJOGL10:glGetString name))
 (fn JOGL10.glHint [self target mode]
-  (self.gl10:glHint target mode)
+  (self.gl10_pJOGL10:glHint target mode)
   (values))
 (fn JOGL10.glLightModelf [self pname param]
-  (self.gl10:glLightModelf pname param)
+  (var param param)
+  (set param (+ param 0.0))
+  (self.gl10_pJOGL10:glLightModelf pname param)
   (values))
 (fn JOGL10.glLightModelfv_j3 [self pname params offset]
-  (self.gl10:glLightModelfv pname params offset)
+  (self.gl10_pJOGL10:glLightModelfv pname params offset)
   (values))
 (fn JOGL10.glLightModelfv_j2 [self pname params]
-  (self.gl10:glLightModelfv pname params)
+  (self.gl10_pJOGL10:glLightModelfv pname params)
   (values))
 (fn JOGL10.glLightModelfv [self ...]
   (var count (select "#" ...))
@@ -385,13 +524,15 @@
           (values))))))
 (set JOGL10.glLightModelfv__jdispatcher JOGL10.glLightModelfv)
 (fn JOGL10.glLightf [self light pname param]
-  (self.gl10:glLightf light pname param)
+  (var param param)
+  (set param (+ param 0.0))
+  (self.gl10_pJOGL10:glLightf light pname param)
   (values))
 (fn JOGL10.glLightfv_j4 [self light pname params offset]
-  (self.gl10:glLightfv light pname params offset)
+  (self.gl10_pJOGL10:glLightfv light pname params offset)
   (values))
 (fn JOGL10.glLightfv_j3 [self light pname params]
-  (self.gl10:glLightfv light pname params)
+  (self.gl10_pJOGL10:glLightfv light pname params)
   (values))
 (fn JOGL10.glLightfv [self ...]
   (var count (select "#" ...))
@@ -407,16 +548,18 @@
           (values))))))
 (set JOGL10.glLightfv__jdispatcher JOGL10.glLightfv)
 (fn JOGL10.glLineWidth [self width]
-  (self.gl10:glLineWidth width)
+  (var width width)
+  (set width (+ width 0.0))
+  (self.gl10_pJOGL10:glLineWidth width)
   (values))
 (fn JOGL10.glLoadIdentity [self]
-  (self.gl10:glLoadIdentity)
+  (self.gl10_pJOGL10:glLoadIdentity)
   (values))
 (fn JOGL10.glLoadMatrixf_j2 [self m offset]
-  (self.gl10:glLoadMatrixf m offset)
+  (self.gl10_pJOGL10:glLoadMatrixf m offset)
   (values))
 (fn JOGL10.glLoadMatrixf_j1 [self m]
-  (self.gl10:glLoadMatrixf m)
+  (self.gl10_pJOGL10:glLoadMatrixf m)
   (values))
 (fn JOGL10.glLoadMatrixf [self ...]
   (var count (select "#" ...))
@@ -432,16 +575,18 @@
           (values))))))
 (set JOGL10.glLoadMatrixf__jdispatcher JOGL10.glLoadMatrixf)
 (fn JOGL10.glLogicOp [self opcode]
-  (self.gl10:glLogicOp opcode)
+  (self.gl10_pJOGL10:glLogicOp opcode)
   (values))
 (fn JOGL10.glMaterialf [self face pname param]
-  (self.gl10:glMaterialf face pname param)
+  (var param param)
+  (set param (+ param 0.0))
+  (self.gl10_pJOGL10:glMaterialf face pname param)
   (values))
 (fn JOGL10.glMaterialfv_j4 [self face pname params offset]
-  (self.gl10:glMaterialfv face pname params offset)
+  (self.gl10_pJOGL10:glMaterialfv face pname params offset)
   (values))
 (fn JOGL10.glMaterialfv_j3 [self face pname params]
-  (self.gl10:glMaterialfv face pname params)
+  (self.gl10_pJOGL10:glMaterialfv face pname params)
   (values))
 (fn JOGL10.glMaterialfv [self ...]
   (var count (select "#" ...))
@@ -457,13 +602,13 @@
           (values))))))
 (set JOGL10.glMaterialfv__jdispatcher JOGL10.glMaterialfv)
 (fn JOGL10.glMatrixMode [self mode]
-  (self.gl10:glMatrixMode mode)
+  (self.gl10_pJOGL10:glMatrixMode mode)
   (values))
 (fn JOGL10.glMultMatrixf_j2 [self m offset]
-  (self.gl10:glMultMatrixf m offset)
+  (self.gl10_pJOGL10:glMultMatrixf m offset)
   (values))
 (fn JOGL10.glMultMatrixf_j1 [self m]
-  (self.gl10:glMultMatrixf m)
+  (self.gl10_pJOGL10:glMultMatrixf m)
   (values))
 (fn JOGL10.glMultMatrixf [self ...]
   (var count (select "#" ...))
@@ -479,76 +624,126 @@
           (values))))))
 (set JOGL10.glMultMatrixf__jdispatcher JOGL10.glMultMatrixf)
 (fn JOGL10.glMultiTexCoord4f [self target s t r q]
-  (self.gl10:glMultiTexCoord4f target s t r q)
+  (var s s)
+  (var t t)
+  (var r r)
+  (var q q)
+  (set s (+ s 0.0))
+  (set t (+ t 0.0))
+  (set r (+ r 0.0))
+  (set q (+ q 0.0))
+  (self.gl10_pJOGL10:glMultiTexCoord4f target s t r q)
   (values))
 (fn JOGL10.glNormal3f [self nx ny nz]
-  (self.gl10:glNormal3f nx ny nz)
+  (var nx nx)
+  (var ny ny)
+  (var nz nz)
+  (set nx (+ nx 0.0))
+  (set ny (+ ny 0.0))
+  (set nz (+ nz 0.0))
+  (self.gl10_pJOGL10:glNormal3f nx ny nz)
   (values))
 (fn JOGL10.glNormalPointer [self type stride pointer]
-  (self.gl10:glNormalPointer type stride pointer)
+  (self.gl10_pJOGL10:glNormalPointer type stride pointer)
   (values))
 (fn JOGL10.glOrthof [self left right bottom top zNear zFar]
-  (self.gl10:glOrthof left right bottom top zNear zFar)
+  (var left left)
+  (var right right)
+  (var bottom bottom)
+  (var top top)
+  (var zNear zNear)
+  (var zFar zFar)
+  (set left (+ left 0.0))
+  (set right (+ right 0.0))
+  (set bottom (+ bottom 0.0))
+  (set top (+ top 0.0))
+  (set zNear (+ zNear 0.0))
+  (set zFar (+ zFar 0.0))
+  (self.gl10_pJOGL10:glOrthof left right bottom top zNear zFar)
   (values))
 (fn JOGL10.glPixelStorei [self pname param]
-  (self.gl10:glPixelStorei pname param)
+  (self.gl10_pJOGL10:glPixelStorei pname param)
   (values))
 (fn JOGL10.glPointSize [self size]
-  (self.gl10:glPointSize size)
+  (var size size)
+  (set size (+ size 0.0))
+  (self.gl10_pJOGL10:glPointSize size)
   (values))
 (fn JOGL10.glPolygonOffset [self factor units]
-  (self.gl10:glPolygonOffset factor units)
+  (var factor factor)
+  (var units units)
+  (set factor (+ factor 0.0))
+  (set units (+ units 0.0))
+  (self.gl10_pJOGL10:glPolygonOffset factor units)
   (values))
 (fn JOGL10.glPopMatrix [self]
-  (self.gl10:glPopMatrix)
+  (self.gl10_pJOGL10:glPopMatrix)
   (values))
 (fn JOGL10.glPushMatrix [self]
-  (self.gl10:glPushMatrix)
+  (self.gl10_pJOGL10:glPushMatrix)
   (values))
 (fn JOGL10.glReadPixels [self x y width height format type pixels]
-  (self.gl10:glReadPixels x y width height format type pixels)
+  (self.gl10_pJOGL10:glReadPixels x y width height format type pixels)
   (values))
 (fn JOGL10.glRotatef [self angle x y z]
-  (self.gl10:glRotatef angle x y z)
+  (var angle angle)
+  (var x x)
+  (var y y)
+  (var z z)
+  (set angle (+ angle 0.0))
+  (set x (+ x 0.0))
+  (set y (+ y 0.0))
+  (set z (+ z 0.0))
+  (self.gl10_pJOGL10:glRotatef angle x y z)
   (values))
 (fn JOGL10.glRotatex [self angle x y z]
-  (self.gl10:glRotatef angle x y z)
+  (self.gl10_pJOGL10:glRotatef angle x y z)
   (values))
 (fn JOGL10.glSampleCoverage [self value invert]
-  (self.gl10:glSampleCoverage value invert)
+  (var value value)
+  (set value (+ value 0.0))
+  (self.gl10_pJOGL10:glSampleCoverage value invert)
   (values))
 (fn JOGL10.glScalef [self x y z]
-  (self.gl10:glScalef x y z)
+  (var x x)
+  (var y y)
+  (var z z)
+  (set x (+ x 0.0))
+  (set y (+ y 0.0))
+  (set z (+ z 0.0))
+  (self.gl10_pJOGL10:glScalef x y z)
   (values))
 (fn JOGL10.glScalex [self x y z]
-  (self.gl10:glScalef x y z)
+  (self.gl10_pJOGL10:glScalef x y z)
   (values))
 (fn JOGL10.glScissor [self x y width height]
-  (self.gl10:glScissor x y width height)
+  (self.gl10_pJOGL10:glScissor x y width height)
   (values))
 (fn JOGL10.glShadeModel [self mode]
-  (self.gl10:glShadeModel mode)
+  (self.gl10_pJOGL10:glShadeModel mode)
   (values))
 (fn JOGL10.glStencilFunc [self func ref mask]
-  (self.gl10:glStencilFunc func ref mask)
+  (self.gl10_pJOGL10:glStencilFunc func ref mask)
   (values))
 (fn JOGL10.glStencilMask [self mask]
-  (self.gl10:glStencilMask mask)
+  (self.gl10_pJOGL10:glStencilMask mask)
   (values))
 (fn JOGL10.glStencilOp [self fail zfail zpass]
-  (self.gl10:glStencilOp fail zfail zpass)
+  (self.gl10_pJOGL10:glStencilOp fail zfail zpass)
   (values))
 (fn JOGL10.glTexCoordPointer [self size type stride pointer]
-  (self.gl10:glTexCoordPointer size type stride pointer)
+  (self.gl10_pJOGL10:glTexCoordPointer size type stride pointer)
   (values))
 (fn JOGL10.glTexEnvf [self target pname param]
-  (self.gl10:glTexEnvf target pname param)
+  (var param param)
+  (set param (+ param 0.0))
+  (self.gl10_pJOGL10:glTexEnvf target pname param)
   (values))
 (fn JOGL10.glTexEnvfv_j4 [self target pname params offset]
-  (self.gl10:glTexEnvfv target pname params offset)
+  (self.gl10_pJOGL10:glTexEnvfv target pname params offset)
   (values))
 (fn JOGL10.glTexEnvfv_j3 [self target pname params]
-  (self.gl10:glTexEnvfv target pname params)
+  (self.gl10_pJOGL10:glTexEnvfv target pname params)
   (values))
 (fn JOGL10.glTexEnvfv [self ...]
   (var count (select "#" ...))
@@ -564,37 +759,51 @@
           (values))))))
 (set JOGL10.glTexEnvfv__jdispatcher JOGL10.glTexEnvfv)
 (fn JOGL10.glTexImage2D [self target level internalformat width height border format type pixels]
-  (self.gl10:glTexImage2D target level internalformat width height border format type pixels)
+  (self.gl10_pJOGL10:glTexImage2D target level internalformat width height border format type pixels)
   (values))
 (fn JOGL10.glTexParameterf [self target pname param]
-  (self.gl10:glTexParameterf target pname param)
+  (var param param)
+  (set param (+ param 0.0))
+  (self.gl10_pJOGL10:glTexParameterf target pname param)
   (values))
 (fn JOGL10.glTexParameteri [self target pname param]
-  (self.gl10:glTexParameteri target pname param)
+  (self.gl10_pJOGL10:glTexParameteri target pname param)
   (values))
 (fn JOGL10.glTexSubImage2D [self target level xoffset yoffset width height format type pixels]
-  (self.gl10:glTexSubImage2D target level xoffset yoffset width height format type pixels)
+  (self.gl10_pJOGL10:glTexSubImage2D target level xoffset yoffset width height format type pixels)
   (values))
 (fn JOGL10.glTranslatef [self x y z]
-  (self.gl10:glTranslatef x y z)
+  (var x x)
+  (var y y)
+  (var z z)
+  (set x (+ x 0.0))
+  (set y (+ y 0.0))
+  (set z (+ z 0.0))
+  (self.gl10_pJOGL10:glTranslatef x y z)
   (values))
 (fn JOGL10.glVertexPointer [self size type stride pointer]
-  (self.gl10:glVertexPointer size type stride pointer)
+  (self.gl10_pJOGL10:glVertexPointer size type stride pointer)
   (values))
 (fn JOGL10.glViewport [self x y width height]
-  (self.gl10:glViewport x y width height)
+  (self.gl10_pJOGL10:glViewport x y width height)
   (values))
 (fn JOGL10.glBegin [self i]
-  (self.gl10:glBegin i)
+  (self.gl10_pJOGL10:glBegin i)
   (values))
 (fn JOGL10.glEnd [self]
-  (self.gl10:glEnd)
+  (self.gl10_pJOGL10:glEnd)
   (values))
 (fn JOGL10.glVertex3f [self f f2 f3]
-  (self.gl10:glVertex3f f f2 f3)
+  (var f f)
+  (var f2 f2)
+  (var f3 f3)
+  (set f (+ f 0.0))
+  (set f2 (+ f2 0.0))
+  (set f3 (+ f3 0.0))
+  (self.gl10_pJOGL10:glVertex3f f f2 f3)
   (values))
 (fn JOGL10.glPolygonMode [self i i1]
-  (self.gl10:glPolygonMode i i1)
+  (self.gl10_pJOGL10:glPolygonMode i i1)
   (values))
 JOGL10
 

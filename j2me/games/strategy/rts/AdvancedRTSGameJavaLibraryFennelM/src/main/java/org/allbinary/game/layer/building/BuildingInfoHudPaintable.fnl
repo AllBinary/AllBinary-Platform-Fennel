@@ -17,11 +17,15 @@
 (var jf_pack_1 nil)
 (var BuildingInfoHudPaintable {})
 (tset package.loaded "org.allbinary.game.layer.building.BuildingInfoHudPaintable" BuildingInfoHudPaintable)
+(var BuildingNumberHud {})
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -131,6 +135,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -145,7 +154,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -154,24 +163,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -185,122 +227,237 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BuildingInfoHudPaintable.__index BuildingInfoHudPaintable)
 (set BuildingInfoHudPaintable.className "BuildingInfoHudPaintable")
 (set BuildingInfoHudPaintable.javaClassName "org.allbinary.game.layer.building.BuildingInfoHudPaintable")
 (setmetatable BuildingInfoHudPaintable {"__index" SelectionHudPaintable})
-(var BuildingNumberHud {})
 (set BuildingNumberHud.__index BuildingNumberHud)
 (set BuildingNumberHud.className "BuildingNumberHud")
 (set BuildingNumberHud.javaClassName "org.allbinary.game.layer.building.BuildingInfoHudPaintable$BuildingNumberHud")
 (setmetatable BuildingNumberHud {"__index" NumberStringHud})
 (set BuildingInfoHudPaintable.BuildingNumberHud BuildingNumberHud)
 (fn BuildingNumberHud._init_fields [self]
-  (if (= self.baseTextX nil)
+  (if (= self.baseTextX_pBuildingNumberHud nil)
     (do
-      (set self.baseTextX 0)))
-  (if (= self.baseY nil)
+      (set self.baseTextX_pBuildingNumberHud 0)))
+  (if (= self.baseY_pBuildingNumberHud nil)
     (do
-      (set self.baseY 0)))
-  (if (= self.row nil)
+      (set self.baseY_pBuildingNumberHud 0)))
+  (if (= self.row_pBuildingNumberHud nil)
     (do
-      (set self.row 0)))
-  (if (= self.prefixLength nil)
+      (set self.row_pBuildingNumberHud 0)))
+  (if (= self.prefixLength_pBuildingNumberHud nil)
     (do
-      (set self.prefixLength 0)))
-  (if (= self.positionBeforeMeasurement nil)
+      (set self.prefixLength_pBuildingNumberHud 0)))
+  (if (= self.positionBeforeMeasurement_pBuildingNumberHud nil)
     (do
-      (set self.positionBeforeMeasurement false))))
+      (set self.positionBeforeMeasurement_pBuildingNumberHud false))))
 (fn BuildingNumberHud._jinit [self label maximum basicHudFactory basicColor baseTextX baseY row prefixLength positionBeforeMeasurement]
   (java_super_init NumberStringHud self label maximum basicHudFactory.ABSOLUTE basicHudFactory.HORIZONTAL 0 basicColor)
   (BuildingNumberHud._init_fields self)
-  (set self.baseTextX baseTextX)
-  (set self.baseY baseY)
-  (set self.row row)
-  (set self.prefixLength prefixLength)
-  (set self.positionBeforeMeasurement positionBeforeMeasurement)
+  (set self.baseTextX_pBuildingNumberHud baseTextX)
+  (set self.baseY_pBuildingNumberHud baseY)
+  (set self.row_pBuildingNumberHud row)
+  (set self.prefixLength_pBuildingNumberHud prefixLength)
+  (set self.positionBeforeMeasurement_pBuildingNumberHud positionBeforeMeasurement)
   self)
 (fn BuildingNumberHud.new [...]
   (var self (setmetatable {} BuildingNumberHud))
   (BuildingNumberHud._jinit self ...)
   self)
 (fn BuildingNumberHud.updateMeasurement [self graphics]
-  (if (not self.positionBeforeMeasurement)
+  (if (not self.positionBeforeMeasurement_pBuildingNumberHud)
     (do
       ((java_super NumberStringHud "updateMeasurement" 1) self graphics)))
   (var font (graphics:getFont))
-  (set self.updateMaxWidth (+ self.baseTextX (* self.prefixLength (font:getHeight))))
-  (set self.updateMaxHeight (+ self.baseY (* self.row (font:getHeight))))
-  (if self.positionBeforeMeasurement
+  (set self.updateMaxWidth (- (band (+ (+ self.baseTextX_pBuildingNumberHud (* self.prefixLength_pBuildingNumberHud (font:getHeight))) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (set self.updateMaxHeight (- (band (+ (+ self.baseY_pBuildingNumberHud (* self.row_pBuildingNumberHud (font:getHeight))) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (if self.positionBeforeMeasurement_pBuildingNumberHud
     (do
       ((java_super NumberStringHud "updateMeasurement" 1) self graphics))))
 (do
   (java_overload BuildingNumberHud "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn BuildingInfoHudPaintable._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.HEALTH "Health:")
-  (if (= self.productivityHud nil)
+  (set self.HEALTH_pBuildingInfoHudPaintable "Health:")
+  (if (= self.productivityHud_pBuildingInfoHudPaintable nil)
     (do
-      (set self.productivityHud nil)))
-  (if (= self.efficiencyHud nil)
+      (set self.productivityHud_pBuildingInfoHudPaintable nil)))
+  (if (= self.efficiencyHud_pBuildingInfoHudPaintable nil)
     (do
-      (set self.efficiencyHud nil)))
-  (if (= self.healthHud nil)
+      (set self.efficiencyHud_pBuildingInfoHudPaintable nil)))
+  (if (= self.healthHud_pBuildingInfoHudPaintable nil)
     (do
-      (set self.healthHud nil)))
-  (if (= self.maxHealthHud nil)
+      (set self.healthHud_pBuildingInfoHudPaintable nil)))
+  (if (= self.maxHealthHud_pBuildingInfoHudPaintable nil)
     (do
-      (set self.maxHealthHud nil)))
-  (set self.rtsLayer NullPathFindingLayer.NULL_PATH_FINDING_LAYER)
-  (set self.currentHealth 0))
+      (set self.maxHealthHud_pBuildingInfoHudPaintable nil)))
+  (set self.rtsLayer_pBuildingInfoHudPaintable NullPathFindingLayer.NULL_PATH_FINDING_LAYER)
+  (set self.currentHealth_pBuildingInfoHudPaintable 0))
 (fn BuildingInfoHudPaintable.getInstance []
   BuildingInfoHudPaintable.instance_f)
 (fn BuildingInfoHudPaintable._jinit [self]
@@ -318,20 +475,24 @@
       (var y self.y)
       (set productivityHud (BuildingNumberHud.new "Productivity:" 999 basicHudFactory basicColor textX y 1 0 true))
       (set efficiencyHud (BuildingNumberHud.new "Efficiency:" 999 basicHudFactory basicColor textX y 2 0 false))
-      (set healthHud (BuildingNumberHud.new self.HEALTH 99999 basicHudFactory basicColor textX y 3 0 true))
-      (set maxHealthHud (BuildingNumberHud.new "/ " 99999 basicHudFactory basicColor textX y 3 (+ (length self.HEALTH) 1) false)))))
+      (set healthHud (BuildingNumberHud.new self.HEALTH_pBuildingInfoHudPaintable 99999 basicHudFactory basicColor textX y 3 0 true))
+      (set maxHealthHud (BuildingNumberHud.new "/ " 99999 basicHudFactory basicColor textX y 3 (- (band (+ (+ (length self.HEALTH_pBuildingInfoHudPaintable) 1) 0x80000000) 0xFFFFFFFF) 0x80000000) false)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (self.logUtil:put commonStrings.EXCEPTION self commonStrings.CONSTRUCTOR e)))
-  (set self.productivityHud productivityHud)
-  (set self.efficiencyHud efficiencyHud)
-  (set self.healthHud healthHud)
-  (set self.maxHealthHud maxHealthHud)
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.CONSTRUCTOR e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
+  (set self.productivityHud_pBuildingInfoHudPaintable productivityHud)
+  (set self.efficiencyHud_pBuildingInfoHudPaintable efficiencyHud)
+  (set self.healthHud_pBuildingInfoHudPaintable healthHud)
+  (set self.maxHealthHud_pBuildingInfoHudPaintable maxHealthHud)
   self)
 (fn BuildingInfoHudPaintable.new [...]
   (var self (setmetatable {} BuildingInfoHudPaintable))
@@ -339,51 +500,51 @@
   self)
 (fn BuildingInfoHudPaintable.updateMeasurement [self graphics]
   (var font (graphics:getFont))
-  (var totalLength (+ (length self.HEALTH) (: (MathUtil.getInstance) "getTotalDigits" self.currentHealth)))
-  (self.maxHealthHud:setX (+ self.textX (MyFontProcessor.defaultStringWidth font totalLength)))
+  (var totalLength (- (band (+ (+ (length self.HEALTH_pBuildingInfoHudPaintable) (: (MathUtil.getInstance) "getTotalDigits" self.currentHealth_pBuildingInfoHudPaintable)) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (self.maxHealthHud_pBuildingInfoHudPaintable:setX (+ self.textX (MyFontProcessor.defaultStringWidth font totalLength)))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
 (do
   (java_overload BuildingInfoHudPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn BuildingInfoHudPaintable.setBasicColorP [self basicColor]
   ((java_super SelectionHudPaintable "setBasicColorP" 1) self basicColor)
-  (self.productivityHud:setBasicColorP basicColor)
-  (self.efficiencyHud:setBasicColorP basicColor)
-  (self.healthHud:setBasicColorP basicColor)
-  (self.maxHealthHud:setBasicColorP basicColor)
+  (self.productivityHud_pBuildingInfoHudPaintable:setBasicColorP basicColor)
+  (self.efficiencyHud_pBuildingInfoHudPaintable:setBasicColorP basicColor)
+  (self.healthHud_pBuildingInfoHudPaintable:setBasicColorP basicColor)
+  (self.maxHealthHud_pBuildingInfoHudPaintable:setBasicColorP basicColor)
   (values))
 (do
   (java_overload BuildingInfoHudPaintable "setBasicColorP" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicColor")))) "ClassOrInterfaceType:BasicColor"))
 (fn BuildingInfoHudPaintable.paint [self graphics]
   ((java_super SelectionHudPaintable "paint" 1) self graphics)
   (self.myFontProcessor:process graphics)
-  (self.productivityHud:paint graphics)
-  (self.efficiencyHud:paint graphics)
-  (self.healthHud:paint graphics)
-  (self.maxHealthHud:paint graphics)
+  (self.productivityHud_pBuildingInfoHudPaintable:paint graphics)
+  (self.efficiencyHud_pBuildingInfoHudPaintable:paint graphics)
+  (self.healthHud_pBuildingInfoHudPaintable:paint graphics)
+  (self.maxHealthHud_pBuildingInfoHudPaintable:paint graphics)
   (: (self:getAnimationInterface) "paintXY" graphics self.imageX self.y)
   (values))
 (do
   (java_overload BuildingInfoHudPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn BuildingInfoHudPaintable.updateSelectionInfo [self]
-  (var buildingLayer self.rtsLayer)
+  (var buildingLayer self.rtsLayer_pBuildingInfoHudPaintable)
   (self:setName (buildingLayer:getName))
   (self:setAnimationInterface (buildingLayer:getVerticleBuildAnimationInterface))
-  (: self.productivityHud "set" (buildingLayer:getProductivity))
-  (: self.efficiencyHud "set" (/ (buildingLayer:getEfficiency) 100))
-  (set self.currentHealth (: (buildingLayer:getHealthInterface) "getHealth"))
-  (: self.healthHud "set" self.currentHealth)
+  (: self.productivityHud_pBuildingInfoHudPaintable "set" (buildingLayer:getProductivity))
+  (: self.efficiencyHud_pBuildingInfoHudPaintable "set" (java_idiv (buildingLayer:getEfficiency) 100))
+  (set self.currentHealth_pBuildingInfoHudPaintable (: (buildingLayer:getHealthInterface) "getHealth"))
+  (: self.healthHud_pBuildingInfoHudPaintable "set" self.currentHealth_pBuildingInfoHudPaintable)
   (set self.myFontProcessor self.updateMyFontProcessor)
-  (: self.maxHealthHud "set" (: (buildingLayer:getHealthInterface) "getMaxHealth"))
+  (: self.maxHealthHud_pBuildingInfoHudPaintable "set" (: (buildingLayer:getHealthInterface) "getMaxHealth"))
   (values))
-(java_overload BuildingInfoHudPaintable "updateSelectionInfo" 0)
+(java_overload BuildingInfoHudPaintable "updateSelectionInfo" 0 nil "")
 (fn BuildingInfoHudPaintable.setRtsLayer [self rtsLayer]
-  (set self.rtsLayer rtsLayer))
+  (set self.rtsLayer_pBuildingInfoHudPaintable rtsLayer))
 (do
   (java_overload BuildingInfoHudPaintable "setRtsLayer" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))) "ClassOrInterfaceType:PathFindingLayerInterface"))
 (set BuildingInfoHudPaintable.instance_f (BuildingInfoHudPaintable.new))
 BuildingInfoHudPaintable
 

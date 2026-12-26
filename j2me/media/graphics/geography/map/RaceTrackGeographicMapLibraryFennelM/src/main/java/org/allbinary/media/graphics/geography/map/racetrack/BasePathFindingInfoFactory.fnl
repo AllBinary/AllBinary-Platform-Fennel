@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.media.graphics.geography.map.racetrack.BasePathFindingInfoFactory" BasePathFindingInfoFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -59,28 +62,124 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BasePathFindingInfoFactory.__index BasePathFindingInfoFactory)
 (set BasePathFindingInfoFactory.className "BasePathFindingInfoFactory")
 (set BasePathFindingInfoFactory.javaClassName "org.allbinary.media.graphics.geography.map.racetrack.BasePathFindingInfoFactory")
@@ -100,33 +199,33 @@
   (set RaceTrackGeographicMapCellPositionFactoryInitVisitor.java_interfaces (fn []
       [GeographicMapCellPositionFactoryInitVisitorInterface]))
   (fn RaceTrackGeographicMapCellPositionFactoryInitVisitor._init_fields [self]
-    (if (= self.startLineId nil)
+    (if (= self.startLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)
       (do
-        (set self.startLineId 0)))
-    (if (= self.finishLineId nil)
+        (set self.startLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor 0)))
+    (if (= self.finishLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)
       (do
-        (set self.finishLineId 0)))
-    (if (= self.pathFindingInfoFactory nil)
+        (set self.finishLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor 0)))
+    (if (= self.pathFindingInfoFactory_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)
       (do
-        (set self.pathFindingInfoFactory nil)))
-    (if (= self.geographicMapInterface nil)
+        (set self.pathFindingInfoFactory_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)))
+    (if (= self.geographicMapInterface_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)
       (do
-        (set self.geographicMapInterface nil)))
-    (if (= self.pathFindingInfo nil)
+        (set self.geographicMapInterface_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)))
+    (if (= self.pathFindingInfo_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)
       (do
-        (set self.pathFindingInfo nil)))
-    (if (= self.mapArray nil)
+        (set self.pathFindingInfo_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)))
+    (if (= self.mapArray_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil)
       (do
-        (set self.mapArray nil))))
+        (set self.mapArray_pRaceTrackGeographicMapCellPositionFactoryInitVisitor nil))))
   (fn RaceTrackGeographicMapCellPositionFactoryInitVisitor._jinit [self pathFindingInfoFactory geographicMapInterface pathFindingInfo mapArray]
     (RaceTrackGeographicMapCellPositionFactoryInitVisitor._init_fields self)
-    (set self.pathFindingInfoFactory pathFindingInfoFactory)
-    (set self.geographicMapInterface geographicMapInterface)
-    (set self.pathFindingInfo pathFindingInfo)
-    (set self.mapArray mapArray)
+    (set self.pathFindingInfoFactory_pRaceTrackGeographicMapCellPositionFactoryInitVisitor pathFindingInfoFactory)
+    (set self.geographicMapInterface_pRaceTrackGeographicMapCellPositionFactoryInitVisitor geographicMapInterface)
+    (set self.pathFindingInfo_pRaceTrackGeographicMapCellPositionFactoryInitVisitor pathFindingInfo)
+    (set self.mapArray_pRaceTrackGeographicMapCellPositionFactoryInitVisitor mapArray)
     (var raceTrackGeographicMapCellTypeFactory (geographicMapInterface:getGeographicMapCellTypeFactory))
-    (set self.startLineId (raceTrackGeographicMapCellTypeFactory:getStartType))
-    (set self.finishLineId (raceTrackGeographicMapCellTypeFactory:getEndType))
+    (set self.startLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor (raceTrackGeographicMapCellTypeFactory:getStartType))
+    (set self.finishLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor (raceTrackGeographicMapCellTypeFactory:getEndType))
     self)
   (fn RaceTrackGeographicMapCellPositionFactoryInitVisitor.new [...]
     (var self (setmetatable {} RaceTrackGeographicMapCellPositionFactoryInitVisitor))
@@ -140,32 +239,36 @@
     (var row (cellPosition:getRow))
     (var column (cellPosition:getColumn))
     (var (try_ok try_error try_value) (pcall (fn []
-      (var cellTypeId (. (. self.mapArray (+ row 1)) (+ column 1)))
-      (var geographicCellType (self.geographicMapInterface:getCellTypeFromMapCellTypeInt cellTypeId))
-      (if (rawequal geographicCellType self.startLineId)
+      (var cellTypeId (. (. self.mapArray_pRaceTrackGeographicMapCellPositionFactoryInitVisitor (+ row 1)) (+ column 1)))
+      (var geographicCellType (self.geographicMapInterface_pRaceTrackGeographicMapCellPositionFactoryInitVisitor:getCellTypeFromMapCellTypeInt cellTypeId))
+      (if (rawequal geographicCellType self.startLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor)
         (do
-          (self.pathFindingInfoFactory:addStartPathFindingNode self.pathFindingInfo cellPosition)))
-      (if (rawequal geographicCellType self.finishLineId)
+          (self.pathFindingInfoFactory_pRaceTrackGeographicMapCellPositionFactoryInitVisitor:addStartPathFindingNode self.pathFindingInfo_pRaceTrackGeographicMapCellPositionFactoryInitVisitor cellPosition)))
+      (if (rawequal geographicCellType self.finishLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor)
         (do
-          (if (rawequal geographicCellType self.startLineId)
+          (if (rawequal geographicCellType self.startLineId_pRaceTrackGeographicMapCellPositionFactoryInitVisitor)
             (do
-              (self.pathFindingInfoFactory:addEndPathFindingNode self.pathFindingInfo (: (self.geographicMapInterface:getGeographicMapCellPositionFactoryInterface) "getInstance" self.geographicMapInterface (cellPosition:getColumn) (cellPosition:getRow) (tiledLayer:getColumns) (tiledLayer:getRows) (tiledLayer:getCellWidth) (tiledLayer:getCellHeight))))
+              (self.pathFindingInfoFactory_pRaceTrackGeographicMapCellPositionFactoryInitVisitor:addEndPathFindingNode self.pathFindingInfo_pRaceTrackGeographicMapCellPositionFactoryInitVisitor (: (self.geographicMapInterface_pRaceTrackGeographicMapCellPositionFactoryInitVisitor:getGeographicMapCellPositionFactoryInterface) "getInstance" self.geographicMapInterface_pRaceTrackGeographicMapCellPositionFactoryInitVisitor (cellPosition:getColumn) (cellPosition:getRow) (tiledLayer:getColumns) (tiledLayer:getRows) (tiledLayer:getCellWidth) (tiledLayer:getCellHeight))))
             (do
-              (self.pathFindingInfoFactory:addEndPathFindingNode self.pathFindingInfo cellPosition)))))
-      (var raceTrackGeographicMapCellTypeFactory (self.geographicMapInterface:getGeographicMapCellTypeFactory))
+              (self.pathFindingInfoFactory_pRaceTrackGeographicMapCellPositionFactoryInitVisitor:addEndPathFindingNode self.pathFindingInfo_pRaceTrackGeographicMapCellPositionFactoryInitVisitor cellPosition)))))
+      (var raceTrackGeographicMapCellTypeFactory (self.geographicMapInterface_pRaceTrackGeographicMapCellPositionFactoryInitVisitor:getGeographicMapCellTypeFactory))
       (var geographicMapCellTypeFactory (GeographicMapCellTypeFactory.getInstance))
       (if (raceTrackGeographicMapCellTypeFactory:isPath (geographicMapCellTypeFactory:get geographicCellType))
         (do
           (: (RaceTrackRoadsGeographicMapCellHistoryFactory.getInstance) "track" cellPosition))))))
     (if (not try_ok)
       (do
-        (var e try_error)
-        (if (not= (type e) "table")
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
           (do
-            (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-        (var commonSeps (CommonSeps.getInstance))
-        (self.pathFindingInfoFactory.logUtil:put (tostring (: (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" commonSeps.BRACKET_OPEN) "appendint" row) "append" commonSeps.BRACKET_CLOSE) "append" commonSeps.BRACKET_OPEN) "appendint" column) "append" "] in [") "appendint" (or self.mapArray.n (length self.mapArray))) "append" commonSeps.BRACKET_CLOSE) "append" commonSeps.BRACKET_OPEN) "appendint" (or (. (. self.mapArray 1) "n") (length (. self.mapArray 1)))) "append" commonSeps.BRACKET_CLOSE)) self "visit" e)
-        (error e 0))))
+            (set try_ok true)
+            (var e try_error)
+            (var commonSeps (CommonSeps.getInstance))
+            (self.pathFindingInfoFactory_pRaceTrackGeographicMapCellPositionFactoryInitVisitor.logUtil:put ((. (require "allbinary_java") "to_string") (: (: (: (: (: (: (: (: (: (: (: (StringMaker.new) "append" commonSeps.BRACKET_OPEN) "appendint" row) "append" commonSeps.BRACKET_CLOSE) "append" commonSeps.BRACKET_OPEN) "appendint" column) "append" "] in [") "appendint" (or self.mapArray_pRaceTrackGeographicMapCellPositionFactoryInitVisitor.n (length self.mapArray_pRaceTrackGeographicMapCellPositionFactoryInitVisitor))) "append" commonSeps.BRACKET_CLOSE) "append" commonSeps.BRACKET_OPEN) "appendint" (or (. (. self.mapArray_pRaceTrackGeographicMapCellPositionFactoryInitVisitor 1) "n") (length (. self.mapArray_pRaceTrackGeographicMapCellPositionFactoryInitVisitor 1)))) "append" commonSeps.BRACKET_CLOSE)) self "visit" e)
+            (error e 0)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0))))
   (: (geographicMapInterface:getGeographicMapCellPositionFactory) "visit" (RaceTrackGeographicMapCellPositionFactoryInitVisitor.newEnclosed self self geographicMapInterface pathFindingInfo mapArray))
   (values))
 (fn BasePathFindingInfoFactory.addStartPathFindingNode [self pathFindingInfo startGeographicMapCellPosition]

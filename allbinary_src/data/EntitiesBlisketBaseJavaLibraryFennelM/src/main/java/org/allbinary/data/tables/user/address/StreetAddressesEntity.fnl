@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.data.tables.user.address.StreetAddressesEntity" StreetAddressesEntity)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -135,6 +138,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -149,7 +157,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -158,24 +166,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -189,53 +230,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set StreetAddressesEntity.__index StreetAddressesEntity)
 (set StreetAddressesEntity.className "StreetAddressesEntity")
 (set StreetAddressesEntity.javaClassName "org.allbinary.data.tables.user.address.StreetAddressesEntity")
@@ -246,9 +403,9 @@
       [StreetAddressesEntityInterface])))
 (fn StreetAddressesEntity._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.userName nil)
+  (if (= self.userName_pStreetAddressesEntity nil)
     (do
-      (set self.userName nil))))
+      (set self.userName_pStreetAddressesEntity nil))))
 (fn StreetAddressesEntity._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -270,29 +427,33 @@
 (fn StreetAddressesEntity._new1 [self userName]
   (java_super_init AbSqlBean self (UserDbInitInfo.new))
   (StreetAddressesEntity._init_fields self)
-  (set self.userName userName)
+  (set self.userName_pStreetAddressesEntity userName)
   self)
 (fn StreetAddressesEntity.remove [self index]
   (var (try_ok try_error try_value) (pcall (fn []
       (var whereHashMap (: (StdUtil.getInstance) "createHashMap"))
-      (whereHashMap:put UserData.USERNAME self.userName)
-      (whereHashMap:put StreetAddressData.ID (tostring index))
+      (whereHashMap:put UserData.USERNAME self.userName_pStreetAddressesEntity)
+      (whereHashMap:put StreetAddressData.ID ((. (require "allbinary_java") "to_string") index))
       ((java_super AbSqlBean "deleteWhere" 1) self whereHashMap)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
           (self.logUtil:putF self.commonStrings.SUCCESS self "remove"))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "remove" e))))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "remove" e)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (do
   (java_overload StreetAddressesEntity "remove" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer"))))))
+      (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))) "ClassOrInterfaceType:Integer"))
 (fn StreetAddressesEntity.add_j1 [self address]
   (self:add address (. (TableDataFactory.getInstance) "INTEGER_MAX_VALUE_STRING"))
   (values))
@@ -300,7 +461,7 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (var values_jf (BasicArrayListD.new))
       (values_jf:add index)
-      (values_jf:add self.userName)
+      (values_jf:add self.userName_pStreetAddressesEntity)
       (values_jf:add (. (StringUtil.getInstance) "EMPTY_STRING"))
       (values_jf:add (address:getName))
       (values_jf:add (address:getStreet))
@@ -309,7 +470,7 @@
       (values_jf:add (address:getCode))
       (values_jf:add (address:getCountry))
       (var calendar (Calendar.getInstance))
-      (var time (tostring (tostring (calendar:getTimeInMillis))))
+      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (values_jf:add time)
       ((java_super AbSqlBean "insert" 1) self values_jf)
       (self:setDefault (self:getLastId))
@@ -318,13 +479,17 @@
           (self.logUtil:putF self.commonStrings.SUCCESS self "add"))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "add" e))))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "add" e)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn StreetAddressesEntity.add [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -348,7 +513,7 @@
       (var addressHashMap (address:toHashMap))
       (var whereKeyValuePairs (: (StdUtil.getInstance) "createHashMap"))
       (whereKeyValuePairs:put StreetAddressData.ID (address:getId))
-      (whereKeyValuePairs:put UserData.USERNAME self.userName)
+      (whereKeyValuePairs:put UserData.USERNAME self.userName_pStreetAddressesEntity)
       ((java_super AbSqlBean "updateWhere" 2) self whereKeyValuePairs addressHashMap)
       (self:setDefault (address:getId))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
@@ -356,24 +521,30 @@
           (self.logUtil:putF self.commonStrings.SUCCESS self "update"))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "add" e))))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "add" e)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (do
   (java_overload StreetAddressesEntity "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "StreetAddress")))) "ClassOrInterfaceType:StreetAddress"))
 (fn StreetAddressesEntity.getLastId [self]
-  ((java_super AbSqlBean "getLargestIntegerInColumnWhere" 3) self StreetAddressData.ID UserData.USERNAME self.userName))
-(java_overload StreetAddressesEntity "getLastId" 0)
+  ((java_super AbSqlBean "getLargestIntegerInColumnWhere" 3) self StreetAddressData.ID UserData.USERNAME self.userName_pStreetAddressesEntity))
+(java_overload StreetAddressesEntity "getLastId" 0 nil "")
 (fn StreetAddressesEntity.get_j0 [self]
+  (var jf_ret_50 false)
+  (var jf_val_50 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var streetAddressVector (BasicArrayListD.new))
       (var keyAndValue (: (StdUtil.getInstance) "createHashMap"))
-      (keyAndValue:put UserData.USERNAME self.userName)
+      (keyAndValue:put UserData.USERNAME self.userName_pStreetAddressesEntity)
       (var addressList ((java_super AbSqlBean "getRows" 1) self keyAndValue))
       (var size (addressList:size))
       (for [index 0 (- size 1)]
@@ -386,24 +557,31 @@
         (values "__jreturn" streetAddressVector)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.GET e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.GET e)))
+          (set jf_ret_50 true) (set jf_val_50 nil)))))
+  (if jf_ret_50 jf_val_50
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StreetAddressesEntity.get_j1 [self index]
+  (var jf_ret_53 false)
+  (var jf_val_53 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var keyAndValue (: (StdUtil.getInstance) "createHashMap"))
-      (keyAndValue:put UserData.USERNAME self.userName)
-      (keyAndValue:put StreetAddressData.ID (tostring index))
+      (keyAndValue:put UserData.USERNAME self.userName_pStreetAddressesEntity)
+      (keyAndValue:put StreetAddressData.ID ((. (require "allbinary_java") "to_string") index))
       (var addressHashMap ((java_super AbSqlBean "getRow" 1) self keyAndValue))
       (if (not (rawequal addressHashMap nil))
         (do
@@ -414,19 +592,24 @@
             (values "__jreturn" nil)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.GET e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self self.commonStrings.GET e)))
+          (set jf_ret_53 true) (set jf_val_53 nil)))))
+  (if jf_ret_53 jf_val_53
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StreetAddressesEntity.get [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -446,11 +629,13 @@
               (values))))))))
 (set StreetAddressesEntity.get__jdispatcher StreetAddressesEntity.get)
 (fn StreetAddressesEntity.getDefault [self]
+  (var jf_ret_56 false)
+  (var jf_val_56 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var addressHashMap (: (StdUtil.getInstance) "createHashMap"))
       (var updateKeyAndValue (: (StdUtil.getInstance) "createHashMap"))
       (updateKeyAndValue:put StreetAddressData.DEFAULT StreetAddressData.DEFAULT)
-      (updateKeyAndValue:put UserData.USERNAME self.userName)
+      (updateKeyAndValue:put UserData.USERNAME self.userName_pStreetAddressesEntity)
       (set addressHashMap ((java_super AbSqlBean "getRow" 1) self updateKeyAndValue))
       (if (not (rawequal addressHashMap nil))
         (do
@@ -468,25 +653,30 @@
             (values "__jreturn" nil)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "getDefault" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "getDefault" e)))
+          (set jf_ret_56 true) (set jf_val_56 nil)))))
+  (if jf_ret_56 jf_val_56
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload StreetAddressesEntity "getDefault" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload StreetAddressesEntity "getDefault" 0 nil "")
 (fn StreetAddressesEntity.setDefault [self value]
   (var (try_ok try_error try_value) (pcall (fn []
       (var updateKeyAndValue (: (StdUtil.getInstance) "createHashMap"))
       (var whereKeyAndValue (: (StdUtil.getInstance) "createHashMap"))
-      (whereKeyAndValue:put UserData.USERNAME self.userName)
+      (whereKeyAndValue:put UserData.USERNAME self.userName_pStreetAddressesEntity)
       (var streetAddress (self:getDefault))
       (if (not (rawequal streetAddress nil))
         (do
@@ -501,32 +691,36 @@
           (self.logUtil:putF self.commonStrings.SUCCESS self "setDefault"))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "setShippingAddress" e))))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "setShippingAddress" e)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (do
   (java_overload StreetAddressesEntity "setDefault" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn StreetAddressesEntity.getUserName [self]
-  self.userName)
-(java_overload StreetAddressesEntity "getUserName" 0)
+  self.userName_pStreetAddressesEntity)
+(java_overload StreetAddressesEntity "getUserName" 0 nil "")
 (fn StreetAddressesEntity.createTableStatement [self]
   (var stringBuffer (StringMaker.new))
   (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (: (stringBuffer:append self.sqlStrings.CREATE_TABLE) "append" (self:getTableName)) "append" self.sqlStrings.START) "append" StreetAddressData.ID) "append" self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL) "append" UserData.USERNAME) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL) "append" StreetAddressData.DEFAULT) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL) "append" StreetAddressData.NAME) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL) "append" StreetAddressData.STREET) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN) "append" StreetAddressData.CITY) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN) "append" StreetAddressData.STATE) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN) "append" StreetAddressData.CODE) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN) "append" StreetAddressData.COUNTRY) "append" self.sqlTypeStrings.MAX_CHAR_COLUMN) "append" (. (EntryData.getInstance) "TIMECREATED")) "append" self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL) "append" self.sqlStrings.PRIMARY_KEY) "append" StreetAddressData.ID) "append" self.sqlStrings.END)
-  (tostring stringBuffer))
-(java_overload StreetAddressesEntity "createTableStatement" 0)
+  ((. (require "allbinary_java") "to_string") stringBuffer))
+(java_overload StreetAddressesEntity "createTableStatement" 0 nil "")
 (fn StreetAddressesEntity.createTable [self]
   ((java_super AbSqlBean "createTable" 1) self (self:createTableStatement)))
-(java_overload StreetAddressesEntity "createTable" 0)
+(java_overload StreetAddressesEntity "createTable" 0 nil "")
 (fn StreetAddressesEntity.drop [self]
   ((java_super AbSqlBean "dropTable" 0) self))
-(java_overload StreetAddressesEntity "drop" 0)
+(java_overload StreetAddressesEntity "drop" 0 nil "")
 (fn StreetAddressesEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
-(java_overload StreetAddressesEntity "dropTable" 0)
+(java_overload StreetAddressesEntity "dropTable" 0 nil "")
 StreetAddressesEntity
 

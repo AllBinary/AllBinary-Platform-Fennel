@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.input.motion.gesture.MotionGestureRecognizer" MotionGestureRecognizer)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -42,53 +45,149 @@
 (var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
 (var MotionGestureInput (java_lazy "org.allbinary.input.motion.gesture.MotionGestureInput"))
 (var TouchMotionGestureFactory (java_lazy "org.allbinary.input.motion.gesture.TouchMotionGestureFactory"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set MotionGestureRecognizer.__index MotionGestureRecognizer)
 (set MotionGestureRecognizer.className "MotionGestureRecognizer")
 (set MotionGestureRecognizer.javaClassName "org.allbinary.input.motion.gesture.MotionGestureRecognizer")
 (fn MotionGestureRecognizer._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.j2seMath (J2SEMath.getInstance))
-  (set self.origin (. (PointFactory.getInstance) "ZERO_ZERO"))
-  (set self.previous self.origin)
-  (set self.intermediate self.origin)
-  (set self.line (Line.new self.origin self.origin))
-  (if (= self.motionGesturesHandler nil)
+  (set self.j2seMath_pMotionGestureRecognizer (J2SEMath.getInstance))
+  (set self.origin_pMotionGestureRecognizer (. (PointFactory.getInstance) "ZERO_ZERO"))
+  (set self.previous_pMotionGestureRecognizer self.origin_pMotionGestureRecognizer)
+  (set self.intermediate_pMotionGestureRecognizer self.origin_pMotionGestureRecognizer)
+  (set self.line_pMotionGestureRecognizer (Line.new self.origin_pMotionGestureRecognizer self.origin_pMotionGestureRecognizer))
+  (if (= self.motionGesturesHandler_pMotionGestureRecognizer nil)
     (do
-      (set self.motionGesturesHandler nil)))
-  (if (= self.movedMotionGesturesHandler nil)
+      (set self.motionGesturesHandler_pMotionGestureRecognizer nil)))
+  (if (= self.movedMotionGesturesHandler_pMotionGestureRecognizer nil)
     (do
-      (set self.movedMotionGesturesHandler nil)))
-  (if (= self.scrolledMotionGesturesHandler nil)
+      (set self.movedMotionGesturesHandler_pMotionGestureRecognizer nil)))
+  (if (= self.scrolledMotionGesturesHandler_pMotionGestureRecognizer nil)
     (do
-      (set self.scrolledMotionGesturesHandler nil)))
-  (if (= self.motionEventCircularPool nil)
+      (set self.scrolledMotionGesturesHandler_pMotionGestureRecognizer nil)))
+  (if (= self.motionEventCircularPool_pMotionGestureRecognizer nil)
     (do
-      (set self.motionEventCircularPool nil))))
+      (set self.motionEventCircularPool_pMotionGestureRecognizer nil))))
 (fn MotionGestureRecognizer._jinit [self id]
   (MotionGestureRecognizer._init_fields self)
-  (set self.motionEventCircularPool (MotionEventCircularPool.createPool id))
+  (set self.motionEventCircularPool_pMotionGestureRecognizer (MotionEventCircularPool.createPool id))
   (var motionGesturesHandler (BasicEventHandler.new))
   (var movedMotionGesturesHandler motionGesturesHandler)
   (var scrolledMotionGesturesHandler motionGesturesHandler)
@@ -98,51 +197,55 @@
       (set scrolledMotionGesturesHandler (ScrolledMotionGesturesHandler.getInstance)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (self.logUtil:put commonStrings.EXCEPTION self commonStrings.CONSTRUCTOR e)))
-  (set self.motionGesturesHandler motionGesturesHandler)
-  (set self.movedMotionGesturesHandler movedMotionGesturesHandler)
-  (set self.scrolledMotionGesturesHandler scrolledMotionGesturesHandler)
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.CONSTRUCTOR e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
+  (set self.motionGesturesHandler_pMotionGestureRecognizer motionGesturesHandler)
+  (set self.movedMotionGesturesHandler_pMotionGestureRecognizer movedMotionGesturesHandler)
+  (set self.scrolledMotionGesturesHandler_pMotionGestureRecognizer scrolledMotionGesturesHandler)
   self)
 (fn MotionGestureRecognizer.new [...]
   (var self (setmetatable {} MotionGestureRecognizer))
   (MotionGestureRecognizer._jinit self ...)
   self)
 (fn MotionGestureRecognizer.processPressedMotionEvent [self current deviceId button]
-  (set self.intermediate self.origin)
-  (set self.previous self.origin)
-  (var event (self.motionEventCircularPool:getInstance (. (TouchMotionGestureFactory.getInstance) "PRESSED")))
-  (event:setPreviousPoint self.previous)
+  (set self.intermediate_pMotionGestureRecognizer self.origin_pMotionGestureRecognizer)
+  (set self.previous_pMotionGestureRecognizer self.origin_pMotionGestureRecognizer)
+  (var event (self.motionEventCircularPool_pMotionGestureRecognizer:getInstance (. (TouchMotionGestureFactory.getInstance) "PRESSED")))
+  (event:setPreviousPoint self.previous_pMotionGestureRecognizer)
   (event:setCurrentPoint current)
-  (self.motionGesturesHandler:fireEvent event)
+  (self.motionGesturesHandler_pMotionGestureRecognizer:fireEvent event)
   true)
 (fn MotionGestureRecognizer.processReleasedMotionEvent [self current deviceId button]
-  (var event (self.motionEventCircularPool:getInstance (. (TouchMotionGestureFactory.getInstance) "RELEASED")))
-  (event:setPreviousPoint self.previous)
+  (var event (self.motionEventCircularPool_pMotionGestureRecognizer:getInstance (. (TouchMotionGestureFactory.getInstance) "RELEASED")))
+  (event:setPreviousPoint self.previous_pMotionGestureRecognizer)
   (event:setCurrentPoint current)
-  (self.motionGesturesHandler:fireEvent event)
+  (self.motionGesturesHandler_pMotionGestureRecognizer:fireEvent event)
   true)
 (fn MotionGestureRecognizer.processDraggedMotionEvent [self current deviceId buttonMask]
-  (if (or (rawequal self.previous self.origin) (rawequal self.intermediate self.origin))
+  (if (or (rawequal self.previous_pMotionGestureRecognizer self.origin_pMotionGestureRecognizer) (rawequal self.intermediate_pMotionGestureRecognizer self.origin_pMotionGestureRecognizer))
     (do
-      (set self.previous current)
-      (set self.intermediate current)
+      (set self.previous_pMotionGestureRecognizer current)
+      (set self.intermediate_pMotionGestureRecognizer current)
       (values))
     (do
-      (self.line:setP1 self.previous)
-      (self.line:setP2 current)
+      (self.line_pMotionGestureRecognizer:setP1 self.previous_pMotionGestureRecognizer)
+      (self.line_pMotionGestureRecognizer:setP2 current)
       (var minimumMotionGesture (: (MotionGestureConfigurationFactory.getInstance) "getMinimumMotionGesture"))
-      (if (and (< (self.j2seMath:abs (+ (self.line:getDeltaX) 0.0)) minimumMotionGesture) (< (self.j2seMath:abs (+ (self.line:getDeltaY) 0.0)) minimumMotionGesture))
+      (if (and (< (self.j2seMath_pMotionGestureRecognizer:abs (self.line_pMotionGestureRecognizer:getDeltaX)) (+ minimumMotionGesture 0.0)) (< (self.j2seMath_pMotionGestureRecognizer:abs (self.line_pMotionGestureRecognizer:getDeltaY)) (+ minimumMotionGesture 0.0)))
         (do
-          (set self.intermediate current)
+          (set self.intermediate_pMotionGestureRecognizer current)
           (values))
         (do
-          (var gradient (self.line:getGradient))
-          (var absGradient (+ (self.j2seMath:abs gradient) 0.0))
+          (var gradient (self.line_pMotionGestureRecognizer:getGradient))
+          (var absGradient (self.j2seMath_pMotionGestureRecognizer:abs gradient))
           (var conf (MotionGestureConfigurationFactory.getInstance))
           (var touchMotionGestureFactory (TouchMotionGestureFactory.getInstance))
           (var newMotionGesture touchMotionGestureFactory.NO_MOTION)
@@ -150,11 +253,11 @@
           (var diagonalToleranceLower 12.0)
           (if (conf:isDiagonalMotionGestureAllowed)
             (do
-              (set diagonalToleranceHigher (+ (- 90 (conf:getDiagonalTolerance)) 0.0))
+              (set diagonalToleranceHigher (+ (- (band (+ (- 90 (conf:getDiagonalTolerance)) 0x80000000) 0xFFFFFFFF) 0x80000000) 0.0))
               (set diagonalToleranceLower (+ (conf:getDiagonalTolerance) 0.0))))
           (if (> absGradient (math.tan (math.rad diagonalToleranceHigher)))
             (do
-              (if (> (self.line:getDeltaY) 0)
+              (if (> (self.line_pMotionGestureRecognizer:getDeltaY) 0.0)
                 (do
                   (set newMotionGesture touchMotionGestureFactory.UP))
                 (do
@@ -162,7 +265,7 @@
             (do
               (if (< absGradient (math.tan (math.rad diagonalToleranceLower)))
                 (do
-                  (if (> (self.line:getDeltaX) 0)
+                  (if (> (self.line_pMotionGestureRecognizer:getDeltaX) 0.0)
                     (do
                       (set newMotionGesture touchMotionGestureFactory.LEFT))
                     (do
@@ -170,29 +273,29 @@
                 (do
                   (if (> gradient 0.0)
                     (do
-                      (if (> (self.line:getDeltaX) 0)
+                      (if (> (self.line_pMotionGestureRecognizer:getDeltaX) 0.0)
                         (do
                           (set newMotionGesture touchMotionGestureFactory.DIAGONAL_UP_LEFT))
                         (do
                           (set newMotionGesture touchMotionGestureFactory.DIAGONAL_DOWN_RIGHT))))
                     (do
-                      (if (> (self.line:getDeltaX) 0)
+                      (if (> (self.line_pMotionGestureRecognizer:getDeltaX) 0.0)
                         (do
                           (set newMotionGesture touchMotionGestureFactory.DIAGONAL_DOWN_LEFT))
                         (do
                           (set newMotionGesture touchMotionGestureFactory.DIAGONAL_UP_RIGHT)))))))))
-          (set self.previous current)
-          (set self.intermediate current)
-          (var event (self.motionEventCircularPool:getInstance newMotionGesture))
-          (event:setPreviousPoint self.previous)
+          (set self.previous_pMotionGestureRecognizer current)
+          (set self.intermediate_pMotionGestureRecognizer current)
+          (var event (self.motionEventCircularPool_pMotionGestureRecognizer:getInstance newMotionGesture))
+          (event:setPreviousPoint self.previous_pMotionGestureRecognizer)
           (event:setCurrentPoint current)
-          (self.motionGesturesHandler:fireEvent event)
+          (self.motionGesturesHandler_pMotionGestureRecognizer:fireEvent event)
           (values))))))
 (fn MotionGestureRecognizer.processMovedMotionEvent [self current deviceId button]
-  (var event (self.motionEventCircularPool:getInstance (. (TouchMotionGestureFactory.getInstance) "NO_MOTION")))
-  (event:setPreviousPoint self.previous)
+  (var event (self.motionEventCircularPool_pMotionGestureRecognizer:getInstance (. (TouchMotionGestureFactory.getInstance) "NO_MOTION")))
+  (event:setPreviousPoint self.previous_pMotionGestureRecognizer)
   (event:setCurrentPoint current)
-  (self.movedMotionGesturesHandler:fireEvent event)
+  (self.movedMotionGesturesHandler_pMotionGestureRecognizer:fireEvent event)
   true)
 (fn MotionGestureRecognizer.processScrolledMotionEvent [self current deviceId button]
   (var touchMotionGestureFactory (TouchMotionGestureFactory.getInstance))
@@ -202,12 +305,12 @@
       (set newMotionGesture touchMotionGestureFactory.SCROLL_UP)) (< button 0)
     (do
       (set newMotionGesture touchMotionGestureFactory.SCROLL_DOWN)))
-  (var event (self.motionEventCircularPool:getInstance newMotionGesture))
-  (event:setPreviousPoint self.previous)
+  (var event (self.motionEventCircularPool_pMotionGestureRecognizer:getInstance newMotionGesture))
+  (event:setPreviousPoint self.previous_pMotionGestureRecognizer)
   (event:setCurrentPoint current)
-  (self.scrolledMotionGesturesHandler:fireEvent event)
+  (self.scrolledMotionGesturesHandler_pMotionGestureRecognizer:fireEvent event)
   true)
 (fn MotionGestureRecognizer.getMotionGesturesHandler [self]
-  self.motionGesturesHandler)
+  self.motionGesturesHandler_pMotionGestureRecognizer)
 MotionGestureRecognizer
 

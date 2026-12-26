@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.media.image.ImageRotationUtil" ImageRotationUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -39,34 +42,130 @@
 (var SwtMutableImage (java_lazy "org.microemu.device.swt.SwtMutableImage"))
 (var ImageSwtRotationUtil (java_lazy "org.allbinary.media.image.ImageSwtRotationUtil"))
 (var SwtOpenGLESImageBridge (java_lazy "org.allbinary.media.image.SwtOpenGLESImageBridge"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageRotationUtil.__index ImageRotationUtil)
 (set ImageRotationUtil.className "ImageRotationUtil")
 (set ImageRotationUtil.javaClassName "org.allbinary.media.image.ImageRotationUtil")
 (fn ImageRotationUtil._init_fields [self]
-  (set self.imageSwtRotationUtil (ImageSwtRotationUtil.getInstance))
-  (set self.features (Features.getInstance)))
+  (set self.imageSwtRotationUtil_pImageRotationUtil (ImageSwtRotationUtil.getInstance))
+  (set self.features_pImageRotationUtil (Features.getInstance)))
 (fn ImageRotationUtil.getInstance []
   ImageRotationUtil.instance_f)
 (fn ImageRotationUtil._jinit [self]
@@ -77,19 +176,19 @@
   (ImageRotationUtil._jinit self ...)
   self)
 (fn ImageRotationUtil.rotateImage [self originalImage image totalAngle]
-  (var jf_ret_12 false)
-  (var jf_val_12 nil)
+  (var jf_ret_19 false)
+  (var jf_val_19 nil)
   (var originalImage2 originalImage)
-  (if (self.features:isFeature (. (OpenGLFeatureFactory.getInstance) "OPENGL"))
+  (if (self.features_pImageRotationUtil:isFeature (. (OpenGLFeatureFactory.getInstance) "OPENGL"))
     (do
       (if (>= (image:getType) OpenGLESImage.TYPE)
         (do
           (var openGLESImage (SwtOpenGLESImageBridge.getOpenGLESImage image))
           (set openGLESImage.openGLESImageProperties.angle totalAngle)
-          (set jf_ret_12 true))
+          (set jf_ret_19 true))
         (do
-          (PreLogUtil.put (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "OpenGL but image is: ") ((. (require "allbinary_java") "to_string") image))) ((. (require "allbinary_java") "to_string") " type: "))) ((. (require "allbinary_java") "to_string") (image:getType))) self "rotateImage")))))
-  (if jf_ret_12 jf_val_12
+          (PreLogUtil.put (.. "OpenGL but image is: " (.. ((. (require "allbinary_java") "to_string") image) (.. " type: " ((. (require "allbinary_java") "to_string") (image:getType))))) self "rotateImage")))))
+  (if jf_ret_19 jf_val_19
     (do
     (var originalSwtImage (pick-values 1 (originalImage2:getImage)))
     (var gc nil)
@@ -99,9 +198,9 @@
         (var swtImage image)
         (set copySwtImage (swtImage:getImage))
         (set gc (swtImage:getGc))
-        (self.imageSwtRotationUtil:rotateImage originalSwtImage copySwtImage gc totalAngle))
+        (self.imageSwtRotationUtil_pImageRotationUtil:rotateImage originalSwtImage copySwtImage gc totalAngle))
       (do
-        (PreLogUtil.put (.. ((. (require "allbinary_java") "to_string") "No rotation for: ") ((. (require "allbinary_java") "to_string") (tostring image))) self "rotateImage"))))))
+        (PreLogUtil.put (.. "No rotation for: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") image))) self "rotateImage"))))))
 (fn ImageRotationUtil.createRotatedImage [self originalImage rotationInDegrees]
   originalImage)
 (set ImageRotationUtil.instance_f (ImageRotationUtil.new))

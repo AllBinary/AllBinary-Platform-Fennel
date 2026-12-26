@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.graphics.color.BasicColor" BasicColor)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -32,50 +35,146 @@
 (var JsConstructor (java_lazy "jsinterop.annotations.JsConstructor"))
 (var JsProperty (java_lazy "jsinterop.annotations.JsProperty"))
 (var BasicColorUtil (java_lazy "org.allbinary.graphics.color.BasicColorUtil"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BasicColor.__index BasicColor)
 (set BasicColor.className "BasicColor")
 (set BasicColor.javaClassName "org.allbinary.graphics.color.BasicColor")
 (fn BasicColor._init_fields [self]
-  (if (= self.name_f nil)
+  (if (= self.name_f_pBasicColor nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.value nil)
+      (set self.name_f_pBasicColor nil)))
+  (if (= self.value_pBasicColor nil)
     (do
-      (set self.value 0)))
-  (if (= self.redComponent nil)
+      (set self.value_pBasicColor 0)))
+  (if (= self.redComponent_pBasicColor nil)
     (do
-      (set self.redComponent 0.0)))
-  (if (= self.greenComponent nil)
+      (set self.redComponent_pBasicColor 0.0)))
+  (if (= self.greenComponent_pBasicColor nil)
     (do
-      (set self.greenComponent 0.0)))
-  (if (= self.blueComponent nil)
+      (set self.greenComponent_pBasicColor 0.0)))
+  (if (= self.blueComponent_pBasicColor nil)
     (do
-      (set self.blueComponent 0.0)))
-  (if (= self.alphaComponent nil)
+      (set self.blueComponent_pBasicColor 0.0)))
+  (if (= self.alphaComponent_pBasicColor nil)
     (do
-      (set self.alphaComponent 0.0)))
+      (set self.alphaComponent_pBasicColor 0.0)))
   (if (= self.red nil)
     (do
       (set self.red 0)))
@@ -90,7 +189,7 @@
       (set self.alpha 0))))
 (fn BasicColor._jinit [self alphaValue value name]
   (BasicColor._init_fields self)
-  (set self.name_f name)
+  (set self.name_f_pBasicColor name)
   (var tempValue 0)
   (var basicColorUtil (BasicColorUtil.getInstance))
   (if basicColorUtil.isAlpha
@@ -102,28 +201,28 @@
           (set tempValue (bor 0x00000000 value)))))
     (do
       (set tempValue value)))
-  (var alphaInt (band (// tempValue (lshift 1 24)) 255))
-  (set self.alpha alphaInt)
-  (set self.alphaComponent (/ (+ alphaInt 0.0) 255.0))
-  (var redInt (band (// tempValue (lshift 1 16)) 255))
-  (set self.red redInt)
-  (set self.redComponent (/ (+ redInt 0.0) 255.0))
-  (var greenInt (band (// tempValue (lshift 1 8)) 255))
-  (set self.green greenInt)
-  (set self.greenComponent (/ (+ greenInt 0.0) 255.0))
+  (var alphaInt (band (// tempValue (lshift 1 (band 24 31))) 255))
+  (set self.alpha (- (band (+ alphaInt 0x8000) 0xFFFF) 0x8000))
+  (set self.alphaComponent_pBasicColor (/ (+ alphaInt 0.0) 255.0))
+  (var redInt (band (// tempValue (lshift 1 (band 16 31))) 255))
+  (set self.red (- (band (+ redInt 0x8000) 0xFFFF) 0x8000))
+  (set self.redComponent_pBasicColor (/ (+ redInt 0.0) 255.0))
+  (var greenInt (band (// tempValue (lshift 1 (band 8 31))) 255))
+  (set self.green (- (band (+ greenInt 0x8000) 0xFFFF) 0x8000))
+  (set self.greenComponent_pBasicColor (/ (+ greenInt 0.0) 255.0))
   (var blueInt (band tempValue 255))
-  (set self.blue blueInt)
-  (set self.blueComponent (/ (+ blueInt 0.0) 255.0))
-  (set self.value tempValue)
+  (set self.blue (- (band (+ blueInt 0x8000) 0xFFFF) 0x8000))
+  (set self.blueComponent_pBasicColor (/ (+ blueInt 0.0) 255.0))
+  (set self.value_pBasicColor tempValue)
   self)
 (fn BasicColor.new [...]
   (var self (setmetatable {} BasicColor))
   (BasicColor._jinit self ...)
   self)
 (fn BasicColor.intValue [self]
-  self.value)
+  self.value_pBasicColor)
 (fn BasicColor.toInt [self]
-  self.value)
+  self.value_pBasicColor)
 (fn BasicColor.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "BasicColor: ")
@@ -136,20 +235,20 @@
   (stringBuffer:append " Blue: ")
   (stringBuffer:appendshort self.blue)
   (stringBuffer:append " Value: ")
-  (stringBuffer:appendint self.value)
-  (tostring stringBuffer))
+  (stringBuffer:appendint self.value_pBasicColor)
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (do
   (set BasicColor.__tostring (fn [self]
       (self:toString))))
 (fn BasicColor.getName [self]
-  self.name_f)
+  self.name_f_pBasicColor)
 (fn BasicColor.getRedComponent [self]
-  self.redComponent)
+  self.redComponent_pBasicColor)
 (fn BasicColor.getGreenComponent [self]
-  self.greenComponent)
+  self.greenComponent_pBasicColor)
 (fn BasicColor.getBlueComponent [self]
-  self.blueComponent)
+  self.blueComponent_pBasicColor)
 (fn BasicColor.getAlphaComponent [self]
-  self.alphaComponent)
+  self.alphaComponent_pBasicColor)
 BasicColor
 

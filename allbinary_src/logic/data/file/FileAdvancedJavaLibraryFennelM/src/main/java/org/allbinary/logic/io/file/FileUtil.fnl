@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.io.file.FileUtil" FileUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -79,19 +82,20 @@
           self.className)))}))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
 (fn java_is_interface [interface name depth]
-  (var jf_ret_14 false)
-  (var jf_val_14 nil)
+  (var jf_ret_15 false)
+  (var jf_val_15 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -105,37 +109,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_14]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_15]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_14 true) (set jf_val_14 true))))))
-          (if jf_ret_14 jf_val_14
+                    (set jf_ret_15 true) (set jf_val_15 true))))))
+          (if jf_ret_15 jf_val_15
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_16 false)
-  (var jf_val_16 nil)
+  (var jf_ret_17 false)
+  (var jf_val_17 nil)
   (var class class)
-  (while (and (not jf_ret_16) (= (type class) "table"))
+  (while (and (not jf_ret_17) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_16 true) (set jf_val_16 true)))
-    (when (not jf_ret_16)
+        (set jf_ret_17 true) (set jf_val_17 true)))
+    (when (not jf_ret_17)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_16 true) (set jf_val_16 true)))
-      (when (not jf_ret_16)
+          (set jf_ret_17 true) (set jf_val_17 true)))
+      (when (not jf_ret_17)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_16]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_17]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_16 true) (set jf_val_16 true))))))
-        (when (not jf_ret_16)
+                  (set jf_ret_17 true) (set jf_val_17 true))))))
+        (when (not jf_ret_17)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -147,7 +151,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_16 jf_val_16
+  (if jf_ret_17 jf_val_17
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -176,40 +180,137 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set FileUtil.__index FileUtil)
 (set FileUtil.className "FileUtil")
 (set FileUtil.javaClassName "org.allbinary.logic.io.file.FileUtil")
 (fn FileUtil._init_fields [self]
+  (set self.lockObject_pFileUtil {})
   (set self.logUtil (LogUtil.getInstance))
-  (set self.directory (Directory.getInstance))
-  (set self.logConfigTypeFactory (LogConfigTypeFactory.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (set self.streamUtil (StreamUtil.getInstance))
-  (set self.WRITE_LABEL "Write file: ")
-  (set self.DATA_LABEL " data: ")
-  (set self.WRITE_METHOD "write"))
+  (set self.directory_pFileUtil (Directory.getInstance))
+  (set self.logConfigTypeFactory_pFileUtil (LogConfigTypeFactory.getInstance))
+  (set self.commonStrings_pFileUtil (CommonStrings.getInstance))
+  (set self.streamUtil_pFileUtil (StreamUtil.getInstance))
+  (set self.WRITE_LABEL_pFileUtil "Write file: ")
+  (set self.DATA_LABEL_pFileUtil " data: ")
+  (set self.WRITE_METHOD_pFileUtil "write"))
 (fn FileUtil.getInstance []
   FileUtil.instance_f)
 (fn FileUtil._jinit [self]
@@ -258,13 +359,13 @@
     (do
       (error try_error 0))))
 (fn FileUtil.fixPath [self file path realPath cloud]
-  (var beginIndex (+ (: (file:getPath) "indexOf" cloud) (length cloud)))
-  (var endIndex (: (file:getPath) "indexOf" (file:getName)))
-  (var fixedPathString (.. ((. (require "allbinary_java") "to_string") (realPath:toFileSystemString)) ((. (require "allbinary_java") "to_string") (: (file:getPath) "substring" beginIndex endIndex))))
+  (var beginIndex (- (band (+ (+ (- (or (string.find (file:getPath) cloud 1 true) 0) 1) (length cloud)) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var endIndex (- (or (string.find (file:getPath) (file:getName) 1 true) 0) 1))
+  (var fixedPathString (.. ((. (require "allbinary_java") "to_string") (realPath:toFileSystemString)) ((. (require "allbinary_java") "to_string") (string.sub (file:getPath) (+ beginIndex 1) endIndex))))
   (var fixedPath (AbPath.new fixedPathString (. (StringUtil.getInstance) "EMPTY_STRING")))
-  (self.directory:create fixedPath)
+  (self.directory_pFileUtil:create fixedPath)
   (var string_ (fixedPath:toFileSystemString))
-  (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+  (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
     (do
       (self.logUtil:putF string_ self "fixPath")))
   (var outPath (AbPath.new string_ (file:getName)))
@@ -281,7 +382,7 @@
           (do
             "__jreturn"))
         (do
-          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
             (do
               (var stringBuffer (StringMaker.new))
               (stringBuffer:append "Out File: ")
@@ -289,25 +390,29 @@
               (stringBuffer:append " In File: ")
               (stringBuffer:append (file:getPath))
               (stringBuffer:append " to cloud.")
-              (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copyToCloud")))
+              (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyToCloud")))
           (var dataOutputStream (: (DataOutputStreamFactory.getInstance) "getInstanceForAbFile" outFile))
           (var fileInputStream (AbFileLocalInputStream.new file))
           (self:copy fileInputStream dataOutputStream)
           (values))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILEERROR)
-        (do
-          (var stringBuffer (StringMaker.new))
-          (stringBuffer:append "Error Copying File File: ")
-          (stringBuffer:append (tostring file))
-          (stringBuffer:append " to cloud.")
-          (self.logUtil:put (tostring stringBuffer) (FileUtil.getInstance) "copyToCloud" e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILEERROR)
+            (do
+              (var stringBuffer (StringMaker.new))
+              (stringBuffer:append "Error Copying File File: ")
+              (stringBuffer:append ((. (require "allbinary_java") "to_string") file))
+              (stringBuffer:append " to cloud.")
+              (self.logUtil:put ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyToCloud" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -323,7 +428,7 @@
           (do
             "__jreturn"))
         (do
-          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
             (do
               (stringBuffer:delete 0 (: stringBuffer "length"))
               (stringBuffer:append "Out File: ")
@@ -331,25 +436,29 @@
               (stringBuffer:append " In File: ")
               (stringBuffer:append (file:getPath))
               (stringBuffer:append " to cloud.")
-              (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copyToCloud")))
+              (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyToCloud")))
           (var dataOutputStream (: (DataOutputStreamFactory.getInstance) "getInstanceForAbFile" outFile))
           (var fileInputStream (AbFileLocalInputStream.new file))
           (self:copy fileInputStream dataOutputStream)
           (values))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILEERROR)
-        (do
-          (var stringBuffer (StringMaker.new))
-          (stringBuffer:append "Error Copying File File: ")
-          (stringBuffer:append (tostring file))
-          (stringBuffer:append " to cloud.")
-          (self.logUtil:put (tostring stringBuffer) (FileUtil.getInstance) "copyToCloud" e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILEERROR)
+            (do
+              (var stringBuffer (StringMaker.new))
+              (stringBuffer:append "Error Copying File File: ")
+              (stringBuffer:append ((. (require "allbinary_java") "to_string") file))
+              (stringBuffer:append " to cloud.")
+              (self.logUtil:put ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyToCloud" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -379,35 +488,35 @@
     (do
       (FileUtil.copyToCloud_j4_2 self ...))))
 (fn FileUtil.copyPrepare [self fromFile toFile overwriteNewer overwriteAll]
-  (var jf_ret_42 false)
-  (var jf_val_42 nil)
+  (var jf_ret_50 false)
+  (var jf_val_50 nil)
   (if (toFile:exists)
     (do
       (var stringBuffer (StringMaker.new))
       (if overwriteAll
         (do
-          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
             (do
               (stringBuffer:delete 0 (: stringBuffer "length"))
               (stringBuffer:append "Overwriting File: ")
               (stringBuffer:append (toFile:getPath))
-              (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copyFile")))
+              (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyFile")))
           (toFile:delete)
           (toFile:createNewFile)) (and (< (toFile:lastModified) (fromFile:lastModified)) overwriteNewer)
         (do
-          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
             (do
               (stringBuffer:delete 0 (: stringBuffer "length"))
               (stringBuffer:append "Newer by: ")
-              (stringBuffer:appendlong (java_int (- (fromFile:lastModified) (toFile:lastModified))))
+              (stringBuffer:appendlong (- (fromFile:lastModified) (toFile:lastModified)))
               (stringBuffer:append "ms ")
               (stringBuffer:append "Copying File: ")
               (stringBuffer:append (toFile:getPath))
-              (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copyFile")))
+              (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyFile")))
           (toFile:delete)
           (toFile:createNewFile))
         (do
-          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
             (do
               (stringBuffer:delete 0 (: stringBuffer "length"))
               (stringBuffer:append "File Already Exists")
@@ -418,11 +527,11 @@
                   (stringBuffer:append " And Not A In Overwrite Mode")))
               (stringBuffer:append (. (CommonLabels.getInstance) "COLON_SEP"))
               (stringBuffer:append (toFile:getPath))
-              (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copyFile")))
-          (set jf_ret_42 true) (set jf_val_42 false))))
+              (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyFile")))
+          (set jf_ret_50 true) (set jf_val_50 false))))
     (do
       (toFile:createNewFile)))
-  (if jf_ret_42 jf_val_42
+  (if jf_ret_50 jf_val_50
     (do
     true)))
 (fn FileUtil.copyFile_j2 [self fromFile toFile]
@@ -430,7 +539,7 @@
   (values))
 (fn FileUtil.copyFile_j4 [self fromFile toFile overwriteNewer overwriteAll]
   (var (try_ok try_error try_value) (pcall (fn []
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
         (do
           (var stringBuffer (StringMaker.new))
           (stringBuffer:append "Copying ")
@@ -439,7 +548,7 @@
           (stringBuffer:append (fromFile:getPath))
           (stringBuffer:append " to: ")
           (stringBuffer:append (toFile:getPath))
-          (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copyFile")))
+          (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyFile")))
       (if (not (pick-values 1 (self:copyPrepare fromFile toFile overwriteNewer overwriteAll)))
         (do
           (do
@@ -451,19 +560,23 @@
           (values))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILEERROR)
-        (do
-          (var stringBuffer (StringMaker.new))
-          (stringBuffer:append "Error Copying File fromFile: ")
-          (stringBuffer:append (tostring fromFile))
-          (stringBuffer:append " to: ")
-          (stringBuffer:append (tostring toFile))
-          (self.logUtil:put (tostring stringBuffer) (FileUtil.getInstance) "copyFile" e)))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILEERROR)
+            (do
+              (var stringBuffer (StringMaker.new))
+              (stringBuffer:append "Error Copying File fromFile: ")
+              (stringBuffer:append ((. (require "allbinary_java") "to_string") fromFile))
+              (stringBuffer:append " to: ")
+              (stringBuffer:append ((. (require "allbinary_java") "to_string") toFile))
+              (self.logUtil:put ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyFile" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -497,17 +610,17 @@
   (var file (AbFile.createAbFileFromAbPath fromDirectoryAbPath))
   (if (not (pick-values 1 (file:isDirectory)))
     (do
-      (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Not a directory: ") ((. (require "allbinary_java") "to_string") (file:getPath)))) 0)))
-  (var fileList (self.directory:search file true))
+      (error ((. (require "java.lang.Exception") "new") (.. "Not a directory: " ((. (require "allbinary_java") "to_string") (file:getPath)))) 0)))
+  (var fileList (self.directory_pFileUtil:search file true))
   (var size (fileList:size))
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "Searched: ")
   (stringBuffer:append (file:getPath))
   (stringBuffer:append " Total: ")
   (stringBuffer:appendint size)
-  (var portion (+ (java_idiv size total) 1))
-  (var start (* portion current))
-  (var end_ (+ start portion))
+  (var portion (- (band (+ (+ (java_idiv size total) 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var start (- (band (+ (* portion current) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var end_ (- (band (+ (+ start portion) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (if (> end_ size)
     (do
       (set end_ size)))
@@ -515,9 +628,9 @@
   (stringBuffer:appendint start)
   (stringBuffer:append " - ")
   (stringBuffer:appendint end_)
-  (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+  (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
     (do
-      (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copySomeFilesToDirectory()")))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copySomeFilesToDirectory()")))
   (var nextFile nil)
   (for [index start (- end_ 1)]
     (set nextFile (fileList:get index))
@@ -525,31 +638,31 @@
       nil
       (do
         (var path (: (AbPath.new (nextFile:getPath) (. (StringUtil.getInstance) "EMPTY_STRING")) "getPath"))
-        (var beginIndex (: (fromDirectoryAbPath:getPath) "length"))
+        (var beginIndex (length (fromDirectoryAbPath:getPath)))
         (if (< (path:indexOf (URLGLOBALS.getWebappPath)) 0)
           (do
-            (set beginIndex (- beginIndex (pick-values 1 (: (: (AbPath.new (URLGLOBALS.getWebappPath) (. (StringUtil.getInstance) "EMPTY_STRING")) "getPath") "length"))))))
+            (set beginIndex (- (band (+ (- beginIndex (length (: (AbPath.new (URLGLOBALS.getWebappPath) (. (StringUtil.getInstance) "EMPTY_STRING")) "getPath"))) 0x80000000) 0xFFFFFFFF) 0x80000000))))
         (var newPath (.. ((. (require "allbinary_java") "to_string") (toDirectoryAbPath:toFileSystemString)) ((. (require "allbinary_java") "to_string") (path:substring beginIndex))))
         (var toFile (AbFile.createAbFileFromAbPath (AbPath.new newPath (. (StringUtil.getInstance) "EMPTY_STRING"))))
         (self:copyFile nextFile toFile overwriteNewer overwriteAll)))))
 (fn FileUtil.copyDirectory [self fromFile to]
   (var (try_ok try_error try_value) (pcall (fn []
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
         (do
           (var stringBuffer (StringMaker.new))
           (stringBuffer:append "Copying Directory from: ")
           (stringBuffer:append (fromFile:getPath))
           (stringBuffer:append " to: ")
           (stringBuffer:append (to:getPath))
-          (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copyDirectory")))
+          (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyDirectory")))
       (var newDirectory (FileUtil.getNewDirectory fromFile))
       (var newDirectoryAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (+ (to:getPath) (. (AbPathData.getInstance) "SEPARATOR"))) ((. (require "allbinary_java") "to_string") newDirectory)) (. (StringUtil.getInstance) "EMPTY_STRING")))
-      (if (not (pick-values 1 (self.directory:create newDirectoryAbPath)))
+      (if (not (pick-values 1 (self.directory_pFileUtil:create newDirectoryAbPath)))
         (do
-          (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Failed to create directory: ") ((. (require "allbinary_java") "to_string") newDirectoryAbPath))) 0)))
+          (error ((. (require "java.lang.Exception") "new") (.. "Failed to create directory: " ((. (require "allbinary_java") "to_string") newDirectoryAbPath))) 0)))
       (var fileArray (FileWrapperUtil.wrapFiles (fromFile:listFiles)))
       (var size (or fileArray.n (length fileArray)))
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
         (do
           (var stringBuffer (StringMaker.new))
           (stringBuffer:append "Copying ")
@@ -558,43 +671,51 @@
           (stringBuffer:append (fromFile:getPath))
           (stringBuffer:append " to: ")
           (stringBuffer:append (to:getPath))
-          (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) "copyDirectory")))
+          (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyDirectory")))
       (var file nil)
       (for [index 0 (- size 1)]
         (set file (. fileArray (+ index 1)))
         (if (file:isFile)
           (do
-            (self:copyFile file (AbFile.createAbFilePathAndName (tostring newDirectoryAbPath) (file:getName)))) (file:isDirectory)
+            (self:copyFile file (AbFile.createAbFilePathAndName ((. (require "allbinary_java") "to_string") newDirectoryAbPath) (file:getName)))) (file:isDirectory)
           (do
             (self:copyDirectory file (AbFile.createAbFileFromAbPath newDirectoryAbPath)))
           (do
             (error ((. (require "java.lang.Exception") "new") "File Copy Error") 0)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILEERROR)
-        (do
-          (var stringBuffer (StringMaker.new))
-          (stringBuffer:append "Error Copying Directory fromFile: ")
-          (stringBuffer:append (tostring fromFile))
-          (stringBuffer:append " to: ")
-          (stringBuffer:append (tostring to))
-          (self.logUtil:put (tostring stringBuffer) (FileUtil.getInstance) "copyDirectory" e)))
-      (error e 0))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILEERROR)
+            (do
+              (var stringBuffer (StringMaker.new))
+              (stringBuffer:append "Error Copying Directory fromFile: ")
+              (stringBuffer:append ((. (require "allbinary_java") "to_string") fromFile))
+              (stringBuffer:append " to: ")
+              (stringBuffer:append ((. (require "allbinary_java") "to_string") to))
+              (self.logUtil:put ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyDirectory" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn FileUtil.copy_j2_2 [self fromAbPath to]
-  (var COPY "copy")
-  (var (try_ok try_error try_value) (pcall (fn []
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+  (do
+    (if (= self.lockObject_pFileUtil nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var COPY "copy")
+    (var (try_ok try_error try_value) (pcall (fn []
+      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
         (do
           (var stringBuffer (StringMaker.new))
           (stringBuffer:append "Copying AbPaths from: ")
-          (stringBuffer:append (tostring fromAbPath))
+          (stringBuffer:append ((. (require "allbinary_java") "to_string") fromAbPath))
           (stringBuffer:append " to: ")
-          (stringBuffer:append (tostring to))
-          (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) COPY)))
+          (stringBuffer:append ((. (require "allbinary_java") "to_string") to))
+          (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) COPY)))
       (if (rawequal fromAbPath nil)
         (do
           (error ((. (require "java.lang.Exception") "new") "Cannot Copy From A Null Location") 0)))
@@ -609,7 +730,7 @@
             (do
               (var file (AbFile.createAbFileWithChild toLocationFile (fromLocationFile:getName)))
               (self:copyFile fromLocationFile file)
-              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
                 (do
                   (var stringBuffer (StringMaker.new))
                   (stringBuffer:append "Copied file=")
@@ -618,10 +739,10 @@
                   (stringBuffer:append (fromLocationFile:getPath))
                   (stringBuffer:append " to: ")
                   (stringBuffer:append (toLocationFile:getPath))
-                  (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) COPY))))
+                  (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) COPY))))
             (do
               (self:copyFile fromLocationFile toLocationFile)
-              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
                 (do
                   (var stringBuffer (StringMaker.new))
                   (stringBuffer:append "Copied file with new name ")
@@ -629,11 +750,12 @@
                   (stringBuffer:append (fromLocationFile:getPath))
                   (stringBuffer:append " to: ")
                   (stringBuffer:append (toLocationFile:getPath))
-                  (self.logUtil:putF (tostring stringBuffer) (FileUtil.getInstance) COPY)))))) (and (fromLocationFile:isDirectory) (toLocationFile:isDirectory))
+                  (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) COPY)))))) (and (fromLocationFile:isDirectory) (toLocationFile:isDirectory))
         (do
-          (if (rawequal (: (fromAbPath:toFileSystemString) "charAt" (- (: (fromAbPath:toFileSystemString) "length") 1)) File.separatorChar)
+          (if (rawequal ((fn [java_s java_c]
+      (string.sub java_s (+ java_c 1) (+ java_c 1))) (fromAbPath:toFileSystemString) (- (length (fromAbPath:toFileSystemString)) 1)) File.separatorChar)
             (do
-              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
                 (do
                   (self.logUtil:putF "Copying subdirectories" (FileUtil.getInstance) COPY)))
               (var fileArray (FileWrapperUtil.wrapFiles (fromLocationFile:listFiles)))
@@ -647,38 +769,42 @@
                     (self:copyDirectory file toLocationFile))
                   (do
                     (error ((. (require "java.lang.Exception") "new") "File Copy Error") 0))))
-              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
                 (do
                   (self.logUtil:putF "Copied subdirectories" (FileUtil.getInstance) COPY))))
             (do
-              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
                 (do
                   (self.logUtil:putF "Copyinhg directory" (FileUtil.getInstance) COPY)))
               (self:copyDirectory fromLocationFile toLocationFile)
-              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILE)
+              (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILE)
                 (do
                   (self.logUtil:putF "Copied directory" (FileUtil.getInstance) COPY)))))))
       (do
         (values "__jreturn" true)))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
-        (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory.FILEERROR)
-        (do
-          (var stringBuffer (StringMaker.new))
-          (stringBuffer:append "Error Copying fromAbPath: ")
-          (stringBuffer:append (tostring fromAbPath))
-          (stringBuffer:append " to: ")
-          (stringBuffer:append (tostring to))
-          (self.logUtil:put (tostring stringBuffer) (FileUtil.getInstance) COPY e)))
-      (error e 0)))
-  (if (and try_ok (= try_error "__jreturn"))
-    (do
-      try_value)
-    (values)))
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (if (LogConfigTypes.LOGGING:contains self.logConfigTypeFactory_pFileUtil.FILEERROR)
+              (do
+                (var stringBuffer (StringMaker.new))
+                (stringBuffer:append "Error Copying fromAbPath: ")
+                (stringBuffer:append ((. (require "allbinary_java") "to_string") fromAbPath))
+                (stringBuffer:append " to: ")
+                (stringBuffer:append ((. (require "allbinary_java") "to_string") to))
+                (self.logUtil:put ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) COPY e)))
+            (error e 0)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values))))
 (fn FileUtil.copy [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -696,22 +822,22 @@
     (do
       (FileUtil.copy_j2_2 self ...))))
 (fn FileUtil.shouldSkip [self file skipFiles]
-  (var jf_ret_58 false)
-  (var jf_val_58 nil)
+  (var jf_ret_67 false)
+  (var jf_val_67 nil)
   (var size (or skipFiles.n (length skipFiles)))
   (var skipFile nil)
-  (for [index 0 (- size 1) &until jf_ret_58]
+  (for [index 0 (- size 1) &until jf_ret_67]
     (set skipFile (. skipFiles (+ index 1)))
-    (if (rawequal (: (file:getPath) "compareTo" skipFile) 0)
+    (if (rawequal (or (or (and (< (file:getPath) skipFile) (- 1)) (and (> (file:getPath) skipFile) 1)) 0) 0)
       (do
-        (set jf_ret_58 true) (set jf_val_58 true))))
-  (if jf_ret_58 jf_val_58
+        (set jf_ret_67 true) (set jf_val_67 true))))
+  (if jf_ret_67 jf_val_67
     (do
     false)))
 (fn FileUtil.write_j2_3 [self filePath string_]
   (var dataOutputStream nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (PreLogUtil.put (tostring (: (: (: (: (StringMaker.new) "append" self.WRITE_LABEL) "append" filePath) "append" self.DATA_LABEL) "append" string_)) self self.WRITE_METHOD)
+      (PreLogUtil.put ((. (require "allbinary_java") "to_string") (: (: (: (: (StringMaker.new) "append" self.WRITE_LABEL_pFileUtil) "append" filePath) "append" self.DATA_LABEL_pFileUtil) "append" string_)) self self.WRITE_METHOD_pFileUtil)
       (var fileInputStreamFactory (FileStreamFactory.getInstance))
       (var fileOutputStream (fileInputStreamFactory:getFileOutputStreamInstance (. (StringUtil.getInstance) "EMPTY_STRING") filePath))
       (set dataOutputStream (AbDataOutputStream.new fileOutputStream))

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.media.audio.AllBinaryMediaManager" AllBinaryMediaManager)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -42,6 +45,7 @@
 (var NullUtil (java_lazy "org.allbinary.logic.NullUtil"))
 (var LogUtil (java_lazy "org.allbinary.logic.communication.log.LogUtil"))
 (var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
+(var SynchObject (java_lazy "org.allbinary.thread.SynchObject"))
 (var NoPlayer (java_lazy "org.allbinary.media.audio.NoPlayer"))
 (var PCClipWavPlayer (java_lazy "org.allbinary.media.audio.PCClipWavPlayer"))
 (var Sounds (java_lazy "org.allbinary.media.audio.Sounds"))
@@ -67,28 +71,124 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AllBinaryMediaManager.__index AllBinaryMediaManager)
 (set AllBinaryMediaManager.className "AllBinaryMediaManager")
 (set AllBinaryMediaManager.javaClassName "org.allbinary.media.audio.AllBinaryMediaManager")
@@ -116,6 +216,8 @@
   (: (TsUtil.getInstance) "gc")
   (values))
 (fn AllBinaryMediaManager.createPlayer [resource]
+  (var jf_ret_27 false)
+  (var jf_val_27 nil)
   (if (and (and (not (rawequal resource nil)) (not (rawequal Manager.TONE_DEVICE_LOCATOR nil))) (= (string.sub resource 1 (length Manager.TONE_DEVICE_LOCATOR)) Manager.TONE_DEVICE_LOCATOR))
     (do
       (AllBinaryMediaManager.createPlayerFromInputStream (ByteArrayInputStream.new (. (NullUtil.getInstance) "NULL_BYTE_ARRAY")) (: (. (AudioContentTypeDataFactory.getInstance) "MIME_AUDIO_TONE") "getName"))) (: (Features.getInstance) "isFeature" (. (GameFeatureFactory.getInstance) "SOUND"))
@@ -127,29 +229,38 @@
         (values "__jreturn" (PCClipWavPlayer.new bufferedInputStream))))))
       (if (not try_ok)
         (do
-          (var e try_error)
-          (if (not= (type e) "table")
+          (set try_error ((. (require "allbinary_java") "throwable") try_error))
+          (if ((. (require "allbinary_java") "catches") try_error "Exception")
             (do
-              (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-          (var logUtil (LogUtil.getInstance))
-          (var commonString (CommonStrings.getInstance))
-          (logUtil:put commonString.EXCEPTION AllBinaryMediaManager.THIS AllBinaryMediaManager.CREATE_PLAYER e)
-          NoPlayer.NO_PLAYER)
+              (set try_ok true)
+              (var e try_error)
+              (var logUtil (LogUtil.getInstance))
+              (var commonString (CommonStrings.getInstance))
+              (logUtil:put commonString.EXCEPTION AllBinaryMediaManager.THIS AllBinaryMediaManager.CREATE_PLAYER e)
+              (set jf_ret_27 true) (set jf_val_27 NoPlayer.NO_PLAYER)))))
+      (if jf_ret_27 jf_val_27
         (do
-          (if (and try_ok (= try_error "__jreturn"))
-            (do
-              try_value)
-            (values)))))
+        (if (not try_ok)
+          (do
+            (error try_error 0)))
+        (if (and try_ok (= try_error "__jreturn"))
+          (do
+            try_value)
+          (values)))))
     (do
       NoPlayer.NO_PLAYER)))
 (fn AllBinaryMediaManager.createPlayerFromInputStream [stream type]
   (error (java_exception "MediaException" "No Impl") 0)
   (values))
 (fn AllBinaryMediaManager.playTone [frequency time volume]
-  (error (java_exception "MediaException" "No Impl") 0)
-  (values))
+  (do
+    (if (= AllBinaryMediaManager.CLASS_LOCK_OBJECT nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (error (java_exception "MediaException" "No Impl") 0)))
 (fn AllBinaryMediaManager.isInitialized []
   true)
+(set AllBinaryMediaManager.CLASS_LOCK_OBJECT (SynchObject.new))
 (set AllBinaryMediaManager.THIS "AllBinaryMediaManagerPC")
 (set AllBinaryMediaManager.CREATE_PLAYER "createPlayer")
 AllBinaryMediaManager

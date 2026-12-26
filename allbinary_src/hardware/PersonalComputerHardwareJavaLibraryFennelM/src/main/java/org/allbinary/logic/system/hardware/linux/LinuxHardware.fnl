@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.system.hardware.linux.LinuxHardware" LinuxHardware)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -167,28 +170,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set LinuxHardware.__index LinuxHardware)
 (set LinuxHardware.className "LinuxHardware")
 (set LinuxHardware.javaClassName "org.allbinary.logic.system.hardware.linux.LinuxHardware")
@@ -199,44 +298,44 @@
 (fn LinuxHardware._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.componentInterfaceVector nil)
+  (if (= self.componentInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.componentInterfaceVector nil)))
-  (if (= self.videoInterfaceVector nil)
+      (set self.componentInterfaceVector_pLinuxHardware nil)))
+  (if (= self.videoInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.videoInterfaceVector nil)))
-  (if (= self.hardDriveControllerInterfaceVector nil)
+      (set self.videoInterfaceVector_pLinuxHardware nil)))
+  (if (= self.hardDriveControllerInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.hardDriveControllerInterfaceVector nil)))
-  (if (= self.cpuInterfaceVector nil)
+      (set self.hardDriveControllerInterfaceVector_pLinuxHardware nil)))
+  (if (= self.cpuInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.cpuInterfaceVector nil)))
-  (if (= self.usbInterfaceVector nil)
+      (set self.cpuInterfaceVector_pLinuxHardware nil)))
+  (if (= self.usbInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.usbInterfaceVector nil)))
-  (if (= self.ethernetInterfaceVector nil)
+      (set self.usbInterfaceVector_pLinuxHardware nil)))
+  (if (= self.ethernetInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.ethernetInterfaceVector nil)))
-  (if (= self.multimediaInterfaceVector nil)
+      (set self.ethernetInterfaceVector_pLinuxHardware nil)))
+  (if (= self.multimediaInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.multimediaInterfaceVector nil)))
-  (if (= self.fireWireInterfaceVector nil)
+      (set self.multimediaInterfaceVector_pLinuxHardware nil)))
+  (if (= self.fireWireInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.fireWireInterfaceVector nil)))
-  (if (= self.bridgeInterfaceVector nil)
+      (set self.fireWireInterfaceVector_pLinuxHardware nil)))
+  (if (= self.bridgeInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.bridgeInterfaceVector nil)))
-  (if (= self.hardDriveInterfaceVector nil)
+      (set self.bridgeInterfaceVector_pLinuxHardware nil)))
+  (if (= self.hardDriveInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.hardDriveInterfaceVector nil)))
-  (if (= self.macInterfaceVector nil)
+      (set self.hardDriveInterfaceVector_pLinuxHardware nil)))
+  (if (= self.macInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.macInterfaceVector nil)))
-  (if (= self.monitorInterfaceVector nil)
+      (set self.macInterfaceVector_pLinuxHardware nil)))
+  (if (= self.monitorInterfaceVector_pLinuxHardware nil)
     (do
-      (set self.monitorInterfaceVector nil)))
-  (set self.NAME "Linux Hardware Profile")
-  (set self.MINHARDWARE 5))
+      (set self.monitorInterfaceVector_pLinuxHardware nil)))
+  (set self.NAME_pLinuxHardware "Linux Hardware Profile")
+  (set self.MINHARDWARE_pLinuxHardware 5))
 (fn LinuxHardware._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -258,17 +357,17 @@
 (fn LinuxHardware._new0 [self]
   (LinuxHardware._init_fields self)
   (self:init LinuxHardware.PCIFILE)
-  (if (< (self.componentInterfaceVector:size) self.MINHARDWARE)
+  (if (< (self.componentInterfaceVector_pLinuxHardware:size) self.MINHARDWARE_pLinuxHardware)
     (do
       (error ((. (require "java.lang.Exception") "new") "Not Enough Data For A Valid License On Linux") 0)))
   (var cpu (Cpu.new))
   (if (not (rawequal cpu nil))
     (do
-      (self.cpuInterfaceVector:add cpu)
-      (self.componentInterfaceVector:add cpu)))
+      (self.cpuInterfaceVector_pLinuxHardware:add cpu)
+      (self.componentInterfaceVector_pLinuxHardware:add cpu)))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "OS"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Hardware Data: ") ((. (require "allbinary_java") "to_string") (tostring self))) self self.commonStrings.CONSTRUCTOR)))
+      (self.logUtil:putF (.. "Hardware Data: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self))) self self.commonStrings.CONSTRUCTOR)))
   self)
 (fn LinuxHardware.init_j1 [self filePath]
   (var lineNumberReader nil)
@@ -277,29 +376,33 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "OS"))
-        (do
-          (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") "Hardware Data: ") ((. (require "allbinary_java") "to_string") (tostring self))) self self.commonStrings.CONSTRUCTOR e)))
-      (error e 0))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "OS"))
+            (do
+              (self.logUtil:put (.. "Hardware Data: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self))) self self.commonStrings.CONSTRUCTOR e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn LinuxHardware.init_j2 [self lineNumberReader filePath]
   (var lineNumberReader lineNumberReader)
   (var (try_ok try_error try_value) (pcall (fn []
-      (set self.componentInterfaceVector (BasicArrayListD.new))
-      (set self.videoInterfaceVector (BasicArrayListD.new))
-      (set self.hardDriveControllerInterfaceVector (BasicArrayListD.new))
-      (set self.cpuInterfaceVector (BasicArrayListD.new))
-      (set self.usbInterfaceVector (BasicArrayListD.new))
-      (set self.ethernetInterfaceVector (BasicArrayListD.new))
-      (set self.multimediaInterfaceVector (BasicArrayListD.new))
-      (set self.fireWireInterfaceVector (BasicArrayListD.new))
-      (set self.bridgeInterfaceVector (BasicArrayListD.new))
-      (set self.hardDriveInterfaceVector (BasicArrayListD.new))
-      (set self.macInterfaceVector (BasicArrayListD.new))
-      (set self.monitorInterfaceVector (BasicArrayListD.new))
+      (set self.componentInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.videoInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.hardDriveControllerInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.cpuInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.usbInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.ethernetInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.multimediaInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.fireWireInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.bridgeInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.hardDriveInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.macInterfaceVector_pLinuxHardware (BasicArrayListD.new))
+      (set self.monitorInterfaceVector_pLinuxHardware (BasicArrayListD.new))
       (var pciFile (FileReader.new filePath))
       (set lineNumberReader (LineNumberReader.new pciFile))
       (if (rawequal lineNumberReader nil)
@@ -318,34 +421,34 @@
             (do
               (self.logUtil:putF "PCI File Found" self self.commonStrings.CONSTRUCTOR)))
           (var nextLine (lineNumberReader:readLine))
-          (var jf_brk_30 false)
-          (while (and (not jf_brk_30) (not (rawequal nextLine nil)))
+          (var jf_brk_37 false)
+          (while (and (not jf_brk_37) (not (rawequal nextLine nil)))
             (if (self:isNextHardware nextLine)
               (do
-                (set jf_brk_30 true)))
-            (when (not jf_brk_30)
+                (set jf_brk_37 true)))
+            (when (not jf_brk_37)
               (set nextLine (lineNumberReader:readLine))))
           (while (self:isNextHardware nextLine)
             (var componentData (StringMaker.new))
             (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "OS"))
               (do
-                (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Found Hardware Device: ") ((. (require "allbinary_java") "to_string") (self.componentInterfaceVector:size))) self self.commonStrings.CONSTRUCTOR)))
+                (self.logUtil:putF (.. "Found Hardware Device: " ((. (require "allbinary_java") "to_string") (self.componentInterfaceVector_pLinuxHardware:size))) self self.commonStrings.CONSTRUCTOR)))
             (componentData:append nextLine)
             (componentData:append (. (CommonSeps.getInstance) "NEW_LINE"))
             (set nextLine (lineNumberReader:readLine))
             (var componentType (: (PCComponentFactory.getInstance) "getComponentType" nextLine))
-            (var jf_brk_32 false)
-            (while (and (not jf_brk_32) true)
+            (var jf_brk_39 false)
+            (while (and (not jf_brk_39) true)
               (componentData:append nextLine)
               (componentData:append (. (CommonSeps.getInstance) "NEW_LINE"))
               (set nextLine (lineNumberReader:readLine))
               (if (or (rawequal nextLine nil) (self:isNextHardware nextLine))
                 (do
-                  (set jf_brk_32 true))))
-            (var componentInterface (: (PCComponentFactory.getInstance) "getInstance" componentType (tostring componentData)))
+                  (set jf_brk_39 true))))
+            (var componentInterface (: (PCComponentFactory.getInstance) "getInstance" componentType ((. (require "allbinary_java") "to_string") componentData)))
             (if (not (rawequal componentInterface nil))
               (do
-                (self.componentInterfaceVector:add componentInterface)))))
+                (self.componentInterfaceVector_pLinuxHardware:add componentInterface)))))
         (do
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "OS"))
             (do
@@ -373,40 +476,40 @@
           (values))))))
 (set LinuxHardware.init__jdispatcher LinuxHardware.init)
 (fn LinuxHardware.getMultimedia [self index]
-  (self.multimediaInterfaceVector:get index))
+  (self.multimediaInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getBridge [self index]
-  (self.bridgeInterfaceVector:get index))
+  (self.bridgeInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getCpu [self index]
-  (self.cpuInterfaceVector:get index))
+  (self.cpuInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getEthernet [self index]
-  (self.ethernetInterfaceVector:get index))
+  (self.ethernetInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getFireWire [self index]
-  (self.fireWireInterfaceVector:get index))
+  (self.fireWireInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getHardDriveController [self index]
-  (self.hardDriveControllerInterfaceVector:get index))
+  (self.hardDriveControllerInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getHardDrive [self index]
-  (self.hardDriveInterfaceVector:get index))
+  (self.hardDriveInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getMachineAccessControlAddress [self index]
-  (self.macInterfaceVector:get index))
+  (self.macInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getMonitor [self index]
-  (self.monitorInterfaceVector:get index))
+  (self.monitorInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getUsb [self index]
-  (self.usbInterfaceVector:get index))
+  (self.usbInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getVideo [self index]
-  (self.videoInterfaceVector:get index))
+  (self.videoInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.getComponent [self index]
-  (self.componentInterfaceVector:get index))
+  (self.componentInterfaceVector_pLinuxHardware:get index))
 (fn LinuxHardware.toString [self]
   (var hardwareBuffer (StringMaker.new))
-  (var size (self.componentInterfaceVector:size))
+  (var size (self.componentInterfaceVector_pLinuxHardware:size))
   (for [index 0 (- size 1)]
-    (var componentInterface (self.componentInterfaceVector:get index))
+    (var componentInterface (self.componentInterfaceVector_pLinuxHardware:get index))
     (hardwareBuffer:append "Component ")
     (hardwareBuffer:appendint index)
     (hardwareBuffer:append ": \n")
-    (hardwareBuffer:append (tostring componentInterface))
+    (hardwareBuffer:append ((. (require "allbinary_java") "to_string") componentInterface))
     (hardwareBuffer:append (. (CommonSeps.getInstance) "NEW_LINE")))
-  (tostring hardwareBuffer))
+  ((. (require "allbinary_java") "to_string") hardwareBuffer))
 (do
   (set LinuxHardware.__tostring (fn [self]
       (self:toString))))
@@ -415,15 +518,15 @@
 (fn LinuxHardware.difference [self hardwareInterface]
   (. (StdUtil.getInstance) "NULL_TABLE"))
 (fn LinuxHardware.isNextHardware [self nextLine]
-  (var jf_ret_52 false)
-  (var jf_val_52 nil)
+  (var jf_ret_59 false)
+  (var jf_val_59 nil)
   (if (not (rawequal nextLine nil))
     (do
       (var index (- (or (string.find nextLine "Bus" 1 true) 0) 1))
       (if (and (>= index 0) (< index 4))
         (do
-          (set jf_ret_52 true) (set jf_val_52 true)))))
-  (if jf_ret_52 jf_val_52
+          (set jf_ret_59 true) (set jf_val_59 true)))))
+  (if jf_ret_59 jf_val_59
     (do
     false)))
 (set LinuxHardware.PCIFILE "/proc/pci")

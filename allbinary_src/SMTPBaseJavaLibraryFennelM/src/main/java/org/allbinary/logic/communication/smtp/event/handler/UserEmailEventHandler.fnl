@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.communication.smtp.event.handler.UserEmailEventHandler" UserEmailEventHandler)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -33,6 +36,7 @@
 (var UserEmailEventListenerInterface (java_lazy "org.allbinary.logic.communication.smtp.event.UserEmailEventListenerInterface"))
 (var UserEmailEventNameData (java_lazy "org.allbinary.logic.communication.smtp.event.UserEmailEventNameData"))
 (var EmailInfo (java_lazy "org.allbinary.logic.communication.smtp.info.EmailInfo"))
+(var SynchObject (java_lazy "org.allbinary.thread.SynchObject"))
 (fn java_is_interface [interface name depth]
   (var jf_ret_6 false)
   (var jf_val_6 nil)
@@ -120,62 +124,169 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set UserEmailEventHandler.__index UserEmailEventHandler)
 (set UserEmailEventHandler.className "UserEmailEventHandler")
 (set UserEmailEventHandler.javaClassName "org.allbinary.logic.communication.smtp.event.handler.UserEmailEventHandler")
 (fn UserEmailEventHandler._init_fields [self]
-  (if (= self.emailVector nil)
+  (set self.lockObject_pUserEmailEventHandler (SynchObject.new))
+  (if (= self.emailVector_pUserEmailEventHandler nil)
     (do
-      (set self.emailVector nil)))
-  (if (= self.emailInfo nil)
+      (set self.emailVector_pUserEmailEventHandler nil)))
+  (if (= self.emailInfo_pUserEmailEventHandler nil)
     (do
-      (set self.emailInfo nil)))
-  (if (= self.userEmailEventNameData nil)
+      (set self.emailInfo_pUserEmailEventHandler nil)))
+  (if (= self.userEmailEventNameData_pUserEmailEventHandler nil)
     (do
-      (set self.userEmailEventNameData nil))))
+      (set self.userEmailEventNameData_pUserEmailEventHandler nil))))
 (fn UserEmailEventHandler._jinit [self]
   (UserEmailEventHandler._init_fields self)
-  (set self.emailVector (BasicArrayListD.new))
+  (set self.emailVector_pUserEmailEventHandler (BasicArrayListD.new))
   self)
 (fn UserEmailEventHandler.new [...]
   (var self (setmetatable {} UserEmailEventHandler))
   (UserEmailEventHandler._jinit self ...)
   self)
 (fn UserEmailEventHandler.receiveEmailInfo [self userEmailEventNameData emailInfo]
-  (set self.userEmailEventNameData userEmailEventNameData)
-  (set self.emailInfo emailInfo)
-  (self:fireEmailEvent)
-  (values))
+  (do
+    (if (= self.lockObject_pUserEmailEventHandler nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (set self.userEmailEventNameData_pUserEmailEventHandler userEmailEventNameData)
+    (set self.emailInfo_pUserEmailEventHandler emailInfo)
+    (self:fireEmailEvent)))
 (fn UserEmailEventHandler.addListener_j1_1 [self vector]
-  (var size (vector:size))
-  (for [index 0 (- size 1)]
-    (var userEmailEventListenerInterface (vector:get index))
-    (self:addListener userEmailEventListenerInterface)))
+  (do
+    (if (= self.lockObject_pUserEmailEventHandler nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var size (vector:size))
+    (for [index 0 (- size 1)]
+      (var userEmailEventListenerInterface (vector:get index))
+      (self:addListener userEmailEventListenerInterface))))
 (fn UserEmailEventHandler.addListener_j1_2 [self emailEventListenerInterface]
-  (self.emailVector:add emailEventListenerInterface)
-  (values))
+  (do
+    (if (= self.lockObject_pUserEmailEventHandler nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self.emailVector_pUserEmailEventHandler:add emailEventListenerInterface)))
 (fn UserEmailEventHandler.addListener [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -193,13 +304,20 @@
     (do
       (UserEmailEventHandler.addListener_j1_2 self ...))))
 (fn UserEmailEventHandler.removeListener [self emailEventListenerInterface]
-  (self.emailVector:remove emailEventListenerInterface)
-  (values))
+  (do
+    (if (= self.lockObject_pUserEmailEventHandler nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self.emailVector_pUserEmailEventHandler:remove emailEventListenerInterface)))
 (fn UserEmailEventHandler.fireEmailEvent [self]
-  (var emailEvent (EmailEvent.new self self.userEmailEventNameData self.emailInfo 0))
-  (var size (self.emailVector:size))
-  (for [index 0 (- size 1)]
-    (var emailEventListenerInterface (self.emailVector:get index))
-    (emailEventListenerInterface:onEmailSendRequest emailEvent)))
+  (do
+    (if (= self.lockObject_pUserEmailEventHandler nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var emailEvent (EmailEvent.new self self.userEmailEventNameData_pUserEmailEventHandler self.emailInfo_pUserEmailEventHandler 0))
+    (var size (self.emailVector_pUserEmailEventHandler:size))
+    (for [index 0 (- size 1)]
+      (var emailEventListenerInterface (self.emailVector_pUserEmailEventHandler:get index))
+      (emailEventListenerInterface:onEmailSendRequest emailEvent))))
 UserEmailEventHandler
 

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.media.image.ImageUtil" ImageUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -42,46 +45,143 @@
 (var J2SEMutableImage (java_lazy "org.microemu.device.j2se.J2SEMutableImage"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageUtil.__index ImageUtil)
 (set ImageUtil.className "ImageUtil")
 (set ImageUtil.javaClassName "org.allbinary.media.image.ImageUtil")
 (fn ImageUtil._init_fields [self]
-  (set self.commonStrings (CommonStrings.getInstance))
-  (set self.commonSeps (CommonSeps.getInstance))
-  (set self.IIOIMAGE_POOL_NAME "IIOIMAGE_POOL_NAME")
-  (set self.CREATE_BUFFERED_IMAGE "createBufferedImage"))
+  (set self.commonStrings_pImageUtil (CommonStrings.getInstance))
+  (set self.commonSeps_pImageUtil (CommonSeps.getInstance))
+  (set self.IIOIMAGE_POOL_NAME_pImageUtil "IIOIMAGE_POOL_NAME")
+  (set self.CREATE_BUFFERED_IMAGE_pImageUtil "createBufferedImage"))
 (fn ImageUtil.getInstance []
   ImageUtil.instance_f)
 (fn ImageUtil._jinit [self]
@@ -104,11 +204,13 @@
   (var bufferedImage nil)
   (for [index 0 (- size 1)]
     (set bufferedImage (. bufferedImageArray (+ index 1)))
-    (var newWidth (java_int (/ (* (bufferedImage:getWidth) percent) 100)))
-    (var newHeight (java_int (/ (* (bufferedImage:getHeight) percent) 100)))
+    (var newWidth (java_int (pick-values 1 (java_div (* (bufferedImage:getWidth) percent) 100))))
+    (var newHeight (java_int (pick-values 1 (java_div (* (bufferedImage:getHeight) percent) 100))))
     (tset scaledBufferedImageArray (+ index 1) (self:createBufferedImage bufferedImage newWidth newHeight scale)))
   scaledBufferedImageArray)
 (fn ImageUtil.createBufferedImage2 [self bufferedImageArray percent scale]
+  (var percent percent)
+  (set percent (+ percent 0.0))
   (var size (or bufferedImageArray.n (length bufferedImageArray)))
   (var scaledBufferedImageArray (java_new_array nil size))
   (var bufferedImage nil)
@@ -129,8 +231,8 @@
 (fn ImageUtil.createBufferedImage [self bufferedImage newWidth newHeight scale]
   (self:createBufferedImageAllowTranslate bufferedImage newWidth newHeight scale false))
 (fn ImageUtil.createBufferedImageAllowTranslate [self bufferedImage newWidth newHeight scale allowTranslate]
-  (var width (bufferedImage:getWidth))
-  (var height (bufferedImage:getHeight))
+  (var width (+ (bufferedImage:getWidth) 0.0))
+  (var height (+ (bufferedImage:getHeight) 0.0))
   (var d_newWidth (+ newWidth 0.0))
   (var d_newHeight (+ newHeight 0.0))
   (var widthRatio (/ d_newWidth width))
@@ -152,8 +254,8 @@
   (graphics:drawRenderedImage bufferedImage affineTransform)
   newBufferedImage)
 (fn ImageUtil.createBufferedImageWithLargerCanvas [self bufferedImage newWidth newHeight]
-  (var width (bufferedImage:getWidth))
-  (var height (bufferedImage:getHeight))
+  (var width (+ (bufferedImage:getWidth) 0.0))
+  (var height (+ (bufferedImage:getHeight) 0.0))
   (var d_newWidth (+ newWidth 0.0))
   (var d_newHeight (+ newHeight 0.0))
   (var widthRatio (/ d_newWidth width))
@@ -198,7 +300,7 @@
   (stringBuffer:appendint (java_int (bufferedImage:getHeight)))
   (stringBuffer:append " Type: ")
   (stringBuffer:appendint (java_int (bufferedImage:getType)))
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (set ImageUtil.instance_f (ImageUtil.new))
 ImageUtil
 

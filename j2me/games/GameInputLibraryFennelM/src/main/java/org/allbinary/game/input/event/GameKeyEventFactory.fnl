@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.input.event.GameKeyEventFactory" GameKeyEventFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -34,38 +37,135 @@
 (var GameKeyEvent (java_lazy "org.allbinary.game.input.event.GameKeyEvent"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GameKeyEventFactory.__index GameKeyEventFactory)
 (set GameKeyEventFactory.className "GameKeyEventFactory")
 (set GameKeyEventFactory.javaClassName "org.allbinary.game.input.event.GameKeyEventFactory")
@@ -73,8 +173,8 @@
   (set self.logUtil (LogUtil.getInstance))
   (set self.TOUCH_BUTTON_SOURCE_ID 2)
   (set self.MOTION_GESTURE_SOURCE_ID 3)
-  (set self.MAX_SOURCES 4)
-  (set self.ARRAY (java_new_array nil self.MAX_SOURCES (. (InputFactory.getInstance) "MAX"))))
+  (set self.MAX_SOURCES_pGameKeyEventFactory 4)
+  (set self.ARRAY_pGameKeyEventFactory (java_new_array nil self.MAX_SOURCES_pGameKeyEventFactory (. (InputFactory.getInstance) "MAX"))))
 (fn GameKeyEventFactory.getInstance []
   (if (rawequal GameKeyEventFactory.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
     (do
@@ -91,21 +191,23 @@
   (var nullUtil (NullUtil.getInstance))
   (var size (. (InputFactory.getInstance) "MAX"))
   (do
-    (var index self.MAX_SOURCES)
+    (var index self.MAX_SOURCES_pGameKeyEventFactory)
     (while (>= ((fn []
-      (set index (- index 1))
-      index)) 0)
+      (var java_v (- (band (+ (- index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set index java_v)
+      java_v)) 0)
       (do
         (var index2 size)
         (while (>= ((fn []
-      (set index2 (- index2 1))
-      index2)) 0)
-          (tset (. self.ARRAY (+ index 1)) (+ index2 1) (GameKeyEvent.createEvent nullUtil.NULL_OBJECT index index2)))))))
+      (var java_v (- (band (+ (- index2 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set index2 java_v)
+      java_v)) 0)
+          (tset (. self.ARRAY_pGameKeyEventFactory (+ index 1)) (+ index2 1) (GameKeyEvent.createEvent nullUtil.NULL_OBJECT index index2)))))))
 (fn GameKeyEventFactory.getInstanceForKey [self anyType key]
-  (var gameKeyEvent (. (. self.ARRAY (+ (anyType:getSourceId) 1)) (+ key 1)))
+  (var gameKeyEvent (. (. self.ARRAY_pGameKeyEventFactory (+ (anyType:getSourceId) 1)) (+ key 1)))
   gameKeyEvent)
 (fn GameKeyEventFactory.getInstanceForInput [self anyType input]
-  (var gameKeyEvent (. (. self.ARRAY (+ (anyType:getSourceId) 1)) (+ (input:getId) 1)))
+  (var gameKeyEvent (. (. self.ARRAY_pGameKeyEventFactory (+ (anyType:getSourceId) 1)) (+ (input:getId) 1)))
   gameKeyEvent)
 (set GameKeyEventFactory.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
 GameKeyEventFactory

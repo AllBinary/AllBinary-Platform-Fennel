@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.advertisement.campaign.AdvertisementCampaigns" AdvertisementCampaigns)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -32,28 +35,124 @@
 (var AdvertisementsInterface (java_lazy "org.allbinary.business.advertisement.AdvertisementsInterface"))
 (var AdvertisementSearchInterface (java_lazy "org.allbinary.business.advertisement.search.AdvertisementSearchInterface"))
 (var AdvertisementCampaignsInterface (require "org.allbinary.business.advertisement.campaign.AdvertisementCampaignsInterface"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AdvertisementCampaigns.__index AdvertisementCampaigns)
 (set AdvertisementCampaigns.className "AdvertisementCampaigns")
 (set AdvertisementCampaigns.javaClassName "org.allbinary.business.advertisement.campaign.AdvertisementCampaigns")
@@ -62,24 +161,24 @@
   (set AdvertisementCampaigns.java_interfaces (fn []
       [AdvertisementCampaignsInterface])))
 (fn AdvertisementCampaigns._init_fields [self]
-  (if (= self.advertisementsVector nil)
+  (if (= self.advertisementsVector_pAdvertisementCampaigns nil)
     (do
-      (set self.advertisementsVector nil))))
+      (set self.advertisementsVector_pAdvertisementCampaigns nil))))
 (fn AdvertisementCampaigns._jinit [self vector]
   (AdvertisementCampaigns._init_fields self)
-  (set self.advertisementsVector self.advertisementsVector)
+  (set self.advertisementsVector_pAdvertisementCampaigns self.advertisementsVector_pAdvertisementCampaigns)
   self)
 (fn AdvertisementCampaigns.new [...]
   (var self (setmetatable {} AdvertisementCampaigns))
   (AdvertisementCampaigns._jinit self ...)
   self)
 (fn AdvertisementCampaigns.add [self advertisementInterface]
-  (self.advertisementsVector:add advertisementInterface)
+  (self.advertisementsVector_pAdvertisementCampaigns:add advertisementInterface)
   (values))
 (fn AdvertisementCampaigns.get [self index]
-  (self.advertisementsVector:get index))
+  (self.advertisementsVector_pAdvertisementCampaigns:get index))
 (fn AdvertisementCampaigns.size [self]
-  (self.advertisementsVector:size))
+  (self.advertisementsVector_pAdvertisementCampaigns:size))
 (fn AdvertisementCampaigns.isEnabled [self]
   true)
 (fn AdvertisementCampaigns.search [self advertisementSearchInterface]

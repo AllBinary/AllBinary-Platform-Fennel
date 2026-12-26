@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.inventory.item.BasicItem" BasicItem)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -131,28 +134,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BasicItem.__index BasicItem)
 (set BasicItem.className "BasicItem")
 (set BasicItem.javaClassName "org.allbinary.business.user.commerce.inventory.item.BasicItem")
@@ -230,9 +329,9 @@
   (if (= self.customs nil)
     (do
       (set self.customs nil)))
-  (if (= self.downloads nil)
+  (if (= self.downloads_pBasicItem nil)
     (do
-      (set self.downloads nil)))
+      (set self.downloads_pBasicItem nil)))
   (if (= self.groups nil)
     (do
       (set self.groups nil)))
@@ -245,9 +344,9 @@
   (if (= self.specials nil)
     (do
       (set self.specials nil)))
-  (if (= self.downloadable nil)
+  (if (= self.downloadable_pBasicItem nil)
     (do
-      (set self.downloadable false)))
+      (set self.downloadable_pBasicItem false)))
   (if (= self.timeEntered nil)
     (do
       (set self.timeEntered nil)))
@@ -386,10 +485,10 @@
 (fn BasicItem.setCustoms [self value]
   (set self.customs value))
 (fn BasicItem.setDownloads [self value]
-  (set self.downloads value)
-  (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" self.downloads)))
+  (set self.downloads_pBasicItem value)
+  (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isEmpty" self.downloads_pBasicItem)))
     (do
-      (var downloadInteger (tostring self.downloads))
+      (var downloadInteger ((. (require "java.lang.Integer") "valueOf") self.downloads_pBasicItem))
       (if (not (rawequal ((. (require "allbinary_java") "number_value") downloadInteger "intValue") 0))
         (do
           (self:setDownloadable true))))))
@@ -450,7 +549,7 @@
 (fn BasicItem.getCustoms [self]
   self.customs)
 (fn BasicItem.getDownloads [self]
-  self.downloads)
+  self.downloads_pBasicItem)
 (fn BasicItem.getGroups [self]
   self.groups)
 (fn BasicItem.getOptions [self]
@@ -460,9 +559,9 @@
 (fn BasicItem.getSpecials [self]
   self.specials)
 (fn BasicItem.setDownloadable [self downloadable]
-  (set self.downloadable downloadable))
+  (set self.downloadable_pBasicItem downloadable))
 (fn BasicItem.isDownloadable [self]
-  self.downloadable)
+  self.downloadable_pBasicItem)
 (fn BasicItem.getEnabled [self]
   self.enabled)
 (fn BasicItem.getTotal [self]
@@ -494,9 +593,9 @@
   (hashMap:put self.basicItemData.MEDIUMIMAGE self.mediumImage)
   (hashMap:put self.basicItemData.LARGEIMAGE self.largeImage)
   (var calendar (Calendar.getInstance))
-  (var time (tostring (calendar:getTimeInMillis)))
+  (var time ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis)))
   (hashMap:put (. (EntryData.getInstance) "LASTMODIFIED") time)
-  (hashMap:put self.basicItemData.PRICE (tostring self.price))
+  (hashMap:put self.basicItemData.PRICE ((. (require "allbinary_java") "to_string") self.price))
   (hashMap:put self.basicItemData.COMMENT (. self "comment"))
   (hashMap:put self.basicItemData.CUSTOMS self.customs)
   (hashMap:put self.basicItemData.DOWNLOADS (self:getDownloads))
@@ -530,10 +629,10 @@
   (values_jf:add (self:getMediumImage))
   (values_jf:add (self:getLargeImage))
   (var calendar (Calendar.getInstance))
-  (var time (tostring (calendar:getTimeInMillis)))
+  (var time ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis)))
   (values_jf:add time)
   (values_jf:add time)
-  (values_jf:add (tostring self.price))
+  (values_jf:add ((. (require "allbinary_java") "to_string") self.price))
   (values_jf:add (. self "comment"))
   (values_jf:add self.customs)
   (values_jf:add (self:getDownloads))

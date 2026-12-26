@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.animation.image.ImageArrayBaseRotationAnimation" ImageArrayBaseRotationAnimation)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -128,6 +131,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -142,7 +150,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -151,24 +159,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -182,76 +223,192 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageArrayBaseRotationAnimation.__index ImageArrayBaseRotationAnimation)
 (set ImageArrayBaseRotationAnimation.className "ImageArrayBaseRotationAnimation")
 (set ImageArrayBaseRotationAnimation.javaClassName "org.allbinary.animation.image.ImageArrayBaseRotationAnimation")
 (setmetatable ImageArrayBaseRotationAnimation {"__index" RotationAnimation})
 (fn ImageArrayBaseRotationAnimation._init_fields [self]
-  (set self.imageModifierUtil (ImageModifierUtil.getInstanceOrCreate))
-  (if (= self.originalImageArray nil)
+  (set self.imageModifierUtil_pImageArrayBaseRotationAnimation (ImageModifierUtil.getInstanceOrCreate))
+  (if (= self.originalImageArray_pImageArrayBaseRotationAnimation nil)
     (do
-      (set self.originalImageArray nil)))
-  (set self.imageArray NullImage.NULL_IMAGE_ARRAY)
-  (if (= self.currentImage nil)
+      (set self.originalImageArray_pImageArrayBaseRotationAnimation nil)))
+  (set self.imageArray_pImageArrayBaseRotationAnimation NullImage.NULL_IMAGE_ARRAY)
+  (if (= self.currentImage_pImageArrayBaseRotationAnimation nil)
     (do
-      (set self.currentImage nil)))
-  (if (= self.totalFrames nil)
+      (set self.currentImage_pImageArrayBaseRotationAnimation nil)))
+  (if (= self.totalFrames_pImageArrayBaseRotationAnimation nil)
     (do
-      (set self.totalFrames 0)))
-  (set self.anchor Anchor.TOP_LEFT))
+      (set self.totalFrames_pImageArrayBaseRotationAnimation 0)))
+  (set self.anchor_pImageArrayBaseRotationAnimation Anchor.TOP_LEFT))
 (fn ImageArrayBaseRotationAnimation._jinit [self originalImageArray angleInfo animationBehavior]
-  (java_super_init RotationAnimation self angleInfo (CircularIndexUtil.createInstance (/ 360 (: (angleInfo:getAngleIncrementInfo) "getAngleIncrement"))) animationBehavior)
+  (java_super_init RotationAnimation self angleInfo (CircularIndexUtil.createInstance (java_idiv 360 (: (angleInfo:getAngleIncrementInfo) "getAngleIncrement"))) animationBehavior)
   (ImageArrayBaseRotationAnimation._init_fields self)
-  (set self.originalImageArray originalImageArray)
-  (self:setImageArray (self.imageModifierUtil:getImageArray originalImageArray))
-  (set self.currentImage (. self.imageArray (+ (self.circularIndexUtil:getIndex) 1)))
+  (set self.originalImageArray_pImageArrayBaseRotationAnimation originalImageArray)
+  (self:setImageArray (self.imageModifierUtil_pImageArrayBaseRotationAnimation:getImageArray originalImageArray))
+  (set self.currentImage_pImageArrayBaseRotationAnimation (. self.imageArray_pImageArrayBaseRotationAnimation (+ (self.circularIndexUtil:getIndex) 1)))
   self)
 (fn ImageArrayBaseRotationAnimation.new [...]
   (var self (setmetatable {} ImageArrayBaseRotationAnimation))
@@ -259,78 +416,78 @@
   self)
 (fn ImageArrayBaseRotationAnimation.getAnimationSize [self]
   (self:getSize))
-(java_overload ImageArrayBaseRotationAnimation "getAnimationSize" 0)
+(java_overload ImageArrayBaseRotationAnimation "getAnimationSize" 0 nil "")
 (fn ImageArrayBaseRotationAnimation.setAlpha [self alpha]
   (if (not (rawequal self.alphaP alpha))
     (do
       ((java_super RotationAnimation "setAlpha" 1) self alpha)
-      (self.imageModifierUtil:reset)
+      (self.imageModifierUtil_pImageArrayBaseRotationAnimation:reset)
       (var index (self.circularIndexUtil:getIndex))
-      (self.imageModifierUtil:setAlpha (. self.originalImageArray (+ index 1)) (. self.imageArray (+ index 1)) index self.alphaP))))
+      (self.imageModifierUtil_pImageArrayBaseRotationAnimation:setAlpha (. self.originalImageArray_pImageArrayBaseRotationAnimation (+ index 1)) (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1)) index self.alphaP))))
 (do
   (java_overload ImageArrayBaseRotationAnimation "setAlpha" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn ImageArrayBaseRotationAnimation.nextRotation [self]
   ((java_super RotationAnimation "nextRotation" 0) self)
   (var index (self.circularIndexUtil:getIndex))
-  (self.imageModifierUtil:setAlpha (. self.originalImageArray (+ index 1)) (. self.imageArray (+ index 1)) index self.alphaP)
-  (set self.currentImage (. self.imageArray (+ index 1))))
-(java_overload ImageArrayBaseRotationAnimation "nextRotation" 0)
+  (self.imageModifierUtil_pImageArrayBaseRotationAnimation:setAlpha (. self.originalImageArray_pImageArrayBaseRotationAnimation (+ index 1)) (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1)) index self.alphaP)
+  (set self.currentImage_pImageArrayBaseRotationAnimation (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1))))
+(java_overload ImageArrayBaseRotationAnimation "nextRotation" 0 nil "")
 (fn ImageArrayBaseRotationAnimation.previousRotation [self]
   ((java_super RotationAnimation "previousRotation" 0) self)
   (var index (self.circularIndexUtil:getIndex))
-  (self.imageModifierUtil:setAlpha (. self.originalImageArray (+ index 1)) (. self.imageArray (+ index 1)) index self.alphaP)
-  (set self.currentImage (. self.imageArray (+ index 1))))
-(java_overload ImageArrayBaseRotationAnimation "previousRotation" 0)
+  (self.imageModifierUtil_pImageArrayBaseRotationAnimation:setAlpha (. self.originalImageArray_pImageArrayBaseRotationAnimation (+ index 1)) (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1)) index self.alphaP)
+  (set self.currentImage_pImageArrayBaseRotationAnimation (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1))))
+(java_overload ImageArrayBaseRotationAnimation "previousRotation" 0 nil "")
 (fn ImageArrayBaseRotationAnimation.setFrame [self index2]
   ((java_super RotationAnimation "setFrame" 1) self index2)
   (var index (self.circularIndexUtil:getIndex))
-  (self.imageModifierUtil:setAlpha (. self.originalImageArray (+ index 1)) (. self.imageArray (+ index 1)) index self.alphaP)
-  (set self.currentImage (. self.imageArray (+ index 1))))
+  (self.imageModifierUtil_pImageArrayBaseRotationAnimation:setAlpha (. self.originalImageArray_pImageArrayBaseRotationAnimation (+ index 1)) (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1)) index self.alphaP)
+  (set self.currentImage_pImageArrayBaseRotationAnimation (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1))))
 (do
   (java_overload ImageArrayBaseRotationAnimation "setFrame" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn ImageArrayBaseRotationAnimation.setSequence [self sequence_jf] nil)
 (do
   (java_overload ImageArrayBaseRotationAnimation "setSequence" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer"))))))))
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (or (= java_a1.jt nil) (= java_a1.jt "I"))) (or (= (. java_a1 1) nil) (= (math.type (. java_a1 1)) "integer")))))) "ArrayType:[INT:"))
 (fn ImageArrayBaseRotationAnimation.getSequence [self]
   (PrimitiveIntUtil.getArrayInstance))
-(java_overload ImageArrayBaseRotationAnimation "getSequence" 0)
+(java_overload ImageArrayBaseRotationAnimation "getSequence" 0 nil "")
 (fn ImageArrayBaseRotationAnimation.setImageArray [self imageArray]
-  (set self.imageArray imageArray)
-  (set self.totalFrames (or imageArray.n (length imageArray)))
-  (set self.circularIndexUtil (CircularIndexUtil.createInstance self.totalFrames)))
+  (set self.imageArray_pImageArrayBaseRotationAnimation imageArray)
+  (set self.totalFrames_pImageArrayBaseRotationAnimation (or imageArray.n (length imageArray)))
+  (set self.circularIndexUtil (CircularIndexUtil.createInstance self.totalFrames_pImageArrayBaseRotationAnimation)))
 (do
   (java_overload ImageArrayBaseRotationAnimation "setImageArray" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table"))))))))
+      (and true (or (= java_a1 nil) (and (and (and (= (type java_a1) "table") (= (getmetatable java_a1) nil)) (= java_a1.jt nil)) (or (= (. java_a1 1) nil) (= (type (. java_a1 1)) "table")))))) "ArrayType:[ClassOrInterfaceType:Image"))
 (fn ImageArrayBaseRotationAnimation.paintXY [self graphics x y]
-  (graphics:drawImage self.currentImage x y self.anchor)
+  (graphics:drawImage self.currentImage_pImageArrayBaseRotationAnimation x y self.anchor_pImageArrayBaseRotationAnimation)
   (values))
 (do
   (java_overload ImageArrayBaseRotationAnimation "paintXY" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")))))
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number"))) "ClassOrInterfaceType:Graphics,INT:,INT:"))
 (fn ImageArrayBaseRotationAnimation.close [self]
   (var disposalUtil (DisposalUtil.getInstance))
-  (var size2 (or self.imageArray.n (length self.imageArray)))
+  (var size2 (or self.imageArray_pImageArrayBaseRotationAnimation.n (length self.imageArray_pImageArrayBaseRotationAnimation)))
   (for [index 0 (- size2 1)]
-    (disposalUtil:disposeImage (. self.imageArray (+ index 1))))
-  (var size (or self.originalImageArray.n (length self.originalImageArray)))
+    (disposalUtil:disposeImage (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1))))
+  (var size (or self.originalImageArray_pImageArrayBaseRotationAnimation.n (length self.originalImageArray_pImageArrayBaseRotationAnimation)))
   (for [index 0 (- size 1)]
-    (disposalUtil:disposeImage (. self.originalImageArray (+ index 1))))
-  (disposalUtil:disposeImage self.currentImage)
+    (disposalUtil:disposeImage (. self.originalImageArray_pImageArrayBaseRotationAnimation (+ index 1))))
+  (disposalUtil:disposeImage self.currentImage_pImageArrayBaseRotationAnimation)
   (values))
-(java_overload ImageArrayBaseRotationAnimation "close" 0)
+(java_overload ImageArrayBaseRotationAnimation "close" 0 nil "")
 (fn ImageArrayBaseRotationAnimation.finalize [self]
   (var disposalUtil (DisposalUtil.getInstance))
-  (var size2 (or self.imageArray.n (length self.imageArray)))
+  (var size2 (or self.imageArray_pImageArrayBaseRotationAnimation.n (length self.imageArray_pImageArrayBaseRotationAnimation)))
   (for [index 0 (- size2 1)]
-    (disposalUtil:disposeImage (. self.imageArray (+ index 1))))
-  (var size (or self.originalImageArray.n (length self.originalImageArray)))
+    (disposalUtil:disposeImage (. self.imageArray_pImageArrayBaseRotationAnimation (+ index 1))))
+  (var size (or self.originalImageArray_pImageArrayBaseRotationAnimation.n (length self.originalImageArray_pImageArrayBaseRotationAnimation)))
   (for [index 0 (- size 1)]
-    (disposalUtil:disposeImage (. self.originalImageArray (+ index 1))))
-  (disposalUtil:disposeImage self.currentImage)
+    (disposalUtil:disposeImage (. self.originalImageArray_pImageArrayBaseRotationAnimation (+ index 1))))
+  (disposalUtil:disposeImage self.currentImage_pImageArrayBaseRotationAnimation)
   (values))
-(java_overload ImageArrayBaseRotationAnimation "finalize" 0)
+(java_overload ImageArrayBaseRotationAnimation "finalize" 0 nil "")
 ImageArrayBaseRotationAnimation
 

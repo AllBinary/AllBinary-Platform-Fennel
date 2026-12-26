@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.graphics.opengles.OpenGLConfiguration" OpenGLConfiguration)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -38,39 +41,135 @@
 (var StringUtil (java_lazy "org.allbinary.logic.string.StringUtil"))
 (var OpenGLFeature (java_lazy "org.allbinary.graphics.opengles.OpenGLFeature"))
 (var OpenGLFeatureFactory (java_lazy "org.allbinary.graphics.opengles.OpenGLFeatureFactory"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set OpenGLConfiguration.__index OpenGLConfiguration)
 (set OpenGLConfiguration.className "OpenGLConfiguration")
 (set OpenGLConfiguration.javaClassName "org.allbinary.graphics.opengles.OpenGLConfiguration")
 (fn OpenGLConfiguration._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (set self.opengl false)
-  (set self.type (. (OpenGLFeatureFactory.getInstance) "OPENGL_AS_GAME_THREAD"))
-  (set self.imageColor (. (OpenGLFeatureFactory.getInstance) "IMAGE_COLOR_DEPTH_4444"))
-  (set self.color (. (OpenGLFeatureFactory.getInstance) "IMAGE_COLOR_DEPTH_4444"))
-  (set self.versionSelector (. (OpenGLFeatureFactory.getInstance) "OPENGL_AUTO_SELECT")))
+  (set self.commonStrings_pOpenGLConfiguration (CommonStrings.getInstance))
+  (set self.opengl_pOpenGLConfiguration false)
+  (set self.type_pOpenGLConfiguration (. (OpenGLFeatureFactory.getInstance) "OPENGL_AS_GAME_THREAD"))
+  (set self.imageColor_pOpenGLConfiguration (. (OpenGLFeatureFactory.getInstance) "IMAGE_COLOR_DEPTH_4444"))
+  (set self.color_pOpenGLConfiguration (. (OpenGLFeatureFactory.getInstance) "IMAGE_COLOR_DEPTH_4444"))
+  (set self.versionSelector_pOpenGLConfiguration (. (OpenGLFeatureFactory.getInstance) "OPENGL_AUTO_SELECT")))
 (fn OpenGLConfiguration.getInstance []
   (if (rawequal OpenGLConfiguration.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
     (do
@@ -92,23 +191,23 @@
         (do
           (if (not (pick-values 1 (features:isDefault (. (OpenGLFeatureFactory.getInstance) "OPENGL"))))
             (do
-              (self.logUtil:putF "Turning on OpenGL" self self.commonStrings.INIT)
+              (self.logUtil:putF "Turning on OpenGL" self self.commonStrings_pOpenGLConfiguration.INIT)
               (features:addDefault (. (OpenGLFeatureFactory.getInstance) "OPENGL"))
-              (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Using OpenGL Type Feature: ") ((. (require "allbinary_java") "to_string") (self:getType))) self self.commonStrings.INIT)
+              (self.logUtil:putF (.. "Using OpenGL Type Feature: " ((. (require "allbinary_java") "to_string") (self:getType))) self self.commonStrings_pOpenGLConfiguration.INIT)
               (features:addDefault (self:getType))
-              (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Using OpenGL ImageColor Feature: ") ((. (require "allbinary_java") "to_string") (self:getImageColor))) self self.commonStrings.INIT)
+              (self.logUtil:putF (.. "Using OpenGL ImageColor Feature: " ((. (require "allbinary_java") "to_string") (self:getImageColor))) self self.commonStrings_pOpenGLConfiguration.INIT)
               (features:addDefault (self:getImageColor))
-              (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Using OpenGL Color Feature: ") ((. (require "allbinary_java") "to_string") (self:getColor))) self self.commonStrings.INIT)
+              (self.logUtil:putF (.. "Using OpenGL Color Feature: " ((. (require "allbinary_java") "to_string") (self:getColor))) self self.commonStrings_pOpenGLConfiguration.INIT)
               (features:addDefault (self:getColor))
-              (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Using OpenGL Version Selector Feature: ") ((. (require "allbinary_java") "to_string") (self:getVersionSelector))) self self.commonStrings.INIT)
+              (self.logUtil:putF (.. "Using OpenGL Version Selector Feature: " ((. (require "allbinary_java") "to_string") (self:getVersionSelector))) self self.commonStrings_pOpenGLConfiguration.INIT)
               (features:addDefault (self:getVersionSelector)))))
         (do
-          (self.logUtil:putF "OpenGL is Off" self self.commonStrings.INIT))))
+          (self.logUtil:putF "OpenGL is Off" self self.commonStrings_pOpenGLConfiguration.INIT))))
     (do
       (if (and (self:isOpenGL) (not (pick-values 1 (features:isDefault (. (OpenGLFeatureFactory.getInstance) "OPENGL")))))
         (do
-          (PreLogUtil.put "OpenGL is set but not Enabled since Statics where not cleared (Reboot or Complete exit is Required)" self self.commonStrings.INIT)))))
-  (PreLogUtil.put (tostring self) self self.commonStrings.INIT)
+          (PreLogUtil.put "OpenGL is set but not Enabled since Statics where not cleared (Reboot or Complete exit is Required)" self self.commonStrings_pOpenGLConfiguration.INIT)))))
+  (PreLogUtil.put ((. (require "allbinary_java") "to_string") self) self self.commonStrings_pOpenGLConfiguration.INIT)
   (values))
 (fn OpenGLConfiguration.update [self gameFeature colorLocked]
   (var features (Features.getInstance))
@@ -167,25 +266,25 @@
           (self:setVersionSelector gameFeature)))
       (set modified true))))
 (fn OpenGLConfiguration.setOpenGL [self opengl]
-  (set self.opengl opengl))
+  (set self.opengl_pOpenGLConfiguration opengl))
 (fn OpenGLConfiguration.isOpenGL [self]
-  self.opengl)
+  self.opengl_pOpenGLConfiguration)
 (fn OpenGLConfiguration.setImageColor [self imageColor]
-  (set self.imageColor imageColor))
+  (set self.imageColor_pOpenGLConfiguration imageColor))
 (fn OpenGLConfiguration.getImageColor [self]
-  self.imageColor)
+  self.imageColor_pOpenGLConfiguration)
 (fn OpenGLConfiguration.setColor [self color]
-  (set self.color color))
+  (set self.color_pOpenGLConfiguration color))
 (fn OpenGLConfiguration.getColor [self]
-  self.color)
+  self.color_pOpenGLConfiguration)
 (fn OpenGLConfiguration.setVersionSelector [self versionSelector]
-  (set self.versionSelector versionSelector))
+  (set self.versionSelector_pOpenGLConfiguration versionSelector))
 (fn OpenGLConfiguration.getVersionSelector [self]
-  self.versionSelector)
+  self.versionSelector_pOpenGLConfiguration)
 (fn OpenGLConfiguration.setType [self type]
-  (set self.type type))
+  (set self.type_pOpenGLConfiguration type))
 (fn OpenGLConfiguration.getType [self]
-  self.type)
+  self.type_pOpenGLConfiguration)
 (fn OpenGLConfiguration.toString [self]
   (var stringBuffer (StringMaker.new))
   (var stringUtil (StringUtil.getInstance))
@@ -199,7 +298,7 @@
   (stringBuffer:append (stringUtil:toString (self:getImageColor)))
   (stringBuffer:append " Color: ")
   (stringBuffer:append (stringUtil:toString (self:getColor)))
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (do
   (set OpenGLConfiguration.__tostring (fn [self]
       (self:toString))))

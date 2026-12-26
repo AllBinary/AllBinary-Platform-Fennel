@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.business.category.Category" Category)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -47,6 +50,7 @@
 (var Node (java_lazy "org.w3c.dom.Node"))
 (var LogConfigTypeFactory (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory"))
 (var LogConfigTypes (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypes"))
+(var SynchObject (java_lazy "org.allbinary.thread.SynchObject"))
 (var CategoryInterface (require "org.allbinary.business.category.CategoryInterface"))
 (fn java_exception [className message cause]
   (var message message)
@@ -156,28 +160,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Category.__index Category)
 (set Category.className "Category")
 (set Category.javaClassName "org.allbinary.business.category.Category")
@@ -186,18 +286,19 @@
   (set Category.java_interfaces (fn []
       [CategoryInterface])))
 (fn Category._init_fields [self]
+  (set self.lockObject_pCategory (SynchObject.new))
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.categoryHierarchyInterface nil)
+  (if (= self.categoryHierarchyInterface_pCategory nil)
     (do
-      (set self.categoryHierarchyInterface nil)))
-  (if (= self.categoryPropertiesInterface nil)
+      (set self.categoryHierarchyInterface_pCategory nil)))
+  (if (= self.categoryPropertiesInterface_pCategory nil)
     (do
-      (set self.categoryPropertiesInterface nil)))
-  (set self.childCategoryVector (BasicArrayListD.new))
-  (set self.typeVector (BasicArrayListD.new))
-  (set self.PROPERTIES 1)
-  (set self.CATEGORY 0))
+      (set self.categoryPropertiesInterface_pCategory nil)))
+  (set self.childCategoryVector_pCategory (BasicArrayListD.new))
+  (set self.typeVector_pCategory (BasicArrayListD.new))
+  (set self.PROPERTIES_pCategory 1)
+  (set self.CATEGORY_pCategory 0))
 (fn Category._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -219,143 +320,163 @@
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
     (do
       (self.logUtil:putF self.commonStrings.CONSTRUCTOR self "Category(CategoryPropertiesFactoryInterface)")))
-  (set self.categoryPropertiesInterface (categoryPropertiesFactoryInterface:getInstance))
-  (set self.categoryHierarchyInterface (CategoryHierarchy.new self self))
+  (set self.categoryPropertiesInterface_pCategory (categoryPropertiesFactoryInterface:getInstance))
+  (set self.categoryHierarchyInterface_pCategory (CategoryHierarchy.new self self))
   (self:log)
   self)
 (fn Category._new2 [self categoryPropertiesFactoryInterface level]
   (Category._init_fields self)
-  (set self.categoryPropertiesInterface (categoryPropertiesFactoryInterface:getInstance))
-  (set self.categoryHierarchyInterface (CategoryHierarchy.new self self level))
+  (set self.categoryPropertiesInterface_pCategory (categoryPropertiesFactoryInterface:getInstance))
+  (set self.categoryHierarchyInterface_pCategory (CategoryHierarchy.new self self level))
   (self:log)
   self)
 (fn Category._new3 [self rootCategoryInterface parentCategoryInterface categoryPropertiesFactoryInterface]
   (Category._init_fields self)
-  (set self.categoryPropertiesInterface (categoryPropertiesFactoryInterface:getInstance))
-  (set self.categoryHierarchyInterface (CategoryHierarchy.new rootCategoryInterface parentCategoryInterface))
+  (set self.categoryPropertiesInterface_pCategory (categoryPropertiesFactoryInterface:getInstance))
+  (set self.categoryHierarchyInterface_pCategory (CategoryHierarchy.new rootCategoryInterface parentCategoryInterface))
   (self:log)
   self)
 (fn Category.getKey [self]
-  (self.categoryPropertiesInterface:getKey))
+  (self.categoryPropertiesInterface_pCategory:getKey))
 (fn Category.getRootFilePath [self]
   (var rootAbPath (AbPath.new Category.NOT_ROOT (. (StringUtil.getInstance) "EMPTY_STRING")))
-  (var categoryInterface (self.categoryHierarchyInterface:getRoot))
+  (var categoryInterface (self.categoryHierarchyInterface_pCategory:getRoot))
   (if (: (categoryInterface:getProperties) "isRoot")
     (do
       (var rootCategoryPropertiesInterface (categoryInterface:getProperties))
       (set rootAbPath (rootCategoryPropertiesInterface:getRootFilePath))))
   rootAbPath)
 (fn Category.getFilePath [self]
-  (AbPath.new (.. ((. (require "allbinary_java") "to_string") (tostring (self:getRootFilePath))) ((. (require "allbinary_java") "to_string") (tostring (: (self:getProperties) "getPath" (self:getHierarchy))))) (: (self:getProperties) "getFileName")))
+  (AbPath.new (.. ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") (self:getRootFilePath))) ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") (: (self:getProperties) "getPath" (self:getHierarchy))))) (: (self:getProperties) "getFileName")))
 (fn Category.getWebAppPath [self]
-  (var categoryInterface (self.categoryHierarchyInterface:getRoot))
+  (var categoryInterface (self.categoryHierarchyInterface_pCategory:getRoot))
   (: (categoryInterface:getProperties) "getWebAppPath"))
 (fn Category.getPath [self]
-  (self.categoryPropertiesInterface:getPath self.categoryHierarchyInterface))
+  (self.categoryPropertiesInterface_pCategory:getPath self.categoryHierarchyInterface_pCategory))
 (fn Category.addChildProperty [self categoryPropertiesInterface]
-  (self.typeVector:add self.PROPERTIES)
-  (self.childCategoryVector:add categoryPropertiesInterface))
-(fn Category.addChild [self categoryInterface]
-  (self:removeDuplicateChild categoryInterface)
-  (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
-    (do
-      (self.logUtil:putF "adding" self "addChild")))
-  (var childCategoryHierarchyInterface (categoryInterface:getHierarchy))
-  (childCategoryHierarchyInterface:setParent self)
-  (childCategoryHierarchyInterface:setRoot (: (self:getHierarchy) "getRoot"))
-  (categoryInterface:setHierarchy childCategoryHierarchyInterface)
-  (self.typeVector:add self.CATEGORY)
-  (self.childCategoryVector:add categoryInterface))
-(fn Category.getChildNodes [self]
-  self.childCategoryVector)
-(fn Category.removeChild [self categoryInterface]
-  (var removalVector (BasicArrayListD.new))
-  (var bool_return false)
-  (var size (self.childCategoryVector:size))
-  (for [index 0 (- size 1)]
-    (if (rawequal self.CATEGORY (self.typeVector:get index))
+  (do
+    (if (= self.lockObject_pCategory nil)
       (do
-        (var anyType (self.childCategoryVector:get index))
-        (var currentCategoryInterface anyType)
-        (if (rawequal (: (: (currentCategoryInterface:getProperties) "getValue") "compareTo" (: (categoryInterface:getProperties) "getValue")) 0)
-          (do
-            (removalVector:add currentCategoryInterface)
-            (set bool_return true))))))
-  (self:removal removalVector)
-  bool_return)
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self.typeVector_pCategory:add self.PROPERTIES_pCategory)
+    (self.childCategoryVector_pCategory:add categoryPropertiesInterface)))
+(fn Category.addChild [self categoryInterface]
+  (do
+    (if (= self.lockObject_pCategory nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self:removeDuplicateChild categoryInterface)
+    (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
+      (do
+        (self.logUtil:putF "adding" self "addChild")))
+    (var childCategoryHierarchyInterface (categoryInterface:getHierarchy))
+    (childCategoryHierarchyInterface:setParent self)
+    (childCategoryHierarchyInterface:setRoot (: (self:getHierarchy) "getRoot"))
+    (categoryInterface:setHierarchy childCategoryHierarchyInterface)
+    (self.typeVector_pCategory:add self.CATEGORY_pCategory)
+    (self.childCategoryVector_pCategory:add categoryInterface)))
+(fn Category.getChildNodes [self]
+  self.childCategoryVector_pCategory)
+(fn Category.removeChild [self categoryInterface]
+  (do
+    (if (= self.lockObject_pCategory nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var removalVector (BasicArrayListD.new))
+    (var bool_return false)
+    (var size (self.childCategoryVector_pCategory:size))
+    (for [index 0 (- size 1)]
+      (if (rawequal self.CATEGORY_pCategory (self.typeVector_pCategory:get index))
+        (do
+          (var anyType (self.childCategoryVector_pCategory:get index))
+          (var currentCategoryInterface anyType)
+          (if (rawequal (or (or (and (< (: (currentCategoryInterface:getProperties) "getValue") (: (categoryInterface:getProperties) "getValue")) (- 1)) (and (> (: (currentCategoryInterface:getProperties) "getValue") (: (categoryInterface:getProperties) "getValue")) 1)) 0) 0)
+            (do
+              (removalVector:add currentCategoryInterface)
+              (set bool_return true))))))
+    (self:removal removalVector)
+    bool_return))
 (fn Category.removal [self removalVector]
   (var removalSize (removalVector:size))
   (for [index 0 (- removalSize 1)]
     (var anyType (removalVector:get index))
-    (var objectIndex (self.childCategoryVector:indexOf anyType))
-    (self.typeVector:remove objectIndex)
-    (self.childCategoryVector:remove objectIndex)))
+    (var objectIndex (self.childCategoryVector_pCategory:indexOf anyType))
+    (self.typeVector_pCategory:remove objectIndex)
+    (self.childCategoryVector_pCategory:remove objectIndex)))
 (fn Category.removeDuplicateChild [self categoryInterface]
-  (var removalVector (BasicArrayListD.new))
-  (var bool_return false)
-  (var size (self.childCategoryVector:size))
-  (var jf_brk_40 false)
-  (for [index 0 (- size 1) &until jf_brk_40]
-    (var anyType (self.childCategoryVector:get index))
-    (if (rawequal self.PROPERTIES (self.typeVector:get index))
+  (do
+    (if (= self.lockObject_pCategory nil)
       (do
-        (var categoryPropertiesInterface anyType)
-        (if (rawequal (: (: (categoryInterface:getProperties) "getValue") "compareTo" (categoryPropertiesInterface:getValue)) 0)
-          (do
-            (removalVector:add categoryPropertiesInterface)
-            (set bool_return true)
-            (set jf_brk_40 true)))) (rawequal self.CATEGORY (self.typeVector:get index))
-      (do
-        (var existingCategoryInterface anyType)
-        (var categoryPropertiesInterface (existingCategoryInterface:getProperties))
-        (if (rawequal (: (: (categoryInterface:getProperties) "getValue") "compareTo" (categoryPropertiesInterface:getValue)) 0)
-          (do
-            (removalVector:add existingCategoryInterface)
-            (set bool_return true)
-            (set jf_brk_40 true))))))
-  (self:removal removalVector)
-  bool_return)
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var removalVector (BasicArrayListD.new))
+    (var bool_return false)
+    (var size (self.childCategoryVector_pCategory:size))
+    (var jf_brk_47 false)
+    (for [index 0 (- size 1) &until jf_brk_47]
+      (var anyType (self.childCategoryVector_pCategory:get index))
+      (if (rawequal self.PROPERTIES_pCategory (self.typeVector_pCategory:get index))
+        (do
+          (var categoryPropertiesInterface anyType)
+          (if (rawequal (or (or (and (< (: (categoryInterface:getProperties) "getValue") (categoryPropertiesInterface:getValue)) (- 1)) (and (> (: (categoryInterface:getProperties) "getValue") (categoryPropertiesInterface:getValue)) 1)) 0) 0)
+            (do
+              (removalVector:add categoryPropertiesInterface)
+              (set bool_return true)
+              (set jf_brk_47 true)))) (rawequal self.CATEGORY_pCategory (self.typeVector_pCategory:get index))
+        (do
+          (var existingCategoryInterface anyType)
+          (var categoryPropertiesInterface (existingCategoryInterface:getProperties))
+          (if (rawequal (or (or (and (< (: (categoryInterface:getProperties) "getValue") (categoryPropertiesInterface:getValue)) (- 1)) (and (> (: (categoryInterface:getProperties) "getValue") (categoryPropertiesInterface:getValue)) 1)) 0) 0)
+            (do
+              (removalVector:add existingCategoryInterface)
+              (set bool_return true)
+              (set jf_brk_47 true))))))
+    (self:removal removalVector)
+    bool_return))
 (fn Category.isLeaf [self]
-  (if (rawequal self.childCategoryVector nil)
+  (if (rawequal self.childCategoryVector_pCategory nil)
     (do
       (error ((. (require "java.lang.Exception") "new") "Category Error") 0)))
-  (if (rawequal (self.childCategoryVector:size) 0)
+  (if (rawequal (self.childCategoryVector_pCategory:size) 0)
     (do
       true)
     (do
       false)))
 (fn Category.getProperties [self]
-  self.categoryPropertiesInterface)
+  self.categoryPropertiesInterface_pCategory)
 (fn Category.setProperties [self categoryPropertiesInterface]
-  (set self.categoryPropertiesInterface categoryPropertiesInterface))
+  (set self.categoryPropertiesInterface_pCategory categoryPropertiesInterface))
 (fn Category.getHierarchy [self]
-  self.categoryHierarchyInterface)
+  self.categoryHierarchyInterface_pCategory)
 (fn Category.setHierarchy [self categoryHierarchyInterface]
-  (set self.categoryHierarchyInterface categoryHierarchyInterface))
+  (set self.categoryHierarchyInterface_pCategory categoryHierarchyInterface))
 (fn Category.isValid [self]
-  (var jf_ret_46 false)
-  (var jf_val_46 nil)
-  (if (not (pick-values 1 (self.categoryPropertiesInterface:isValid)))
-    (do
-      false)
-    (do
-      (var size (self.childCategoryVector:size))
-      (for [index 0 (- size 1) &until jf_ret_46]
-        (var anyType (self.childCategoryVector:get index))
-        (if (rawequal self.PROPERTIES (self.typeVector:get index))
+  (var jf_ret_53 false)
+  (var jf_val_53 nil)
+  (do
+    (if (= self.lockObject_pCategory nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (not (pick-values 1 (self.categoryPropertiesInterface_pCategory:isValid)))
+      (do
+        false)
+      (do
+        (var size (self.childCategoryVector_pCategory:size))
+        (for [index 0 (- size 1) &until jf_ret_53]
+          (var anyType (self.childCategoryVector_pCategory:get index))
+          (if (rawequal self.PROPERTIES_pCategory (self.typeVector_pCategory:get index))
+            (do
+              (var categoryPropertiesInterface anyType)
+              (if (not (pick-values 1 (categoryPropertiesInterface:isValid)))
+                (do
+                  (set jf_ret_53 true) (set jf_val_53 false)))) (rawequal self.CATEGORY_pCategory (self.typeVector_pCategory:get index))
+            (do
+              (var categoryInterface anyType)
+              (if (not (pick-values 1 (categoryInterface:isValid)))
+                (do
+                  (set jf_ret_53 true) (set jf_val_53 false))))))
+        (if jf_ret_53 jf_val_53
           (do
-            (var categoryPropertiesInterface anyType)
-            (if (not (pick-values 1 (categoryPropertiesInterface:isValid)))
-              (do
-                (set jf_ret_46 true) (set jf_val_46 false)))) (rawequal self.CATEGORY (self.typeVector:get index))
-          (do
-            (var categoryInterface anyType)
-            (if (not (pick-values 1 (categoryInterface:isValid)))
-              (do
-                (set jf_ret_46 true) (set jf_val_46 false))))))
-      (if jf_ret_46 jf_val_46
-        (do
-        true)))))
+          true))))))
 (fn Category.toValidationInfoDoc [self]
   nil)
 (fn Category.toValidationInfoNode [self document]
@@ -363,23 +484,23 @@
 (fn Category.validationInfo [self]
   nil)
 (fn Category.toHashMap [self]
-  (var categoryHashMap (self.categoryPropertiesInterface:toHashMap))
+  (var categoryHashMap (self.categoryPropertiesInterface_pCategory:toHashMap))
   categoryHashMap)
 (fn Category.toVector [self]
-  (var categoryVector (self.categoryPropertiesInterface:toVector))
-  (categoryVector:add self.childCategoryVector)
+  (var categoryVector (self.categoryPropertiesInterface_pCategory:toVector))
+  (categoryVector:add self.childCategoryVector_pCategory)
   categoryVector)
 (fn Category.log [self]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
     (do
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "Category Name: ")
-      (stringBuffer:append (self.categoryPropertiesInterface:getValue))
+      (stringBuffer:append (self.categoryPropertiesInterface_pCategory:getValue))
       (stringBuffer:append "\nPath = ")
-      (stringBuffer:append (tostring (self:getPath)))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") (self:getPath)))
       (stringBuffer:append "\nFile Path: ")
-      (stringBuffer:append (tostring (self:getFilePath)))
-      (self.logUtil:putF (tostring stringBuffer) self "log()"))))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") (self:getFilePath)))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "log()"))))
 (set Category.NOT_ROOT "This is not the root so it has no file path.")
 Category
 

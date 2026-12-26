@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.health.HealthBarThreedAnimation" HealthBarThreedAnimation)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -130,6 +133,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -144,7 +152,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -153,24 +161,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -184,91 +225,208 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set HealthBarThreedAnimation.__index HealthBarThreedAnimation)
 (set HealthBarThreedAnimation.className "HealthBarThreedAnimation")
 (set HealthBarThreedAnimation.javaClassName "org.allbinary.game.health.HealthBarThreedAnimation")
 (setmetatable HealthBarThreedAnimation {"__index" HealthBarAnimation})
 (fn HealthBarThreedAnimation._init_fields [self]
-  (if (= self.rectangle nil)
+  (if (= self.rectangle_pHealthBarThreedAnimation nil)
     (do
-      (set self.rectangle nil)))
-  (set self.basicColorFactory (BasicColorFactory.getInstance))
-  (set self.object3dProcessor (: (Object3dProcessorUtil.getInstance) "getInstanceObject3dProcessor")))
+      (set self.rectangle_pHealthBarThreedAnimation nil)))
+  (set self.basicColorFactory_pHealthBarThreedAnimation (BasicColorFactory.getInstance))
+  (set self.object3dProcessor_pHealthBarThreedAnimation (: (Object3dProcessorUtil.getInstance) "getInstanceObject3dProcessor")))
 (fn HealthBarThreedAnimation._jinit [self layerInterface location]
   (java_super_init HealthBarAnimation self layerInterface location)
   (HealthBarThreedAnimation._init_fields self)
-  (set self.basicColor self.basicColorFactory.GREEN)
+  (set self.basicColor self.basicColorFactory_pHealthBarThreedAnimation.GREEN)
   (set self.colorP ((. (require "allbinary_java") "number_value") self.basicColor "intValue"))
-  (set self.rectangle (Rectangle.new 0 0 1 1 self.basicColor))
-  (self.rectangle:setDoubleSidedEnabled true)
-  (self.rectangle:setNormalsEnabled false)
-  (self.rectangle:setTexturesEnabled false)
+  (set self.rectangle_pHealthBarThreedAnimation (Rectangle.new 0 0 1 1 self.basicColor))
+  (self.rectangle_pHealthBarThreedAnimation:setDoubleSidedEnabled true)
+  (self.rectangle_pHealthBarThreedAnimation:setNormalsEnabled false)
+  (self.rectangle_pHealthBarThreedAnimation:setTexturesEnabled false)
   self)
 (fn HealthBarThreedAnimation.new [...]
   (var self (setmetatable {} HealthBarThreedAnimation))
   (HealthBarThreedAnimation._jinit self ...)
   self)
 (fn HealthBarThreedAnimation.updateColor [self]
-  (var colorBufferList (: (self.rectangle:getVertices) "getColor4BufferList"))
+  (var colorBufferList (: (self.rectangle_pHealthBarThreedAnimation:getVertices) "getColor4BufferList"))
   (var size (colorBufferList:size))
   (do
     (var index size)
     (while (>= ((fn []
-      (set index (- index 1))
-      index)) 0)
+      (var java_v (- (band (+ (- index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set index java_v)
+      java_v)) 0)
       (: colorBufferList "set" index self.basicColor))))
-(java_overload HealthBarThreedAnimation "updateColor" 0)
+(java_overload HealthBarThreedAnimation "updateColor" 0 nil "")
 (fn HealthBarThreedAnimation.updateSize [self]
-  (var number3dBufferList (: (self.rectangle:getVertices) "getPointsOnFacesNumber3dBufferList"))
+  (var number3dBufferList (: (self.rectangle_pHealthBarThreedAnimation:getVertices) "getPointsOnFacesNumber3dBufferList"))
   (var width self.x2)
-  (var height (* self.thickness 2))
+  (var height (- (band (+ (* self.thickness 2) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (var segsH 1)
   (var segsW 1)
   (var row 0)
@@ -281,10 +439,10 @@
   (for [row 0 segsH]
     (for [col 0 segsW]
       (: number3dBufferList "set" ((fn []
-      (var value index)
-      (set index (+ value 1))
-      value)) (- (* (+ col 0.0) w) width5) (- (* (+ row 0.0) h) height5) 0.0))))
-(java_overload HealthBarThreedAnimation "updateSize" 0)
+      (var java_v index)
+      (set index (- (band (+ (+ java_v 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      java_v)) (- (* (+ col 0.0) w) width5) (- (* (+ row 0.0) h) height5) 0.0))))
+(java_overload HealthBarThreedAnimation "updateSize" 0 nil "")
 (fn HealthBarThreedAnimation.onHealthChange [self newX2]
   ((java_super HealthBarAnimation "onHealthChange" 1) self newX2)
   (self:updateColor)
@@ -292,19 +450,19 @@
   (values))
 (do
   (java_overload HealthBarThreedAnimation "onHealthChange" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn HealthBarThreedAnimation.paintThreedXYZ [self graphics x y z]
   (var openGLESGraphics graphics)
   (var gl (openGLESGraphics:getGl10))
   (var viewPosition (self.allbinaryLayer:getViewPosition))
-  (var positionNumber3d (self.rectangle:getPosition))
+  (var positionNumber3d (self.rectangle_pHealthBarThreedAnimation:getPosition))
   (set positionNumber3d.x (- (+ (viewPosition:getX) 0.0)))
   (set positionNumber3d.z (- (+ (viewPosition:getY) 0.0)))
-  (set positionNumber3d.y (+ (viewPosition:getZ) (self.allbinaryLayer:getHeight)))
-  (self.object3dProcessor:drawObject gl self.rectangle)
+  (set positionNumber3d.y (+ (- (band (+ (+ (viewPosition:getZ) (self.allbinaryLayer:getHeight)) 0x80000000) 0xFFFFFFFF) 0x80000000) 0.0))
+  (self.object3dProcessor_pHealthBarThreedAnimation:drawObject gl self.rectangle_pHealthBarThreedAnimation)
   (values))
 (do
   (java_overload HealthBarThreedAnimation "paintThreedXYZ" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number")))))
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (= (type java_a3) "number")) (= (type java_a4) "number"))) "ClassOrInterfaceType:Graphics,INT:,INT:,INT:"))
 HealthBarThreedAnimation
 

@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.media.graphics.geography.map.racetrack.BaseRaceTrackGeographicMap" BaseRaceTrackGeographicMap)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -152,6 +155,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -166,7 +174,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -175,24 +183,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -206,53 +247,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_22 false)
-  (var jf_val_22 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_22) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_22 true) (set jf_val_22 method)))
-    (when (not jf_ret_22)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_22 true) (set jf_val_22 method)))
-      (when (not jf_ret_22)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_25 false)
+      (while (and (not jf_brk_25) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_22 jf_val_22
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_25 true)))
+        (when (not jf_brk_25)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BaseRaceTrackGeographicMap.__index BaseRaceTrackGeographicMap)
 (set BaseRaceTrackGeographicMap.className "BaseRaceTrackGeographicMap")
 (set BaseRaceTrackGeographicMap.javaClassName "org.allbinary.media.graphics.geography.map.racetrack.BaseRaceTrackGeographicMap")
@@ -263,25 +420,25 @@
       [RaceTrackGeographicMapInterface])))
 (fn BaseRaceTrackGeographicMap._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.raceTrackInfo nil)
+  (if (= self.raceTrackInfo_pBaseRaceTrackGeographicMap nil)
     (do
-      (set self.raceTrackInfo nil)))
-  (if (= self.raceTrackData nil)
+      (set self.raceTrackInfo_pBaseRaceTrackGeographicMap nil)))
+  (if (= self.raceTrackData_pBaseRaceTrackGeographicMap nil)
     (do
-      (set self.raceTrackData nil)))
-  (if (= self.miniGeographicMap nil)
+      (set self.raceTrackData_pBaseRaceTrackGeographicMap nil)))
+  (if (= self.miniGeographicMap_pBaseRaceTrackGeographicMap nil)
     (do
-      (set self.miniGeographicMap nil))))
+      (set self.miniGeographicMap_pBaseRaceTrackGeographicMap nil))))
 (fn BaseRaceTrackGeographicMap._jinit [self raceTrackInfo raceTrackData tiledLayer miniGeographicMap geographicMapCellPositionFactoryInterface geographicMapCellPositionBaseFactory geographicMapCellTypeFactory]
   (java_super_init BasicGeographicMap self (raceTrackInfo:getId) (raceTrackInfo:getName) (raceTrackData:getCellTypeIdToGeographicMapCellTypeArray) tiledLayer (raceTrackInfo:getForegroundBasicColor) (raceTrackInfo:getBackgroundBasicColor) geographicMapCellPositionFactoryInterface geographicMapCellPositionBaseFactory geographicMapCellTypeFactory)
   (BaseRaceTrackGeographicMap._init_fields self)
-  (set self.raceTrackInfo raceTrackInfo)
-  (set self.raceTrackData raceTrackData)
-  (set self.miniGeographicMap miniGeographicMap)
-  (var miniTiledLayer (self.miniGeographicMap:getAllBinaryTiledLayer))
+  (set self.raceTrackInfo_pBaseRaceTrackGeographicMap raceTrackInfo)
+  (set self.raceTrackData_pBaseRaceTrackGeographicMap raceTrackData)
+  (set self.miniGeographicMap_pBaseRaceTrackGeographicMap miniGeographicMap)
+  (var miniTiledLayer (self.miniGeographicMap_pBaseRaceTrackGeographicMap:getAllBinaryTiledLayer))
   (if (not (rawequal (miniTiledLayer:getColumns) (: (self:getGeographicMapCellPositionFactory) "getColumns")))
     (do
-      (var error (tostring (: (: (: (: (StringMaker.new) "append" "RaceTrackMap has incorrect Mini Map columns: ") "appendint" (java_int (miniTiledLayer:getColumns))) "append" " != ") "appendint" (java_int (: (self:getGeographicMapCellPositionFactory) "getColumns")))))
+      (var error ((. (require "allbinary_java") "to_string") (: (: (: (: (StringMaker.new) "append" "RaceTrackMap has incorrect Mini Map columns: ") "appendint" (miniTiledLayer:getColumns)) "append" " != ") "appendint" (: (self:getGeographicMapCellPositionFactory) "getColumns"))))
       (var commonStrings (CommonStrings.getInstance))
       (self.logUtil:putF commonStrings.EXCEPTION self commonStrings.CONSTRUCTOR)
       (error ((. (require "java.lang.Exception") "new") error) 0)))
@@ -297,57 +454,57 @@
   (BaseRaceTrackGeographicMap._jinit self ...)
   self)
 (fn BaseRaceTrackGeographicMap.getRaceTrackInfo [self]
-  self.raceTrackInfo)
-(java_overload BaseRaceTrackGeographicMap "getRaceTrackInfo" 0)
+  self.raceTrackInfo_pBaseRaceTrackGeographicMap)
+(java_overload BaseRaceTrackGeographicMap "getRaceTrackInfo" 0 nil "")
 (fn BaseRaceTrackGeographicMap.setRaceTrackInfo [self aRaceTrackInfo]
-  (set self.raceTrackInfo aRaceTrackInfo))
+  (set self.raceTrackInfo_pBaseRaceTrackGeographicMap aRaceTrackInfo))
 (do
   (java_overload BaseRaceTrackGeographicMap "setRaceTrackInfo" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackInfo"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackInfo")))) "ClassOrInterfaceType:RaceTrackInfo"))
 (fn BaseRaceTrackGeographicMap.setMiniBasicGeographicMap [self miniBasicGeographicMap]
-  (set self.miniGeographicMap miniBasicGeographicMap))
+  (set self.miniGeographicMap_pBaseRaceTrackGeographicMap miniBasicGeographicMap))
 (do
   (java_overload BaseRaceTrackGeographicMap "setMiniBasicGeographicMap" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "BasicGeographicMap")))) "ClassOrInterfaceType:BasicGeographicMap"))
 (fn BaseRaceTrackGeographicMap.getMiniBasicGeographicMap [self]
-  self.miniGeographicMap)
-(java_overload BaseRaceTrackGeographicMap "getMiniBasicGeographicMap" 0)
+  self.miniGeographicMap_pBaseRaceTrackGeographicMap)
+(java_overload BaseRaceTrackGeographicMap "getMiniBasicGeographicMap" 0 nil "")
 (fn BaseRaceTrackGeographicMap.getRaceTrackData [self]
-  self.raceTrackData)
-(java_overload BaseRaceTrackGeographicMap "getRaceTrackData" 0)
+  self.raceTrackData_pBaseRaceTrackGeographicMap)
+(java_overload BaseRaceTrackGeographicMap "getRaceTrackData" 0 nil "")
 (fn BaseRaceTrackGeographicMap.setRaceTrackData [self raceTrackData]
-  (set self.raceTrackData raceTrackData))
+  (set self.raceTrackData_pBaseRaceTrackGeographicMap raceTrackData))
 (do
   (java_overload BaseRaceTrackGeographicMap "setRaceTrackData" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackData"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "RaceTrackData")))) "ClassOrInterfaceType:RaceTrackData"))
 (fn BaseRaceTrackGeographicMap.getId [self]
   ((java_super BasicGeographicMap "getId" 0) self))
-(java_overload BaseRaceTrackGeographicMap "getId" 0)
+(java_overload BaseRaceTrackGeographicMap "getId" 0 nil "")
 (fn BaseRaceTrackGeographicMap.getName [self]
   ((java_super BasicGeographicMap "getName" 0) self))
-(java_overload BaseRaceTrackGeographicMap "getName" 0)
+(java_overload BaseRaceTrackGeographicMap "getName" 0 nil "")
 (fn BaseRaceTrackGeographicMap.reset [self]
   ((java_super BasicGeographicMap "reset" 0) self)
   (values))
-(java_overload BaseRaceTrackGeographicMap "reset" 0)
+(java_overload BaseRaceTrackGeographicMap "reset" 0 nil "")
 (fn BaseRaceTrackGeographicMap.getAllBinaryTiledLayer [self]
   ((java_super BasicGeographicMap "getAllBinaryTiledLayer" 0) self))
-(java_overload BaseRaceTrackGeographicMap "getAllBinaryTiledLayer" 0)
+(java_overload BaseRaceTrackGeographicMap "getAllBinaryTiledLayer" 0 nil "")
 (fn BaseRaceTrackGeographicMap.getCellTypeFromMapCellTypeInt [self cellTypeId]
   ((java_super BasicGeographicMap "getCellTypeFromMapCellTypeInt" 1) self cellTypeId))
 (do
   (java_overload BaseRaceTrackGeographicMap "getCellTypeFromMapCellTypeInt" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn BaseRaceTrackGeographicMap.getCellTypeAt [self cellPosition]
   ((java_super BasicGeographicMap "getCellTypeAt" 1) self cellPosition))
 (do
   (java_overload BaseRaceTrackGeographicMap "getCellTypeAt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))) "ClassOrInterfaceType:GeographicMapCellPosition"))
 (fn BaseRaceTrackGeographicMap.getForegroundBasicColor [self]
   ((java_super BasicGeographicMap "getForegroundBasicColor" 0) self))
-(java_overload BaseRaceTrackGeographicMap "getForegroundBasicColor" 0)
+(java_overload BaseRaceTrackGeographicMap "getForegroundBasicColor" 0 nil "")
 (fn BaseRaceTrackGeographicMap.getBackgroundBasicColor [self]
   ((java_super BasicGeographicMap "getBackgroundBasicColor" 0) self))
-(java_overload BaseRaceTrackGeographicMap "getBackgroundBasicColor" 0)
+(java_overload BaseRaceTrackGeographicMap "getBackgroundBasicColor" 0 nil "")
 BaseRaceTrackGeographicMap
 

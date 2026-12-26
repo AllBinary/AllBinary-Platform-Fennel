@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.emulator.device
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var TrueTypeFontUtil {})
 (tset package.loaded "org.allbinary.emulator.device.TrueTypeFontUtil" TrueTypeFontUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -134,6 +140,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -148,7 +159,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -157,24 +168,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -188,28 +232,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TrueTypeFontUtil.__index TrueTypeFontUtil)
 (set TrueTypeFontUtil.className "TrueTypeFontUtil")
 (set TrueTypeFontUtil.javaClassName "org.allbinary.emulator.device.TrueTypeFontUtil")
@@ -217,7 +357,7 @@
 (fn TrueTypeFontUtil._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.preResourceImageUtil (PreResourceImageUtil.getInstance))
-  (set self.realFontSize 18)
+  (set self.realFontSize_pTrueTypeFontUtil 18)
   (set self.fontImage OpenGLESImage.NULL_OPENGL_IMAGE))
 (fn TrueTypeFontUtil.getInstance []
   TrueTypeFontUtil.instance_f)
@@ -241,30 +381,34 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (PreLogUtil.putOE commonStrings.EXCEPTION self commonStrings.EXCEPTION e))))
-(java_overload TrueTypeFontUtil "saveFontAtlasAsFile" 0)
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (PreLogUtil.putOE commonStrings.EXCEPTION self commonStrings.EXCEPTION e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
+(java_overload TrueTypeFontUtil "saveFontAtlasAsFile" 0 nil "")
 (fn TrueTypeFontUtil.getFontBitmapGL [self gl filename cellSize basicColor]
   (if (rawequal self.fontImage OpenGLESImage.NULL_OPENGL_IMAGE)
     (do
-      (var cellsPerRow2 (* self.CELLS_PER_ROW 2))
-      (var cellsPerRow3 (* self.CELLS_PER_ROW 3))
-      (var cellsPerRow4 (* self.CELLS_PER_ROW 4))
-      (var cellsPerRow5 (* self.CELLS_PER_ROW 5))
-      (var cellsPerRow6 (* self.CELLS_PER_ROW 6))
-      (var cellsPerRow7 (* self.CELLS_PER_ROW 7))
+      (var cellsPerRow2 (- (band (+ (* self.CELLS_PER_ROW 2) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (var cellsPerRow3 (- (band (+ (* self.CELLS_PER_ROW 3) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (var cellsPerRow4 (- (band (+ (* self.CELLS_PER_ROW 4) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (var cellsPerRow5 (- (band (+ (* self.CELLS_PER_ROW 5) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (var cellsPerRow6 (- (band (+ (* self.CELLS_PER_ROW 6) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (var cellsPerRow7 (- (band (+ (* self.CELLS_PER_ROW 7) 0x80000000) 0xFFFFFFFF) 0x80000000))
       (var typeface Typeface.DEFAULT)
-      (var textureSize (self:getAsTextureSize (* self.CELLS_PER_ROW cellSize)))
+      (var textureSize (self:getAsTextureSize (- (band (+ (* self.CELLS_PER_ROW cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000)))
       (var bitmap (Bitmap.createBitmap textureSize textureSize Bitmap.Config.ARGB_8888))
       (var canvas (Canvas.new bitmap))
       (var paint (Paint.new))
       (paint:setTypeface typeface)
-      (paint:setTextSize (+ self.realFontSize 0.0))
-      (paint:setAlpha (java_int basicColor.alpha))
+      (paint:setTextSize (+ self.realFontSize_pTrueTypeFontUtil 0.0))
+      (paint:setAlpha basicColor.alpha)
       (paint:setColor ((. (require "allbinary_java") "number_value") basicColor "intValue"))
       (var biggestHeight 0)
       (var bounds (Rect.new))
@@ -276,34 +420,34 @@
         (tset self._characterWidth (+ index 1) bounds.right)
         (if (> (- bounds.bottom bounds.top) biggestHeight)
           (do
-            (set biggestHeight (- bounds.bottom bounds.top))))
-        (set x (* (% index self.CELLS_PER_ROW) cellSize))
-        (set x (+ x (// cellSize (lshift 1 1))))
-        (set x (- x (// (. self._characterWidth (+ index 1)) (lshift 1 1))))
+            (set biggestHeight (- (band (+ (- bounds.bottom bounds.top) 0x80000000) 0xFFFFFFFF) 0x80000000))))
+        (set x (- (band (+ (* (pick-values 1 (java_irem index self.CELLS_PER_ROW)) cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))
+        (set x (- (band (+ (+ x (// cellSize (lshift 1 (band 1 31)))) 0x80000000) 0xFFFFFFFF) 0x80000000))
+        (set x (- (band (+ (- x (// (. self._characterWidth (+ index 1)) (lshift 1 (band 1 31)))) 0x80000000) 0xFFFFFFFF) 0x80000000))
         (set y 0)
         (if (>= index self.CELLS_PER_ROW)
           (do
-            (set y (+ y cellSize))))
+            (set y (- (band (+ (+ y cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))))
         (if (>= index cellsPerRow2)
           (do
-            (set y (+ y cellSize))))
+            (set y (- (band (+ (+ y cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))))
         (if (>= index cellsPerRow3)
           (do
-            (set y (+ y cellSize))))
+            (set y (- (band (+ (+ y cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))))
         (if (>= index cellsPerRow4)
           (do
-            (set y (+ y cellSize))))
+            (set y (- (band (+ (+ y cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))))
         (if (>= index cellsPerRow5)
           (do
-            (set y (+ y cellSize))))
+            (set y (- (band (+ (+ y cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))))
         (if (>= index cellsPerRow6)
           (do
-            (set y (+ y cellSize))))
+            (set y (- (band (+ (+ y cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))))
         (if (>= index cellsPerRow7)
           (do
-            (set y (+ y cellSize))))
-        (set y (+ y cellSize))
-        (set y (- y (// cellSize (lshift 1 2))))
+            (set y (- (band (+ (+ y cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))))
+        (set y (- (band (+ (+ y cellSize) 0x80000000) 0xFFFFFFFF) 0x80000000))
+        (set y (- (band (+ (- y (// cellSize (lshift 1 (band 2 31)))) 0x80000000) 0xFFFFFFFF) 0x80000000))
         (canvas:drawText self.characterArray 0 1 (- (+ x 0.0) 3.0) (- (+ y 0.0) 6.0) paint))
       (canvas:save)
       (var image (AndroidImmutableImage.create bitmap))
@@ -313,7 +457,7 @@
       self.fontImage)))
 (do
   (java_overload TrueTypeFontUtil "getFontBitmapGL" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "BasicColor"))))))
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "GL10"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (= (type java_a3) "number")) (or (= java_a4 nil) (java_is java_a4 "BasicColor")))) "ClassOrInterfaceType:GL10,ClassOrInterfaceType:String,INT:,ClassOrInterfaceType:BasicColor"))
 (fn TrueTypeFontUtil.getFontWidths [self filename fontSize]
   (var typeface Typeface.DEFAULT)
   (var paint (Paint.new))
@@ -328,44 +472,44 @@
       (do
         (if (rawequal (. self.characterArray 1) "1")
           (do
-            (tset self._characterWidth (+ index 1) (+ bounds.right 3))) (or (or (or (or (or (or (rawequal (. self.characterArray 1) "J") (rawequal (. self.characterArray 1) "V")) (rawequal (. self.characterArray 1) "2")) (rawequal (. self.characterArray 1) "9")) (rawequal (. self.characterArray 1) "I")) (rawequal (. self.characterArray 1) "N")) (rawequal (. self.characterArray 1) "U"))
+            (tset self._characterWidth (+ index 1) (- (band (+ (+ bounds.right 3) 0x80000000) 0xFFFFFFFF) 0x80000000))) (or (or (or (or (or (or (rawequal (. self.characterArray 1) "J") (rawequal (. self.characterArray 1) "V")) (rawequal (. self.characterArray 1) "2")) (rawequal (. self.characterArray 1) "9")) (rawequal (. self.characterArray 1) "I")) (rawequal (. self.characterArray 1) "N")) (rawequal (. self.characterArray 1) "U"))
           (do
-            (tset self._characterWidth (+ index 1) (+ bounds.right 1))) (or (or (or (rawequal (. self.characterArray 1) "4") (rawequal (. self.characterArray 1) "C")) (rawequal (. self.characterArray 1) "E")) (rawequal (. self.characterArray 1) "O"))
+            (tset self._characterWidth (+ index 1) (- (band (+ (+ bounds.right 1) 0x80000000) 0xFFFFFFFF) 0x80000000))) (or (or (or (rawequal (. self.characterArray 1) "4") (rawequal (. self.characterArray 1) "C")) (rawequal (. self.characterArray 1) "E")) (rawequal (. self.characterArray 1) "O"))
           (do
-            (tset self._characterWidth (+ index 1) (- bounds.right 2))) (or (or (or (or (or (rawequal (. self.characterArray 1) "B") (rawequal (. self.characterArray 1) "D")) (rawequal (. self.characterArray 1) "G")) (rawequal (. self.characterArray 1) "H")) (rawequal (. self.characterArray 1) "T")) (rawequal (. self.characterArray 1) "W"))
+            (tset self._characterWidth (+ index 1) (- (band (+ (- bounds.right 2) 0x80000000) 0xFFFFFFFF) 0x80000000))) (or (or (or (or (or (rawequal (. self.characterArray 1) "B") (rawequal (. self.characterArray 1) "D")) (rawequal (. self.characterArray 1) "G")) (rawequal (. self.characterArray 1) "H")) (rawequal (. self.characterArray 1) "T")) (rawequal (. self.characterArray 1) "W"))
           (do
-            (tset self._characterWidth (+ index 1) (- bounds.right 3))) (or (or (rawequal (. self.characterArray 1) "A") (rawequal (. self.characterArray 1) "Q")) (rawequal (. self.characterArray 1) "R"))
+            (tset self._characterWidth (+ index 1) (- (band (+ (- bounds.right 3) 0x80000000) 0xFFFFFFFF) 0x80000000))) (or (or (rawequal (. self.characterArray 1) "A") (rawequal (. self.characterArray 1) "Q")) (rawequal (. self.characterArray 1) "R"))
           (do
-            (tset self._characterWidth (+ index 1) (- bounds.right 5))) (rawequal (. self.characterArray 1) "M")
+            (tset self._characterWidth (+ index 1) (- (band (+ (- bounds.right 5) 0x80000000) 0xFFFFFFFF) 0x80000000))) (rawequal (. self.characterArray 1) "M")
           (do
-            (tset self._characterWidth (+ index 1) (- bounds.right 6))) (rawequal (. self.characterArray 1) "m")
+            (tset self._characterWidth (+ index 1) (- (band (+ (- bounds.right 6) 0x80000000) 0xFFFFFFFF) 0x80000000))) (rawequal (. self.characterArray 1) "m")
           (do
-            (tset self._characterWidth (+ index 1) (- bounds.right 8)))
+            (tset self._characterWidth (+ index 1) (- (band (+ (- bounds.right 8) 0x80000000) 0xFFFFFFFF) 0x80000000)))
           (do
             (tset self._characterWidth (+ index 1) bounds.right))))
       (do
         (if (rawequal (. self.characterArray 1) " ")
           (do
-            (tset self._characterWidth (+ index 1) (+ bounds.right 10))) (or (or (or (or (or (rawequal (. self.characterArray 1) "l") (rawequal (. self.characterArray 1) "i")) (rawequal (. self.characterArray 1) "j")) (rawequal (. self.characterArray 1) ".")) (rawequal (. self.characterArray 1) "!")) (rawequal (. self.characterArray 1) "|"))
+            (tset self._characterWidth (+ index 1) (- (band (+ (+ bounds.right 10) 0x80000000) 0xFFFFFFFF) 0x80000000))) (or (or (or (or (or (rawequal (. self.characterArray 1) "l") (rawequal (. self.characterArray 1) "i")) (rawequal (. self.characterArray 1) "j")) (rawequal (. self.characterArray 1) ".")) (rawequal (. self.characterArray 1) "!")) (rawequal (. self.characterArray 1) "|"))
           (do
-            (tset self._characterWidth (+ index 1) (+ bounds.right 6))) (or (or (or (rawequal (. self.characterArray 1) "f") (rawequal (. self.characterArray 1) "t")) (rawequal (. self.characterArray 1) "u")) (rawequal (. self.characterArray 1) "v"))
+            (tset self._characterWidth (+ index 1) (- (band (+ (+ bounds.right 6) 0x80000000) 0xFFFFFFFF) 0x80000000))) (or (or (or (rawequal (. self.characterArray 1) "f") (rawequal (. self.characterArray 1) "t")) (rawequal (. self.characterArray 1) "u")) (rawequal (. self.characterArray 1) "v"))
           (do
-            (tset self._characterWidth (+ index 1) (+ bounds.right 1))) (rawequal (. self.characterArray 1) "r")
+            (tset self._characterWidth (+ index 1) (- (band (+ (+ bounds.right 1) 0x80000000) 0xFFFFFFFF) 0x80000000))) (rawequal (. self.characterArray 1) "r")
           (do
-            (tset self._characterWidth (+ index 1) (+ bounds.right 2))) (or (or (or (rawequal (. self.characterArray 1) "a") (rawequal (. self.characterArray 1) "b")) (rawequal (. self.characterArray 1) "g")) (rawequal (. self.characterArray 1) "u"))
+            (tset self._characterWidth (+ index 1) (- (band (+ (+ bounds.right 2) 0x80000000) 0xFFFFFFFF) 0x80000000))) (or (or (or (rawequal (. self.characterArray 1) "a") (rawequal (. self.characterArray 1) "b")) (rawequal (. self.characterArray 1) "g")) (rawequal (. self.characterArray 1) "u"))
           (do
-            (tset self._characterWidth (+ index 1) (- bounds.right 1))) (or (rawequal (. self.characterArray 1) "o") (rawequal (. self.characterArray 1) "e"))
+            (tset self._characterWidth (+ index 1) (- (band (+ (- bounds.right 1) 0x80000000) 0xFFFFFFFF) 0x80000000))) (or (rawequal (. self.characterArray 1) "o") (rawequal (. self.characterArray 1) "e"))
           (do
-            (tset self._characterWidth (+ index 1) (- bounds.right 2))) (rawequal (. self.characterArray 1) "m")
+            (tset self._characterWidth (+ index 1) (- (band (+ (- bounds.right 2) 0x80000000) 0xFFFFFFFF) 0x80000000))) (rawequal (. self.characterArray 1) "m")
           (do
-            (tset self._characterWidth (+ index 1) (- bounds.right 7)))
+            (tset self._characterWidth (+ index 1) (- (band (+ (- bounds.right 7) 0x80000000) 0xFFFFFFFF) 0x80000000)))
           (do
             (tset self._characterWidth (+ index 1) bounds.right))))))
-  (tset self._characterWidth 1 (- (// fontSize (lshift 1 1)) 2))
+  (tset self._characterWidth 1 (- (// fontSize (lshift 1 (band 1 31))) 2))
   self._characterWidth)
 (do
   (java_overload TrueTypeFontUtil "getFontWidths" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number")))))
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "number"))) "ClassOrInterfaceType:String,INT:"))
 (set TrueTypeFontUtil.instance_f (TrueTypeFontUtil.new))
 TrueTypeFontUtil
 

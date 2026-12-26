@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.input.event
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var GameKeyEvent {})
 (tset package.loaded "org.allbinary.game.input.event.GameKeyEvent" GameKeyEvent)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -117,6 +123,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -131,7 +142,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -140,24 +151,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -171,56 +215,152 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GameKeyEvent.__index GameKeyEvent)
 (set GameKeyEvent.className "GameKeyEvent")
 (set GameKeyEvent.javaClassName "org.allbinary.game.input.event.GameKeyEvent")
 (setmetatable GameKeyEvent {"__index" AllBinaryEventObject})
 (fn GameKeyEvent._init_fields [self]
-  (if (= self.sourceId nil)
+  (if (= self.sourceId_pGameKeyEvent nil)
     (do
-      (set self.sourceId 0)))
-  (if (= self.repeated nil)
+      (set self.sourceId_pGameKeyEvent 0)))
+  (if (= self.repeated_pGameKeyEvent nil)
     (do
-      (set self.repeated false)))
-  (if (= self.key nil)
+      (set self.repeated_pGameKeyEvent false)))
+  (if (= self.key_pGameKeyEvent nil)
     (do
-      (set self.key 0)))
-  (if (= self.gameActionKey nil)
+      (set self.key_pGameKeyEvent 0)))
+  (if (= self.gameActionKey_pGameKeyEvent nil)
     (do
-      (set self.gameActionKey 0)))
-  (if (= self.originalKey nil)
+      (set self.gameActionKey_pGameKeyEvent 0)))
+  (if (= self.originalKey_pGameKeyEvent nil)
     (do
-      (set self.originalKey 0))))
+      (set self.originalKey_pGameKeyEvent 0))))
 (fn GameKeyEvent.createEvent [anyType sourceId key]
   (GameKeyEvent.new anyType sourceId 0 0 key false))
 (fn GameKeyEvent._jinit [self anyType sourceId originalKey gameActionKey key repeated]
   (java_super_init AllBinaryEventObject self anyType)
   (GameKeyEvent._init_fields self)
-  (set self.sourceId sourceId)
+  (set self.sourceId_pGameKeyEvent sourceId)
   (self:setOriginalKey originalKey)
-  (set self.key key)
+  (set self.key_pGameKeyEvent key)
   (self:setGameActionKey gameActionKey)
   (self:setRepeatEvents repeated)
   self)
@@ -231,46 +371,46 @@
 (fn GameKeyEvent.init [self anyType]
   (self:setSource anyType)
   (values))
-(java_overload GameKeyEvent "init" 1)
+(java_overload GameKeyEvent "init" 1 nil "ClassOrInterfaceType:Any")
 (fn GameKeyEvent.setRepeatEvents [self repeated]
-  (set self.repeated repeated))
+  (set self.repeated_pGameKeyEvent repeated))
 (do
   (java_overload GameKeyEvent "setRepeatEvents" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn GameKeyEvent.hasRepeatEvents [self]
-  self.repeated)
-(java_overload GameKeyEvent "hasRepeatEvents" 0)
+  self.repeated_pGameKeyEvent)
+(java_overload GameKeyEvent "hasRepeatEvents" 0 nil "")
 (fn GameKeyEvent.getKey [self]
-  self.key)
-(java_overload GameKeyEvent "getKey" 0)
+  self.key_pGameKeyEvent)
+(java_overload GameKeyEvent "getKey" 0 nil "")
 (fn GameKeyEvent.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "\nKey: ")
   (stringBuffer:appendint (self:getKey))
-  (tostring stringBuffer))
-(java_overload GameKeyEvent "toString" 0)
+  ((. (require "allbinary_java") "to_string") stringBuffer))
+(java_overload GameKeyEvent "toString" 0 nil "")
 (do
   (set GameKeyEvent.__tostring (fn [self]
       (self:toString))))
 (fn GameKeyEvent.getOriginalKey [self]
-  self.originalKey)
-(java_overload GameKeyEvent "getOriginalKey" 0)
+  self.originalKey_pGameKeyEvent)
+(java_overload GameKeyEvent "getOriginalKey" 0 nil "")
 (fn GameKeyEvent.setOriginalKey [self originalKey]
-  (set self.originalKey originalKey))
+  (set self.originalKey_pGameKeyEvent originalKey))
 (do
   (java_overload GameKeyEvent "setOriginalKey" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn GameKeyEvent.getGameActionKey [self]
-  self.gameActionKey)
-(java_overload GameKeyEvent "getGameActionKey" 0)
+  self.gameActionKey_pGameKeyEvent)
+(java_overload GameKeyEvent "getGameActionKey" 0 nil "")
 (fn GameKeyEvent.setGameActionKey [self gameActionKey]
-  (set self.gameActionKey gameActionKey))
+  (set self.gameActionKey_pGameKeyEvent gameActionKey))
 (do
   (java_overload GameKeyEvent "setGameActionKey" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 (fn GameKeyEvent.getSourceId [self]
-  self.sourceId)
-(java_overload GameKeyEvent "getSourceId" 0)
+  self.sourceId_pGameKeyEvent)
+(java_overload GameKeyEvent "getSourceId" 0 nil "")
 (set GameKeyEvent.NONE (GameKeyEvent.new (. (NullUtil.getInstance) "NULL_OBJECT") (- 1) (- 1) (- 1) (- 1) false))
 GameKeyEvent
 

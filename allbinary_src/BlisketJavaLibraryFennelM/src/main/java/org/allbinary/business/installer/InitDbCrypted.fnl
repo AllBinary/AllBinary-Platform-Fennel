@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.business.installer
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var InitDbCrypted {})
 (tset package.loaded "org.allbinary.business.installer.InitDbCrypted" InitDbCrypted)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -144,6 +150,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -158,7 +169,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -167,24 +178,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -198,50 +242,146 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set InitDbCrypted.__index InitDbCrypted)
 (set InitDbCrypted.className "InitDbCrypted")
 (set InitDbCrypted.javaClassName "org.allbinary.business.installer.InitDbCrypted")
 (setmetatable InitDbCrypted {"__index" AbDatabaseManagement})
 (fn InitDbCrypted._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.userDbInitInfo nil)
+  (if (= self.userDbInitInfo_pInitDbCrypted nil)
     (do
-      (set self.userDbInitInfo nil)))
-  (if (= self.inventoryDbInitInfo nil)
+      (set self.userDbInitInfo_pInitDbCrypted nil)))
+  (if (= self.inventoryDbInitInfo_pInitDbCrypted nil)
     (do
-      (set self.inventoryDbInitInfo nil)))
-  (if (= self.historyDbInitInfo nil)
+      (set self.inventoryDbInitInfo_pInitDbCrypted nil)))
+  (if (= self.historyDbInitInfo_pInitDbCrypted nil)
     (do
-      (set self.historyDbInitInfo nil)))
-  (if (= self.staticpagesDbInitInfo nil)
+      (set self.historyDbInitInfo_pInitDbCrypted nil)))
+  (if (= self.staticpagesDbInitInfo_pInitDbCrypted nil)
     (do
-      (set self.staticpagesDbInitInfo nil)))
-  (if (= self.logDbInitInfo nil)
+      (set self.staticpagesDbInitInfo_pInitDbCrypted nil)))
+  (if (= self.logDbInitInfo_pInitDbCrypted nil)
     (do
-      (set self.logDbInitInfo nil)))
-  (set self.SQL_FILE "initWeblisket.sql"))
+      (set self.logDbInitInfo_pInitDbCrypted nil)))
+  (set self.SQL_FILE_pInitDbCrypted "initWeblisket.sql"))
 (fn InitDbCrypted._jinit [self databaseConnectionInfoInterface]
   (java_super_init AbDatabaseManagement self databaseConnectionInfoInterface)
   (InitDbCrypted._init_fields self)
@@ -251,52 +391,54 @@
   (InitDbCrypted._jinit self ...)
   self)
 (fn InitDbCrypted.addUsers [self]
+  (var jf_ret_31 false)
+  (var jf_val_31 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self self.METHOD_ADD_USERS)
-      (set self.userDbInitInfo (UserDbInitInfo.new))
-      (set self.inventoryDbInitInfo (InventoryDbInitInfo.new))
-      (set self.historyDbInitInfo (HistoryDbInitInfo.new))
-      (set self.staticpagesDbInitInfo (StaticPagesDbInitInfo.new))
-      (set self.logDbInitInfo (LogDbInitInfo.new))
-      (var CUSTOMERDB (self.userDbInitInfo:getName))
-      (var CUSTOMERDBUSER (self.userDbInitInfo:getUserName))
-      (var CUSTOMERDBPASSWORD (self.userDbInitInfo:getPassword))
+      (set self.userDbInitInfo_pInitDbCrypted (UserDbInitInfo.new))
+      (set self.inventoryDbInitInfo_pInitDbCrypted (InventoryDbInitInfo.new))
+      (set self.historyDbInitInfo_pInitDbCrypted (HistoryDbInitInfo.new))
+      (set self.staticpagesDbInitInfo_pInitDbCrypted (StaticPagesDbInitInfo.new))
+      (set self.logDbInitInfo_pInitDbCrypted (LogDbInitInfo.new))
+      (var CUSTOMERDB (self.userDbInitInfo_pInitDbCrypted:getName))
+      (var CUSTOMERDBUSER (self.userDbInitInfo_pInitDbCrypted:getUserName))
+      (var CUSTOMERDBPASSWORD (self.userDbInitInfo_pInitDbCrypted:getPassword))
       (if (not (pick-values 1 (self:addDbUser CUSTOMERDB CUSTOMERDBUSER CUSTOMERDBPASSWORD)))
         (do
           (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_USER) ((. (require "allbinary_java") "to_string") CUSTOMERDBUSER)) self self.METHOD_ADD_USERS)
           (do
             (values "__jreturn" false)))
         (do
-          (var INVENTORYDB (self.inventoryDbInitInfo:getName))
-          (var INVENTORYDBUSER (self.inventoryDbInitInfo:getUserName))
-          (var INVENTORYDBPASSWORD (self.inventoryDbInitInfo:getPassword))
+          (var INVENTORYDB (self.inventoryDbInitInfo_pInitDbCrypted:getName))
+          (var INVENTORYDBUSER (self.inventoryDbInitInfo_pInitDbCrypted:getUserName))
+          (var INVENTORYDBPASSWORD (self.inventoryDbInitInfo_pInitDbCrypted:getPassword))
           (if (not (pick-values 1 (self:addDbUser INVENTORYDB INVENTORYDBUSER INVENTORYDBPASSWORD)))
             (do
               (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_USER) ((. (require "allbinary_java") "to_string") INVENTORYDBUSER)) self self.METHOD_ADD_USERS)
               (do
                 (values "__jreturn" false)))
             (do
-              (var HISTORYDB (self.historyDbInitInfo:getName))
-              (var HISTORYDBUSER (self.historyDbInitInfo:getUserName))
-              (var HISTORYDBPASSWORD (self.historyDbInitInfo:getPassword))
+              (var HISTORYDB (self.historyDbInitInfo_pInitDbCrypted:getName))
+              (var HISTORYDBUSER (self.historyDbInitInfo_pInitDbCrypted:getUserName))
+              (var HISTORYDBPASSWORD (self.historyDbInitInfo_pInitDbCrypted:getPassword))
               (if (not (pick-values 1 (self:addDbUser HISTORYDB HISTORYDBUSER HISTORYDBPASSWORD)))
                 (do
                   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_USER) ((. (require "allbinary_java") "to_string") HISTORYDBUSER)) self self.METHOD_ADD_USERS)
                   (do
                     (values "__jreturn" false)))
                 (do
-                  (var STATICPAGESDB (self.staticpagesDbInitInfo:getName))
-                  (var STATICPAGESDBUSER (self.staticpagesDbInitInfo:getUserName))
-                  (var STATICPAGESDBPASSWORD (self.staticpagesDbInitInfo:getPassword))
+                  (var STATICPAGESDB (self.staticpagesDbInitInfo_pInitDbCrypted:getName))
+                  (var STATICPAGESDBUSER (self.staticpagesDbInitInfo_pInitDbCrypted:getUserName))
+                  (var STATICPAGESDBPASSWORD (self.staticpagesDbInitInfo_pInitDbCrypted:getPassword))
                   (if (not (pick-values 1 (self:addDbUser STATICPAGESDB STATICPAGESDBUSER STATICPAGESDBPASSWORD)))
                     (do
                       (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_USER) ((. (require "allbinary_java") "to_string") STATICPAGESDBUSER)) self self.METHOD_ADD_USERS)
                       (do
                         (values "__jreturn" false)))
                     (do
-                      (var LOGDB (self.logDbInitInfo:getName))
-                      (var LOGDBUSER (self.logDbInitInfo:getUserName))
-                      (var LOGDBPASSWORD (self.logDbInitInfo:getPassword))
+                      (var LOGDB (self.logDbInitInfo_pInitDbCrypted:getName))
+                      (var LOGDBUSER (self.logDbInitInfo_pInitDbCrypted:getUserName))
+                      (var LOGDBPASSWORD (self.logDbInitInfo_pInitDbCrypted:getPassword))
                       (if (not (pick-values 1 (self:addDbUser LOGDB LOGDBUSER LOGDBPASSWORD)))
                         (do
                           (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_USER) ((. (require "allbinary_java") "to_string") LOGDBUSER)) self self.METHOD_ADD_USERS)
@@ -308,82 +450,96 @@
                             (values "__jreturn" true)))))))))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.METHOD_ADD_USERS e)
-      true)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self self.METHOD_ADD_USERS e)
+          (set jf_ret_31 true) (set jf_val_31 true)))))
+  (if jf_ret_31 jf_val_31
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload InitDbCrypted "addUsers" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload InitDbCrypted "addUsers" 0 nil "")
 (fn InitDbCrypted.addDatabases [self]
+  (var jf_ret_33 false)
+  (var jf_val_33 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF self.commonStrings.START self self.METHOD_ADD_DATABASES)
-      (set self.userDbInitInfo (UserDbInitInfo.new))
-      (set self.inventoryDbInitInfo (InventoryDbInitInfo.new))
-      (set self.historyDbInitInfo (HistoryDbInitInfo.new))
-      (set self.staticpagesDbInitInfo (StaticPagesDbInitInfo.new))
-      (set self.logDbInitInfo (LogDbInitInfo.new))
-      (var CUSTOMERDB (self.userDbInitInfo:getName))
+      (set self.userDbInitInfo_pInitDbCrypted (UserDbInitInfo.new))
+      (set self.inventoryDbInitInfo_pInitDbCrypted (InventoryDbInitInfo.new))
+      (set self.historyDbInitInfo_pInitDbCrypted (HistoryDbInitInfo.new))
+      (set self.staticpagesDbInitInfo_pInitDbCrypted (StaticPagesDbInitInfo.new))
+      (set self.logDbInitInfo_pInitDbCrypted (LogDbInitInfo.new))
+      (var CUSTOMERDB (self.userDbInitInfo_pInitDbCrypted:getName))
       (if (not (pick-values 1 (self:addDb CUSTOMERDB)))
         (do
           (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_DATABASE) ((. (require "allbinary_java") "to_string") CUSTOMERDB)) self self.METHOD_ADD_DATABASES)
           (do
             (values "__jreturn" false)))
         (do
-          (var INVENTORYDB (self.inventoryDbInitInfo:getName))
+          (var INVENTORYDB (self.inventoryDbInitInfo_pInitDbCrypted:getName))
           (if (not (pick-values 1 (self:addDb INVENTORYDB)))
             (do
               (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_DATABASE) ((. (require "allbinary_java") "to_string") INVENTORYDB)) self self.METHOD_ADD_DATABASES)
               (do
                 (values "__jreturn" false)))
             (do
-              (var HISTORYDB (self.historyDbInitInfo:getName))
+              (var HISTORYDB (self.historyDbInitInfo_pInitDbCrypted:getName))
               (if (not (pick-values 1 (self:addDb HISTORYDB)))
                 (do
                   (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_DATABASE) ((. (require "allbinary_java") "to_string") HISTORYDB)) self self.METHOD_ADD_DATABASES)
                   (do
                     (values "__jreturn" false)))
                 (do
-                  (var STATICPAGESDB (self.staticpagesDbInitInfo:getName))
+                  (var STATICPAGESDB (self.staticpagesDbInitInfo_pInitDbCrypted:getName))
                   (if (not (pick-values 1 (self:addDb STATICPAGESDB)))
                     (do
                       (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_DATABASE) ((. (require "allbinary_java") "to_string") STATICPAGESDB)) self self.METHOD_ADD_DATABASES)
                       (do
                         (values "__jreturn" false)))
                     (do
-                      (var LOGDB (self.logDbInitInfo:getName))
+                      (var LOGDB (self.logDbInitInfo_pInitDbCrypted:getName))
                       (if (not (pick-values 1 (self:addDb LOGDB)))
                         (do
                           (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.UNABLE_TO_CREATE_DATABASE) ((. (require "allbinary_java") "to_string") LOGDB)) self self.METHOD_ADD_DATABASES)
                           (do
                             (values "__jreturn" false)))
                         (do
-                          (var file (: (FileFactory.getInstance) "getInstance" self.SQL_FILE))
+                          (var file (: (FileFactory.getInstance) "getInstance" self.SQL_FILE_pInitDbCrypted))
                           (file:createNewFile)
                           (var idOutData (: (DataOutputStreamFactory.getInstance) "getInstanceForAbFile" file))
-                          (idOutData:writeBytes (tostring self.sqlCommandLog))
+                          (idOutData:writeBytes ((. (require "allbinary_java") "to_string") self.sqlCommandLog))
                           (do
                             (values "__jreturn" true)))))))))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.METHOD_ADD_DATABASES e)
-      true)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self self.METHOD_ADD_DATABASES e)
+          (set jf_ret_33 true) (set jf_val_33 true)))))
+  (if jf_ret_33 jf_val_33
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload InitDbCrypted "addDatabases" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload InitDbCrypted "addDatabases" 0 nil "")
 (fn InitDbCrypted.addTables [self]
+  (var jf_ret_35 false)
+  (var jf_val_35 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringBuffer (StringMaker.new))
       (self.logUtil:putF self.commonStrings.START self self.METHOD_ADD_TABLES)
@@ -403,22 +559,27 @@
       (stringBuffer:append (: (: (LogTableEntityFactory.getInstance) "getLogTableEntityInstance") "createTable"))
       (stringBuffer:append (: (: (StaticPagesEntityFactory.getInstance) "getStaticPagesEntityInstance") "createTable"))
       (stringBuffer:append (: (TransformInfoEntityBuilder.getInstance) "createTable"))
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.ADD_TABLES_RESULTS_LABEL) ((. (require "allbinary_java") "to_string") (tostring stringBuffer))) self self.METHOD_ADD_TABLES)
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.ADD_TABLES_RESULTS_LABEL) ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") stringBuffer))) self self.METHOD_ADD_TABLES)
       (do
         (values "__jreturn" true)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.METHOD_ADD_TABLES e)
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self self.METHOD_ADD_TABLES e)
+          (set jf_ret_35 true) (set jf_val_35 false)))))
+  (if jf_ret_35 jf_val_35
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload InitDbCrypted "addTables" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload InitDbCrypted "addTables" 0 nil "")
 InitDbCrypted
 

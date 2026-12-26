@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.thread.ThreadPool" ThreadPool)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -34,48 +37,145 @@
 (var PriorityRunnable (java_lazy "org.allbinary.thread.PriorityRunnable"))
 (var ThreadObjectUtil (java_lazy "org.allbinary.thread.ThreadObjectUtil"))
 (var ThreadPoolStrings (java_lazy "org.allbinary.thread.ThreadPoolStrings"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ThreadPool.__index ThreadPool)
 (set ThreadPool.className "ThreadPool")
 (set ThreadPool.javaClassName "org.allbinary.thread.ThreadPool")
 (fn ThreadPool._init_fields [self]
+  (set self.lockObject {})
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.NULL_RUNNABLE (NullRunnable.getInstance))
   (set self.threadPoolStrings (ThreadPoolStrings.getInstance))
   (set self.threadObjectUtil (ThreadObjectUtil.getInstance))
-  (if (= self.isAlive nil)
+  (if (= self.isAlive_pThreadPool nil)
     (do
-      (set self.isAlive false)))
-  (set self.taskQueue (BasicArrayListD.new))
-  (if (= self.numThreads nil)
+      (set self.isAlive_pThreadPool false)))
+  (set self.taskQueue_pThreadPool (BasicArrayListD.new))
+  (if (= self.numThreads_pThreadPool nil)
     (do
-      (set self.numThreads 0)))
-  (if (= self.runningTask nil)
+      (set self.numThreads_pThreadPool 0)))
+  (if (= self.runningTask_pThreadPool nil)
     (do
-      (set self.runningTask false)))
-  (set self.currentPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE))
+      (set self.runningTask_pThreadPool false)))
+  (set self.currentPriorityRunnable_pThreadPool self.threadObjectUtil.NULL_PRIORITY_RUNNABLE))
 (fn ThreadPool._jinit [self poolName numThreads priority]
   (ThreadPool._init_fields self)
   self)
@@ -84,9 +184,9 @@
   (ThreadPool._jinit self ...)
   self)
 (fn ThreadPool.runAPriorityTask [self]
-  (if (not (pick-values 1 (self.currentPriorityRunnable:isDone)))
+  (if (not (pick-values 1 (self.currentPriorityRunnable_pThreadPool:isDone)))
     (do
-      (self.currentPriorityRunnable:run)
+      (self.currentPriorityRunnable_pThreadPool:run)
       (values))
     (do
       (var runnable (self:getTask))
@@ -94,90 +194,109 @@
         (do
           (values))
         (do
-          (set self.currentPriorityRunnable runnable)
-          (if (not (pick-values 1 (rawequal self.currentPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)))
+          (set self.currentPriorityRunnable_pThreadPool runnable)
+          (if (not (pick-values 1 (rawequal self.currentPriorityRunnable_pThreadPool self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)))
             (do
-              (self.currentPriorityRunnable:reset)
-              (self.currentPriorityRunnable:run))))))))
+              (self.currentPriorityRunnable_pThreadPool:reset)
+              (self.currentPriorityRunnable_pThreadPool:run))))))))
 (fn ThreadPool.runATask [self]
   (var runnable (self:getTask))
   (if (not (rawequal runnable nil))
     (do
       (runnable:run))))
 (fn ThreadPool.init [self]
-  (if (not self.isAlive)
+  (if (not self.isAlive_pThreadPool)
     (do
-      (set self.isAlive true)
-      (set self.taskQueue (BasicArrayListD.new)))))
+      (set self.isAlive_pThreadPool true)
+      (set self.taskQueue_pThreadPool (BasicArrayListD.new)))))
 (fn ThreadPool.runTaskWithPriority [self task]
-  (if (not self.isAlive)
-    (do
-      (self:init)))
-  (if (not (rawequal task nil))
-    (do
-      (var size (self.taskQueue:size))
-      (var runnable nil)
-      (var lowerPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)
-      (var jf_brk_15 false)
-      (for [index 0 (- size 1) &until jf_brk_15]
-        (set runnable (self.taskQueue:get index))
-        (if (> (runnable:getPriority) (task:getPriority))
+  (do
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (not self.isAlive_pThreadPool)
+      (do
+        (self:init)))
+    (if (not (rawequal task nil))
+      (do
+        (var size (self.taskQueue_pThreadPool:size))
+        (var runnable nil)
+        (var lowerPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)
+        (var jf_brk_22 false)
+        (for [index 0 (- size 1) &until jf_brk_22]
+          (set runnable (self.taskQueue_pThreadPool:get index))
+          (if (> (runnable:getPriority) (task:getPriority))
+            (do
+              (set lowerPriorityRunnable runnable)
+              (set jf_brk_22 true))))
+        (if (rawequal lowerPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)
           (do
-            (set lowerPriorityRunnable runnable)
-            (set jf_brk_15 true))))
-      (if (rawequal lowerPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)
-        (do
-          (self.taskQueue:add task))
-        (do
-          (var index (self.taskQueue:indexOf lowerPriorityRunnable))
-          (self.taskQueue:addAt index task))))))
+            (self.taskQueue_pThreadPool:add task))
+          (do
+            (var index (self.taskQueue_pThreadPool:indexOf lowerPriorityRunnable))
+            (self.taskQueue_pThreadPool:addAt index task)))))))
 (fn ThreadPool.runTask [self task]
-  (if (not self.isAlive)
-    (do
-      (self:init)))
-  (if (not (rawequal task nil))
-    (do
-      (self.taskQueue:add task))))
+  (do
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (not self.isAlive_pThreadPool)
+      (do
+        (self:init)))
+    (if (not (rawequal task nil))
+      (do
+        (self.taskQueue_pThreadPool:add task)))))
 (fn ThreadPool.getTask [self]
-  (if (self.taskQueue:isEmpty)
-    (do
-      self.NULL_RUNNABLE)
-    (do
-      (self.taskQueue:removeAt 0))))
+  (do
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (self.taskQueue_pThreadPool:isEmpty)
+      (do
+        self.NULL_RUNNABLE)
+      (do
+        (self.taskQueue_pThreadPool:removeAt 0)))))
 (fn ThreadPool.clear [self]
-  (self.taskQueue:clear)
-  (values))
+  (do
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self.taskQueue_pThreadPool:clear)))
 (fn ThreadPool.close [self]
-  (if self.isAlive
-    (do
-      (set self.isAlive false)
-      (self.taskQueue:clear)
-      (set self.currentPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE))))
+  (do
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if self.isAlive_pThreadPool
+      (do
+        (set self.isAlive_pThreadPool false)
+        (self.taskQueue_pThreadPool:clear)
+        (set self.currentPriorityRunnable_pThreadPool self.threadObjectUtil.NULL_PRIORITY_RUNNABLE)))))
 (fn ThreadPool.join [self]
-  (set self.isAlive false)
-  (self.taskQueue:clear)
-  (set self.currentPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE))
+  (set self.isAlive_pThreadPool false)
+  (self.taskQueue_pThreadPool:clear)
+  (set self.currentPriorityRunnable_pThreadPool self.threadObjectUtil.NULL_PRIORITY_RUNNABLE))
 (fn ThreadPool.isBusy [self]
-  (if (not self.isAlive)
+  (if (not self.isAlive_pThreadPool)
     (do
       false)
     (do
-      (if (> (self.taskQueue:size) 0)
+      (if (> (self.taskQueue_pThreadPool:size) 0)
         (do
           true)
         (do
-          (if self.runningTask
+          (if self.runningTask_pThreadPool
             (do
               true)
             (do
               false)))))))
 (fn ThreadPool.threadStarted [self] nil)
 (fn ThreadPool.threadStopped [self]
-  (if (rawequal self.numThreads 1)
+  (if (rawequal self.numThreads_pThreadPool 1)
     (do
-      (set self.isAlive false)
-      (self.taskQueue:clear)
-      (set self.currentPriorityRunnable self.threadObjectUtil.NULL_PRIORITY_RUNNABLE))))
+      (set self.isAlive_pThreadPool false)
+      (self.taskQueue_pThreadPool:clear)
+      (set self.currentPriorityRunnable_pThreadPool self.threadObjectUtil.NULL_PRIORITY_RUNNABLE))))
 (fn ThreadPool.startTask [self task] nil)
 (fn ThreadPool.completedTask [self task] nil)
 (set ThreadPool.NORMAL_PRIORITY 5)

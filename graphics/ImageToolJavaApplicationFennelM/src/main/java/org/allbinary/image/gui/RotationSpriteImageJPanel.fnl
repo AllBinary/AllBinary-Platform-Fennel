@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.image.gui.RotationSpriteImageJPanel" RotationSpriteImageJPanel)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -51,21 +54,24 @@
 (var JComboBox (java_lazy "javax.swing.JComboBox"))
 (var JLabel (java_lazy "javax.swing.JLabel"))
 (var JPanel (java_lazy "javax.swing.JPanel"))
+(var GroupLayout (java_lazy "org.jdesktop.layout.GroupLayout"))
+(var LayoutStyle (java_lazy "org.jdesktop.layout.LayoutStyle"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
 (fn java_is_interface [interface name depth]
-  (var jf_ret_9 false)
-  (var jf_val_9 nil)
+  (var jf_ret_10 false)
+  (var jf_val_10 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -79,37 +85,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_9]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_10]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_9 true) (set jf_val_9 true))))))
-          (if jf_ret_9 jf_val_9
+                    (set jf_ret_10 true) (set jf_val_10 true))))))
+          (if jf_ret_10 jf_val_10
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_11 false)
-  (var jf_val_11 nil)
+  (var jf_ret_12 false)
+  (var jf_val_12 nil)
   (var class class)
-  (while (and (not jf_ret_11) (= (type class) "table"))
+  (while (and (not jf_ret_12) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_11 true) (set jf_val_11 true)))
-    (when (not jf_ret_11)
+        (set jf_ret_12 true) (set jf_val_12 true)))
+    (when (not jf_ret_12)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_11 true) (set jf_val_11 true)))
-      (when (not jf_ret_11)
+          (set jf_ret_12 true) (set jf_val_12 true)))
+      (when (not jf_ret_12)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_11]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_12]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_11 true) (set jf_val_11 true))))))
-        (when (not jf_ret_11)
+                  (set jf_ret_12 true) (set jf_val_12 true))))))
+        (when (not jf_ret_12)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -121,7 +127,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_11 jf_val_11
+  (if jf_ret_12 jf_val_12
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -151,6 +157,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -165,7 +176,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -174,24 +185,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_19 false)
+        (var jf_val_19 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_20 false)
+                (while (and (not (or jf_brk_20 jf_ret_19)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_19 true) (set jf_val_19 false)))
+                      (when (not jf_ret_19)
+                        (set jf_brk_20 true))))
+                  (when (not (or jf_brk_20 jf_ret_19))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_19 jf_val_19
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -205,28 +249,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set RotationSpriteImageJPanel.__index RotationSpriteImageJPanel)
 (set RotationSpriteImageJPanel.className "RotationSpriteImageJPanel")
 (set RotationSpriteImageJPanel.javaClassName "org.allbinary.image.gui.RotationSpriteImageJPanel")
@@ -237,49 +377,49 @@
       [ImageProcessorInputCompositeInterface])))
 (fn RotationSpriteImageJPanel._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (set self.imageStrings (ImageStrings.getInstance))
-  (if (= self.imageProcessorInput nil)
+  (set self.commonStrings_pRotationSpriteImageJPanel (CommonStrings.getInstance))
+  (set self.imageStrings_pRotationSpriteImageJPanel (ImageStrings.getInstance))
+  (if (= self.imageProcessorInput_pRotationSpriteImageJPanel nil)
     (do
-      (set self.imageProcessorInput nil)))
-  (if (= self.result nil)
+      (set self.imageProcessorInput_pRotationSpriteImageJPanel nil)))
+  (if (= self.result_pRotationSpriteImageJPanel nil)
     (do
-      (set self.result nil)))
-  (if (= self.generateJButton nil)
+      (set self.result_pRotationSpriteImageJPanel nil)))
+  (if (= self.generateJButton_pRotationSpriteImageJPanel nil)
     (do
-      (set self.generateJButton nil)))
-  (if (= self.jLabel1 nil)
+      (set self.generateJButton_pRotationSpriteImageJPanel nil)))
+  (if (= self.jLabel1_pRotationSpriteImageJPanel nil)
     (do
-      (set self.jLabel1 nil)))
-  (if (= self.jLabel2 nil)
+      (set self.jLabel1_pRotationSpriteImageJPanel nil)))
+  (if (= self.jLabel2_pRotationSpriteImageJPanel nil)
     (do
-      (set self.jLabel2 nil)))
-  (if (= self.jLabel3 nil)
+      (set self.jLabel2_pRotationSpriteImageJPanel nil)))
+  (if (= self.jLabel3_pRotationSpriteImageJPanel nil)
     (do
-      (set self.jLabel3 nil)))
-  (if (= self.jPanel1 nil)
+      (set self.jLabel3_pRotationSpriteImageJPanel nil)))
+  (if (= self.jPanel1_pRotationSpriteImageJPanel nil)
     (do
-      (set self.jPanel1 nil)))
-  (if (= self.jPanel2 nil)
+      (set self.jPanel1_pRotationSpriteImageJPanel nil)))
+  (if (= self.jPanel2_pRotationSpriteImageJPanel nil)
     (do
-      (set self.jPanel2 nil)))
-  (if (= self.jPanel3 nil)
+      (set self.jPanel2_pRotationSpriteImageJPanel nil)))
+  (if (= self.jPanel3_pRotationSpriteImageJPanel nil)
     (do
-      (set self.jPanel3 nil)))
-  (if (= self.totalAngleJComboBox nil)
+      (set self.jPanel3_pRotationSpriteImageJPanel nil)))
+  (if (= self.totalAngleJComboBox_pRotationSpriteImageJPanel nil)
     (do
-      (set self.totalAngleJComboBox nil)))
-  (if (= self.totalFramesJComboBox nil)
+      (set self.totalAngleJComboBox_pRotationSpriteImageJPanel nil)))
+  (if (= self.totalFramesJComboBox_pRotationSpriteImageJPanel nil)
     (do
-      (set self.totalFramesJComboBox nil)))
-  (if (= self.writeOverOriginalJCheckBox nil)
+      (set self.totalFramesJComboBox_pRotationSpriteImageJPanel nil)))
+  (if (= self.writeOverOriginalJCheckBox_pRotationSpriteImageJPanel nil)
     (do
-      (set self.writeOverOriginalJCheckBox nil))))
+      (set self.writeOverOriginalJCheckBox_pRotationSpriteImageJPanel nil))))
 (fn RotationSpriteImageJPanel._jinit [self imageProcessorInput]
   (java_super_init JPanel self)
   (RotationSpriteImageJPanel._init_fields self)
   (self:initComponents)
-  (set self.imageProcessorInput imageProcessorInput)
+  (set self.imageProcessorInput_pRotationSpriteImageJPanel imageProcessorInput)
   self)
 (fn RotationSpriteImageJPanel.new [...]
   (var self (setmetatable {} RotationSpriteImageJPanel))
@@ -288,7 +428,7 @@
 (fn RotationSpriteImageJPanel.process [self]
   (: ((fn []
       (var java_outer_self self)
-      (var o (or (and Thread.new (Thread.new)) (setmetatable {} {"__index" Thread})))
+      (var o (or (and (. (require "java.lang.Thread") "new") ((. (require "java.lang.Thread") "new"))) (setmetatable {} {"__index" (require "java.lang.Thread")})))
       (fn o.run [self]
         (var logUtil (LogUtil.getInstance))
         (var (try_ok try_error try_value) (pcall (fn []
@@ -296,112 +436,116 @@
       (var imageProcessorInput (java_outer_self:getImageProcessorInput))
       (var bufferedImageArray (imageProcessorInput:getBufferedImageArray))
       (for [index 0 (- (or bufferedImageArray.n (length bufferedImageArray)) 1)]
-        (var totalFrames (tostring (java_outer_self.totalFramesJComboBox:getSelectedItem)))
-        (var totalAngle (tostring (java_outer_self.totalAngleJComboBox:getSelectedItem)))
+        (var totalFrames ((. (require "java.lang.Integer") "valueOf") (java_outer_self.totalFramesJComboBox_pRotationSpriteImageJPanel:getSelectedItem)))
+        (var totalAngle ((. (require "java.lang.Integer") "valueOf") (java_outer_self.totalAngleJComboBox_pRotationSpriteImageJPanel:getSelectedItem)))
         (set generatedBufferedImageArray (: (ImageJ2SERotationUtil.getInstance) "getRotatedImages" (. bufferedImageArray (+ index 1)) totalFrames totalAngle))
-        (set java_outer_self.result (: (ImageJ2SERotationUtil.getInstance) "createSpriteImage" generatedBufferedImageArray))
+        (set java_outer_self.result_pRotationSpriteImageJPanel (: (ImageJ2SERotationUtil.getInstance) "createSpriteImage" generatedBufferedImageArray))
         (: (java_outer_self:getParent) "repaint")
         (var file (. (imageProcessorInput:getFiles) (+ index 1)))
-        (if (not (pick-values 1 (java_outer_self.writeOverOriginalJCheckBox:isSelected)))
+        (if (not (pick-values 1 (java_outer_self.writeOverOriginalJCheckBox_pRotationSpriteImageJPanel:isSelected)))
           (do
             (var filePath (file:getAbsolutePath))
-            (var extensionIndex (- (or (string.find filePath java_outer_self.imageStrings.PNG_EXTENSION 1 true) 0) 1))
-            (set filePath (tostring (: (: (: (: (StringMaker.new) "append" (string.sub filePath (+ 0 1) extensionIndex)) "append" (. (CommonSeps.getInstance) "UNDERSCORE")) "append" "sprite") "append" java_outer_self.imageStrings.PNG_EXTENSION)))
-            (logUtil:putF (.. ((. (require "allbinary_java") "to_string") "New File Path: ") ((. (require "allbinary_java") "to_string") filePath)) self java_outer_self.commonStrings.RUN)
+            (var extensionIndex (- (or (string.find filePath java_outer_self.imageStrings_pRotationSpriteImageJPanel.PNG_EXTENSION 1 true) 0) 1))
+            (set filePath ((. (require "allbinary_java") "to_string") (: (: (: (: (StringMaker.new) "append" (string.sub filePath (+ 0 1) extensionIndex)) "append" (. (CommonSeps.getInstance) "UNDERSCORE")) "append" "sprite") "append" java_outer_self.imageStrings_pRotationSpriteImageJPanel.PNG_EXTENSION)))
+            (logUtil:putF (.. "New File Path: " ((. (require "allbinary_java") "to_string") filePath)) self java_outer_self.commonStrings_pRotationSpriteImageJPanel.RUN)
             (set file (File.new filePath))))
-        (var isWritten (ImageIO.write java_outer_self.result java_outer_self.imageStrings.PNG file))
-        (logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "File: ") ((. (require "allbinary_java") "to_string") file))) ((. (require "allbinary_java") "to_string") " Wrote: "))) ((. (require "allbinary_java") "to_string") isWritten)) self java_outer_self.commonStrings.RUN)))))
+        (var isWritten (ImageIO.write java_outer_self.result_pRotationSpriteImageJPanel java_outer_self.imageStrings_pRotationSpriteImageJPanel.PNG file))
+        (logUtil:putF (.. "File: " (.. ((. (require "allbinary_java") "to_string") file) (.. " Wrote: " ((. (require "allbinary_java") "to_string") isWritten)))) self java_outer_self.commonStrings_pRotationSpriteImageJPanel.RUN)))))
         (if (not try_ok)
           (do
-            (var e try_error)
-            (if (not= (type e) "table")
+            (set try_error ((. (require "allbinary_java") "throwable") try_error))
+            (if ((. (require "allbinary_java") "catches") try_error "Exception")
               (do
-                (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-            (logUtil:put java_outer_self.commonStrings.EXCEPTION self java_outer_self.commonStrings.RUN e))))
-      (java_overload o "run" 0)
+                (set try_ok true)
+                (var e try_error)
+                (logUtil:put java_outer_self.commonStrings_pRotationSpriteImageJPanel.EXCEPTION self java_outer_self.commonStrings_pRotationSpriteImageJPanel.RUN e)))))
+        (if (not try_ok)
+          (do
+            (error try_error 0))))
+      (java_overload o "run" 0 nil "")
       o)) "start")
   (values))
-(java_overload RotationSpriteImageJPanel "process" 0)
+(java_overload RotationSpriteImageJPanel "process" 0 nil "")
 (fn RotationSpriteImageJPanel.initComponents [self]
-  (set self.jPanel1 ((fn []
+  (set self.jPanel1_pRotationSpriteImageJPanel ((fn []
       (var java_outer_self self)
       (var o (or (and JPanel.new (JPanel.new)) (setmetatable {} {"__index" JPanel})))
       (fn o.paint [self graphics]
-        (if (not (rawequal java_outer_self.result nil))
+        (if (not (rawequal java_outer_self.result_pRotationSpriteImageJPanel nil))
           (do
-            (graphics:drawImage java_outer_self.result 0 0 (java_outer_self.result:getWidth nil) (java_outer_self.result:getHeight nil) nil))))
+            (graphics:drawImage java_outer_self.result_pRotationSpriteImageJPanel 0 0 (java_outer_self.result_pRotationSpriteImageJPanel:getWidth nil) (java_outer_self.result_pRotationSpriteImageJPanel:getHeight nil) nil))))
       (java_overload o "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics")
       o)))
-  (set self.jPanel2 (JPanel.new))
-  (set self.totalFramesJComboBox (JComboBox.new))
-  (set self.jLabel1 (JLabel.new))
-  (set self.generateJButton (JButton.new))
-  (set self.totalAngleJComboBox (JComboBox.new))
-  (set self.jLabel3 (JLabel.new))
-  (set self.writeOverOriginalJCheckBox (JCheckBox.new))
-  (set self.jPanel3 (JPanel.new))
-  (set self.jLabel2 (JLabel.new))
-  (var jPanel1Layout (GroupLayout.new self.jPanel1))
-  (self.jPanel1:setLayout jPanel1Layout)
-  (jPanel1Layout:setHorizontalGroup (: (jPanel1Layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "LEADING")) "add" 0 436 (. (require "java.lang.Short") "MAX_VALUE")))
-  (jPanel1Layout:setVerticalGroup (: (jPanel1Layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "LEADING")) "add" 0 227 (. (require "java.lang.Short") "MAX_VALUE")))
-  (self.totalFramesJComboBox:setModel (DefaultComboBoxModel.new [(. (CommonPhoneStrings.getInstance) "FOUR") (. (CommonPhoneStrings.getInstance) "NINE") "18" "20" "36"]))
-  (self.jLabel1:setText "Total Frames:")
-  (self.generateJButton:setText "Generate")
-  (self.generateJButton:addActionListener ((fn []
+  (set self.jPanel2_pRotationSpriteImageJPanel (JPanel.new))
+  (set self.totalFramesJComboBox_pRotationSpriteImageJPanel (JComboBox.new))
+  (set self.jLabel1_pRotationSpriteImageJPanel (JLabel.new))
+  (set self.generateJButton_pRotationSpriteImageJPanel (JButton.new))
+  (set self.totalAngleJComboBox_pRotationSpriteImageJPanel (JComboBox.new))
+  (set self.jLabel3_pRotationSpriteImageJPanel (JLabel.new))
+  (set self.writeOverOriginalJCheckBox_pRotationSpriteImageJPanel (JCheckBox.new))
+  (set self.jPanel3_pRotationSpriteImageJPanel (JPanel.new))
+  (set self.jLabel2_pRotationSpriteImageJPanel (JLabel.new))
+  (var jPanel1Layout (GroupLayout.new self.jPanel1_pRotationSpriteImageJPanel))
+  (self.jPanel1_pRotationSpriteImageJPanel:setLayout jPanel1Layout)
+  (jPanel1Layout:setHorizontalGroup (: (jPanel1Layout:createParallelGroup GroupLayout.LEADING) "add" 0 436 (. (require "java.lang.Short") "MAX_VALUE")))
+  (jPanel1Layout:setVerticalGroup (: (jPanel1Layout:createParallelGroup GroupLayout.LEADING) "add" 0 227 (. (require "java.lang.Short") "MAX_VALUE")))
+  (self.totalFramesJComboBox_pRotationSpriteImageJPanel:setModel (DefaultComboBoxModel.new [(. (CommonPhoneStrings.getInstance) "FOUR") (. (CommonPhoneStrings.getInstance) "NINE") "18" "20" "36"]))
+  (self.jLabel1_pRotationSpriteImageJPanel:setText "Total Frames:")
+  (self.generateJButton_pRotationSpriteImageJPanel:setText "Generate")
+  (self.generateJButton_pRotationSpriteImageJPanel:addActionListener ((fn []
       (var java_outer_self self)
       (var o (or (and ActionListener.new (ActionListener.new)) (setmetatable {} {"__index" ActionListener})))
       (fn o.actionPerformed [self evt]
         (: (or (and self.generateJButtonActionPerformed self) java_outer_self) "generateJButtonActionPerformed" evt)
         (values))
       (java_overload o "actionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))) "ClassOrInterfaceType:ActionEvent")
       o)))
-  (self.totalAngleJComboBox:setModel (DefaultComboBoxModel.new ["360" "90"]))
-  (self.totalAngleJComboBox:addActionListener ((fn []
+  (self.totalAngleJComboBox_pRotationSpriteImageJPanel:setModel (DefaultComboBoxModel.new ["360" "90"]))
+  (self.totalAngleJComboBox_pRotationSpriteImageJPanel:addActionListener ((fn []
       (var java_outer_self self)
       (var o (or (and ActionListener.new (ActionListener.new)) (setmetatable {} {"__index" ActionListener})))
       (fn o.actionPerformed [self evt]
         (: (or (and self.totalAngleJComboBoxActionPerformed self) java_outer_self) "totalAngleJComboBoxActionPerformed" evt)
         (values))
       (java_overload o "actionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))) "ClassOrInterfaceType:ActionEvent")
       o)))
-  (self.jLabel3:setText "Total Angle:")
-  (self.writeOverOriginalJCheckBox:setText "Write Over Original")
-  (var jPanel2Layout (GroupLayout.new self.jPanel2))
-  (self.jPanel2:setLayout jPanel2Layout)
-  (jPanel2Layout:setHorizontalGroup (: (jPanel2Layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "LEADING")) "add" (: (: (: (: (: (: (: (: (: (: (: (: (: (jPanel2Layout:createSequentialGroup) "add" 8 8 8) "add" self.jLabel1) "addPreferredGap" (. (require "org.jdesktop.layout.LayoutStyle") "RELATED")) "add" self.totalFramesJComboBox (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE")) "addPreferredGap" (. (require "org.jdesktop.layout.LayoutStyle") "RELATED")) "add" self.jLabel3) "addPreferredGap" (. (require "org.jdesktop.layout.LayoutStyle") "RELATED")) "add" self.totalAngleJComboBox (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE")) "addPreferredGap" (. (require "org.jdesktop.layout.LayoutStyle") "RELATED")) "add" self.writeOverOriginalJCheckBox) "addPreferredGap" (. (require "org.jdesktop.layout.LayoutStyle") "RELATED")) "add" self.generateJButton) "addContainerGap" (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "java.lang.Short") "MAX_VALUE"))))
-  (jPanel2Layout:setVerticalGroup (: (jPanel2Layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "LEADING")) "add" (: (: (: (: (: (: (jPanel2Layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "BASELINE")) "add" self.jLabel1) "add" self.totalFramesJComboBox (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE")) "add" self.generateJButton) "add" self.totalAngleJComboBox (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE")) "add" self.jLabel3) "add" self.writeOverOriginalJCheckBox)))
-  (self.jLabel2:setText "Results:")
-  (var jPanel3Layout (GroupLayout.new self.jPanel3))
-  (self.jPanel3:setLayout jPanel3Layout)
-  (jPanel3Layout:setHorizontalGroup (: (jPanel3Layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "LEADING")) "add" (: (: (jPanel3Layout:createSequentialGroup) "add" self.jLabel2) "addContainerGap" 377 (. (require "java.lang.Short") "MAX_VALUE"))))
-  (jPanel3Layout:setVerticalGroup (: (jPanel3Layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "LEADING")) "add" self.jLabel2))
+  (self.jLabel3_pRotationSpriteImageJPanel:setText "Total Angle:")
+  (self.writeOverOriginalJCheckBox_pRotationSpriteImageJPanel:setText "Write Over Original")
+  (var jPanel2Layout (GroupLayout.new self.jPanel2_pRotationSpriteImageJPanel))
+  (self.jPanel2_pRotationSpriteImageJPanel:setLayout jPanel2Layout)
+  (jPanel2Layout:setHorizontalGroup (: (jPanel2Layout:createParallelGroup GroupLayout.LEADING) "add" (: (: (: (: (: (: (: (: (: (: (: (: (: (jPanel2Layout:createSequentialGroup) "add" 8 8 8) "add" self.jLabel1_pRotationSpriteImageJPanel) "addPreferredGap" LayoutStyle.RELATED) "add" self.totalFramesJComboBox_pRotationSpriteImageJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addPreferredGap" LayoutStyle.RELATED) "add" self.jLabel3_pRotationSpriteImageJPanel) "addPreferredGap" LayoutStyle.RELATED) "add" self.totalAngleJComboBox_pRotationSpriteImageJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addPreferredGap" LayoutStyle.RELATED) "add" self.writeOverOriginalJCheckBox_pRotationSpriteImageJPanel) "addPreferredGap" LayoutStyle.RELATED) "add" self.generateJButton_pRotationSpriteImageJPanel) "addContainerGap" GroupLayout.DEFAULT_SIZE (. (require "java.lang.Short") "MAX_VALUE"))))
+  (jPanel2Layout:setVerticalGroup (: (jPanel2Layout:createParallelGroup GroupLayout.LEADING) "add" (: (: (: (: (: (: (jPanel2Layout:createParallelGroup GroupLayout.BASELINE) "add" self.jLabel1_pRotationSpriteImageJPanel) "add" self.totalFramesJComboBox_pRotationSpriteImageJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "add" self.generateJButton_pRotationSpriteImageJPanel) "add" self.totalAngleJComboBox_pRotationSpriteImageJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "add" self.jLabel3_pRotationSpriteImageJPanel) "add" self.writeOverOriginalJCheckBox_pRotationSpriteImageJPanel)))
+  (self.jLabel2_pRotationSpriteImageJPanel:setText "Results:")
+  (var jPanel3Layout (GroupLayout.new self.jPanel3_pRotationSpriteImageJPanel))
+  (self.jPanel3_pRotationSpriteImageJPanel:setLayout jPanel3Layout)
+  (jPanel3Layout:setHorizontalGroup (: (jPanel3Layout:createParallelGroup GroupLayout.LEADING) "add" (: (: (jPanel3Layout:createSequentialGroup) "add" self.jLabel2_pRotationSpriteImageJPanel) "addContainerGap" 377 (. (require "java.lang.Short") "MAX_VALUE"))))
+  (jPanel3Layout:setVerticalGroup (: (jPanel3Layout:createParallelGroup GroupLayout.LEADING) "add" self.jLabel2_pRotationSpriteImageJPanel))
   (var layout (GroupLayout.new self))
   (self:setLayout layout)
-  (layout:setHorizontalGroup (: (: (: (layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "LEADING")) "add" (. (require "org.jdesktop.layout.GroupLayout") "TRAILING") self.jPanel2 (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "java.lang.Short") "MAX_VALUE")) "add" (: (: (: (layout:createSequentialGroup) "addContainerGap") "add" self.jPanel3 (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "java.lang.Short") "MAX_VALUE")) "addContainerGap")) "add" self.jPanel1 (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "java.lang.Short") "MAX_VALUE")))
-  (layout:setVerticalGroup (: (layout:createParallelGroup (. (require "org.jdesktop.layout.GroupLayout") "LEADING")) "add" (: (: (: (: (: (layout:createSequentialGroup) "add" self.jPanel2 (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE")) "addPreferredGap" (. (require "org.jdesktop.layout.LayoutStyle") "UNRELATED")) "add" self.jPanel3 (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "PREFERRED_SIZE")) "addPreferredGap" (. (require "org.jdesktop.layout.LayoutStyle") "RELATED")) "add" self.jPanel1 (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "org.jdesktop.layout.GroupLayout") "DEFAULT_SIZE") (. (require "java.lang.Short") "MAX_VALUE"))))
+  (layout:setHorizontalGroup (: (: (: (layout:createParallelGroup GroupLayout.LEADING) "add" GroupLayout.TRAILING self.jPanel2_pRotationSpriteImageJPanel GroupLayout.DEFAULT_SIZE GroupLayout.DEFAULT_SIZE (. (require "java.lang.Short") "MAX_VALUE")) "add" (: (: (: (layout:createSequentialGroup) "addContainerGap") "add" self.jPanel3_pRotationSpriteImageJPanel GroupLayout.DEFAULT_SIZE GroupLayout.DEFAULT_SIZE (. (require "java.lang.Short") "MAX_VALUE")) "addContainerGap")) "add" self.jPanel1_pRotationSpriteImageJPanel GroupLayout.DEFAULT_SIZE GroupLayout.DEFAULT_SIZE (. (require "java.lang.Short") "MAX_VALUE")))
+  (layout:setVerticalGroup (: (layout:createParallelGroup GroupLayout.LEADING) "add" (: (: (: (: (: (layout:createSequentialGroup) "add" self.jPanel2_pRotationSpriteImageJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addPreferredGap" LayoutStyle.UNRELATED) "add" self.jPanel3_pRotationSpriteImageJPanel GroupLayout.PREFERRED_SIZE GroupLayout.DEFAULT_SIZE GroupLayout.PREFERRED_SIZE) "addPreferredGap" LayoutStyle.RELATED) "add" self.jPanel1_pRotationSpriteImageJPanel GroupLayout.DEFAULT_SIZE GroupLayout.DEFAULT_SIZE (. (require "java.lang.Short") "MAX_VALUE"))))
   (values))
-(java_overload RotationSpriteImageJPanel "initComponents" 0)
+(java_overload RotationSpriteImageJPanel "initComponents" 0 nil "")
 (fn RotationSpriteImageJPanel.generateJButtonActionPerformed [self evt]
   (self:process)
   (values))
 (do
   (java_overload RotationSpriteImageJPanel "generateJButtonActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))) "ClassOrInterfaceType:ActionEvent"))
 (fn RotationSpriteImageJPanel.totalAngleJComboBoxActionPerformed [self evt] nil)
 (do
   (java_overload RotationSpriteImageJPanel "totalAngleJComboBoxActionPerformed" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ActionEvent")))) "ClassOrInterfaceType:ActionEvent"))
 (fn RotationSpriteImageJPanel.getImageProcessorInput [self]
-  self.imageProcessorInput)
-(java_overload RotationSpriteImageJPanel "getImageProcessorInput" 0)
+  self.imageProcessorInput_pRotationSpriteImageJPanel)
+(java_overload RotationSpriteImageJPanel "getImageProcessorInput" 0 nil "")
 (fn RotationSpriteImageJPanel.setImageProcessorInput [self imageProcessorInput]
-  (set self.imageProcessorInput imageProcessorInput))
+  (set self.imageProcessorInput_pRotationSpriteImageJPanel imageProcessorInput))
 (do
   (java_overload RotationSpriteImageJPanel "setImageProcessorInput" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ImageProcessorInput")))) "ClassOrInterfaceType:ImageProcessorInput"))
 RotationSpriteImageJPanel
 

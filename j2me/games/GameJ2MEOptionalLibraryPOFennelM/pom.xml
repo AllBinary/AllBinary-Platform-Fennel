@@ -63,7 +63,7 @@
         <module>../../../../workfennel/j2me/media/graphics/FormJSEJavaLibraryFennelM</module>
         -->
 
-        <!--<module>../../media/sound/J2SEMediaMIDPMinimalJavaLibraryFennelM</module>-->
+        <module>../../media/sound/J2SEMediaMIDPMinimalJavaLibraryFennelM</module>
 <!--        <module>../../media/sound/NotDeviceSpecificMIDP2JavaLibraryFennelM</module>-->
         <!--<module>../../media/sound/MediaMIDP2ForHTMLJavaLibraryFennelM</module>-->
 

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.part.CountedLayerInterfaceFactoryPart" CountedLayerInterfaceFactoryPart)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -60,28 +63,124 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set CountedLayerInterfaceFactoryPart.__index CountedLayerInterfaceFactoryPart)
 (set CountedLayerInterfaceFactoryPart.className "CountedLayerInterfaceFactoryPart")
 (set CountedLayerInterfaceFactoryPart.javaClassName "org.allbinary.game.part.CountedLayerInterfaceFactoryPart")
@@ -90,23 +189,23 @@
   (set CountedLayerInterfaceFactoryPart.java_interfaces (fn []
       [PartInterface UpdateMyFontInterface])))
 (fn CountedLayerInterfaceFactoryPart._init_fields [self]
-  (set self.updateMyFontProcessor (UpdateMyFontProcessor.new self))
-  (set self.myFontProcessor self.updateMyFontProcessor)
-  (set self.animationInterface (: (NullAnimationFactory.getFactoryInstance) "getInstance" 0))
-  (if (= self.total nil)
+  (set self.updateMyFontProcessor_pCountedLayerInterfaceFactoryPart (UpdateMyFontProcessor.new self))
+  (set self.myFontProcessor_pCountedLayerInterfaceFactoryPart self.updateMyFontProcessor_pCountedLayerInterfaceFactoryPart)
+  (set self.animationInterface_pCountedLayerInterfaceFactoryPart (: (NullAnimationFactory.getFactoryInstance) "getInstance" 0))
+  (if (= self.total_pCountedLayerInterfaceFactoryPart nil)
     (do
-      (set self.total 0)))
-  (set self.totalString (. (NullUtil.getInstance) "NULL_CHAR_ARRAY"))
-  (if (= self.xOffset nil)
+      (set self.total_pCountedLayerInterfaceFactoryPart 0)))
+  (set self.totalString_pCountedLayerInterfaceFactoryPart (. (NullUtil.getInstance) "NULL_CHAR_ARRAY"))
+  (if (= self.xOffset_pCountedLayerInterfaceFactoryPart nil)
     (do
-      (set self.xOffset 0)))
-  (set self.countedPickedUpLayerInterfaceFactory CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY)
-  (if (= self.primitiveLongUtil nil)
+      (set self.xOffset_pCountedLayerInterfaceFactoryPart 0)))
+  (set self.countedPickedUpLayerInterfaceFactory_pCountedLayerInterfaceFactoryPart CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY)
+  (if (= self.primitiveLongUtil_pCountedLayerInterfaceFactoryPart nil)
     (do
-      (set self.primitiveLongUtil nil))))
+      (set self.primitiveLongUtil_pCountedLayerInterfaceFactoryPart nil))))
 (fn CountedLayerInterfaceFactoryPart._jinit [self total countedPickedUpLayerInterfaceFactory]
   (CountedLayerInterfaceFactoryPart._init_fields self)
-  (set self.primitiveLongUtil (PrimitiveLongUtil.createPowerOfTen 1000))
+  (set self.primitiveLongUtil_pCountedLayerInterfaceFactoryPart (PrimitiveLongUtil.createPowerOfTen 1000))
   (self:init total countedPickedUpLayerInterfaceFactory)
   self)
 (fn CountedLayerInterfaceFactoryPart.new [...]
@@ -115,43 +214,43 @@
   self)
 (fn CountedLayerInterfaceFactoryPart.updateMeasurement [self graphics]
   (var font (graphics:getFont))
-  (self:setXOffset (+ (font:charsWidth self.totalString 0 (self.primitiveLongUtil:getCurrentTotalDigits)) (// (pick-values 1 (font:getSize)) (lshift 1 1))))
-  (set self.myFontProcessor (MyFontProcessor.getInstance)))
+  (self:setXOffset (- (band (+ (+ (font:charsWidth self.totalString_pCountedLayerInterfaceFactoryPart 0 (self.primitiveLongUtil_pCountedLayerInterfaceFactoryPart:getCurrentTotalDigits)) (// (pick-values 1 (font:getSize)) (lshift 1 (band 1 31)))) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (set self.myFontProcessor_pCountedLayerInterfaceFactoryPart (MyFontProcessor.getInstance)))
 (fn CountedLayerInterfaceFactoryPart.init [self total countedPickedUpLayerInterfaceFactory]
   (self:setCountedPickedUpLayerInterfaceFactory countedPickedUpLayerInterfaceFactory)
-  (set self.total total))
+  (set self.total_pCountedLayerInterfaceFactoryPart total))
 (fn CountedLayerInterfaceFactoryPart.getInstance [self hashtable x y z]
-  (if (> self.total 0)
+  (if (> self.total_pCountedLayerInterfaceFactoryPart 0)
     (do
-      (self:setTotal (- self.total 1))
+      (self:setTotal (- (band (+ (- self.total_pCountedLayerInterfaceFactoryPart 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
       (: (self:getCountedPickedUpLayerInterfaceFactory) "getNextInstance" hashtable x y z))
     (do
       (error ((. (require "java.lang.Exception") "new") "No more left. Could use a listener to automatically remove") 0)
       (values))))
 (fn CountedLayerInterfaceFactoryPart.getTotal [self]
-  self.total)
+  self.total_pCountedLayerInterfaceFactoryPart)
 (fn CountedLayerInterfaceFactoryPart.setTotal [self total]
-  (set self.total total)
-  (set self.totalString (self.primitiveLongUtil:getCharArray total))
-  (set self.myFontProcessor self.updateMyFontProcessor))
+  (set self.total_pCountedLayerInterfaceFactoryPart total)
+  (set self.totalString_pCountedLayerInterfaceFactoryPart (self.primitiveLongUtil_pCountedLayerInterfaceFactoryPart:getCharArray total))
+  (set self.myFontProcessor_pCountedLayerInterfaceFactoryPart self.updateMyFontProcessor_pCountedLayerInterfaceFactoryPart))
 (fn CountedLayerInterfaceFactoryPart.paint [self graphics]
-  (self.myFontProcessor:process graphics)
+  (self.myFontProcessor_pCountedLayerInterfaceFactoryPart:process graphics)
   (values))
 (fn CountedLayerInterfaceFactoryPart.paintThreed [self graphics] nil)
 (fn CountedLayerInterfaceFactoryPart.getAnimationInterface [self]
-  self.animationInterface)
+  self.animationInterface_pCountedLayerInterfaceFactoryPart)
 (fn CountedLayerInterfaceFactoryPart.setAnimationInterface [self animationInterface]
-  (set self.animationInterface animationInterface))
+  (set self.animationInterface_pCountedLayerInterfaceFactoryPart animationInterface))
 (fn CountedLayerInterfaceFactoryPart.getXOffset [self]
-  self.xOffset)
+  self.xOffset_pCountedLayerInterfaceFactoryPart)
 (fn CountedLayerInterfaceFactoryPart.setXOffset [self totalStringWidth]
-  (set self.xOffset totalStringWidth))
+  (set self.xOffset_pCountedLayerInterfaceFactoryPart totalStringWidth))
 (fn CountedLayerInterfaceFactoryPart.getTotalString [self]
-  self.totalString)
+  self.totalString_pCountedLayerInterfaceFactoryPart)
 (fn CountedLayerInterfaceFactoryPart.getCountedPickedUpLayerInterfaceFactory [self]
-  self.countedPickedUpLayerInterfaceFactory)
+  self.countedPickedUpLayerInterfaceFactory_pCountedLayerInterfaceFactoryPart)
 (fn CountedLayerInterfaceFactoryPart.setCountedPickedUpLayerInterfaceFactory [self countedPickedUpLayerInterfaceFactory]
-  (set self.countedPickedUpLayerInterfaceFactory countedPickedUpLayerInterfaceFactory))
+  (set self.countedPickedUpLayerInterfaceFactory_pCountedLayerInterfaceFactoryPart countedPickedUpLayerInterfaceFactory))
 (set CountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY (CountedLayerInterfaceFactoryPart.new 0 CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY))
 CountedLayerInterfaceFactoryPart
 

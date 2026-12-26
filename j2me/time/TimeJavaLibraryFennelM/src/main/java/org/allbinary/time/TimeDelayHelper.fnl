@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.time.TimeDelayHelper" TimeDelayHelper)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -29,34 +32,130 @@
 (var StringMaker (java_lazy "org.allbinary.logic.string.StringMaker"))
 (var StringUtil (java_lazy "org.allbinary.logic.string.StringUtil"))
 (var CommonLabels (java_lazy "org.allbinary.string.CommonLabels"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TimeDelayHelper.__index TimeDelayHelper)
 (set TimeDelayHelper.className "TimeDelayHelper")
 (set TimeDelayHelper.javaClassName "org.allbinary.time.TimeDelayHelper")
 (fn TimeDelayHelper._init_fields [self]
-  (set self.startTime (- 1))
-  (set self.elapsedTimeAtPause (. (require "java.lang.Long") "MIN_VALUE"))
+  (set self.startTime_pTimeDelayHelper (- 1))
+  (set self.elapsedTimeAtPause_pTimeDelayHelper (. (require "java.lang.Long") "MIN_VALUE"))
   (if (= self.delay nil)
     (do
       (set self.delay 0))))
@@ -71,44 +170,44 @@
   self)
 (fn TimeDelayHelper.isTimeTNT [self]
   (var currentTime ((. (require "java.lang.System") "currentTimeMillis")))
-  (if (> (- currentTime self.startTime) self.delay)
+  (if (> (- currentTime self.startTime_pTimeDelayHelper) self.delay)
     (do
-      (set self.startTime currentTime)
+      (set self.startTime_pTimeDelayHelper currentTime)
       true)
     (do
       false)))
 (fn TimeDelayHelper.isTimeSinceTNT [self delay]
   (var currentTime ((. (require "java.lang.System") "currentTimeMillis")))
-  (if (> (- currentTime self.startTime) delay)
+  (if (> (- currentTime self.startTime_pTimeDelayHelper) delay)
     (do
-      (set self.startTime currentTime)
+      (set self.startTime_pTimeDelayHelper currentTime)
       true)
     (do
       false)))
 (fn TimeDelayHelper.isTime [self currentTime]
-  (if (> (- currentTime self.startTime) self.delay)
+  (if (> (- currentTime self.startTime_pTimeDelayHelper) self.delay)
     (do
-      (set self.startTime currentTime)
+      (set self.startTime_pTimeDelayHelper currentTime)
       true)
     (do
       false)))
 (fn TimeDelayHelper.isTimeWithoutReset [self currentTime]
-  (if (> (- currentTime self.startTime) self.delay)
+  (if (> (- currentTime self.startTime_pTimeDelayHelper) self.delay)
     (do
       true)
     (do
       false)))
 (fn TimeDelayHelper.isTimeSince [self delay currentTime]
-  (if (> (- currentTime self.startTime) self.delay)
+  (if (> (- currentTime self.startTime_pTimeDelayHelper) self.delay)
     (do
-      (set self.startTime currentTime)
+      (set self.startTime_pTimeDelayHelper currentTime)
       true)
     (do
       false)))
 (fn TimeDelayHelper.getElapsedTNT [self]
-  (- ((. (require "java.lang.System") "currentTimeMillis")) self.startTime))
+  (- ((. (require "java.lang.System") "currentTimeMillis")) self.startTime_pTimeDelayHelper))
 (fn TimeDelayHelper.getElapsed [self currentTime]
-  (- currentTime self.startTime))
+  (- currentTime self.startTime_pTimeDelayHelper))
 (fn TimeDelayHelper.isElapsed [self currentTime time]
   (if (> (self:getElapsed currentTime) time)
     (do
@@ -122,19 +221,19 @@
     (do
       false)))
 (fn TimeDelayHelper.setStartTime [self startTime]
-  (set self.startTime startTime))
+  (set self.startTime_pTimeDelayHelper startTime))
 (fn TimeDelayHelper.getStartTime [self]
-  self.startTime)
+  self.startTime_pTimeDelayHelper)
 (fn TimeDelayHelper.setStartTimeTNT [self]
-  (set self.startTime ((. (require "java.lang.System") "currentTimeMillis"))))
+  (set self.startTime_pTimeDelayHelper ((. (require "java.lang.System") "currentTimeMillis"))))
 (fn TimeDelayHelper.pause [self]
-  (set self.elapsedTimeAtPause (self:getElapsedTNT))
-  (set self.startTime (. (require "java.lang.Long") "MAX_VALUE")))
+  (set self.elapsedTimeAtPause_pTimeDelayHelper (self:getElapsedTNT))
+  (set self.startTime_pTimeDelayHelper (. (require "java.lang.Long") "MAX_VALUE")))
 (fn TimeDelayHelper.resume [self]
-  (if (not (rawequal self.elapsedTimeAtPause (. (require "java.lang.Long") "MIN_VALUE")))
+  (if (not (rawequal self.elapsedTimeAtPause_pTimeDelayHelper (. (require "java.lang.Long") "MIN_VALUE")))
     (do
-      (set self.startTime (+ ((. (require "java.lang.System") "currentTimeMillis")) self.elapsedTimeAtPause))
-      (set self.elapsedTimeAtPause (. (require "java.lang.Long") "MIN_VALUE"))
+      (set self.startTime_pTimeDelayHelper (+ ((. (require "java.lang.System") "currentTimeMillis")) self.elapsedTimeAtPause_pTimeDelayHelper))
+      (set self.elapsedTimeAtPause_pTimeDelayHelper (. (require "java.lang.Long") "MIN_VALUE"))
       (self:setStartTimeTNT)
       true)
     (do
@@ -144,8 +243,8 @@
   (if (> elapsed 0)
     (do
       (var commonLabels (CommonLabels.getInstance))
-      (var elapsedAsString (tostring elapsed))
-      (tostring (: (: (: (: (: (: (StringMaker.new) "append" commonLabels.START) "appendlong" self.startTime) "append" commonLabels.CURRENT) "appendlong" currentTime) "append" commonLabels.ELAPSED) "append" elapsedAsString)))
+      (var elapsedAsString ((. (require "java.lang.Long") "toString") elapsed))
+      ((. (require "allbinary_java") "to_string") (: (: (: (: (: (: (StringMaker.new) "append" commonLabels.START) "appendlong" self.startTime_pTimeDelayHelper) "append" commonLabels.CURRENT) "appendlong" currentTime) "append" commonLabels.ELAPSED) "append" elapsedAsString)))
     (do
       (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn TimeDelayHelper.toString [self]
@@ -154,8 +253,8 @@
   (if (> elapsed 0)
     (do
       (var commonLabels (CommonLabels.getInstance))
-      (var elapsedAsString (tostring elapsed))
-      (tostring (: (: (: (: (: (: (StringMaker.new) "append" commonLabels.START) "appendlong" self.startTime) "append" commonLabels.CURRENT) "appendlong" currentTime) "append" commonLabels.ELAPSED) "append" elapsedAsString)))
+      (var elapsedAsString ((. (require "java.lang.Long") "toString") elapsed))
+      ((. (require "allbinary_java") "to_string") (: (: (: (: (: (: (StringMaker.new) "append" commonLabels.START) "appendlong" self.startTime_pTimeDelayHelper) "append" commonLabels.CURRENT) "appendlong" currentTime) "append" commonLabels.ELAPSED) "append" elapsedAsString)))
     (do
       (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (do

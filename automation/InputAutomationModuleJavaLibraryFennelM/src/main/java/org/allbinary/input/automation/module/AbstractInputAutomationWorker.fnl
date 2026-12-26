@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.input.automation.module.AbstractInputAutomationWorker" AbstractInputAutomationWorker)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -33,6 +36,7 @@
 (var CommonLabels (java_lazy "org.allbinary.string.CommonLabels"))
 (var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
 (var RunnableInterface (java_lazy "org.allbinary.thread.RunnableInterface"))
+(var SynchObject (java_lazy "org.allbinary.thread.SynchObject"))
 (var TimeDelayHelper (java_lazy "org.allbinary.time.TimeDelayHelper"))
 (var InputAutomationActionInterface (java_lazy "org.allbinary.input.automation.module.InputAutomationActionInterface"))
 (fn java_exception [className message cause]
@@ -56,28 +60,124 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (fn java_sleep [milliseconds]
   (var finish (+ (os.clock) (/ milliseconds 1000)))
   (while (< (os.clock) finish) nil))
@@ -89,29 +189,30 @@
   (set AbstractInputAutomationWorker.java_interfaces (fn []
       [RunnableInterface])))
 (fn AbstractInputAutomationWorker._init_fields [self]
+  (set self.lockObject_pAbstractInputAutomationWorker (SynchObject.new))
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.index nil)
+  (if (= self.index_pAbstractInputAutomationWorker nil)
     (do
-      (set self.index 0)))
-  (if (= self.running nil)
+      (set self.index_pAbstractInputAutomationWorker 0)))
+  (if (= self.running_pAbstractInputAutomationWorker nil)
     (do
-      (set self.running false)))
-  (if (= self.inputAutomationActionInterface nil)
+      (set self.running_pAbstractInputAutomationWorker false)))
+  (if (= self.inputAutomationActionInterface_pAbstractInputAutomationWorker nil)
     (do
-      (set self.inputAutomationActionInterface nil)))
-  (if (= self.captureWorkerInterface nil)
+      (set self.inputAutomationActionInterface_pAbstractInputAutomationWorker nil)))
+  (if (= self.captureWorkerInterface_pAbstractInputAutomationWorker nil)
     (do
-      (set self.captureWorkerInterface nil)))
-  (if (= self.imageComparisonWorker nil)
+      (set self.captureWorkerInterface_pAbstractInputAutomationWorker nil)))
+  (if (= self.imageComparisonWorker_pAbstractInputAutomationWorker nil)
     (do
-      (set self.imageComparisonWorker nil)))
-  (if (= self.motionRectanglesWorker nil)
+      (set self.imageComparisonWorker_pAbstractInputAutomationWorker nil)))
+  (if (= self.motionRectanglesWorker_pAbstractInputAutomationWorker nil)
     (do
-      (set self.motionRectanglesWorker nil)))
-  (if (= self.captureThread nil)
+      (set self.motionRectanglesWorker_pAbstractInputAutomationWorker nil)))
+  (if (= self.captureThread_pAbstractInputAutomationWorker nil)
     (do
-      (set self.captureThread nil))))
+      (set self.captureThread_pAbstractInputAutomationWorker nil))))
 (fn AbstractInputAutomationWorker._jinit [self inputAutomationActionInterface]
   (AbstractInputAutomationWorker._init_fields self)
   self)
@@ -121,25 +222,45 @@
   self)
 (fn AbstractInputAutomationWorker.setThread [self thread] nil)
 (fn AbstractInputAutomationWorker.isRunning [self]
-  self.running)
+  (do
+    (if (= self.lockObject_pAbstractInputAutomationWorker nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    self.running_pAbstractInputAutomationWorker))
 (fn AbstractInputAutomationWorker.setRunning [self running]
-  (set self.running running))
+  (do
+    (if (= self.lockObject_pAbstractInputAutomationWorker nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (set self.running_pAbstractInputAutomationWorker running)))
 (fn AbstractInputAutomationWorker.isAnyDataWorkerRunning [self]
-  (if (and (not (rawequal self.captureThread nil)) (or (or (or (self.captureThread:isAlive) (: (self:getCaptureWorker) "isRunning")) (: (self:getMotionRectanglesWorker) "isRunning")) (: (self:getImageComparisonWorker) "isRunning")))
-    (do
-      true)
-    (do
-      false)))
+  (do
+    (if (= self.lockObject_pAbstractInputAutomationWorker nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (and (not (rawequal self.captureThread_pAbstractInputAutomationWorker nil)) (or (or (or (self.captureThread_pAbstractInputAutomationWorker:isAlive) (: (self:getCaptureWorker) "isRunning")) (: (self:getMotionRectanglesWorker) "isRunning")) (: (self:getImageComparisonWorker) "isRunning")))
+      (do
+        true)
+      (do
+        false))))
 (fn AbstractInputAutomationWorker.startDataWorkers [self]
-  (if (not (pick-values 1 (self:isAnyDataWorkerRunning)))
-    (do
-      (set self.captureThread ((. (require "java.lang.Thread") "new") (self:getCaptureWorker)))
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Starting CaptureWorkers - Need more images - Thread State: ") ((. (require "allbinary_java") "to_string") (tostring (self.captureThread:getState)))) self "startCaptureWorkers")
-      (self.captureThread:start))))
+  (do
+    (if (= self.lockObject_pAbstractInputAutomationWorker nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (not (pick-values 1 (self:isAnyDataWorkerRunning)))
+      (do
+        (set self.captureThread_pAbstractInputAutomationWorker ((. (require "java.lang.Thread") "new") (self:getCaptureWorker)))
+        (self.logUtil:putF (.. "Starting CaptureWorkers - Need more images - Thread State: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") (self.captureThread_pAbstractInputAutomationWorker:getState)))) self "startCaptureWorkers")
+        (self.captureThread_pAbstractInputAutomationWorker:start)))))
 (fn AbstractInputAutomationWorker.waitForDataWorkers [self]
-  (while (self:isAnyDataWorkerRunning)
-    (self.logUtil:putF "Waiting" self self.commonStrings.RUN)
-    ((. (require "java.lang.Thread") "sleep") 250)))
+  (do
+    (if (= self.lockObject_pAbstractInputAutomationWorker nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (while (self:isAnyDataWorkerRunning)
+      (self.logUtil:putF "Waiting" self self.commonStrings.RUN)
+      ((. (require "java.lang.Thread") "sleep") 250))))
 (fn AbstractInputAutomationWorker.stopDataWorkers [self]
   (: (self:getCaptureWorker) "setRunning" false)
   (values))
@@ -154,34 +275,38 @@
       (while (self:isRunning)
         (timeHelper:setStartTimeTNT)
         (self:process)
-        (set self.index (+ self.index 1))
-        (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT))) ((. (require "allbinary_java") "to_string") " Index: "))) ((. (require "allbinary_java") "to_string") self.index)) self self.commonStrings.RUN))
+        (set self.index_pAbstractInputAutomationWorker (+ self.index_pAbstractInputAutomationWorker 1))
+        (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT))) (.. " Index: " ((. (require "allbinary_java") "to_string") self.index_pAbstractInputAutomationWorker))) self self.commonStrings.RUN))
       (self:stopDataWorkers)
       (self:waitForDataWorkers)
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.RUN e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.RUN e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn AbstractInputAutomationWorker.getInputAutomationActionInterface [self]
-  self.inputAutomationActionInterface)
+  self.inputAutomationActionInterface_pAbstractInputAutomationWorker)
 (fn AbstractInputAutomationWorker.setInputAutomationActionInterface [self inputAutomationActionInterface]
-  (set self.inputAutomationActionInterface inputAutomationActionInterface))
+  (set self.inputAutomationActionInterface_pAbstractInputAutomationWorker inputAutomationActionInterface))
 (fn AbstractInputAutomationWorker.getCaptureWorker [self]
-  self.captureWorkerInterface)
+  self.captureWorkerInterface_pAbstractInputAutomationWorker)
 (fn AbstractInputAutomationWorker.setCaptureWorker [self captureWorkerInterface]
-  (set self.captureWorkerInterface captureWorkerInterface))
+  (set self.captureWorkerInterface_pAbstractInputAutomationWorker captureWorkerInterface))
 (fn AbstractInputAutomationWorker.getImageComparisonWorker [self]
-  self.imageComparisonWorker)
+  self.imageComparisonWorker_pAbstractInputAutomationWorker)
 (fn AbstractInputAutomationWorker.setImageComparisonWorker [self imageComparisonWorker]
-  (set self.imageComparisonWorker imageComparisonWorker))
+  (set self.imageComparisonWorker_pAbstractInputAutomationWorker imageComparisonWorker))
 (fn AbstractInputAutomationWorker.getMotionRectanglesWorker [self]
-  self.motionRectanglesWorker)
+  self.motionRectanglesWorker_pAbstractInputAutomationWorker)
 (fn AbstractInputAutomationWorker.setMotionRectanglesWorker [self motionRectanglesWorker]
-  (set self.motionRectanglesWorker motionRectanglesWorker))
+  (set self.motionRectanglesWorker_pAbstractInputAutomationWorker motionRectanglesWorker))
 AbstractInputAutomationWorker
 

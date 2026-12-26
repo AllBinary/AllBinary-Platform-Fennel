@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.layer
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var RTSLayerCompositePaintable {})
 (tset package.loaded "org.allbinary.game.layer.RTSLayerCompositePaintable" RTSLayerCompositePaintable)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -120,6 +126,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -134,7 +145,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -143,24 +154,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -174,37 +218,133 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set RTSLayerCompositePaintable.__index RTSLayerCompositePaintable)
 (set RTSLayerCompositePaintable.className "RTSLayerCompositePaintable")
 (set RTSLayerCompositePaintable.javaClassName "org.allbinary.game.layer.RTSLayerCompositePaintable")
 (setmetatable RTSLayerCompositePaintable {"__index" Paintable})
 (fn RTSLayerCompositePaintable._init_fields [self]
-  (set self.upgradeCost (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (set self.downGradeCost (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (set self.UPGRADE "Up: $")
-  (set self.DOWNGRADE "Down: $-")
+  (set self.upgradeCost_pRTSLayerCompositePaintable (. (StringUtil.getInstance) "EMPTY_STRING"))
+  (set self.downGradeCost_pRTSLayerCompositePaintable (. (StringUtil.getInstance) "EMPTY_STRING"))
+  (set self.UPGRADE_pRTSLayerCompositePaintable "Up: $")
+  (set self.DOWNGRADE_pRTSLayerCompositePaintable "Down: $-")
   (if (= self.upgradableRTSLayerHudPaintable nil)
     (do
       (set self.upgradableRTSLayerHudPaintable nil))))
@@ -220,39 +360,39 @@
 (fn RTSLayerCompositePaintable.update [self rtsLayer]
   (if (rtsLayer:isUpgradeable)
     (do
-      (self:setUpgradeCost (tostring (: (: (StringMaker.new) "append" self.UPGRADE) "appendint" (java_int (rtsLayer:getUpgradeCost))))))
+      (self:setUpgradeCost ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" self.UPGRADE_pRTSLayerCompositePaintable) "appendint" (rtsLayer:getUpgradeCost)))))
     (do
       (self:setUpgradeCost (. (StringUtil.getInstance) "EMPTY_STRING"))))
   (if (rtsLayer:isDowngradeable)
     (do
-      (self:setDownGradeCost (tostring (: (: (StringMaker.new) "append" self.DOWNGRADE) "appendint" (java_int (rtsLayer:getDowngradeCost))))))
+      (self:setDownGradeCost ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" self.DOWNGRADE_pRTSLayerCompositePaintable) "appendint" (rtsLayer:getDowngradeCost)))))
     (do
       (self:setDownGradeCost (. (StringUtil.getInstance) "EMPTY_STRING")))))
 (do
   (java_overload RTSLayerCompositePaintable "update" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayer")))) "ClassOrInterfaceType:RTSLayer"))
 (fn RTSLayerCompositePaintable.paint [self graphics]
   (graphics:drawString (self:getDownGradeCost) self.upgradableRTSLayerHudPaintable.textX self.upgradableRTSLayerHudPaintable.costY1 0)
   (graphics:drawString (self:getUpgradeCost) self.upgradableRTSLayerHudPaintable.textX self.upgradableRTSLayerHudPaintable.costY 0)
   (values))
 (do
   (java_overload RTSLayerCompositePaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn RTSLayerCompositePaintable.setUpgradeCost [self upgradeCost]
-  (set self.upgradeCost upgradeCost))
+  (set self.upgradeCost_pRTSLayerCompositePaintable upgradeCost))
 (do
   (java_overload RTSLayerCompositePaintable "setUpgradeCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn RTSLayerCompositePaintable.getUpgradeCost [self]
-  self.upgradeCost)
-(java_overload RTSLayerCompositePaintable "getUpgradeCost" 0)
+  self.upgradeCost_pRTSLayerCompositePaintable)
+(java_overload RTSLayerCompositePaintable "getUpgradeCost" 0 nil "")
 (fn RTSLayerCompositePaintable.setDownGradeCost [self downGradeCost]
-  (set self.downGradeCost downGradeCost))
+  (set self.downGradeCost_pRTSLayerCompositePaintable downGradeCost))
 (do
   (java_overload RTSLayerCompositePaintable "setDownGradeCost" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn RTSLayerCompositePaintable.getDownGradeCost [self]
-  self.downGradeCost)
-(java_overload RTSLayerCompositePaintable "getDownGradeCost" 0)
+  self.downGradeCost_pRTSLayerCompositePaintable)
+(java_overload RTSLayerCompositePaintable "getDownGradeCost" 0 nil "")
 RTSLayerCompositePaintable
 

@@ -19,9 +19,12 @@
 (tset package.loaded "views.admin.inventory.listings.ProductListing" ProductListing)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -176,28 +179,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ProductListing.__index ProductListing)
 (set ProductListing.className "ProductListing")
 (set ProductListing.javaClassName "views.admin.inventory.listings.ProductListing")
@@ -248,7 +347,7 @@
 (fn ProductListing.savePage [self file data]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "STATICPAGEGENERATIONLOGGING"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Creating File: ") ((. (require "allbinary_java") "to_string") file)) self "generateAll()")))
+      (self.logUtil:putF (.. "Creating File: " ((. (require "allbinary_java") "to_string") file)) self "generateAll()")))
   (var newFile (AbFile.createAbFile file))
   (if (newFile:exists)
     (do
@@ -262,9 +361,9 @@
       (: (StreamUtil.getInstance) "close" idOutData)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "STATICPAGEGENERATIONLOGGING"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Wrote Total Bytes: ") ((. (require "allbinary_java") "to_string") (: newFile "length"))) self "generateAll()"))))
+          (self.logUtil:putF (.. "Wrote Total Bytes: " ((. (require "allbinary_java") "to_string") (: newFile "length"))) self "generateAll()"))))
     (do
-      (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Could Not Create: ") ((. (require "allbinary_java") "to_string") file))) 0))))
+      (error ((. (require "java.lang.Exception") "new") (.. "Could Not Create: " ((. (require "allbinary_java") "to_string") file))) 0))))
 (fn ProductListing.create [self keywordData keywordFilenameHashMap vector staticPath]
   (var stringBuffer (StringMaker.new))
   (var hashMap (SpecialCharacterUtil.getHashMap))
@@ -278,30 +377,30 @@
   (var abeClientInformation (ServiceClientInformationInterfaceFactory.getInstance))
   (var inventorySearchUtil (InventorySearchUtil.getInstance))
   (var productListingPages (inventorySearchUtil:search abeClientInformation self.searchRequest vector))
-  (var jf_brk_28 false)
-  (for [index 0 (- (or productListingPages.n (length productListingPages)) 1) &until jf_brk_28]
+  (var jf_brk_35 false)
+  (for [index 0 (- (or productListingPages.n (length productListingPages)) 1) &until jf_brk_35]
     (if (rawequal (. productListingPages (+ index 1)) nil)
       (do
-        (set jf_brk_28 true)))
-    (when (not jf_brk_28)
+        (set jf_brk_35 true)))
+    (when (not jf_brk_35)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "STATICPAGEGENERATIONLOGGING"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Saving Listing: ") ((. (require "allbinary_java") "to_string") index)) self "generateAll()")))
+          (self.logUtil:putF (.. "Saving Listing: " ((. (require "allbinary_java") "to_string") index)) self "generateAll()")))
       (var indexStr (. (StringUtil.getInstance) "EMPTY_STRING"))
       (if (> index 0)
         (do
-          (set indexStr (tostring index))))
+          (set indexStr ((. (require "allbinary_java") "to_string") index))))
       (keywordFilenameHashMap:put keywordData (.. ((. (require "allbinary_java") "to_string") pageName) ((. (require "allbinary_java") "to_string") indexStr)))
       (stringBuffer:delete 0 (: stringBuffer "length"))
-      (stringBuffer:append (tostring staticPath))
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") staticPath))
       (stringBuffer:append pageName)
       (stringBuffer:append indexStr)
       (stringBuffer:append (. (AbPathData.getInstance) "EXTENSION_SEP"))
       (stringBuffer:append (. (InputOutputTypeData.getInstance) "DEFAULT"))
-      (var file (tostring stringBuffer))
+      (var file ((. (require "allbinary_java") "to_string") stringBuffer))
       (if (not (pick-values 1 (self.directory:create staticPath)))
         (do
-          (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Could Not Create Directory: ") ((. (require "allbinary_java") "to_string") staticPath))) 0)))
+          (error ((. (require "java.lang.Exception") "new") (.. "Could Not Create Directory: " ((. (require "allbinary_java") "to_string") staticPath))) 0)))
       (self:savePage file (. productListingPages (+ index 1))))))
 (fn ProductListing.addStaticPageInfoToDatabase [self storeFront keywordFilenameHashMap]
   (var keywordHashSet (keywordFilenameHashMap:keySet))
@@ -323,10 +422,10 @@
       (stringBuffer:append (storeFront:getName))
       (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
       (stringBuffer:append (storeFront:getStaticPath))
-      (var staticPath (AbPath.new (tostring stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
+      (var staticPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "STATICPAGEGENERATIONLOGGING"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Store Static Pages Path: ") ((. (require "allbinary_java") "to_string") staticPath)) self "generateAll()")))
+          (self.logUtil:putF (.. "Store Static Pages Path: " ((. (require "allbinary_java") "to_string") staticPath)) self "generateAll()")))
       (var keywordHashSet (self:getHashSet storeFront))
       (var keywordArray (keywordHashSet:toArray))
       (var size (or keywordArray.n (length keywordArray)))
@@ -338,7 +437,7 @@
           (stringBuffer:append (storeFront:getName))
           (stringBuffer:append " Store Not Found")
           (do
-            (values "__jreturn" (tostring stringBuffer))))
+            (values "__jreturn" ((. (require "allbinary_java") "to_string") stringBuffer))))
         (do
           (var inventorySearchUtil (InventorySearchUtil.getInstance))
           (var vector (inventorySearchUtil:getBasicItemIdColumn self.searchRequest))
@@ -355,14 +454,18 @@
           (stringBuffer:append (storeFront:getPackageLocation))
           (stringBuffer:append self.INVENTORY)
           (do
-            (values "__jreturn" (tostring stringBuffer))))))))
+            (values "__jreturn" ((. (require "allbinary_java") "to_string") stringBuffer))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -388,17 +491,21 @@
                 (stringBuffer:append "<br />"))))
           (stringBuffer:append "All Static Pages Generated<br/>")
           (do
-            (values "__jreturn" (tostring stringBuffer))))
+            (values "__jreturn" ((. (require "allbinary_java") "to_string") stringBuffer))))
         (do
           (do
             (values "__jreturn" "Generation Failed No Store Specified<br/>")))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)

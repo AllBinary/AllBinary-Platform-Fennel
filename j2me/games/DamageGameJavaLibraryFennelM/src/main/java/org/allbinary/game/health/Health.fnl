@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.health.Health" Health)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -32,28 +35,124 @@
 (var HealthInterface (require "org.allbinary.game.health.HealthInterface"))
 (var HealthListenerInterface (java_lazy "org.allbinary.game.health.HealthListenerInterface"))
 (var NullHealthListener (java_lazy "org.allbinary.game.health.NullHealthListener"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Health.__index Health)
 (set Health.className "Health")
 (set Health.javaClassName "org.allbinary.game.health.Health")
@@ -62,13 +161,13 @@
   (set Health.java_interfaces (fn []
       [HealthInterface])))
 (fn Health._init_fields [self]
-  (if (= self.health nil)
+  (if (= self.health_pHealth nil)
     (do
-      (set self.health 0)))
-  (if (= self.maxHealth nil)
+      (set self.health_pHealth 0)))
+  (if (= self.maxHealth_pHealth nil)
     (do
-      (set self.maxHealth 0)))
-  (set self.healthListenerInterface NullHealthListener.NULL_HEALTH_LISTENER))
+      (set self.maxHealth_pHealth 0)))
+  (set self.healthListenerInterface_pHealth NullHealthListener.NULL_HEALTH_LISTENER))
 (fn Health._jinit [self maxHealth]
   (Health._init_fields self)
   (self:setMaxHealth maxHealth)
@@ -79,7 +178,7 @@
   (Health._jinit self ...)
   self)
 (fn Health.heal [self ahealth]
-  (var newHealth (+ (self:getHealth) ahealth))
+  (var newHealth (- (band (+ (+ (self:getHealth) ahealth) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (if (> newHealth (self:getMaxHealth))
     (do
       (self:setHealth (self:getMaxHealth)))
@@ -101,11 +200,11 @@
       (stringBuffer:append "******* Trying to heal when damaging. Damage: ")
       (stringBuffer:appendint ahealth)
       (stringBuffer:append (. (CommonSeps.getInstance) "SPACE"))
-      (stringBuffer:append (tostring self))
-      (ForcedLogUtil.log (tostring stringBuffer) self)
+      (stringBuffer:append ((. (require "allbinary_java") "to_string") self))
+      (ForcedLogUtil.log ((. (require "allbinary_java") "to_string") stringBuffer) self)
       (values))
     (do
-      (var health (- (self:getHealth) ahealth))
+      (var health (- (band (+ (- (self:getHealth) ahealth) 0x80000000) 0xFFFFFFFF) 0x80000000))
       (self:setHealth health)
       (values))))
 (fn Health.isAlive [self]
@@ -115,31 +214,31 @@
     (do
       true)))
 (fn Health.getMaxHealth [self]
-  self.maxHealth)
+  self.maxHealth_pHealth)
 (fn Health.setMaxHealth [self maxHealth]
-  (set self.maxHealth maxHealth))
+  (set self.maxHealth_pHealth maxHealth))
 (fn Health.setHealth [self health]
   (if (> health (self:getMaxHealth))
     (do
-      (set self.health (self:getMaxHealth))) (< health 0)
+      (set self.health_pHealth (self:getMaxHealth))) (< health 0)
     (do
-      (set self.health 0))
+      (set self.health_pHealth 0))
     (do
-      (set self.health health)))
-  (if (not (rawequal self.healthListenerInterface nil))
+      (set self.health_pHealth health)))
+  (if (not (rawequal self.healthListenerInterface_pHealth nil))
     (do
-      (self.healthListenerInterface:onHealthChange))))
+      (self.healthListenerInterface_pHealth:onHealthChange))))
 (fn Health.getHealth [self]
-  self.health)
+  self.health_pHealth)
 (fn Health.addListener [self healthGraphic]
-  (set self.healthListenerInterface healthGraphic))
+  (set self.healthListenerInterface_pHealth healthGraphic))
 (fn Health.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append Health.HEALTH_LABEL)
-  (stringBuffer:appendint self.health)
+  (stringBuffer:appendint self.health_pHealth)
   (stringBuffer:append Health.MAX_HEALTH_LABEL)
-  (stringBuffer:appendint self.maxHealth)
-  (tostring stringBuffer))
+  (stringBuffer:appendint self.maxHealth_pHealth)
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (do
   (set Health.__tostring (fn [self]
       (self:toString))))

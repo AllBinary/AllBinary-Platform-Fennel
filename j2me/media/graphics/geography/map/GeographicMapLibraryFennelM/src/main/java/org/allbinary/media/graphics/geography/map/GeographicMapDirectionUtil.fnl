@@ -12,16 +12,16 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.media.graphics.geography.map
-(var jf_ret_1 false)
-(var jf_val_1 nil)
-(var jf_pack_1 nil)
 (var GeographicMapDirectionUtil {})
 (tset package.loaded "org.allbinary.media.graphics.geography.map.GeographicMapDirectionUtil" GeographicMapDirectionUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -55,35 +55,131 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GeographicMapDirectionUtil.__index GeographicMapDirectionUtil)
 (set GeographicMapDirectionUtil.className "GeographicMapDirectionUtil")
 (set GeographicMapDirectionUtil.javaClassName "org.allbinary.media.graphics.geography.map.GeographicMapDirectionUtil")
 (fn GeographicMapDirectionUtil._init_fields [self]
-  (set self.MESSAGE "Cell Position should have been cached!!!")
-  (set self.ERROR "Error: ")
-  (set self.EQUAL " == "))
+  (set self.MESSAGE_pGeographicMapDirectionUtil "Cell Position should have been cached!!!")
+  (set self.ERROR_pGeographicMapDirectionUtil "Error: ")
+  (set self.EQUAL_pGeographicMapDirectionUtil " == "))
 (fn GeographicMapDirectionUtil.getInstance []
   GeographicMapDirectionUtil.instance_f)
 (fn GeographicMapDirectionUtil._jinit [self]
@@ -94,32 +190,32 @@
   (GeographicMapDirectionUtil._jinit self ...)
   self)
 (fn GeographicMapDirectionUtil.getDirectionFromCellPositionToAdjacentCellPosition [self fromGeographicMapCellPosition toGeographicMapCellPosition]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
+  (var jf_ret_24 false)
+  (var jf_val_24 nil)
   (var fromColumn (fromGeographicMapCellPosition:getColumn))
   (var fromRow (fromGeographicMapCellPosition:getRow))
   (var goColumn (toGeographicMapCellPosition:getColumn))
   (var goRow (toGeographicMapCellPosition:getRow))
   (var directionFactory (DirectionFactory.getInstance))
-  (if (rawequal (- fromColumn 1) goColumn)
+  (if (rawequal (- (band (+ (- fromColumn 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goColumn)
     (do
-      (set jf_ret_17 true) (set jf_val_17 directionFactory.LEFT)) (rawequal (+ fromColumn 1) goColumn)
+      (set jf_ret_24 true) (set jf_val_24 directionFactory.LEFT)) (rawequal (- (band (+ (+ fromColumn 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goColumn)
     (do
-      (set jf_ret_17 true) (set jf_val_17 directionFactory.RIGHT)) (rawequal (- fromRow 1) goRow)
+      (set jf_ret_24 true) (set jf_val_24 directionFactory.RIGHT)) (rawequal (- (band (+ (- fromRow 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goRow)
     (do
-      (set jf_ret_17 true) (set jf_val_17 directionFactory.UP)) (rawequal (+ fromRow 1) goRow)
+      (set jf_ret_24 true) (set jf_val_24 directionFactory.UP)) (rawequal (- (band (+ (+ fromRow 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goRow)
     (do
-      (set jf_ret_17 true) (set jf_val_17 directionFactory.DOWN)) (rawequal fromGeographicMapCellPosition toGeographicMapCellPosition)
+      (set jf_ret_24 true) (set jf_val_24 directionFactory.DOWN)) (rawequal fromGeographicMapCellPosition toGeographicMapCellPosition)
     (do
-      (set jf_ret_17 true) (set jf_val_17 directionFactory.NO_DIRECTION)) (and (rawequal fromRow goRow) (rawequal fromColumn goColumn))
+      (set jf_ret_24 true) (set jf_val_24 directionFactory.NO_DIRECTION)) (and (rawequal fromRow goRow) (rawequal fromColumn goColumn))
     (do
-      (error ((. (require "java.lang.Exception") "new") self.MESSAGE) 0)))
-  (if jf_ret_17 jf_val_17
+      (error ((. (require "java.lang.Exception") "new") self.MESSAGE_pGeographicMapDirectionUtil) 0)))
+  (if jf_ret_24 jf_val_24
     (do
     directionFactory.NOT_BORDERED_WITH)))
 (fn GeographicMapDirectionUtil.getEightDirectionFromCellPositionToAdjacentCellPosition [self fromGeographicMapCellPosition toGeographicMapCellPosition]
-  (var jf_ret_18 false)
-  (var jf_val_18 nil)
+  (var jf_ret_25 false)
+  (var jf_val_25 nil)
   (var fromColumn (fromGeographicMapCellPosition:getColumn))
   (var fromRow (fromGeographicMapCellPosition:getRow))
   (var goColumn (toGeographicMapCellPosition:getColumn))
@@ -127,36 +223,36 @@
   (var directionFactory (DirectionFactory.getInstance))
   (if (rawequal fromRow goRow)
     (do
-      (if (rawequal (- fromColumn 1) goColumn)
+      (if (rawequal (- (band (+ (- fromColumn 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goColumn)
         (do
-          (set jf_ret_18 true) (set jf_val_18 directionFactory.LEFT)) (rawequal (+ fromColumn 1) goColumn)
+          (set jf_ret_25 true) (set jf_val_25 directionFactory.LEFT)) (rawequal (- (band (+ (+ fromColumn 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goColumn)
         (do
-          (set jf_ret_18 true) (set jf_val_18 directionFactory.RIGHT)))) (rawequal (- fromRow 1) goRow)
+          (set jf_ret_25 true) (set jf_val_25 directionFactory.RIGHT)))) (rawequal (- (band (+ (- fromRow 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goRow)
     (do
       (if (rawequal fromColumn goColumn)
         (do
-          (set jf_ret_18 true) (set jf_val_18 directionFactory.UP)))
-      (when (not jf_ret_18)
-        (if (rawequal (- fromColumn 1) goColumn)
+          (set jf_ret_25 true) (set jf_val_25 directionFactory.UP)))
+      (when (not jf_ret_25)
+        (if (rawequal (- (band (+ (- fromColumn 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goColumn)
           (do
-            (set jf_ret_18 true) (set jf_val_18 directionFactory.UP_LEFT)) (rawequal (+ fromColumn 1) goColumn)
+            (set jf_ret_25 true) (set jf_val_25 directionFactory.UP_LEFT)) (rawequal (- (band (+ (+ fromColumn 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goColumn)
           (do
-            (set jf_ret_18 true) (set jf_val_18 directionFactory.UP_RIGHT))))) (rawequal (+ fromRow 1) goRow)
+            (set jf_ret_25 true) (set jf_val_25 directionFactory.UP_RIGHT))))) (rawequal (- (band (+ (+ fromRow 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goRow)
     (do
       (if (rawequal fromColumn goColumn)
         (do
-          (set jf_ret_18 true) (set jf_val_18 directionFactory.DOWN)))
-      (when (not jf_ret_18)
-        (if (rawequal (- fromColumn 1) goColumn)
+          (set jf_ret_25 true) (set jf_val_25 directionFactory.DOWN)))
+      (when (not jf_ret_25)
+        (if (rawequal (- (band (+ (- fromColumn 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goColumn)
           (do
-            (set jf_ret_18 true) (set jf_val_18 directionFactory.DOWN_LEFT)) (rawequal (+ fromColumn 1) goColumn)
+            (set jf_ret_25 true) (set jf_val_25 directionFactory.DOWN_LEFT)) (rawequal (- (band (+ (+ fromColumn 1) 0x80000000) 0xFFFFFFFF) 0x80000000) goColumn)
           (do
-            (set jf_ret_18 true) (set jf_val_18 directionFactory.DOWN_RIGHT))))) (rawequal fromGeographicMapCellPosition toGeographicMapCellPosition)
+            (set jf_ret_25 true) (set jf_val_25 directionFactory.DOWN_RIGHT))))) (rawequal fromGeographicMapCellPosition toGeographicMapCellPosition)
     (do
-      (set jf_ret_18 true) (set jf_val_18 directionFactory.NO_DIRECTION)) (and (rawequal fromRow goRow) (rawequal fromColumn goColumn))
+      (set jf_ret_25 true) (set jf_val_25 directionFactory.NO_DIRECTION)) (and (rawequal fromRow goRow) (rawequal fromColumn goColumn))
     (do
-      (error ((. (require "java.lang.Exception") "new") self.MESSAGE) 0)))
-  (if jf_ret_18 jf_val_18
+      (error ((. (require "java.lang.Exception") "new") self.MESSAGE_pGeographicMapDirectionUtil) 0)))
+  (if jf_ret_25 jf_val_25
     (do
     directionFactory.NOT_BORDERED_WITH)))
 (fn GeographicMapDirectionUtil.getDirectionFromCellPositionToCellPosition [self fromGeographicMapCellPosition toGeographicMapCellPosition]
@@ -176,13 +272,13 @@
       directionFactory.DOWN)
     (do
       (var stringMaker (StringMaker.new))
-      (var string_ (tostring (: (: (stringMaker:append (CellPosition.toStringCellPosition fromGeographicMapCellPosition)) "append" " == ") "append" (CellPosition.toStringCellPosition toGeographicMapCellPosition))))
+      (var string_ ((. (require "allbinary_java") "to_string") (: (: (stringMaker:append (CellPosition.toStringCellPosition fromGeographicMapCellPosition)) "append" " == ") "append" (CellPosition.toStringCellPosition toGeographicMapCellPosition))))
       (stringMaker:delete 0 (: stringMaker "length"))
-      (error ((. (require "java.lang.Exception") "new") (tostring (: (stringMaker:append "Error: ") "append" string_))) 0)
+      (error ((. (require "java.lang.Exception") "new") ((. (require "allbinary_java") "to_string") (: (stringMaker:append "Error: ") "append" string_))) 0)
       (values))))
 (fn GeographicMapDirectionUtil.getEightDirectionFromCellPositionToCellPosition [self fromGeographicMapCellPosition toGeographicMapCellPosition]
-  (var jf_ret_20 false)
-  (var jf_val_20 nil)
+  (var jf_ret_27 false)
+  (var jf_val_27 nil)
   (var fromColumn (fromGeographicMapCellPosition:getColumn))
   (var fromRow (fromGeographicMapCellPosition:getRow))
   (var goColumn (toGeographicMapCellPosition:getColumn))
@@ -190,37 +286,37 @@
   (var directionFactory (DirectionFactory.getInstance))
   (if (rawequal fromGeographicMapCellPosition toGeographicMapCellPosition)
     (do
-      (set jf_ret_20 true) (set jf_val_20 directionFactory.NO_DIRECTION)) (rawequal fromRow goRow)
+      (set jf_ret_27 true) (set jf_val_27 directionFactory.NO_DIRECTION)) (rawequal fromRow goRow)
     (do
       (if (> fromColumn goColumn)
         (do
-          (set jf_ret_20 true) (set jf_val_20 directionFactory.LEFT)) (< fromColumn goColumn)
+          (set jf_ret_27 true) (set jf_val_27 directionFactory.LEFT)) (< fromColumn goColumn)
         (do
-          (set jf_ret_20 true) (set jf_val_20 directionFactory.RIGHT)))) (> fromRow goRow)
+          (set jf_ret_27 true) (set jf_val_27 directionFactory.RIGHT)))) (> fromRow goRow)
     (do
       (if (> fromColumn goColumn)
         (do
-          (set jf_ret_20 true) (set jf_val_20 directionFactory.UP_LEFT)) (< fromColumn goColumn)
+          (set jf_ret_27 true) (set jf_val_27 directionFactory.UP_LEFT)) (< fromColumn goColumn)
         (do
-          (set jf_ret_20 true) (set jf_val_20 directionFactory.UP_RIGHT)) (rawequal fromColumn goColumn)
+          (set jf_ret_27 true) (set jf_val_27 directionFactory.UP_RIGHT)) (rawequal fromColumn goColumn)
         (do
-          (set jf_ret_20 true) (set jf_val_20 directionFactory.UP)))) (< fromRow goRow)
+          (set jf_ret_27 true) (set jf_val_27 directionFactory.UP)))) (< fromRow goRow)
     (do
       (if (> fromColumn goColumn)
         (do
-          (set jf_ret_20 true) (set jf_val_20 directionFactory.DOWN_LEFT)) (< fromColumn goColumn)
+          (set jf_ret_27 true) (set jf_val_27 directionFactory.DOWN_LEFT)) (< fromColumn goColumn)
         (do
-          (set jf_ret_20 true) (set jf_val_20 directionFactory.DOWN_RIGHT)) (rawequal fromColumn goColumn)
+          (set jf_ret_27 true) (set jf_val_27 directionFactory.DOWN_RIGHT)) (rawequal fromColumn goColumn)
         (do
-          (set jf_ret_20 true) (set jf_val_20 directionFactory.DOWN)))))
-  (if jf_ret_20 jf_val_20
+          (set jf_ret_27 true) (set jf_val_27 directionFactory.DOWN)))))
+  (if jf_ret_27 jf_val_27
     (do
     (var stringBuffer (StringMaker.new))
-    (stringBuffer:append self.ERROR)
+    (stringBuffer:append self.ERROR_pGeographicMapDirectionUtil)
     (stringBuffer:append (CellPosition.toStringCellPosition fromGeographicMapCellPosition))
-    (stringBuffer:append self.EQUAL)
+    (stringBuffer:append self.EQUAL_pGeographicMapDirectionUtil)
     (stringBuffer:append (CellPosition.toStringCellPosition toGeographicMapCellPosition))
-    (error ((. (require "java.lang.Exception") "new") (tostring stringBuffer)) 0)
+    (error ((. (require "java.lang.Exception") "new") ((. (require "allbinary_java") "to_string") stringBuffer)) 0)
     (values))))
 (set GeographicMapDirectionUtil.instance_f (GeographicMapDirectionUtil.new))
 GeographicMapDirectionUtil

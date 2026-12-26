@@ -4,9 +4,12 @@
 (tset package.loaded "org.allbinary.configuration.ApplicationConfiguration" ApplicationConfiguration)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -52,37 +55,133 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ApplicationConfiguration.__index ApplicationConfiguration)
 (set ApplicationConfiguration.className "ApplicationConfiguration")
 (set ApplicationConfiguration.javaClassName "org.allbinary.configuration.ApplicationConfiguration")
 (fn ApplicationConfiguration._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.fullscreen true)
-  (set self.showTitleBar false)
-  (set self.progressBarView false)
-  (set self.FILE "ReloadConfiguration.dat"))
+  (set self.fullscreen_pApplicationConfiguration true)
+  (set self.showTitleBar_pApplicationConfiguration false)
+  (set self.progressBarView_pApplicationConfiguration false)
+  (set self.FILE_pApplicationConfiguration "ReloadConfiguration.dat"))
 (fn ApplicationConfiguration.getInstance []
   (if (rawequal ApplicationConfiguration.instance_f (. (NullUtil.getInstance) "NULL_OBJECT"))
     (do
@@ -91,19 +190,23 @@
 (fn ApplicationConfiguration._jinit [self]
   (ApplicationConfiguration._init_fields self)
   (var (try_ok try_error try_value) (pcall (fn []
-      (if (: (FileFactory.getInstance) "isFile" self.FILE)
+      (if (: (FileFactory.getInstance) "isFile" self.FILE_pApplicationConfiguration)
         (do
           (self:read))
         (do
           (self:write))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (self.logUtil:put commonStrings.EXCEPTION self commonStrings.CONSTRUCTOR e)))
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (self.logUtil:put commonStrings.EXCEPTION self commonStrings.CONSTRUCTOR e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   self)
 (fn ApplicationConfiguration.new [...]
   (var self (setmetatable {} ApplicationConfiguration))
@@ -111,7 +214,7 @@
   self)
 (fn ApplicationConfiguration.read [self]
   (var fileInputStreamFactory (FileStreamFactory.getInstance))
-  (var fileInputStream (fileInputStreamFactory:getFileInputStreamInstance (. (StringUtil.getInstance) "EMPTY_STRING") self.FILE))
+  (var fileInputStream (fileInputStreamFactory:getFileInputStreamInstance (. (StringUtil.getInstance) "EMPTY_STRING") self.FILE_pApplicationConfiguration))
   (var dataInputStream (AbDataInputStream.new fileInputStream))
   (var fullScreen (dataInputStream:readInt))
   (if (rawequal fullScreen 0)
@@ -137,14 +240,14 @@
       (self:setShowTitleBar true))
     (do
       (error ((. (require "java.lang.Exception") "new") "Invalid ShowTitleBar ActivityConfiguration") 0)))
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Read Configuration: ") ((. (require "allbinary_java") "to_string") (tostring self))) self "read")
+  (self.logUtil:putF (.. "Read Configuration: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self))) self "read")
   (values))
 (fn ApplicationConfiguration.write [self]
   (var closeable NullCloseable.NULL_CLOSEABLE)
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Write Configuration: ") ((. (require "allbinary_java") "to_string") (tostring self))) self "write")
+      (self.logUtil:putF (.. "Write Configuration: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self))) self "write")
       (var fileInputStreamFactory (FileStreamFactory.getInstance))
-      (var fileOutputStream (fileInputStreamFactory:getFileOutputStreamInstance (. (StringUtil.getInstance) "EMPTY_STRING") self.FILE))
+      (var fileOutputStream (fileInputStreamFactory:getFileOutputStreamInstance (. (StringUtil.getInstance) "EMPTY_STRING") self.FILE_pApplicationConfiguration))
       (var dataOutputStream (AbDataOutputStream.new fileOutputStream))
       (set closeable dataOutputStream)
       (if (self:isFullscreen)
@@ -166,13 +269,17 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0)))
+          (let [(jf_a28_0 jf_a28_1 jf_a28_2) (values (pcall (fn [e]
+      (error e 0)
+      (values)) try_error))] (set try_ok jf_a28_0) (set try_error jf_a28_1) (set try_value jf_a28_2))))))
   (do
-    (: (StreamUtil.getInstance) "close" closeable)))
+    (: (StreamUtil.getInstance) "close" closeable))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn ApplicationConfiguration.update [self gameFeature]
   (if (rawequal gameFeature (. (MainFeatureFactory.getInstance) "FULL_SCREEN"))
     (do
@@ -189,17 +296,17 @@
               (self:setFullscreen false)
               (self:write))))))))
 (fn ApplicationConfiguration.setFullscreen [self fullscreen]
-  (set self.fullscreen fullscreen))
+  (set self.fullscreen_pApplicationConfiguration fullscreen))
 (fn ApplicationConfiguration.isFullscreen [self]
-  self.fullscreen)
+  self.fullscreen_pApplicationConfiguration)
 (fn ApplicationConfiguration.setShowTitleBar [self showTitleBar]
-  (set self.showTitleBar showTitleBar))
+  (set self.showTitleBar_pApplicationConfiguration showTitleBar))
 (fn ApplicationConfiguration.isShowTitleBar [self]
-  self.showTitleBar)
+  self.showTitleBar_pApplicationConfiguration)
 (fn ApplicationConfiguration.setProgressBarView [self progressBarView]
-  (set self.progressBarView progressBarView))
+  (set self.progressBarView_pApplicationConfiguration progressBarView))
 (fn ApplicationConfiguration.isProgressBarView [self]
-  self.progressBarView)
+  self.progressBarView_pApplicationConfiguration)
 (fn ApplicationConfiguration.toString [self]
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append "isFullscreen: ")
@@ -208,7 +315,7 @@
   (stringBuffer:appendboolean (self:isProgressBarView))
   (stringBuffer:append " isShowTitleBar: ")
   (stringBuffer:appendboolean (self:isShowTitleBar))
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (do
   (set ApplicationConfiguration.__tostring (fn [self]
       (self:toString))))

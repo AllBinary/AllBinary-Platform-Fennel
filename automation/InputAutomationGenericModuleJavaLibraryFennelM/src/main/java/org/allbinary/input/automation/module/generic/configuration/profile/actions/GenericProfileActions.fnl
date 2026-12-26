@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.input.automation.module.generic.configuration.profile.actions.GenericProfileActions" GenericProfileActions)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -75,19 +78,20 @@
           self.className)))}))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
 (fn java_is_interface [interface name depth]
-  (var jf_ret_14 false)
-  (var jf_val_14 nil)
+  (var jf_ret_15 false)
+  (var jf_val_15 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -101,37 +105,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_14]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_15]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_14 true) (set jf_val_14 true))))))
-          (if jf_ret_14 jf_val_14
+                    (set jf_ret_15 true) (set jf_val_15 true))))))
+          (if jf_ret_15 jf_val_15
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_16 false)
-  (var jf_val_16 nil)
+  (var jf_ret_17 false)
+  (var jf_val_17 nil)
   (var class class)
-  (while (and (not jf_ret_16) (= (type class) "table"))
+  (while (and (not jf_ret_17) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_16 true) (set jf_val_16 true)))
-    (when (not jf_ret_16)
+        (set jf_ret_17 true) (set jf_val_17 true)))
+    (when (not jf_ret_17)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_16 true) (set jf_val_16 true)))
-      (when (not jf_ret_16)
+          (set jf_ret_17 true) (set jf_val_17 true)))
+      (when (not jf_ret_17)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_16]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_17]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_16 true) (set jf_val_16 true))))))
-        (when (not jf_ret_16)
+                  (set jf_ret_17 true) (set jf_val_17 true))))))
+        (when (not jf_ret_17)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -143,7 +147,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_16 jf_val_16
+  (if jf_ret_17 jf_val_17
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -172,28 +176,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GenericProfileActions.__index GenericProfileActions)
 (set GenericProfileActions.className "GenericProfileActions")
 (set GenericProfileActions.javaClassName "org.allbinary.input.automation.module.generic.configuration.profile.actions.GenericProfileActions")
@@ -203,19 +303,19 @@
       [DomNodeInterface DomDocumentMappingInterface])))
 (fn GenericProfileActions._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonFileStrings (CommonDataFileStrings.getInstance))
-  (if (= self.name_f nil)
+  (set self.commonFileStrings_pGenericProfileActions (CommonDataFileStrings.getInstance))
+  (if (= self.name_f_pGenericProfileActions nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.genericProfileActionsJPanel nil)
+      (set self.name_f_pGenericProfileActions nil)))
+  (if (= self.genericProfileActionsJPanel_pGenericProfileActions nil)
     (do
-      (set self.genericProfileActionsJPanel nil)))
-  (if (= self.actionsDefaultListModelHelper nil)
+      (set self.genericProfileActionsJPanel_pGenericProfileActions nil)))
+  (if (= self.actionsDefaultListModelHelper_pGenericProfileActions nil)
     (do
-      (set self.actionsDefaultListModelHelper nil)))
-  (if (= self.hashMap nil)
+      (set self.actionsDefaultListModelHelper_pGenericProfileActions nil)))
+  (if (= self.hashMap_pGenericProfileActions nil)
     (do
-      (set self.hashMap nil))))
+      (set self.hashMap_pGenericProfileActions nil))))
 (fn GenericProfileActions._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -257,16 +357,16 @@
   self)
 (fn GenericProfileActions.init [self genericProfileActionsJPanel]
   (self:setGenericProfileActionsJPanel genericProfileActionsJPanel)
-  (set self.actionsDefaultListModelHelper (DefaultListModelHelper.new))
+  (set self.actionsDefaultListModelHelper_pGenericProfileActions (DefaultListModelHelper.new))
   (self:setHashMap (HashMap.new))
   (values))
 (fn GenericProfileActions.save [self]
-  (var idFile (FileOutputStream.new (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") GenericProfileActions.DEFAULT_PROFILE_ACTIONS_PATH) ((. (require "allbinary_java") "to_string") (self:getName)))) ((. (require "allbinary_java") "to_string") self.commonFileStrings._XML))))
+  (var idFile (FileOutputStream.new (.. ((. (require "allbinary_java") "to_string") GenericProfileActions.DEFAULT_PROFILE_ACTIONS_PATH) (.. ((. (require "allbinary_java") "to_string") (self:getName)) ((. (require "allbinary_java") "to_string") self.commonFileStrings_pGenericProfileActions._XML)))))
   (var idOutData (DataOutputStream.new idFile))
   (idOutData:writeBytes (XmlDocumentHelper.toString (self:toXmlDoc)))
   (values))
 (fn GenericProfileActions.getFile [self name]
-  (var fileName (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") GenericProfileActions.DEFAULT_PROFILE_ACTIONS_PATH) ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") self.commonFileStrings._XML)))
+  (var fileName (.. ((. (require "allbinary_java") "to_string") GenericProfileActions.DEFAULT_PROFILE_ACTIONS_PATH) (.. ((. (require "allbinary_java") "to_string") name) ((. (require "allbinary_java") "to_string") self.commonFileStrings_pGenericProfileActions._XML))))
   (File.new fileName))
 (fn GenericProfileActions.load [self]
   (var file (self:getFile (self:getName)))
@@ -275,7 +375,7 @@
       (var idFile (FileInputStream.new file))
       (self:fileInit idFile))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "No Profile: ") ((. (require "allbinary_java") "to_string") (file:getAbsolutePath))) self "Contructor"))))
+      (self.logUtil:putF (.. "No Profile: " ((. (require "allbinary_java") "to_string") (file:getAbsolutePath))) self "Contructor"))))
 (fn GenericProfileActions.fileInit [self fileInputStream]
   (var bytes (java_typed_array "B" (java_new_array 0 100000)))
   (var length_jf (fileInputStream:read bytes))
@@ -285,9 +385,9 @@
         (tset parts index (string.char (band (. value index) 0xFF))))
       (table.concat parts)) bytes))
   (var endIndex (data:lastIndexOf ">"))
-  (var document (DomDocumentHelper.create (string.sub data (+ 0 1) (+ endIndex 1))))
+  (var document (DomDocumentHelper.create (string.sub data (+ 0 1) (- (band (+ (+ endIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
   (var nameNodeList (document:getElementsByTagName GenericProfileActionsData.NAME))
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Number Of Profiles Specified: ") ((. (require "allbinary_java") "to_string") (nameNodeList:getLength))) self "Contructor")
+  (self.logUtil:putF (.. "Number Of Profiles Specified: " ((. (require "allbinary_java") "to_string") (nameNodeList:getLength))) self "Contructor")
   (for [index 0 (- (nameNodeList:getLength) 1)]
     (var node (nameNodeList:item index))
     (var nodeList (node:getChildNodes))
@@ -295,22 +395,25 @@
       (do
         (self:initActions nodeList))
       (do
-        (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") GenericProfileActionData.NAME) ((. (require "allbinary_java") "to_string") " Name Node Node Children"))) 0))))
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Loaded: ") ((. (require "allbinary_java") "to_string") (: (self:getHashMap) "size")))) ((. (require "allbinary_java") "to_string") " Configuration Profile Action(s)")) self "Contructor")
+        (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") GenericProfileActionData.NAME) " Name Node Node Children")) 0))))
+  (self.logUtil:putF (.. "Loaded: " (.. ((. (require "allbinary_java") "to_string") (: (self:getHashMap) "size")) " Configuration Profile Action(s)")) self "Contructor")
   (: (self:getDefaultListModelHelper) "initDefaultModelList")
   (values))
 (fn GenericProfileActions.initActions [self nodeList]
-  (for [index 0 (- (nodeList:getLength) 1)]
-    (var actionNode (nodeList:item index))
-    (if (not (rawequal actionNode nil))
-      (do
-        (var genericConfigurationProfileAction (GenericProfileAction.new (: (self:getGenericProfileActionsJPanel) "getGenericProfileActionJPanel") actionNode))
-        (: (self:getHashMap) "put" (genericConfigurationProfileAction:getName) genericConfigurationProfileAction)
-        (: (self:getDefaultListModelHelper) "add" (genericConfigurationProfileAction:getName)))
-      (do
-        (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") GenericProfileActionData.NAME) ((. (require "allbinary_java") "to_string") " Node Null"))) 0)))))
+  (do
+    (var index 0)
+    (while (< index (nodeList:getLength))
+      (var actionNode (nodeList:item index))
+      (if (not (rawequal actionNode nil))
+        (do
+          (var genericConfigurationProfileAction (GenericProfileAction.new (: (self:getGenericProfileActionsJPanel) "getGenericProfileActionJPanel") actionNode))
+          (: (self:getHashMap) "put" (genericConfigurationProfileAction:getName) genericConfigurationProfileAction)
+          (: (self:getDefaultListModelHelper) "add" (genericConfigurationProfileAction:getName)))
+        (do
+          (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") GenericProfileActionData.NAME) " Node Null")) 0)))
+      (set index (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
 (fn GenericProfileActions.getDefaultListModelHelper [self]
-  self.actionsDefaultListModelHelper)
+  self.actionsDefaultListModelHelper_pGenericProfileActions)
 (fn GenericProfileActions.getAction [self string_]
   (: (self:getHashMap) "get" string_))
 (fn GenericProfileActions.add [self name]
@@ -328,7 +431,7 @@
   (values))
 (fn GenericProfileActions.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "HashMap: ") ((. (require "allbinary_java") "to_string") (tostring hashMap))) self "toHashMap()")
+  (self.logUtil:putF (.. "HashMap: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") hashMap))) self "toHashMap()")
   hashMap)
 (fn GenericProfileActions.toXmlNode [self document]
   (var node (document:createElement GenericProfileActionsData.NAME))
@@ -346,17 +449,17 @@
   (document:appendChild node)
   document)
 (fn GenericProfileActions.getGenericProfileActionsJPanel [self]
-  self.genericProfileActionsJPanel)
+  self.genericProfileActionsJPanel_pGenericProfileActions)
 (fn GenericProfileActions.setGenericProfileActionsJPanel [self genericProfileActionsJPanel]
-  (set self.genericProfileActionsJPanel genericProfileActionsJPanel))
+  (set self.genericProfileActionsJPanel_pGenericProfileActions genericProfileActionsJPanel))
 (fn GenericProfileActions.getHashMap [self]
-  self.hashMap)
+  self.hashMap_pGenericProfileActions)
 (fn GenericProfileActions.setHashMap [self hashMap]
-  (set self.hashMap hashMap))
+  (set self.hashMap_pGenericProfileActions hashMap))
 (fn GenericProfileActions.getName [self]
-  self.name_f)
+  self.name_f_pGenericProfileActions)
 (fn GenericProfileActions.setName [self name]
-  (set self.name_f name))
-(set GenericProfileActions.DEFAULT_PROFILE_ACTIONS_PATH (.. ((. (require "allbinary_java") "to_string") GenericProfiles.DEFAULT_PROFILES_PATH) ((. (require "allbinary_java") "to_string") "actions/")))
+  (set self.name_f_pGenericProfileActions name))
+(set GenericProfileActions.DEFAULT_PROFILE_ACTIONS_PATH (.. ((. (require "allbinary_java") "to_string") GenericProfiles.DEFAULT_PROFILES_PATH) "actions/"))
 GenericProfileActions
 

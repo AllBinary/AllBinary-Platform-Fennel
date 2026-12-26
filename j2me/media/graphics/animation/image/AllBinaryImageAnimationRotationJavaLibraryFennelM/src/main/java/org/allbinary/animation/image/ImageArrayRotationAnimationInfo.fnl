@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.animation.image.ImageArrayRotationAnimationInfo" ImageArrayRotationAnimationInfo)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -28,76 +31,172 @@
       class)))
 (var Image (java_lazy "javax.microedition.lcdui.Image"))
 (var AngleInfo (java_lazy "org.allbinary.math.AngleInfo"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set ImageArrayRotationAnimationInfo.__index ImageArrayRotationAnimationInfo)
 (set ImageArrayRotationAnimationInfo.className "ImageArrayRotationAnimationInfo")
 (set ImageArrayRotationAnimationInfo.javaClassName "org.allbinary.animation.image.ImageArrayRotationAnimationInfo")
 (fn ImageArrayRotationAnimationInfo._init_fields [self]
-  (if (= self.imageArray nil)
+  (if (= self.imageArray_pImageArrayRotationAnimationInfo nil)
     (do
-      (set self.imageArray nil)))
-  (if (= self.angleIncrement nil)
+      (set self.imageArray_pImageArrayRotationAnimationInfo nil)))
+  (if (= self.angleIncrement_pImageArrayRotationAnimationInfo nil)
     (do
-      (set self.angleIncrement 0)))
-  (if (= self.totalAngle nil)
+      (set self.angleIncrement_pImageArrayRotationAnimationInfo 0)))
+  (if (= self.totalAngle_pImageArrayRotationAnimationInfo nil)
     (do
-      (set self.totalAngle 0)))
-  (if (= self.dx nil)
+      (set self.totalAngle_pImageArrayRotationAnimationInfo 0)))
+  (if (= self.dx_pImageArrayRotationAnimationInfo nil)
     (do
-      (set self.dx 0)))
-  (if (= self.dy nil)
+      (set self.dx_pImageArrayRotationAnimationInfo 0)))
+  (if (= self.dy_pImageArrayRotationAnimationInfo nil)
     (do
-      (set self.dy 0))))
+      (set self.dy_pImageArrayRotationAnimationInfo 0))))
 (fn ImageArrayRotationAnimationInfo._jinit [self imageArray angleIncrement totalAngle dx dy]
   (ImageArrayRotationAnimationInfo._init_fields self)
-  (set self.imageArray imageArray)
-  (set self.angleIncrement angleIncrement)
-  (set self.totalAngle totalAngle)
-  (set self.dx dx)
-  (set self.dy dy)
+  (set self.imageArray_pImageArrayRotationAnimationInfo imageArray)
+  (set self.angleIncrement_pImageArrayRotationAnimationInfo angleIncrement)
+  (set self.totalAngle_pImageArrayRotationAnimationInfo totalAngle)
+  (set self.dx_pImageArrayRotationAnimationInfo dx)
+  (set self.dy_pImageArrayRotationAnimationInfo dy)
   self)
 (fn ImageArrayRotationAnimationInfo.new [...]
   (var self (setmetatable {} ImageArrayRotationAnimationInfo))
   (ImageArrayRotationAnimationInfo._jinit self ...)
   self)
 (fn ImageArrayRotationAnimationInfo.setImageArray [self imageArray]
-  (set self.imageArray imageArray))
+  (set self.imageArray_pImageArrayRotationAnimationInfo imageArray))
 (fn ImageArrayRotationAnimationInfo.getImageArray [self]
-  self.imageArray)
+  self.imageArray_pImageArrayRotationAnimationInfo)
 (fn ImageArrayRotationAnimationInfo.getAngleInfoP [self]
-  (AngleInfo.getInstance self.angleIncrement))
+  (AngleInfo.getInstance (- (band (+ self.angleIncrement_pImageArrayRotationAnimationInfo 0x8000) 0xFFFF) 0x8000)))
 (fn ImageArrayRotationAnimationInfo.setTotalAngle [self totalAngle]
-  (set self.totalAngle totalAngle))
+  (set self.totalAngle_pImageArrayRotationAnimationInfo totalAngle))
 (fn ImageArrayRotationAnimationInfo.getTotalAngle [self]
-  self.totalAngle)
+  self.totalAngle_pImageArrayRotationAnimationInfo)
 (fn ImageArrayRotationAnimationInfo.setDx [self dx]
-  (set self.dx dx))
+  (set self.dx_pImageArrayRotationAnimationInfo dx))
 (fn ImageArrayRotationAnimationInfo.getDx [self]
-  self.dx)
+  self.dx_pImageArrayRotationAnimationInfo)
 (fn ImageArrayRotationAnimationInfo.setDy [self dy]
-  (set self.dy dy))
+  (set self.dy_pImageArrayRotationAnimationInfo dy))
 (fn ImageArrayRotationAnimationInfo.getDy [self]
-  self.dy)
+  self.dy_pImageArrayRotationAnimationInfo)
 ImageArrayRotationAnimationInfo
 

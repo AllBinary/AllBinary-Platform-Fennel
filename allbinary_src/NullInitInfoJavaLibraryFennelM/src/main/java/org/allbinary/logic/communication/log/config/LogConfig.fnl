@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.communication.log.config.LogConfig" LogConfig)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -121,47 +124,143 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set LogConfig.__index LogConfig)
 (set LogConfig.className "LogConfig")
 (set LogConfig.javaClassName "org.allbinary.logic.communication.log.config.LogConfig")
 (fn LogConfig._init_fields [self]
-  (if (= self.isEnabled_f nil)
+  (if (= self.isEnabled_f_pLogConfig nil)
     (do
-      (set self.isEnabled_f false)))
-  (if (= self.name_f nil)
+      (set self.isEnabled_f_pLogConfig false)))
+  (if (= self.name_f_pLogConfig nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.description nil)
+      (set self.name_f_pLogConfig nil)))
+  (if (= self.description_pLogConfig nil)
     (do
-      (set self.description nil)))
-  (if (= self.path nil)
+      (set self.description_pLogConfig nil)))
+  (if (= self.path_pLogConfig nil)
     (do
-      (set self.path nil)))
-  (if (= self.fileName nil)
+      (set self.path_pLogConfig nil)))
+  (if (= self.fileName_pLogConfig nil)
     (do
-      (set self.fileName nil))))
+      (set self.fileName_pLogConfig nil))))
 (fn LogConfig._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 4)
@@ -178,45 +277,45 @@
   self)
 (fn LogConfig._new4 [self aName aDescription aPath aFileName]
   (LogConfig._init_fields self)
-  (set self.isEnabled_f false)
-  (set self.name_f aName)
-  (set self.description aDescription)
-  (set self.path aPath)
-  (set self.fileName aFileName)
+  (set self.isEnabled_f_pLogConfig false)
+  (set self.name_f_pLogConfig aName)
+  (set self.description_pLogConfig aDescription)
+  (set self.path_pLogConfig aPath)
+  (set self.fileName_pLogConfig aFileName)
   self)
 (fn LogConfig._new1 [self node]
   (LogConfig._init_fields self)
   (var enabledValueNode (DomSearchHelper.getNode (. (EntryData.getInstance) "ENABLE") (node:getChildNodes)))
   (var isEnabledString (DomNodeHelper.getTextNodeValue enabledValueNode))
-  (set self.isEnabled_f (: (BooleanUtil.getInstance) "getFromString" isEnabledString))
+  (set self.isEnabled_f_pLogConfig (: (BooleanUtil.getInstance) "getFromString" isEnabledString))
   (var logConfigData (LogConfigData.getInstance))
   (var nameValueNode (DomSearchHelper.getNode logConfigData.NAME (node:getChildNodes)))
-  (set self.name_f (DomNodeHelper.getTextNodeValue nameValueNode))
+  (set self.name_f_pLogConfig (DomNodeHelper.getTextNodeValue nameValueNode))
   (var descriptionValueNode (DomSearchHelper.getNode logConfigData.DESCRIPTION (node:getChildNodes)))
-  (set self.description (DomNodeHelper.getTextNodeValue descriptionValueNode))
+  (set self.description_pLogConfig (DomNodeHelper.getTextNodeValue descriptionValueNode))
   (var fileValueNode (DomSearchHelper.getNode logConfigData.FILE (node:getChildNodes)))
-  (set self.fileName (DomNodeHelper.getTextNodeValue fileValueNode))
+  (set self.fileName_pLogConfig (DomNodeHelper.getTextNodeValue fileValueNode))
   self)
 (fn LogConfig.getName [self]
-  self.name_f)
+  self.name_f_pLogConfig)
 (fn LogConfig.isEnabled [self]
-  self.isEnabled_f)
+  self.isEnabled_f_pLogConfig)
 (fn LogConfig.enable [self]
-  (set self.isEnabled_f true))
+  (set self.isEnabled_f_pLogConfig true))
 (fn LogConfig.disable [self]
-  (set self.isEnabled_f false))
+  (set self.isEnabled_f_pLogConfig false))
 (fn LogConfig.getDescription [self]
-  self.description)
+  self.description_pLogConfig)
 (fn LogConfig.getFileName [self]
-  self.fileName)
+  self.fileName_pLogConfig)
 (fn LogConfig.setName [self value]
-  (set self.name_f value))
+  (set self.name_f_pLogConfig value))
 (fn LogConfig.setDescription [self value]
-  (set self.description value))
+  (set self.description_pLogConfig value))
 (fn LogConfig.setPath [self value]
-  (set self.path value))
+  (set self.path_pLogConfig value))
 (fn LogConfig.setFileName [self value]
-  (set self.fileName value))
+  (set self.fileName_pLogConfig value))
 (fn LogConfig.getTypeVector [self]
   (var logKeyVector (BasicArrayListD.new))
   logKeyVector)

@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.io.file.path.AbPathUtilOld" AbPathUtilOld)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -38,6 +41,7 @@
 (var StringValidationUtil (java_lazy "org.allbinary.logic.string.StringValidationUtil"))
 (var LogConfigTypeFactory (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory"))
 (var LogConfigTypes (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypes"))
+(var SynchObject (java_lazy "org.allbinary.thread.SynchObject"))
 (fn java_exception [className message cause]
   (var message message)
   (var cause cause)
@@ -146,35 +150,132 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AbPathUtilOld.__index AbPathUtilOld)
 (set AbPathUtilOld.className "AbPathUtilOld")
 (set AbPathUtilOld.javaClassName "org.allbinary.logic.io.file.path.AbPathUtilOld")
 (fn AbPathUtilOld._init_fields [self]
+  (set self.lockObject_pAbPathUtilOld (SynchObject.new))
   (set self.logUtil (LogUtil.getInstance))
-  (set self.abPathData (AbPathData.getInstance))
-  (set self.filePathData (FilePathData.getInstance)))
+  (set self.abPathData_pAbPathUtilOld (AbPathData.getInstance))
+  (set self.filePathData_pAbPathUtilOld (FilePathData.getInstance)))
 (fn AbPathUtilOld.getInstance []
   AbPathUtilOld.instance_f)
 (fn AbPathUtilOld._jinit [self]
@@ -185,18 +286,18 @@
   (AbPathUtilOld._jinit self ...)
   self)
 (fn AbPathUtilOld.getExtension_j1_1 [self abFilePath]
-  (self:getExtension (tostring abFilePath)))
+  (self:getExtension ((. (require "allbinary_java") "to_string") abFilePath)))
 (fn AbPathUtilOld.getExtension_j1_2 [self abPath]
-  (self:getExtension (tostring abPath)))
+  (self:getExtension ((. (require "allbinary_java") "to_string") abPath)))
 (fn AbPathUtilOld.getExtension_j1_3 [self filePath]
   (if (< (length filePath) AbPathUtilOld.MIN)
     (do
       (error ((. (require "java.lang.Exception") "new") "Could not be a file path since its less that 4 characters") 0)))
-  (var beginIndex (- (length filePath) AbPathUtilOld.MIN))
-  (var extension (string.sub filePath (+ (+ beginIndex 1) 1)))
+  (var beginIndex (- (band (+ (- (length filePath) AbPathUtilOld.MIN) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var extension (string.sub filePath (+ (- (band (+ (+ beginIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000) 1)))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "FileExtension: ") ((. (require "allbinary_java") "to_string") extension)) self "getExtension()")))
+      (self.logUtil:putF (.. "FileExtension: " ((. (require "allbinary_java") "to_string") extension)) self "getExtension()")))
   extension)
 (fn AbPathUtilOld.getExtension [self ...]
   (var count (select "#" ...))
@@ -219,18 +320,18 @@
         (do
           (AbPathUtilOld.getExtension_j1_3 self ...))))))
 (fn AbPathUtilOld.getWithoutExtension_j1_1 [self abFilePath]
-  (self:getWithoutExtension (tostring abFilePath)))
+  (self:getWithoutExtension ((. (require "allbinary_java") "to_string") abFilePath)))
 (fn AbPathUtilOld.getWithoutExtension_j1_2 [self abPath]
-  (self:getWithoutExtension (tostring abPath)))
+  (self:getWithoutExtension ((. (require "allbinary_java") "to_string") abPath)))
 (fn AbPathUtilOld.getWithoutExtension_j1_3 [self filePath]
   (if (< (length filePath) AbPathUtilOld.MIN)
     (do
       (error ((. (require "java.lang.Exception") "new") "Could not be a file path since its less that 4 characters") 0)))
-  (var endIndex (- (length filePath) AbPathUtilOld.MIN))
+  (var endIndex (- (band (+ (- (length filePath) AbPathUtilOld.MIN) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (var pathWithoutExtension (string.sub filePath (+ 0 1) endIndex))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "FileWithoutExtension: ") ((. (require "allbinary_java") "to_string") pathWithoutExtension)) self "getWithoutExtension()")))
+      (self.logUtil:putF (.. "FileWithoutExtension: " ((. (require "allbinary_java") "to_string") pathWithoutExtension)) self "getWithoutExtension()")))
   pathWithoutExtension)
 (fn AbPathUtilOld.getWithoutExtension [self ...]
   (var count (select "#" ...))
@@ -253,18 +354,18 @@
         (do
           (AbPathUtilOld.getWithoutExtension_j1_3 self ...))))))
 (fn AbPathUtilOld.isValid [self path]
-  (var jf_ret_33 false)
-  (var jf_val_33 nil)
+  (var jf_ret_40 false)
+  (var jf_val_40 nil)
   (if (self:isValidStart path)
     (do
       (if (self:isValidEnd path)
         (do
-          (set jf_ret_33 true) (set jf_val_33 true)))))
-  (if jf_ret_33 jf_val_33
+          (set jf_ret_40 true) (set jf_val_40 true)))))
+  (if jf_ret_40 jf_val_40
     (do
     false)))
 (fn AbPathUtilOld.isValidStart [self path]
-  (if (rawequal (string.sub path (+ 0 1) (+ 0 1)) self.abPathData.SEPARATORCHAR)
+  (if (rawequal (string.sub path (+ 0 1) (+ 0 1)) self.abPathData_pAbPathUtilOld.SEPARATORCHAR)
     (do
       true)
     (do
@@ -274,7 +375,8 @@
     (do
       false)
     (do
-      (if (rawequal (string.sub path (+ (- (length path) 1) 1) (+ (- (length path) 1) 1)) self.abPathData.SEPARATORCHAR)
+      (if (rawequal ((fn [java_s java_c]
+      (string.sub java_s (+ java_c 1) (+ java_c 1))) path (- (length path) 1)) self.abPathData_pAbPathUtilOld.SEPARATORCHAR)
         (do
           true)
         (do
@@ -283,55 +385,63 @@
   (var path path)
   (if (not (pick-values 1 (self:isValidStart path)))
     (do
-      (set path (.. ((. (require "allbinary_java") "to_string") self.abPathData.SEPARATOR) ((. (require "allbinary_java") "to_string") path)))))
+      (set path (.. ((. (require "allbinary_java") "to_string") self.abPathData_pAbPathUtilOld.SEPARATOR) ((. (require "allbinary_java") "to_string") path)))))
   path)
 (fn AbPathUtilOld.adjustEnd [self path]
   (var path path)
   (if (not (pick-values 1 (self:isValidEnd path)))
     (do
-      (set path (.. ((. (require "allbinary_java") "to_string") path) ((. (require "allbinary_java") "to_string") self.abPathData.SEPARATOR)))))
+      (set path (.. ((. (require "allbinary_java") "to_string") path) ((. (require "allbinary_java") "to_string") self.abPathData_pAbPathUtilOld.SEPARATOR)))))
   path)
 (fn AbPathUtilOld.adjust [self path]
   (var path path)
   (if (: (StringValidationUtil.getInstance) "isEmpty" path)
     (do
-      self.abPathData.SEPARATOR)
+      self.abPathData_pAbPathUtilOld.SEPARATOR)
     (do
       (if (>= (- (or (string.find path "\\" 1 true) 0) 1) 0)
         (do
-          (set path (path:replace "\\" self.abPathData.SEPARATORCHAR))))
+          (set path (path:replace "\\" self.abPathData_pAbPathUtilOld.SEPARATORCHAR))))
       path)))
 (fn AbPathUtilOld.getNameFromPath [self categoryPath]
-  (var endIndex (categoryPath:lastIndexOf self.abPathData.SEPARATOR))
-  (if (< endIndex 0)
-    (do
-      (set endIndex (categoryPath:lastIndexOf self.filePathData.SEPARATORCHAR))))
-  (if (< endIndex 0)
-    (do
-      categoryPath)
-    (do
-      (if (rawequal (length categoryPath) (+ endIndex 1))
-        (do
-          (var categoryName (string.sub categoryPath (+ 0 1) endIndex))
-          (self:getNameFromPath categoryName))
-        (do
-          (var categoryName (string.sub categoryPath (+ (+ endIndex 1) 1)))
-          categoryName)))))
+  (do
+    (if (= self.lockObject_pAbPathUtilOld nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var endIndex (categoryPath:lastIndexOf self.abPathData_pAbPathUtilOld.SEPARATOR))
+    (if (< endIndex 0)
+      (do
+        (set endIndex (categoryPath:lastIndexOf self.filePathData_pAbPathUtilOld.SEPARATORCHAR))))
+    (if (< endIndex 0)
+      (do
+        categoryPath)
+      (do
+        (if (rawequal (length categoryPath) (- (band (+ (+ endIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+          (do
+            (var categoryName (string.sub categoryPath (+ 0 1) endIndex))
+            (self:getNameFromPath categoryName))
+          (do
+            (var categoryName (string.sub categoryPath (+ (- (band (+ (+ endIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000) 1)))
+            categoryName))))))
 (fn AbPathUtilOld.removeNameFromPath [self categoryPath]
-  (var endIndex (categoryPath:lastIndexOf self.abPathData.SEPARATOR))
-  (if (< endIndex 0)
-    (do
-      (set endIndex (categoryPath:lastIndexOf self.filePathData.SEPARATORCHAR))))
-  (if (< endIndex 0)
-    (do
-      (AbPath.createAbPath))
-    (do
-      (if (rawequal (length categoryPath) (+ endIndex 1))
-        (do
-          (self:removeNameFromPath (string.sub categoryPath (+ 0 1) (- endIndex 1))))
-        (do
-          (var categoryName (string.sub categoryPath (+ 0 1) endIndex))
-          (AbPath.new categoryName (. (StringUtil.getInstance) "EMPTY_STRING")))))))
+  (do
+    (if (= self.lockObject_pAbPathUtilOld nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var endIndex (categoryPath:lastIndexOf self.abPathData_pAbPathUtilOld.SEPARATOR))
+    (if (< endIndex 0)
+      (do
+        (set endIndex (categoryPath:lastIndexOf self.filePathData_pAbPathUtilOld.SEPARATORCHAR))))
+    (if (< endIndex 0)
+      (do
+        (AbPath.createAbPath))
+      (do
+        (if (rawequal (length categoryPath) (- (band (+ (+ endIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+          (do
+            (self:removeNameFromPath (string.sub categoryPath (+ 0 1) (- (band (+ (- endIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
+          (do
+            (var categoryName (string.sub categoryPath (+ 0 1) endIndex))
+            (AbPath.new categoryName (. (StringUtil.getInstance) "EMPTY_STRING"))))))))
 (set AbPathUtilOld.instance_f (AbPathUtilOld.new))
 (set AbPathUtilOld.MIN 4)
 AbPathUtilOld

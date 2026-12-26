@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.business.context.modules.storefront.StoreFront" StoreFront)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -91,19 +94,20 @@
           self.className)))}))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
 (fn java_is_interface [interface name depth]
-  (var jf_ret_14 false)
-  (var jf_val_14 nil)
+  (var jf_ret_15 false)
+  (var jf_val_15 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -117,37 +121,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_14]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_15]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_14 true) (set jf_val_14 true))))))
-          (if jf_ret_14 jf_val_14
+                    (set jf_ret_15 true) (set jf_val_15 true))))))
+          (if jf_ret_15 jf_val_15
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_16 false)
-  (var jf_val_16 nil)
+  (var jf_ret_17 false)
+  (var jf_val_17 nil)
   (var class class)
-  (while (and (not jf_ret_16) (= (type class) "table"))
+  (while (and (not jf_ret_17) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_16 true) (set jf_val_16 true)))
-    (when (not jf_ret_16)
+        (set jf_ret_17 true) (set jf_val_17 true)))
+    (when (not jf_ret_17)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_16 true) (set jf_val_16 true)))
-      (when (not jf_ret_16)
+          (set jf_ret_17 true) (set jf_val_17 true)))
+      (when (not jf_ret_17)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_16]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_17]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_16 true) (set jf_val_16 true))))))
-        (when (not jf_ret_16)
+                  (set jf_ret_17 true) (set jf_val_17 true))))))
+        (when (not jf_ret_17)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -159,7 +163,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_16 jf_val_16
+  (if jf_ret_17 jf_val_17
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -188,28 +192,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set StoreFront.__index StoreFront)
 (set StoreFront.className "StoreFront")
 (set StoreFront.javaClassName "org.allbinary.business.context.modules.storefront.StoreFront")
@@ -220,44 +320,44 @@
 (fn StoreFront._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (set self.directory (Directory.getInstance))
-  (set self.stringUtil (StringUtil.getInstance))
-  (set self.abPathUtil (AbPathUtil.getInstance))
-  (set self.name_f self.stringUtil.EMPTY_STRING)
-  (set self.basketName self.stringUtil.EMPTY_STRING)
-  (set self.homeHostName self.stringUtil.EMPTY_STRING)
-  (set self.homeHostNamePath self.abPathUtil.NO_ABPATH)
-  (set self.hostName self.stringUtil.EMPTY_STRING)
-  (set self.hostNamePath self.abPathUtil.NO_ABPATH)
-  (set self.testHomeHostName self.stringUtil.EMPTY_STRING)
-  (set self.testHomeHostNamePath self.abPathUtil.NO_ABPATH)
-  (set self.testHostName self.stringUtil.EMPTY_STRING)
-  (set self.testHostNamePath self.abPathUtil.NO_ABPATH)
-  (set self.imagePath self.abPathUtil.NO_ABPATH)
-  (set self.staticPath self.abPathUtil.NO_ABPATH)
-  (set self.categoryPath self.abPathUtil.NO_ABPATH)
-  (set self.inventoryControl self.stringUtil.EMPTY_STRING)
-  (if (= self.contextConfigurationInterface nil)
+  (set self.directory_pStoreFront (Directory.getInstance))
+  (set self.stringUtil_pStoreFront (StringUtil.getInstance))
+  (set self.abPathUtil_pStoreFront (AbPathUtil.getInstance))
+  (set self.name_f_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.basketName_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.homeHostName_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.homeHostNamePath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.hostName_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.hostNamePath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.testHomeHostName_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.testHomeHostNamePath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.testHostName_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.testHostNamePath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.imagePath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.staticPath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.categoryPath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.inventoryControl_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (if (= self.contextConfigurationInterface_pStoreFront nil)
     (do
-      (set self.contextConfigurationInterface nil)))
-  (set self.subStores self.stringUtil.EMPTY_STRING)
-  (set self.tagLocation self.stringUtil.EMPTY_STRING)
-  (set self.packageLocation self.stringUtil.EMPTY_STRING)
-  (set self.ftp self.stringUtil.EMPTY_STRING)
-  (set self.ftpPath self.abPathUtil.NO_ABPATH)
-  (set self.ftpUserName self.stringUtil.EMPTY_STRING)
-  (set self.ftpPassword self.stringUtil.EMPTY_STRING)
-  (set self.testFtp self.stringUtil.EMPTY_STRING)
-  (set self.testFtpPath self.abPathUtil.NO_ABPATH)
-  (set self.testFtpUserName self.stringUtil.EMPTY_STRING)
-  (set self.testFtpPassword self.stringUtil.EMPTY_STRING)
-  (set self.timeCreated self.stringUtil.EMPTY_STRING)
-  (set self.lastModified self.stringUtil.EMPTY_STRING)
-  (set self.MINCHAR 0)
-  (set self.MINSTORENAMELENGTH 1)
-  (set self.MAXCHAR 255)
-  (set self.EMPTY_STRING (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (set self.ONE_EMPTY_STRING_ARRAY (. (StringUtil.getInstance) "ONE_EMPTY_STRING_ARRAY")))
+      (set self.contextConfigurationInterface_pStoreFront nil)))
+  (set self.subStores_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.tagLocation_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.packageLocation_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.ftp_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.ftpPath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.ftpUserName_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.ftpPassword_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.testFtp_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.testFtpPath_pStoreFront self.abPathUtil_pStoreFront.NO_ABPATH)
+  (set self.testFtpUserName_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.testFtpPassword_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.timeCreated_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.lastModified_pStoreFront self.stringUtil_pStoreFront.EMPTY_STRING)
+  (set self.MINCHAR_pStoreFront 0)
+  (set self.MINSTORENAMELENGTH_pStoreFront 1)
+  (set self.MAXCHAR_pStoreFront 255)
+  (set self.EMPTY_STRING_pStoreFront (. (StringUtil.getInstance) "EMPTY_STRING"))
+  (set self.ONE_EMPTY_STRING_ARRAY_pStoreFront (. (StringUtil.getInstance) "ONE_EMPTY_STRING_ARRAY")))
 (fn StoreFront._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -281,7 +381,7 @@
       (StoreFront._new1_2 self ...))))
 (fn StoreFront._new0 [self]
   (StoreFront._init_fields self)
-  (set self.contextConfigurationInterface (ContextConfiguration.new))
+  (set self.contextConfigurationInterface_pStoreFront (ContextConfiguration.new))
   self)
 (fn StoreFront._new1_1 [self request]
   (StoreFront._init_fields self)
@@ -307,7 +407,7 @@
     (do
       false)))
 (fn StoreFront.createPath_j2 [self key hashMap]
-  (AbPath.new (self:create self.EMPTY_STRING key hashMap) (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (AbPath.new (self:create self.EMPTY_STRING_pStoreFront key hashMap) (. (StringUtil.getInstance) "EMPTY_STRING")))
 (fn StoreFront.createPath_j3 [self append key hashMap]
   (AbPath.new (self:create append key hashMap) (. (StringUtil.getInstance) "EMPTY_STRING")))
 (fn StoreFront.createPath [self ...]
@@ -324,12 +424,12 @@
           (values))))))
 (set StoreFront.createPath__jdispatcher StoreFront.createPath)
 (fn StoreFront.get [self key hashMap]
-  (self:create self.EMPTY_STRING key hashMap))
+  (self:create self.EMPTY_STRING_pStoreFront key hashMap))
 (fn StoreFront.create [self append key hashMap]
   (var path (hashMap:get key))
   (if (: (StringValidationUtil.getInstance) "isEmpty" path)
     (do
-      self.EMPTY_STRING)
+      self.EMPTY_STRING_pStoreFront)
     (do
       (if (self:isColumn path)
         (do
@@ -338,132 +438,132 @@
           path)))))
 (fn StoreFront.getFormData [self storeHashMap]
   (var storeFrontData (StoreFrontData.getInstance))
-  (set self.name_f (storeHashMap:get storeFrontData.NAME))
-  (set self.basketName (storeHashMap:get storeFrontData.NAME))
-  (set self.homeHostName (storeHashMap:get storeFrontData.HOMEHOSTNAME))
-  (set self.homeHostNamePath (self:createPath storeFrontData.HOMEHOSTNAMEPATH storeHashMap))
-  (set self.hostName (storeHashMap:get storeFrontData.HOSTNAME))
-  (set self.hostNamePath (self:createPath storeFrontData.HOSTNAMEPATH storeHashMap))
-  (set self.testHomeHostName (storeHashMap:get storeFrontData.TESTHOMEHOSTNAME))
-  (set self.testHomeHostNamePath (self:createPath storeFrontData.TESTHOMEHOSTNAMEPATH storeHashMap))
-  (set self.testHostName (storeHashMap:get storeFrontData.TESTHOSTNAME))
-  (set self.testHostNamePath (self:createPath storeFrontData.TESTHOSTNAMEPATH storeHashMap))
-  (set self.imagePath (self:createPath StoreFront.RESOURCES storeFrontData.IMAGEPATH storeHashMap))
-  (set self.staticPath (self:createPath (.. ((. (require "allbinary_java") "to_string") " Products") ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "SEPARATOR"))) storeFrontData.STATICPATH storeHashMap))
-  (set self.categoryPath (self:createPath StoreFront.RESOURCES storeFrontData.CATEGORYPATH storeHashMap))
-  (set self.inventoryControl (storeHashMap:get storeFrontData.INVENTORYCONTROL))
-  (set self.subStores (storeHashMap:get storeFrontData.SUBSTORES))
-  (set self.tagLocation (storeHashMap:get storeFrontData.TAGLOCATION))
-  (set self.packageLocation (storeHashMap:get storeFrontData.PACKAGELOCATION))
-  (set self.ftp (storeHashMap:get storeFrontData.FTP))
-  (set self.ftpPath (self:createPath storeFrontData.FTPPATH storeHashMap))
-  (set self.ftpUserName (storeHashMap:get storeFrontData.FTPUSERNAME))
-  (set self.ftpPassword (storeHashMap:get storeFrontData.FTPPASSWORD))
-  (set self.testFtp (storeHashMap:get storeFrontData.TESTFTP))
-  (set self.testFtpPath (self:createPath storeFrontData.TESTFTPPATH storeHashMap))
-  (set self.testFtpUserName (storeHashMap:get storeFrontData.TESTFTPUSERNAME))
-  (set self.testFtpPassword (storeHashMap:get storeFrontData.TESTFTPPASSWORD))
-  (set self.timeCreated (storeHashMap:get (. (EntryData.getInstance) "TIMECREATED")))
-  (set self.lastModified (storeHashMap:get (. (EntryData.getInstance) "LASTMODIFIED"))))
+  (set self.name_f_pStoreFront (storeHashMap:get storeFrontData.NAME))
+  (set self.basketName_pStoreFront (storeHashMap:get storeFrontData.NAME))
+  (set self.homeHostName_pStoreFront (storeHashMap:get storeFrontData.HOMEHOSTNAME))
+  (set self.homeHostNamePath_pStoreFront (self:createPath storeFrontData.HOMEHOSTNAMEPATH storeHashMap))
+  (set self.hostName_pStoreFront (storeHashMap:get storeFrontData.HOSTNAME))
+  (set self.hostNamePath_pStoreFront (self:createPath storeFrontData.HOSTNAMEPATH storeHashMap))
+  (set self.testHomeHostName_pStoreFront (storeHashMap:get storeFrontData.TESTHOMEHOSTNAME))
+  (set self.testHomeHostNamePath_pStoreFront (self:createPath storeFrontData.TESTHOMEHOSTNAMEPATH storeHashMap))
+  (set self.testHostName_pStoreFront (storeHashMap:get storeFrontData.TESTHOSTNAME))
+  (set self.testHostNamePath_pStoreFront (self:createPath storeFrontData.TESTHOSTNAMEPATH storeHashMap))
+  (set self.imagePath_pStoreFront (self:createPath StoreFront.RESOURCES storeFrontData.IMAGEPATH storeHashMap))
+  (set self.staticPath_pStoreFront (self:createPath (.. " Products" ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "SEPARATOR"))) storeFrontData.STATICPATH storeHashMap))
+  (set self.categoryPath_pStoreFront (self:createPath StoreFront.RESOURCES storeFrontData.CATEGORYPATH storeHashMap))
+  (set self.inventoryControl_pStoreFront (storeHashMap:get storeFrontData.INVENTORYCONTROL))
+  (set self.subStores_pStoreFront (storeHashMap:get storeFrontData.SUBSTORES))
+  (set self.tagLocation_pStoreFront (storeHashMap:get storeFrontData.TAGLOCATION))
+  (set self.packageLocation_pStoreFront (storeHashMap:get storeFrontData.PACKAGELOCATION))
+  (set self.ftp_pStoreFront (storeHashMap:get storeFrontData.FTP))
+  (set self.ftpPath_pStoreFront (self:createPath storeFrontData.FTPPATH storeHashMap))
+  (set self.ftpUserName_pStoreFront (storeHashMap:get storeFrontData.FTPUSERNAME))
+  (set self.ftpPassword_pStoreFront (storeHashMap:get storeFrontData.FTPPASSWORD))
+  (set self.testFtp_pStoreFront (storeHashMap:get storeFrontData.TESTFTP))
+  (set self.testFtpPath_pStoreFront (self:createPath storeFrontData.TESTFTPPATH storeHashMap))
+  (set self.testFtpUserName_pStoreFront (storeHashMap:get storeFrontData.TESTFTPUSERNAME))
+  (set self.testFtpPassword_pStoreFront (storeHashMap:get storeFrontData.TESTFTPPASSWORD))
+  (set self.timeCreated_pStoreFront (storeHashMap:get (. (EntryData.getInstance) "TIMECREATED")))
+  (set self.lastModified_pStoreFront (storeHashMap:get (. (EntryData.getInstance) "LASTMODIFIED"))))
 (fn StoreFront.isNameValid [self]
-  (var jf_ret_38 false)
-  (var jf_val_38 nil)
-  (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isValidRequired" self.name_f self.MINSTORENAMELENGTH self.MAXCHAR)))
+  (var jf_ret_46 false)
+  (var jf_val_46 nil)
+  (if (not (pick-values 1 (: (StringValidationUtil.getInstance) "isValidRequired" self.name_f_pStoreFront self.MINSTORENAMELENGTH_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
-      (set jf_ret_38 true) (set jf_val_38 false))
+      (set jf_ret_46 true) (set jf_val_46 false))
     (do
       (var isEscapedCharactersContained false)
-      (var storeNameEscaped (StringEscapeUtils.escapeHtml3 self.name_f))
-      (if (not (rawequal (or (or (and (< self.name_f storeNameEscaped) (- 1)) (and (> self.name_f storeNameEscaped) 1)) 0) 0))
+      (var storeNameEscaped (StringEscapeUtils.escapeHtml3 self.name_f_pStoreFront))
+      (if (not (rawequal (or (or (and (< self.name_f_pStoreFront storeNameEscaped) (- 1)) (and (> self.name_f_pStoreFront storeNameEscaped) 1)) 0) 0))
         (do
           (set isEscapedCharactersContained true)))
       (var stringValidationUtil (StringValidationUtil.getInstance))
       (var isSpacesContained false)
-      (if (stringValidationUtil:containsSpaces self.name_f)
+      (if (stringValidationUtil:containsSpaces self.name_f_pStoreFront)
         (do
           (set isSpacesContained true)))
       (if (or isSpacesContained isEscapedCharactersContained)
         (do
           (var hashMap (SpecialCharacterUtil.getHashMap))
-          (hashMap:put [(. (CommonSeps.getInstance) "SPACE")] self.ONE_EMPTY_STRING_ARRAY)
-          (set self.name_f (: (Replace.new hashMap) "all" self.name_f))))))
-  (if jf_ret_38 jf_val_38
+          (hashMap:put [(. (CommonSeps.getInstance) "SPACE")] self.ONE_EMPTY_STRING_ARRAY_pStoreFront)
+          (set self.name_f_pStoreFront (: (Replace.new hashMap) "all" self.name_f_pStoreFront))))))
+  (if jf_ret_46 jf_val_46
     (do
     true)))
 (fn StoreFront.isValid [self]
   (var valid true)
   (set valid (self:isNameValid))
   (var stringValidationUtil (StringValidationUtil.getInstance))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.basketName self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.basketName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.homeHostName self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.homeHostName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.homeHostNamePath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.homeHostNamePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.hostName self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.hostName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired (tostring self.hostNamePath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired ((. (require "allbinary_java") "to_string") self.hostNamePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testHomeHostName self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testHomeHostName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.testHomeHostNamePath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.testHomeHostNamePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testHostName self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testHostName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.testHostNamePath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.testHostNamePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired (tostring self.imagePath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired ((. (require "allbinary_java") "to_string") self.imagePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired (tostring self.staticPath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired ((. (require "allbinary_java") "to_string") self.staticPath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired (tostring self.categoryPath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired ((. (require "allbinary_java") "to_string") self.categoryPath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryControl self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryControl_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.subStores self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.subStores_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.tagLocation self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.tagLocation_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.packageLocation self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.packageLocation_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftp self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftp_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.ftpPath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.ftpPath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftpUserName self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftpUserName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftpPassword self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftpPassword_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtp self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtp_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.testFtpPath) self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.testFtpPath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtpUserName self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtpUserName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
-  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtpPassword self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtpPassword_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (set valid false)))
   (if (rawequal valid true)
@@ -473,123 +573,130 @@
       false)))
 (fn StoreFront.nameValidationInfo [self]
   (var stringValidationUtil (StringValidationUtil.getInstance))
-  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.name_f self.MINCHAR self.MAXCHAR)))
+  (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.name_f_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
     (do
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append "Name is invalid. Must be < ")
-      (stringBuffer:appendint self.MAXCHAR)
+      (stringBuffer:appendint self.MAXCHAR_pStoreFront)
       (stringBuffer:append " and > 0 characters.<br>")
-      (tostring stringBuffer))
+      ((. (require "allbinary_java") "to_string") stringBuffer))
     (do
-      self.EMPTY_STRING)))
+      self.EMPTY_STRING_pStoreFront)))
 (fn StoreFront.validationInfo [self]
+  (var jf_ret_49 false)
+  (var jf_val_49 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringValidationUtil (StringValidationUtil.getInstance))
       (var stringBuffer (StringMaker.new))
       (stringBuffer:append (self:nameValidationInfo))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.basketName self.MINCHAR self.MAXCHAR)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.basketName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
           (stringBuffer:append "Basket name is invalid. Must be < ")
-          (stringBuffer:appendint self.MAXCHAR)
+          (stringBuffer:appendint self.MAXCHAR_pStoreFront)
           (stringBuffer:append " and > 0 characters.<br>")))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.homeHostName self.MINCHAR self.MAXCHAR)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.homeHostName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
           (stringBuffer:append "Home host name is invalid. Must be < ")
-          (stringBuffer:appendint self.MAXCHAR)
+          (stringBuffer:appendint self.MAXCHAR_pStoreFront)
           (stringBuffer:append " and > 0 characters.<br>")))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.homeHostNamePath) self.MINCHAR self.MAXCHAR)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.homeHostNamePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
           (stringBuffer:append "Home host name path is invalid. Must be < ")
-          (stringBuffer:appendint self.MAXCHAR)
+          (stringBuffer:appendint self.MAXCHAR_pStoreFront)
           (stringBuffer:append " and > 0 characters.<br>")))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.hostName self.MINCHAR self.MAXCHAR)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.hostName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
           (stringBuffer:append "Host name is invalid. Must be < ")
-          (stringBuffer:appendint self.MAXCHAR)
+          (stringBuffer:appendint self.MAXCHAR_pStoreFront)
           (stringBuffer:append " and > 0 characters.<br>")))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired (tostring self.hostNamePath) self.MINCHAR self.MAXCHAR)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired ((. (require "allbinary_java") "to_string") self.hostNamePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
           (stringBuffer:append "Host name path is invalid. Must be < ")
-          (stringBuffer:appendint self.MAXCHAR)
+          (stringBuffer:appendint self.MAXCHAR_pStoreFront)
           (stringBuffer:append " and > 0 characters.<br>")))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testHomeHostName self.MINCHAR self.MAXCHAR)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testHomeHostName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Test home host name is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.testHomeHostNamePath) self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Test home host name is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.testHomeHostNamePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Test home host name path is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testHostName self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Test home host name path is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testHostName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Test host name is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.testHostNamePath) self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Test host name is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.testHostNamePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Test host name path is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired (tostring self.imagePath) self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Test host name path is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired ((. (require "allbinary_java") "to_string") self.imagePath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Image path is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired (tostring self.staticPath) self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Image path is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired ((. (require "allbinary_java") "to_string") self.staticPath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Static path is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired (tostring self.categoryPath) self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Static path is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired ((. (require "allbinary_java") "to_string") self.categoryPath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Category path is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryControl self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Category path is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.inventoryControl_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Inventory control is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.subStores self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Inventory control is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.subStores_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Sub stores is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.tagLocation self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Sub stores is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.tagLocation_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Tag location is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.packageLocation self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Tag location is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.packageLocation_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Package location is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftp self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Package location is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftp_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Ftp is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.ftpPath) self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Ftp is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.ftpPath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Ftp path is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftpUserName self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Ftp path is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftpUserName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Ftp username is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftpPassword self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Ftp username is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.ftpPassword_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Ftp password is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtp self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Ftp password is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtp_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Test ftp is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired (tostring self.testFtpPath) self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Test ftp is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired ((. (require "allbinary_java") "to_string") self.testFtpPath_pStoreFront) self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Test ftp Path is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtpUserName self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Test ftp Path is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtpUserName_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Test ftp username is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
-      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtpPassword self.MINCHAR self.MAXCHAR)))
+          (stringBuffer:append (.. "Test ftp username is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
+      (if (not (pick-values 1 (stringValidationUtil:isValidNotRequired self.testFtpPassword_pStoreFront self.MINCHAR_pStoreFront self.MAXCHAR_pStoreFront)))
         (do
-          (stringBuffer:append (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Test ftp password is invalid. Must be < ") ((. (require "allbinary_java") "to_string") self.MAXCHAR))) ((. (require "allbinary_java") "to_string") " and > 0 characters.<br>")))))
+          (stringBuffer:append (.. "Test ftp password is invalid. Must be < " (.. ((. (require "allbinary_java") "to_string") self.MAXCHAR_pStoreFront) " and > 0 characters.<br>")))))
       (do
-        (values "__jreturn" (tostring stringBuffer))))))
+        (values "__jreturn" ((. (require "allbinary_java") "to_string") stringBuffer))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
-        (do
-          (self.logUtil:put "Failed to generate validation error info" self "validationInfo()" e)))
-      "Error Validating Form")
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+            (do
+              (self.logUtil:put "Failed to generate validation error info" self "validationInfo()" e)))
+          (set jf_ret_49 true) (set jf_val_49 "Error Validating Form")))))
+  (if jf_ret_49 jf_val_49
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn StoreFront.getTestHtmlPath [self]
   (+ (URLGLOBALS.getTestHtmlPath) (self:getCurrentHostNamePath)))
 (fn StoreFront.getCurrentHostName [self]
-  (var location self.EMPTY_STRING)
+  (var location self.EMPTY_STRING_pStoreFront)
   (if (URLGLOBALS.isTestingMode)
     (do
       (set location (self:getTestHostName)))
@@ -597,7 +704,7 @@
       (set location (self:getHostName))))
   location)
 (fn StoreFront.getCurrentHostNamePath [self]
-  (var location self.EMPTY_STRING)
+  (var location self.EMPTY_STRING_pStoreFront)
   (if (URLGLOBALS.isTestingMode)
     (do
       (set location (self:getTestHostNamePath)))
@@ -605,7 +712,7 @@
       (set location (self:getHostNamePath))))
   location)
 (fn StoreFront.getCurrentHomeHostName [self]
-  (var location self.EMPTY_STRING)
+  (var location self.EMPTY_STRING_pStoreFront)
   (if (URLGLOBALS.isTestingMode)
     (do
       (set location (self:getTestHomeHostName)))
@@ -613,7 +720,7 @@
       (set location (self:getHomeHostName))))
   location)
 (fn StoreFront.getCurrentHomeHostNamePath [self]
-  (var location self.EMPTY_STRING)
+  (var location self.EMPTY_STRING_pStoreFront)
   (if (URLGLOBALS.isTestingMode)
     (do
       (set location (self:getTestHomeHostNamePath)))
@@ -621,108 +728,112 @@
       (set location (self:getHomeHostNamePath))))
   location)
 (fn StoreFront.getName [self]
-  self.name_f)
+  self.name_f_pStoreFront)
 (fn StoreFront.getBasketName [self]
-  self.basketName)
+  self.basketName_pStoreFront)
 (fn StoreFront.getHomeHostName [self]
-  self.homeHostName)
+  self.homeHostName_pStoreFront)
 (fn StoreFront.getHomeHostNamePath [self]
-  (tostring self.homeHostNamePath))
+  ((. (require "allbinary_java") "to_string") self.homeHostNamePath_pStoreFront))
 (fn StoreFront.getHostName [self]
-  self.hostName)
+  self.hostName_pStoreFront)
 (fn StoreFront.getHostNamePath [self]
-  (tostring self.hostNamePath))
+  ((. (require "allbinary_java") "to_string") self.hostNamePath_pStoreFront))
 (fn StoreFront.getTestHomeHostName [self]
-  self.testHomeHostName)
+  self.testHomeHostName_pStoreFront)
 (fn StoreFront.getTestHomeHostNamePath [self]
-  (tostring self.testHomeHostNamePath))
+  ((. (require "allbinary_java") "to_string") self.testHomeHostNamePath_pStoreFront))
 (fn StoreFront.getTestHostName [self]
-  self.testHostName)
+  self.testHostName_pStoreFront)
 (fn StoreFront.getTestHostNamePath [self]
-  (tostring self.testHostNamePath))
+  ((. (require "allbinary_java") "to_string") self.testHostNamePath_pStoreFront))
 (fn StoreFront.getStaticPath [self]
-  (tostring self.staticPath))
+  ((. (require "allbinary_java") "to_string") self.staticPath_pStoreFront))
 (fn StoreFront.getCategoryPath [self]
-  (tostring self.categoryPath))
+  ((. (require "allbinary_java") "to_string") self.categoryPath_pStoreFront))
 (fn StoreFront.getInventoryControl [self]
-  self.inventoryControl)
+  self.inventoryControl_pStoreFront)
 (fn StoreFront.getSubStores [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var tokenizer (Tokenizer.new (. (CommonSeps.getInstance) "SEMICOLON")))
-      (var subStoreVector (tokenizer:getTokensFromString self.subStores (BasicArrayListD.new)))
+      (var subStoreVector (tokenizer:getTokensFromString self.subStores_pStoreFront (BasicArrayListD.new)))
       (do
         (values "__jreturn" subStoreVector)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
     (values)))
 (fn StoreFront.getTagLocation [self]
-  self.tagLocation)
+  self.tagLocation_pStoreFront)
 (fn StoreFront.getPackageLocation_j0 [self]
-  self.packageLocation)
+  self.packageLocation_pStoreFront)
 (fn StoreFront.getFtp [self]
-  self.ftp)
+  self.ftp_pStoreFront)
 (fn StoreFront.getFtpUserName [self]
-  self.ftpUserName)
+  self.ftpUserName_pStoreFront)
 (fn StoreFront.getFtpPassword [self]
-  self.ftpPassword)
+  self.ftpPassword_pStoreFront)
 (fn StoreFront.getTestFtp [self]
-  self.testFtp)
+  self.testFtp_pStoreFront)
 (fn StoreFront.getTestFtpUserName [self]
-  self.testFtpUserName)
+  self.testFtpUserName_pStoreFront)
 (fn StoreFront.getTestFtpPassword [self]
-  self.testFtpPassword)
+  self.testFtpPassword_pStoreFront)
 (fn StoreFront.getFtpPath [self]
-  (tostring self.ftpPath))
+  ((. (require "allbinary_java") "to_string") self.ftpPath_pStoreFront))
 (fn StoreFront.getTestFtpPath [self]
-  (tostring self.testFtpPath))
+  ((. (require "allbinary_java") "to_string") self.testFtpPath_pStoreFront))
 (fn StoreFront.getTimeCreated [self]
-  self.timeCreated)
+  self.timeCreated_pStoreFront)
 (fn StoreFront.getLastModified [self]
-  self.lastModified)
+  self.lastModified_pStoreFront)
 (fn StoreFront.setName [self value]
-  (set self.name_f value))
+  (set self.name_f_pStoreFront value))
 (fn StoreFront.setBasketName [self value]
-  (set self.basketName value))
+  (set self.basketName_pStoreFront value))
 (fn StoreFront.setHomeHostName [self value]
-  (set self.homeHostName value))
+  (set self.homeHostName_pStoreFront value))
 (fn StoreFront.setHomeHostNamePath [self value]
-  (set self.homeHostNamePath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.homeHostNamePath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.setHostName [self value]
-  (set self.hostName value))
+  (set self.hostName_pStoreFront value))
 (fn StoreFront.setHostNamePath [self value]
-  (set self.hostNamePath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.hostNamePath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.setTestHomeHostName [self value]
-  (set self.testHomeHostName value))
+  (set self.testHomeHostName_pStoreFront value))
 (fn StoreFront.setTestHomeHostNamePath [self value]
-  (set self.testHomeHostNamePath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.testHomeHostNamePath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.setTestHostName [self value]
-  (set self.testHostName value))
+  (set self.testHostName_pStoreFront value))
 (fn StoreFront.setTestHostNamePath [self value]
-  (set self.testHostNamePath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.testHostNamePath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.setImagePath [self value]
-  (set self.imagePath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.imagePath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.setStaticPath [self value]
-  (set self.staticPath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.staticPath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.setCategoryPath [self value]
-  (set self.categoryPath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.categoryPath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.setSubStores [self value]
-  (set self.subStores value))
+  (set self.subStores_pStoreFront value))
 (fn StoreFront.setTagLocation [self value]
-  (set self.tagLocation value))
+  (set self.tagLocation_pStoreFront value))
 (fn StoreFront.setPackageLocation [self value]
-  (set self.packageLocation value))
+  (set self.packageLocation_pStoreFront value))
 (fn StoreFront.setInventoryControl [self value]
-  (set self.inventoryControl value))
+  (set self.inventoryControl_pStoreFront value))
 (fn StoreFront.getPackageLocation_j1 [self value]
-  (set self.packageLocation value))
+  (set self.packageLocation_pStoreFront value))
 (fn StoreFront.getPackageLocation [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -737,36 +848,36 @@
           (values))))))
 (set StoreFront.getPackageLocation__jdispatcher StoreFront.getPackageLocation)
 (fn StoreFront.setFtp [self value]
-  (set self.ftp value))
+  (set self.ftp_pStoreFront value))
 (fn StoreFront.setFtpUserName [self value]
-  (set self.ftpUserName value))
+  (set self.ftpUserName_pStoreFront value))
 (fn StoreFront.setFtpPassword [self value]
-  (set self.ftpPassword value))
+  (set self.ftpPassword_pStoreFront value))
 (fn StoreFront.setTestFtp [self value]
-  (set self.testFtp value))
+  (set self.testFtp_pStoreFront value))
 (fn StoreFront.setTestFtpUserName [self value]
-  (set self.testFtpUserName value))
+  (set self.testFtpUserName_pStoreFront value))
 (fn StoreFront.setTestFtpPassword [self value]
-  (set self.testFtpPassword value))
+  (set self.testFtpPassword_pStoreFront value))
 (fn StoreFront.setTimeCreated [self value]
-  (set self.timeCreated value))
+  (set self.timeCreated_pStoreFront value))
 (fn StoreFront.setLastModified [self value]
-  (set self.lastModified value))
+  (set self.lastModified_pStoreFront value))
 (fn StoreFront.setFtpPath [self value]
-  (set self.ftpPath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.ftpPath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.setTestFtpPath [self value]
-  (set self.testFtpPath (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
+  (set self.testFtpPath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.createDirectories [self]
   (var storeAbPath (AbPath.new (+ (URLGLOBALS.getWebappPath) (self:getCurrentHomeHostNamePath)) (. (StringUtil.getInstance) "EMPTY_STRING")))
-  (if (not (pick-values 1 (self.directory:create storeAbPath)))
+  (if (not (pick-values 1 (self.directory_pStoreFront:create storeAbPath)))
     (do
       false)
     (do
-      (if (not (pick-values 1 (self.directory:create (AbPath.new (+ storeAbPath (self:getCategoryPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))))
+      (if (not (pick-values 1 (self.directory_pStoreFront:create (AbPath.new (+ storeAbPath (self:getCategoryPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))))
         (do
           false)
         (do
-          (if (not (pick-values 1 (self.directory:create (AbPath.new (+ storeAbPath (self:getStaticPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))))
+          (if (not (pick-values 1 (self.directory_pStoreFront:create (AbPath.new (+ storeAbPath (self:getStaticPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))))
             (do
               false)
             (do
@@ -780,28 +891,28 @@
       (stringBuffer:delete 0 (: stringBuffer "length"))
       (stringBuffer:append (URLGLOBALS.getMainPath))
       (stringBuffer:append (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))
-      (var viewPath (tostring stringBuffer))
+      (var viewPath ((. (require "allbinary_java") "to_string") stringBuffer))
       (stringBuffer:delete 0 (: stringBuffer "length"))
       (stringBuffer:append viewPath)
       (stringBuffer:append (. (FREEBLISKET_PATH_GLOBALS.getInstance) "INSTALLPATH"))
-      (var fromDirectoryAbPath (AbPath.new (tostring stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
+      (var fromDirectoryAbPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
       (stringBuffer:delete 0 (: stringBuffer "length"))
       (stringBuffer:append viewPath)
       (stringBuffer:append "special")
       (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
-      (var fromSpecialDirectoryAbPath (AbPath.new (tostring stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
+      (var fromSpecialDirectoryAbPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
       (stringBuffer:delete 0 (: stringBuffer "length"))
       (stringBuffer:append viewPath)
       (stringBuffer:append (self:getName))
       (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
-      (var toDirectoryAbPath (AbPath.new (tostring stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
+      (var toDirectoryAbPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
       (if (rawequal current 0)
         (do
-          (if (not (pick-values 1 (self.directory:create toDirectoryAbPath)))
+          (if (not (pick-values 1 (self.directory_pStoreFront:create toDirectoryAbPath)))
             (do
-              (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Unable to create store view directory: ") ((. (require "allbinary_java") "to_string") (tostring toDirectoryAbPath)))) 0)))))
-      (var viewTotal (java_idiv (* total 85) 100))
-      (var installTotal (java_idiv (* total 93) 100))
+              (error ((. (require "java.lang.Exception") "new") (.. "Unable to create store view directory: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") toDirectoryAbPath)))) 0)))))
+      (var viewTotal (java_idiv (- (band (+ (* total 85) 0x80000000) 0xFFFFFFFF) 0x80000000) 100))
+      (var installTotal (java_idiv (- (band (+ (* total 93) 0x80000000) 0xFFFFFFFF) 0x80000000) 100))
       (if (< current viewTotal)
         (do
           (var file (AbFile.createAbFileFromAbPath fromSpecialDirectoryAbPath))
@@ -812,124 +923,128 @@
                 (do
                   (self:installViews fromSpecialDirectoryAbPath toDirectoryAbPath current halfViewTotal)) (< current viewTotal)
                 (do
-                  (self:installViews fromDirectoryAbPath toDirectoryAbPath (- current halfViewTotal) (- viewTotal halfViewTotal)))))
+                  (self:installViews fromDirectoryAbPath toDirectoryAbPath (- (band (+ (- current halfViewTotal) 0x80000000) 0xFFFFFFFF) 0x80000000) (- viewTotal halfViewTotal)))))
             (do
               (self:installViews fromDirectoryAbPath toDirectoryAbPath current viewTotal)))) (< current installTotal)
         (do
-          (self:installResources fromDirectoryAbPath (- current viewTotal) (- installTotal viewTotal)))
+          (self:installResources fromDirectoryAbPath (- (band (+ (- current viewTotal) 0x80000000) 0xFFFFFFFF) 0x80000000) (- installTotal viewTotal)))
         (do
-          (self:installMedia fromDirectoryAbPath (- current installTotal) (- total installTotal)))))))
+          (self:installMedia fromDirectoryAbPath (- (band (+ (- current installTotal) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (- total installTotal) 0x80000000) 0xFFFFFFFF) 0x80000000)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "install()" e)))
-      (error e 0))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "install()" e)))
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn StoreFront.installViews [self fromDirectoryAbPath toDirectoryAbPath current total]
   (: (FileUtil.getInstance) "copyDirectoryPortion" fromDirectoryAbPath toDirectoryAbPath true false current total)
   (values))
 (fn StoreFront.installResources [self fromDirectoryAbPath current total]
   (var stringBuffer (StringMaker.new))
-  (stringBuffer:append (tostring fromDirectoryAbPath))
+  (stringBuffer:append ((. (require "allbinary_java") "to_string") fromDirectoryAbPath))
   (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
   (stringBuffer:append "Resources")
   (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
-  (var installCategoryAbPath (AbPath.new (tostring stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (var installCategoryAbPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (stringBuffer:delete 0 (: stringBuffer "length"))
   (stringBuffer:append (URLGLOBALS.getMainPath))
   (stringBuffer:append (self:getCurrentHomeHostNamePath))
   (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
   (stringBuffer:append (self:getCategoryPath))
-  (var categoryAbPath (AbPath.new (tostring stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (var categoryAbPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (: (FileUtil.getInstance) "copyDirectoryPortion" installCategoryAbPath categoryAbPath true false current total)
   (values))
 (fn StoreFront.installMedia [self fromDirectoryAbPath current total]
   (var stringBuffer (StringMaker.new))
-  (stringBuffer:append (tostring fromDirectoryAbPath))
+  (stringBuffer:append ((. (require "allbinary_java") "to_string") fromDirectoryAbPath))
   (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
   (stringBuffer:append (. (FREEBLISKET_PATH_GLOBALS.getInstance) "TEMPLATEPATH"))
   (stringBuffer:append "images")
   (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
-  (var viewStoreImagesDirectoryAbPath (AbPath.new (tostring stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (var viewStoreImagesDirectoryAbPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (var storeAbPath (AbPath.new (+ (URLGLOBALS.getWebappPath) (self:getCurrentHomeHostNamePath)) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (: (FileUtil.getInstance) "copyDirectoryPortion" viewStoreImagesDirectoryAbPath storeAbPath true false current total)
   (values))
 (fn StoreFront.toVector [self]
   (var dataVector (BasicArrayListD.new))
-  (dataVector:add self.name_f)
-  (dataVector:add self.homeHostName)
-  (dataVector:add (tostring self.homeHostNamePath))
-  (dataVector:add self.hostName)
-  (dataVector:add (tostring self.hostNamePath))
-  (dataVector:add self.testHomeHostName)
-  (dataVector:add (tostring self.testHomeHostNamePath))
-  (dataVector:add self.testHostName)
-  (dataVector:add (tostring self.testHostNamePath))
-  (dataVector:add (tostring self.imagePath))
-  (dataVector:add (tostring self.staticPath))
-  (dataVector:add (tostring self.categoryPath))
-  (dataVector:add self.inventoryControl)
+  (dataVector:add self.name_f_pStoreFront)
+  (dataVector:add self.homeHostName_pStoreFront)
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.homeHostNamePath_pStoreFront))
+  (dataVector:add self.hostName_pStoreFront)
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.hostNamePath_pStoreFront))
+  (dataVector:add self.testHomeHostName_pStoreFront)
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.testHomeHostNamePath_pStoreFront))
+  (dataVector:add self.testHostName_pStoreFront)
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.testHostNamePath_pStoreFront))
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.imagePath_pStoreFront))
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.staticPath_pStoreFront))
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.categoryPath_pStoreFront))
+  (dataVector:add self.inventoryControl_pStoreFront)
   (var contextConfigurationDomDocumentMapping (ContextConfigurationDomDocumentMapping.new (self:getContextConfigurationInterface)))
   (dataVector:add (contextConfigurationDomDocumentMapping:toDomDocumentString))
-  (dataVector:add self.subStores)
-  (dataVector:add self.tagLocation)
-  (dataVector:add self.packageLocation)
-  (dataVector:add self.ftp)
-  (dataVector:add (tostring self.ftpPath))
-  (dataVector:add self.ftpUserName)
-  (dataVector:add self.ftpPassword)
-  (dataVector:add self.testFtp)
-  (dataVector:add (tostring self.testFtpPath))
-  (dataVector:add self.testFtpUserName)
-  (dataVector:add self.testFtpPassword)
+  (dataVector:add self.subStores_pStoreFront)
+  (dataVector:add self.tagLocation_pStoreFront)
+  (dataVector:add self.packageLocation_pStoreFront)
+  (dataVector:add self.ftp_pStoreFront)
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.ftpPath_pStoreFront))
+  (dataVector:add self.ftpUserName_pStoreFront)
+  (dataVector:add self.ftpPassword_pStoreFront)
+  (dataVector:add self.testFtp_pStoreFront)
+  (dataVector:add ((. (require "allbinary_java") "to_string") self.testFtpPath_pStoreFront))
+  (dataVector:add self.testFtpUserName_pStoreFront)
+  (dataVector:add self.testFtpPassword_pStoreFront)
   (var calendar (Calendar.getInstance))
-  (var time (tostring (tostring (calendar:getTimeInMillis))))
+  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (dataVector:add time)
   (dataVector:add time)
   dataVector)
 (fn StoreFront.toHashMap [self]
   (var storeFrontData (StoreFrontData.getInstance))
   (var dataHashMap (: (StdUtil.getInstance) "createHashMap"))
-  (dataHashMap:put storeFrontData.NAME self.name_f)
-  (dataHashMap:put storeFrontData.HOMEHOSTNAME self.homeHostName)
-  (dataHashMap:put storeFrontData.HOMEHOSTNAMEPATH (tostring self.homeHostNamePath))
-  (dataHashMap:put storeFrontData.HOSTNAME self.hostName)
-  (dataHashMap:put storeFrontData.HOSTNAMEPATH (tostring self.hostNamePath))
-  (dataHashMap:put storeFrontData.TESTHOMEHOSTNAME self.testHomeHostName)
-  (dataHashMap:put storeFrontData.TESTHOMEHOSTNAMEPATH (tostring self.testHomeHostNamePath))
-  (dataHashMap:put storeFrontData.TESTHOSTNAME self.testHostName)
-  (dataHashMap:put storeFrontData.TESTHOSTNAMEPATH (tostring self.testHostNamePath))
-  (dataHashMap:put storeFrontData.IMAGEPATH (tostring self.imagePath))
-  (dataHashMap:put storeFrontData.STATICPATH (tostring self.staticPath))
-  (dataHashMap:put storeFrontData.CATEGORYPATH (tostring self.categoryPath))
-  (dataHashMap:put storeFrontData.INVENTORYCONTROL self.inventoryControl)
+  (dataHashMap:put storeFrontData.NAME self.name_f_pStoreFront)
+  (dataHashMap:put storeFrontData.HOMEHOSTNAME self.homeHostName_pStoreFront)
+  (dataHashMap:put storeFrontData.HOMEHOSTNAMEPATH ((. (require "allbinary_java") "to_string") self.homeHostNamePath_pStoreFront))
+  (dataHashMap:put storeFrontData.HOSTNAME self.hostName_pStoreFront)
+  (dataHashMap:put storeFrontData.HOSTNAMEPATH ((. (require "allbinary_java") "to_string") self.hostNamePath_pStoreFront))
+  (dataHashMap:put storeFrontData.TESTHOMEHOSTNAME self.testHomeHostName_pStoreFront)
+  (dataHashMap:put storeFrontData.TESTHOMEHOSTNAMEPATH ((. (require "allbinary_java") "to_string") self.testHomeHostNamePath_pStoreFront))
+  (dataHashMap:put storeFrontData.TESTHOSTNAME self.testHostName_pStoreFront)
+  (dataHashMap:put storeFrontData.TESTHOSTNAMEPATH ((. (require "allbinary_java") "to_string") self.testHostNamePath_pStoreFront))
+  (dataHashMap:put storeFrontData.IMAGEPATH ((. (require "allbinary_java") "to_string") self.imagePath_pStoreFront))
+  (dataHashMap:put storeFrontData.STATICPATH ((. (require "allbinary_java") "to_string") self.staticPath_pStoreFront))
+  (dataHashMap:put storeFrontData.CATEGORYPATH ((. (require "allbinary_java") "to_string") self.categoryPath_pStoreFront))
+  (dataHashMap:put storeFrontData.INVENTORYCONTROL self.inventoryControl_pStoreFront)
   (var contextConfigurationDomDocumentMapping (ContextConfigurationDomDocumentMapping.new (self:getContextConfigurationInterface)))
   (dataHashMap:put storeFrontData.CONFIGURATION (contextConfigurationDomDocumentMapping:toDomDocumentString))
-  (dataHashMap:put storeFrontData.SUBSTORES self.subStores)
-  (dataHashMap:put storeFrontData.TAGLOCATION self.tagLocation)
-  (dataHashMap:put storeFrontData.PACKAGELOCATION self.packageLocation)
-  (dataHashMap:put storeFrontData.FTP self.ftp)
-  (dataHashMap:put storeFrontData.FTPPATH (tostring self.ftpPath))
-  (dataHashMap:put storeFrontData.FTPUSERNAME self.ftpUserName)
-  (dataHashMap:put storeFrontData.FTPPASSWORD self.ftpPassword)
-  (dataHashMap:put storeFrontData.TESTFTP self.testFtp)
-  (dataHashMap:put storeFrontData.TESTFTPPATH (tostring self.testFtpPath))
-  (dataHashMap:put storeFrontData.TESTFTPUSERNAME self.testFtpUserName)
-  (dataHashMap:put storeFrontData.TESTFTPPASSWORD self.testFtpPassword)
+  (dataHashMap:put storeFrontData.SUBSTORES self.subStores_pStoreFront)
+  (dataHashMap:put storeFrontData.TAGLOCATION self.tagLocation_pStoreFront)
+  (dataHashMap:put storeFrontData.PACKAGELOCATION self.packageLocation_pStoreFront)
+  (dataHashMap:put storeFrontData.FTP self.ftp_pStoreFront)
+  (dataHashMap:put storeFrontData.FTPPATH ((. (require "allbinary_java") "to_string") self.ftpPath_pStoreFront))
+  (dataHashMap:put storeFrontData.FTPUSERNAME self.ftpUserName_pStoreFront)
+  (dataHashMap:put storeFrontData.FTPPASSWORD self.ftpPassword_pStoreFront)
+  (dataHashMap:put storeFrontData.TESTFTP self.testFtp_pStoreFront)
+  (dataHashMap:put storeFrontData.TESTFTPPATH ((. (require "allbinary_java") "to_string") self.testFtpPath_pStoreFront))
+  (dataHashMap:put storeFrontData.TESTFTPUSERNAME self.testFtpUserName_pStoreFront)
+  (dataHashMap:put storeFrontData.TESTFTPPASSWORD self.testFtpPassword_pStoreFront)
   (var calendar (Calendar.getInstance))
-  (var time (tostring (tostring (calendar:getTimeInMillis))))
+  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (dataHashMap:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   dataHashMap)
 (fn StoreFront.getKey [self]
   (self:getName))
 (fn StoreFront.getContextConfigurationInterface [self]
-  self.contextConfigurationInterface)
+  self.contextConfigurationInterface_pStoreFront)
 (fn StoreFront.setContextConfigurationInterface [self contextConfigurationInterface]
-  (set self.contextConfigurationInterface contextConfigurationInterface))
-(set StoreFront.RESOURCES (.. ((. (require "allbinary_java") "to_string") " Resources") ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "SEPARATOR"))))
+  (set self.contextConfigurationInterface_pStoreFront contextConfigurationInterface))
+(set StoreFront.RESOURCES (.. " Resources" ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "SEPARATOR"))))
 StoreFront
 

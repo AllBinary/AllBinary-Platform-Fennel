@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.graphics.hud.BasicHud" BasicHud)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -47,28 +50,124 @@
 (var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
 (var BasicHudFactory (java_lazy "org.allbinary.game.graphics.hud.BasicHudFactory"))
 (var HudGraphicsPosition (java_lazy "org.allbinary.game.graphics.hud.HudGraphicsPosition"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set BasicHud.__index BasicHud)
 (set BasicHud.className "BasicHud")
 (set BasicHud.javaClassName "org.allbinary.game.graphics.hud.BasicHud")
@@ -81,32 +180,32 @@
   (set self.commonStrings (CommonStrings.getInstance))
   (set self.canvasStrings (CanvasStrings.getInstance))
   (set self.basicSetColorUtil (BasicColorSetUtil.getInstance))
-  (set self.displayInfo (DisplayInfoSingleton.getInstance))
+  (set self.displayInfo_pBasicHud (DisplayInfoSingleton.getInstance))
   (set self.updateMyFontProcessor (UpdateMyFontProcessor.new self))
   (set self.myFontProcessor self.updateMyFontProcessor)
-  (if (= self.location nil)
+  (if (= self.location_pBasicHud nil)
     (do
-      (set self.location 0)))
-  (if (= self.direction nil)
+      (set self.location_pBasicHud 0)))
+  (if (= self.direction_pBasicHud nil)
     (do
-      (set self.direction 0)))
-  (if (= self.bufferZone nil)
+      (set self.direction_pBasicHud 0)))
+  (if (= self.bufferZone_pBasicHud nil)
     (do
-      (set self.bufferZone 0)))
-  (if (= self.bufferZoneY nil)
+      (set self.bufferZone_pBasicHud 0)))
+  (if (= self.bufferZoneY_pBasicHud nil)
     (do
-      (set self.bufferZoneY 0)))
-  (set self.hudGraphicsPosition HudGraphicsPosition.NULL_HUD_GRAPHICS_POSITION)
-  (if (= self.x nil)
+      (set self.bufferZoneY_pBasicHud 0)))
+  (set self.hudGraphicsPosition_pBasicHud HudGraphicsPosition.NULL_HUD_GRAPHICS_POSITION)
+  (if (= self.x_pBasicHud nil)
     (do
-      (set self.x 0)))
-  (if (= self.y nil)
+      (set self.x_pBasicHud 0)))
+  (if (= self.y_pBasicHud nil)
     (do
-      (set self.y 0)))
-  (set self.basicColor (. (BasicColorFactory.getInstance) "BLACK"))
-  (if (= self.color nil)
+      (set self.y_pBasicHud 0)))
+  (set self.basicColor_pBasicHud (. (BasicColorFactory.getInstance) "BLACK"))
+  (if (= self.color_pBasicHud nil)
     (do
-      (set self.color 0)))
+      (set self.color_pBasicHud 0)))
   (if (= self.updateMaxWidth nil)
     (do
       (set self.updateMaxWidth 0)))
@@ -123,7 +222,7 @@
   (self:setBufferZone bufferZone)
   (self:onDisplayChangeEvent (. (DisplayInfoSingleton.getInstance) "displayChangeEvent"))
   (self:setBasicColorP basicColor)
-  (set self.color ((. (require "allbinary_java") "number_value") basicColor "intValue"))
+  (set self.color_pBasicHud ((. (require "allbinary_java") "number_value") basicColor "intValue"))
   self)
 (fn BasicHud.new [...]
   (var self (setmetatable {} BasicHud))
@@ -131,23 +230,27 @@
   self)
 (fn BasicHud.updateMeasurement [self graphics]
   (var (try_ok try_error try_value) (pcall (fn []
-      (set self.hudGraphicsPosition (self:getHudGraphicsPositionWH (self.displayInfo:getLastWidth) (self.displayInfo:getLastHeight) self.updateMaxWidth self.updateMaxHeight))
-      (set self.x (: (self.hudGraphicsPosition:getPoint) "getX"))
-      (self:setY (: (self.hudGraphicsPosition:getPoint) "getY"))
+      (set self.hudGraphicsPosition_pBasicHud (self:getHudGraphicsPositionWH (self.displayInfo_pBasicHud:getLastWidth) (self.displayInfo_pBasicHud:getLastHeight) self.updateMaxWidth self.updateMaxHeight))
+      (set self.x_pBasicHud (: (self.hudGraphicsPosition_pBasicHud:getPoint) "getX"))
+      (self:setY (: (self.hudGraphicsPosition_pBasicHud:getPoint) "getY"))
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var commonStrings (CommonStrings.getInstance))
-      (self.logUtil:put commonStrings.EXCEPTION self self.canvasStrings.ON_DISPLAY_CHANGE_EVENT e)))
+          (set try_ok true)
+          (var e try_error)
+          (var commonStrings (CommonStrings.getInstance))
+          (self.logUtil:put commonStrings.EXCEPTION self self.canvasStrings.ON_DISPLAY_CHANGE_EVENT e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (set self.myFontProcessor (MyFontProcessor.getInstance)))
 (fn BasicHud.getLocation [self]
-  self.location)
+  self.location_pBasicHud)
 (fn BasicHud.getDirection [self]
-  self.direction)
+  self.direction_pBasicHud)
 (fn BasicHud.getHudGraphicsPositionWH [self width height maxWidth maxHeight]
   (var x 0)
   (var y 0)
@@ -155,28 +258,28 @@
   (var basicHudFactory (BasicHudFactory.getInstance))
   (if (rawequal basicHudFactory.BOTTOMLEFT (self:getLocation))
     (do
-      (set x (+ self.bufferZone 2))
-      (set y (- (- height maxHeight) self.bufferZone))
+      (set x (- (band (+ (+ self.bufferZone_pBasicHud 2) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set y (- (band (+ (- (- height maxHeight) self.bufferZone_pBasicHud) 0x80000000) 0xFFFFFFFF) 0x80000000))
       (set anchor (band Graphics.BOTTOM Graphics.LEFT))) (rawequal basicHudFactory.BOTTOMRIGHT (self:getLocation))
     (do
-      (set x (- width maxWidth))
-      (set y (- (- height maxHeight) self.bufferZone))
+      (set x (- (band (+ (- width maxWidth) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set y (- (band (+ (- (- height maxHeight) self.bufferZone_pBasicHud) 0x80000000) 0xFFFFFFFF) 0x80000000))
       (set anchor (band Graphics.BOTTOM Graphics.RIGHT))) (rawequal basicHudFactory.TOPLEFT (self:getLocation))
     (do
-      (set x (+ self.bufferZone 2))
-      (set y self.bufferZoneY)
+      (set x (- (band (+ (+ self.bufferZone_pBasicHud 2) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set y self.bufferZoneY_pBasicHud)
       (set anchor Anchor.TOP_LEFT)) (rawequal basicHudFactory.TOPRIGHT (self:getLocation))
     (do
-      (set x (- width maxWidth))
-      (set y self.bufferZoneY)
+      (set x (- (band (+ (- width maxWidth) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set y self.bufferZoneY_pBasicHud)
       (set anchor (band Graphics.TOP Graphics.RIGHT))) (rawequal basicHudFactory.TOPCENTER (self:getLocation))
     (do
-      (set x (pick-values 1 (java_idiv (- width maxWidth) 2)))
-      (set y self.bufferZoneY)
+      (set x (pick-values 1 (java_idiv (- (band (+ (- width maxWidth) 0x80000000) 0xFFFFFFFF) 0x80000000) 2)))
+      (set y self.bufferZoneY_pBasicHud)
       (set anchor (band Graphics.TOP Graphics.HCENTER))) (rawequal basicHudFactory.BOTTOMCENTER (self:getLocation))
     (do
-      (set x (pick-values 1 (java_idiv (- width maxWidth) 2)))
-      (set y (- (- height maxHeight) self.bufferZone))
+      (set x (pick-values 1 (java_idiv (- (band (+ (- width maxWidth) 0x80000000) 0xFFFFFFFF) 0x80000000) 2)))
+      (set y (- (band (+ (- (- height maxHeight) self.bufferZone_pBasicHud) 0x80000000) 0xFFFFFFFF) 0x80000000))
       (set anchor (band Graphics.BOTTOM Graphics.HCENTER))) (rawequal basicHudFactory.ABSOLUTE (self:getLocation))
     (do
       (set x maxHeight)
@@ -191,71 +294,71 @@
 (fn BasicHud.getPoint [self x y]
   (: (PointFactory.getInstance) "createXY" x y))
 (fn BasicHud.getBufferZone [self]
-  self.bufferZone)
+  self.bufferZone_pBasicHud)
 (fn BasicHud.setBufferZone [self bufferZone]
-  (set self.bufferZone bufferZone)
+  (set self.bufferZone_pBasicHud bufferZone)
   (if (J2MEUtil.isHTML)
     (do
-      (set self.bufferZoneY self.bufferZone))
+      (set self.bufferZoneY_pBasicHud self.bufferZone_pBasicHud))
     (do
-      (set self.bufferZoneY (+ self.bufferZone 5)))))
+      (set self.bufferZoneY_pBasicHud (- (band (+ (+ self.bufferZone_pBasicHud 5) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
 (fn BasicHud.setLocation [self location]
-  (set self.location location))
+  (set self.location_pBasicHud location))
 (fn BasicHud.setDirection [self direction]
-  (set self.direction direction))
+  (set self.direction_pBasicHud direction))
 (fn BasicHud.getHudGraphicsPosition [self]
-  self.hudGraphicsPosition)
+  self.hudGraphicsPosition_pBasicHud)
 (fn BasicHud.getColor [self]
-  self.color)
+  self.color_pBasicHud)
 (fn BasicHud.getX [self]
-  self.x)
+  self.x_pBasicHud)
 (fn BasicHud.setX [self x]
-  (set self.x x))
+  (set self.x_pBasicHud x))
 (fn BasicHud.setBasicColorP [self basicColor]
-  (set self.basicColor basicColor))
+  (set self.basicColor_pBasicHud basicColor))
 (fn BasicHud.getBasicColorP [self]
-  self.basicColor)
+  self.basicColor_pBasicHud)
 (fn BasicHud.setY [self y]
-  (set self.y y))
+  (set self.y_pBasicHud y))
 (fn BasicHud.getY [self]
-  self.y)
+  self.y_pBasicHud)
 (fn BasicHud.paintSSO [self graphics string_ string2 offset]
   (self.myFontProcessor:process graphics)
   (self.basicSetColorUtil:setBasicColorP graphics (self:getBasicColorP))
-  (graphics:drawString string_ self.x (self:getY) (self.hudGraphicsPosition:getAnchor))
-  (graphics:drawString string2 (+ self.x offset) (self:getY) (self.hudGraphicsPosition:getAnchor))
+  (graphics:drawString string_ self.x_pBasicHud (self:getY) (self.hudGraphicsPosition_pBasicHud:getAnchor))
+  (graphics:drawString string2 (- (band (+ (+ self.x_pBasicHud offset) 0x80000000) 0xFFFFFFFF) 0x80000000) (self:getY) (self.hudGraphicsPosition_pBasicHud:getAnchor))
   (values))
 (fn BasicHud.paintSSOO [self graphics string_ string2 offset offset2]
   (self.myFontProcessor:process graphics)
   (graphics:setColor (self:getColor))
-  (graphics:drawString string_ (+ self.x offset) (self:getY) (self.hudGraphicsPosition:getAnchor))
-  (graphics:drawString string2 (+ self.x offset2) (self:getY) (self.hudGraphicsPosition:getAnchor))
+  (graphics:drawString string_ (- (band (+ (+ self.x_pBasicHud offset) 0x80000000) 0xFFFFFFFF) 0x80000000) (self:getY) (self.hudGraphicsPosition_pBasicHud:getAnchor))
+  (graphics:drawString string2 (- (band (+ (+ self.x_pBasicHud offset2) 0x80000000) 0xFFFFFFFF) 0x80000000) (self:getY) (self.hudGraphicsPosition_pBasicHud:getAnchor))
   (values))
 (fn BasicHud.paintDXY [self graphics charArray offset len charArray2 offset2 len2 xOffset xOffset2]
   (self.myFontProcessor:process graphics)
   (self.basicSetColorUtil:setBasicColorP graphics (self:getBasicColorP))
   (var y (self:getY))
-  (graphics:drawChars charArray offset len (+ self.x xOffset) y (self.hudGraphicsPosition:getAnchor))
-  (graphics:drawChars charArray2 offset2 len2 (+ self.x xOffset2) y (self.hudGraphicsPosition:getAnchor))
+  (graphics:drawChars charArray offset len (- (band (+ (+ self.x_pBasicHud xOffset) 0x80000000) 0xFFFFFFFF) 0x80000000) y (self.hudGraphicsPosition_pBasicHud:getAnchor))
+  (graphics:drawChars charArray2 offset2 len2 (- (band (+ (+ self.x_pBasicHud xOffset2) 0x80000000) 0xFFFFFFFF) 0x80000000) y (self.hudGraphicsPosition_pBasicHud:getAnchor))
   (values))
 (fn BasicHud.paintDX [self graphics charArray offset len charArray2 offset2 len2 xOffset]
   (self.myFontProcessor:process graphics)
   (self.basicSetColorUtil:setBasicColorP graphics (self:getBasicColorP))
   (var y (self:getY))
-  (graphics:drawChars charArray offset len self.x y (self.hudGraphicsPosition:getAnchor))
-  (graphics:drawChars charArray2 offset2 len2 (+ self.x xOffset) y (self.hudGraphicsPosition:getAnchor))
+  (graphics:drawChars charArray offset len self.x_pBasicHud y (self.hudGraphicsPosition_pBasicHud:getAnchor))
+  (graphics:drawChars charArray2 offset2 len2 (- (band (+ (+ self.x_pBasicHud xOffset) 0x80000000) 0xFFFFFFFF) 0x80000000) y (self.hudGraphicsPosition_pBasicHud:getAnchor))
   (values))
 (fn BasicHud.paintOffsetAndLength [self graphics charArray offset len]
   (self.myFontProcessor:process graphics)
   (self.basicSetColorUtil:setBasicColorP graphics (self:getBasicColorP))
   (var y (self:getY))
-  (graphics:drawChars charArray offset len self.x y (self.hudGraphicsPosition:getAnchor))
+  (graphics:drawChars charArray offset len self.x_pBasicHud y (self.hudGraphicsPosition_pBasicHud:getAnchor))
   (values))
 (fn BasicHud.paintString [self graphics string_]
   (self.myFontProcessor:process graphics)
   (self.basicSetColorUtil:setBasicColorP graphics (self:getBasicColorP))
-  (var y (+ (self:getY) self.offsetY))
-  (graphics:drawString string_ self.x y (self.hudGraphicsPosition:getAnchor))
+  (var y (- (band (+ (+ (self:getY) self.offsetY) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (graphics:drawString string_ self.x_pBasicHud y (self.hudGraphicsPosition_pBasicHud:getAnchor))
   (values))
 BasicHud
 

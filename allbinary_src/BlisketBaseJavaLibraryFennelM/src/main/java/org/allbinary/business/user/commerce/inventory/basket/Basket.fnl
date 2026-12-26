@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.inventory.basket.Basket" Basket)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -36,28 +39,124 @@
 (var InventoryEntityFactory (java_lazy "org.allbinary.data.tables.user.commerce.inventory.item.InventoryEntityFactory"))
 (var StdUtil (java_lazy "org.allbinary.logic.StdUtil"))
 (var BasketInterface (require "org.allbinary.business.user.commerce.inventory.basket.BasketInterface"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Basket.__index Basket)
 (set Basket.className "Basket")
 (set Basket.javaClassName "org.allbinary.business.user.commerce.inventory.basket.Basket")
@@ -66,7 +165,7 @@
   (set Basket.java_interfaces (fn []
       [BasketInterface Serializable])))
 (fn Basket._init_fields [self]
-  (set self.items (: (StdUtil.getInstance) "createHashMap")))
+  (set self.items_pBasket (: (StdUtil.getInstance) "createHashMap")))
 (fn Basket._jinit [self]
   (Basket._init_fields self)
   self)
@@ -75,24 +174,24 @@
   (Basket._jinit self ...)
   self)
 (fn Basket.addItem [self id num]
-  (if (self.items:containsKey id)
+  (if (self.items_pBasket:containsKey id)
     (do
-      (var oldNumStr (tostring (self.items:get id)))
-      (var oldNumInt (tostring oldNumStr))
-      (var numInt (tostring num))
-      (var newNumInt (+ ((. (require "allbinary_java") "number_value") oldNumInt "intValue") ((. (require "allbinary_java") "number_value") numInt "intValue")))
-      (self.items:put id (tostring newNumInt)))
+      (var oldNumStr (tostring (self.items_pBasket:get id)))
+      (var oldNumInt ((. (require "java.lang.Integer") "valueOf") oldNumStr))
+      (var numInt ((. (require "java.lang.Integer") "valueOf") num))
+      (var newNumInt (- (band (+ (+ ((. (require "allbinary_java") "number_value") oldNumInt "intValue") ((. (require "allbinary_java") "number_value") numInt "intValue")) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (self.items_pBasket:put id ((. (require "allbinary_java") "to_string") newNumInt)))
     (do
-      (self.items:put id num))))
+      (self.items_pBasket:put id num))))
 (fn Basket.removeItem [self id]
-  (self.items:remove id)
+  (self.items_pBasket:remove id)
   (values))
 (fn Basket.adjustItem [self id num]
-  (if (> ((. (require "allbinary_java") "number_value") (tostring num) "intValue") 0)
+  (if (> ((. (require "allbinary_java") "number_value") ((. (require "java.lang.Integer") "valueOf") num) "intValue") 0)
     (do
-      (self.items:put id num))
+      (self.items_pBasket:put id num))
     (do
-      (self.items:remove id))))
+      (self.items_pBasket:remove id))))
 (fn Basket.getTotalWeight [self]
   (var itemsAndNumberInBasket (self:getItems))
   (var totalWeight (Money.new))
@@ -105,20 +204,20 @@
       (var size (or itemArray.n (length itemArray)))
       (for [index 0 (- size 1)]
         (set product (tostring (. itemArray (+ index 1))))
-        (set weightFloat (: (InventoryEntity.new) "getWeight" product))
-        (set weightFloat (* (+ (self:getNumberOf product) 0.0) (+ weightFloat 0.0)))
-        (totalWeight:add (tostring weightFloat)))))
-  (tostring totalWeight))
+        (set weightFloat (+ (: (InventoryEntity.new) "getWeight" product) 0.0))
+        (set weightFloat (+ (* (+ (self:getNumberOf product) 0.0) (+ weightFloat 0.0)) 0.0))
+        (totalWeight:add ((. (require "allbinary_java") "to_string") weightFloat)))))
+  ((. (require "allbinary_java") "to_string") totalWeight))
 (fn Basket.getNumberOfItems [self]
-  (self.items:size))
+  (self.items_pBasket:size))
 (fn Basket.getIds [self]
-  (var set_jf (self.items:keySet))
+  (var set_jf (self.items_pBasket:keySet))
   set_jf)
 (fn Basket.getItems [self]
-  self.items)
+  self.items_pBasket)
 (fn Basket.getNumberOf [self product]
-  (var numStr (self.items:get product))
-  (tostring numStr))
+  (var numStr (self.items_pBasket:get product))
+  ((. (require "java.lang.Integer") "valueOf") numStr))
 (fn Basket.getSubTotal [self]
   (var itemsAndNumberInBasket (self:getItems))
   (var subTotal (Money.new))
@@ -134,7 +233,7 @@
         (var itemInterface (inventoryEntity:getItem product))
         (var productTotal (itemInterface:getPrice))
         (productTotal:multiply ((. (require "allbinary_java") "number_value") (self:getNumberOf product) "intValue"))
-        (subTotal:add (tostring productTotal)))))
+        (subTotal:add ((. (require "allbinary_java") "to_string") productTotal)))))
   subTotal)
 Basket
 

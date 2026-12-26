@@ -16,9 +16,12 @@
 (tset package.loaded "views.generic.inventory.InventorySearchUtil" InventorySearchUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -62,38 +65,135 @@
 (var InventoryColumnUtil (java_lazy "views.generic.inventory.InventoryColumnUtil"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set InventorySearchUtil.__index InventorySearchUtil)
 (set InventorySearchUtil.className "InventorySearchUtil")
 (set InventorySearchUtil.javaClassName "views.generic.inventory.InventorySearchUtil")
@@ -116,7 +216,7 @@
   (var column (inventorySearchUtil:getColumnWhereLike inventoryEntityInterface (storeFrontInterface:getCategoryPath) self.basicItemData.ID))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRODUCTSEARCHLOGGING"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Number Of Items Found: ") ((. (require "allbinary_java") "to_string") (column:size))) self "search")))
+      (self.logUtil:putF (.. "Number Of Items Found: " ((. (require "allbinary_java") "to_string") (column:size))) self "search")))
   (var subStoreVector (storeFrontInterface:getSubStores))
   (var size (subStoreVector:size))
   (for [index 0 (- size 1)]
@@ -125,7 +225,7 @@
     (column:addAllList substoreIdColumn))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRODUCTSEARCHLOGGING"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Number Of Items Found Including SubStores: ") ((. (require "allbinary_java") "to_string") (column:size))) self "search")))
+      (self.logUtil:putF (.. "Number Of Items Found Including SubStores: " ((. (require "allbinary_java") "to_string") (column:size))) self "search")))
   column)
 (fn InventorySearchUtil.getNoResults [self viewDocumentInterface inventoryNode]
   (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.TOTAL_NUMBER_PAGES self.commonPhoneStrings.ZERO))
@@ -133,9 +233,11 @@
   (var success (XmlDocumentHelper.toString (viewDocumentInterface:getDoc)))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRODUCTSEARCHLOGGING"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "No Results Xml: ") ((. (require "allbinary_java") "to_string") success)) self "search")))
+      (self.logUtil:putF (.. "No Results Xml: " ((. (require "allbinary_java") "to_string") success)) self "search")))
   success)
 (fn InventorySearchUtil.search [self abeClientInformation searchRequest column]
+  (var jf_ret_26 false)
+  (var jf_val_26 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var inventoryEntityInterface (: (InventoryEntityFactory.getInstance) "getInventoryEntityInstance"))
       (var searchParams (searchRequest:getParams))
@@ -167,57 +269,57 @@
               (var viewDocumentInterface (TransformStoreDocumentFactory.getInstance searchRequest))
               (var inventoryNode (: (viewDocumentInterface:getDoc) "createElement" InventoryData.INVENTORY))
               (: (viewDocumentInterface:getBaseNode) "appendChild" inventoryNode)
-              (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.PAGE (tostring startPage)))
+              (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.PAGE ((. (require "allbinary_java") "to_string") startPage)))
               (if (not (rawequal (searchRequest:getFileBaseName) nil))
                 (do
                   (inventoryNode:appendChild (searchRequest:getFileBaseNameNode (viewDocumentInterface:getDoc)))))
               (var currentPage (- 1))
               (var size (column:size))
-              (var jf_brk_20 false)
-              (for [index 0 (- size 1) &until jf_brk_20]
+              (var jf_brk_28 false)
+              (for [index 0 (- size 1) &until jf_brk_28]
                 (var product (tostring (column:get index)))
                 (var itemInterface (inventoryEntityInterface:getItem product))
                 (var keywords (itemInterface:getKeywords))
                 (set keywords (string.upper keywords))
                 (if (not (rawequal (- (or (string.find keywords keyword 1 true) 0) 1) (- 1)))
                   (do
-                    (if (and (>= (+ currentPage 1) startPage) (<= (+ currentPage 1) endPage))
+                    (if (and (>= (- (band (+ (+ currentPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000) startPage) (<= (- (band (+ (+ currentPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000) endPage))
                       (do
                         (var itemNode (: (BasicItemView.new itemInterface (BasicArrayListD.new)) "toXmlNode" (viewDocumentInterface:getDoc)))
                         (itemNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) BasketData.ITEMTOTALINBASKET self.commonPhoneStrings.ONE))
                         (inventoryNode:appendChild (itemNode:cloneNode true))))
-                    (set currentPage (- (pick-values 1 (java_idiv (+ numberOfResults 1) pageLength)) 1))
-                    (set numberOfResultsOnCurrentPage (+ numberOfResultsOnCurrentPage 1))
+                    (set currentPage (- (band (+ (- (pick-values 1 (java_idiv (- (band (+ (+ numberOfResults 1) 0x80000000) 0xFFFFFFFF) 0x80000000) pageLength)) 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+                    (set numberOfResultsOnCurrentPage (- (band (+ (+ numberOfResultsOnCurrentPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
                     (if (< lastPage currentPage)
                       (do
                         (if (and (>= currentPage startPage) (<= currentPage endPage))
                           (do
-                            (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.TOTAL_NUMBER_ITEMS_ON_THIS_PAGE (tostring numberOfResultsOnCurrentPage)))
+                            (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.TOTAL_NUMBER_ITEMS_ON_THIS_PAGE ((. (require "allbinary_java") "to_string") numberOfResultsOnCurrentPage)))
                             (tset documents (+ currentPage 1) (viewDocumentInterface:getDoc))
                             (tset inventoryNodes (+ currentPage 1) inventoryNode)
-                            (set savedPagesInRange (+ savedPagesInRange 1))
+                            (set savedPagesInRange (- (band (+ (+ savedPagesInRange 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
                             (set viewDocumentInterface (TransformStoreDocumentFactory.getInstance searchRequest))
                             (set inventoryNode (: (viewDocumentInterface:getDoc) "createElement" InventoryData.INVENTORY))
                             (: (viewDocumentInterface:getBaseNode) "appendChild" inventoryNode)
-                            (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.PAGE (tostring (+ currentPage 1))))
+                            (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.PAGE ((. (require "allbinary_java") "to_string") (- (band (+ (+ currentPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
                             (if (not (rawequal (searchRequest:getFileBaseName) nil))
                               (do
                                 (inventoryNode:appendChild (searchRequest:getFileBaseNameNode (viewDocumentInterface:getDoc)))))))
                         (set lastPage currentPage)
                         (set numberOfResultsOnCurrentPage 0)))
-                    (set numberOfResults (+ numberOfResults 1))
+                    (set numberOfResults (- (band (+ (+ numberOfResults 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
                     (if (>= lastPage (- MAXPAGES 1))
                       (do
-                        (set jf_brk_20 true))))))
-              (if (and (> numberOfResultsOnCurrentPage 0) (and (>= (+ currentPage 1) startPage) (<= (+ currentPage 1) endPage)))
+                        (set jf_brk_28 true))))))
+              (if (and (> numberOfResultsOnCurrentPage 0) (and (>= (- (band (+ (+ currentPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000) startPage) (<= (- (band (+ (+ currentPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000) endPage)))
                 (do
-                  (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.TOTAL_NUMBER_ITEMS_ON_THIS_PAGE (tostring (- numberOfResultsOnCurrentPage 1))))
+                  (inventoryNode:appendChild (ModDomHelper.createNameValueNodes (viewDocumentInterface:getDoc) SearchData.TOTAL_NUMBER_ITEMS_ON_THIS_PAGE ((. (require "allbinary_java") "to_string") (- (band (+ (- numberOfResultsOnCurrentPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
                   (tset documents (+ (+ lastPage 1) 1) (viewDocumentInterface:getDoc))
                   (tset inventoryNodes (+ (+ lastPage 1) 1) inventoryNode)
-                  (set savedPagesInRange (+ savedPagesInRange 1))))
+                  (set savedPagesInRange (- (band (+ (+ savedPagesInRange 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
               (if (> numberOfResultsOnCurrentPage 0)
                 (do
-                  (set lastPage (+ lastPage 1))))
+                  (set lastPage (- (band (+ (+ lastPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
               (if (> endPage (- MAXPAGES 1))
                 (do
                   (set endPage (- MAXPAGES 1))))
@@ -225,8 +327,8 @@
                 (if (<= index lastPage)
                   (do
                     (var tempDocument (. documents (+ index 1)))
-                    (: (. inventoryNodes (+ index 1)) "appendChild" (ModDomHelper.createNameValueNodes tempDocument SearchData.TOTAL_NUMBER_PAGES (tostring (+ lastPage 1))))
-                    (: (. inventoryNodes (+ index 1)) "appendChild" (ModDomHelper.createNameValueNodes tempDocument SearchData.TOTAL_NUMBER_ITEMS (tostring numberOfResults)))
+                    (: (. inventoryNodes (+ index 1)) "appendChild" (ModDomHelper.createNameValueNodes tempDocument SearchData.TOTAL_NUMBER_PAGES ((. (require "allbinary_java") "to_string") (- (band (+ (+ lastPage 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
+                    (: (. inventoryNodes (+ index 1)) "appendChild" (ModDomHelper.createNameValueNodes tempDocument SearchData.TOTAL_NUMBER_ITEMS ((. (require "allbinary_java") "to_string") numberOfResults)))
                     (for [pageIndex 0 lastPage]
                       (stringBuffer:delete 0 (: stringBuffer "length"))
                       (stringBuffer:append (searchRequest:getFileBaseName))
@@ -234,10 +336,10 @@
                         (do
                           (if (not (rawequal pageIndex 0))
                             (do
-                              (stringBuffer:append (tostring pageIndex))))
-                          (: (. inventoryNodes (+ index 1)) "appendChild" (ModDomHelper.createNameValueNodes tempDocument SearchData.PAGE_INFO (tostring pageIndex) (tostring stringBuffer))))
+                              (stringBuffer:append ((. (require "java.lang.Integer") "toString") pageIndex))))
+                          (: (. inventoryNodes (+ index 1)) "appendChild" (ModDomHelper.createNameValueNodes tempDocument SearchData.PAGE_INFO ((. (require "java.lang.Integer") "toString") pageIndex) ((. (require "allbinary_java") "to_string") stringBuffer))))
                         (do
-                          (: (. inventoryNodes (+ index 1)) "appendChild" (ModDomHelper.createNameValueNodes tempDocument SearchData.PAGE_INFO (tostring pageIndex) SearchData.SEARCH)))))
+                          (: (. inventoryNodes (+ index 1)) "appendChild" (ModDomHelper.createNameValueNodes tempDocument SearchData.PAGE_INFO ((. (require "java.lang.Integer") "toString") pageIndex) SearchData.SEARCH)))))
                     (var success (XmlDocumentHelper.toString tempDocument))
                     (tset productListingPages (+ index 1) (: (StoreTransformer.new abeClientInformation (TransformInfoHttpSearch.new searchRequest)) "translate" success)))))
               (if (rawequal savedPagesInRange 0)
@@ -251,19 +353,24 @@
                 (values "__jreturn" nil)))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRODUCTSEARCHLOGGINGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "search" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "PRODUCTSEARCHLOGGINGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "search" e)))
+          (set jf_ret_26 true) (set jf_val_26 nil)))))
+  (if jf_ret_26 jf_val_26
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (set InventorySearchUtil.instance_f (InventorySearchUtil.new))
 InventorySearchUtil
 

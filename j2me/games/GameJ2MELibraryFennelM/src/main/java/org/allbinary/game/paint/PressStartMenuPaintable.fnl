@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.game.paint
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var PressStartMenuPaintable {})
 (tset package.loaded "org.allbinary.game.paint.PressStartMenuPaintable" PressStartMenuPaintable)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -126,6 +132,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -140,7 +151,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -149,24 +160,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -180,28 +224,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PressStartMenuPaintable.__index PressStartMenuPaintable)
 (set PressStartMenuPaintable.className "PressStartMenuPaintable")
 (set PressStartMenuPaintable.javaClassName "org.allbinary.game.paint.PressStartMenuPaintable")
@@ -211,33 +351,33 @@
   (set PressStartMenuPaintable.java_interfaces (fn []
       [UpdateMyFontInterface])))
 (fn PressStartMenuPaintable._init_fields [self]
-  (set self.displayInfo (DisplayInfoSingleton.getInstance))
-  (set self.PRESS_START "Press Screen To Start")
-  (set self.KEY_START "Press or Click F2 To Begin")
-  (set self.MENU_START "Press Start From The Menu To Begin")
-  (set self.myFontProcessor (UpdateMyFontProcessor.new self))
-  (set self.startString (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (set self.timeDelayHelper (TimeDelayHelper.new 1100))
-  (if (= self.flash nil)
+  (set self.displayInfo_pPressStartMenuPaintable (DisplayInfoSingleton.getInstance))
+  (set self.PRESS_START_pPressStartMenuPaintable "Press Screen To Start")
+  (set self.KEY_START_pPressStartMenuPaintable "Press or Click F2 To Begin")
+  (set self.MENU_START_pPressStartMenuPaintable "Press Start From The Menu To Begin")
+  (set self.myFontProcessor_pPressStartMenuPaintable (UpdateMyFontProcessor.new self))
+  (set self.startString_pPressStartMenuPaintable (. (StringUtil.getInstance) "EMPTY_STRING"))
+  (set self.timeDelayHelper_pPressStartMenuPaintable (TimeDelayHelper.new 1100))
+  (if (= self.flash_pPressStartMenuPaintable nil)
     (do
-      (set self.flash false)))
-  (set self.anchor Anchor.TOP_LEFT)
-  (if (= self.beginWidth nil)
+      (set self.flash_pPressStartMenuPaintable false)))
+  (set self.anchor_pPressStartMenuPaintable Anchor.TOP_LEFT)
+  (if (= self.beginWidth_pPressStartMenuPaintable nil)
     (do
-      (set self.beginWidth 0)))
-  (if (= self.line nil)
+      (set self.beginWidth_pPressStartMenuPaintable 0)))
+  (if (= self.line_pPressStartMenuPaintable nil)
     (do
-      (set self.line 0))))
+      (set self.line_pPressStartMenuPaintable 0))))
 (fn PressStartMenuPaintable._jinit [self]
   (java_super_init Paintable self)
   (PressStartMenuPaintable._init_fields self)
   (if (: (TouchScreenFactory.getInstance) "isTouch")
     (do
-      (set self.startString self.PRESS_START)) (AppletUtil.isAppletLoader self)
+      (set self.startString_pPressStartMenuPaintable self.PRESS_START_pPressStartMenuPaintable)) (AppletUtil.isAppletLoader self)
     (do
-      (set self.startString self.KEY_START))
+      (set self.startString_pPressStartMenuPaintable self.KEY_START_pPressStartMenuPaintable))
     (do
-      (set self.startString self.MENU_START)))
+      (set self.startString_pPressStartMenuPaintable self.MENU_START_pPressStartMenuPaintable)))
   self)
 (fn PressStartMenuPaintable.new [...]
   (var self (setmetatable {} PressStartMenuPaintable))
@@ -245,14 +385,14 @@
   self)
 (fn PressStartMenuPaintable.updateMeasurement [self graphics]
   (var font (graphics:getFont))
-  (set self.beginWidth (// (pick-values 1 (: (graphics:getFont) "stringWidth" self.startString)) (lshift 1 1)))
-  (set self.line (+ (* 4 (MyFontProcessor.defaultCharWidth font)) (// (pick-values 1 (font:getHeight)) (lshift 1 1))))
-  (set self.myFontProcessor (MyFontProcessor.getInstance)))
+  (set self.beginWidth_pPressStartMenuPaintable (// (pick-values 1 (: (graphics:getFont) "stringWidth" self.startString_pPressStartMenuPaintable)) (lshift 1 (band 1 31))))
+  (set self.line_pPressStartMenuPaintable (- (band (+ (+ (* 4 (MyFontProcessor.defaultCharWidth font)) (// (pick-values 1 (font:getHeight)) (lshift 1 (band 1 31)))) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (set self.myFontProcessor_pPressStartMenuPaintable (MyFontProcessor.getInstance)))
 (do
   (java_overload PressStartMenuPaintable "updateMeasurement" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn PressStartMenuPaintable.paint [self graphics]
-  (if (self.timeDelayHelper:isTimeTNT)
+  (if (self.timeDelayHelper_pPressStartMenuPaintable:isTimeTNT)
     (do
       (if (self:isFlash)
         (do
@@ -261,18 +401,18 @@
           (self:setFlash true)))))
   (if (self:isFlash)
     (do
-      (self.myFontProcessor:process graphics)
-      (graphics:drawString self.startString (- (self.displayInfo:getLastHalfWidth) self.beginWidth) (- (self.displayInfo:getLastHeight) self.line) self.anchor))))
+      (self.myFontProcessor_pPressStartMenuPaintable:process graphics)
+      (graphics:drawString self.startString_pPressStartMenuPaintable (- (band (+ (- (self.displayInfo_pPressStartMenuPaintable:getLastHalfWidth) self.beginWidth_pPressStartMenuPaintable) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (- (self.displayInfo_pPressStartMenuPaintable:getLastHeight) self.line_pPressStartMenuPaintable) 0x80000000) 0xFFFFFFFF) 0x80000000) self.anchor_pPressStartMenuPaintable))))
 (do
   (java_overload PressStartMenuPaintable "paint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn PressStartMenuPaintable.setFlash [self flash]
-  (set self.flash flash))
+  (set self.flash_pPressStartMenuPaintable flash))
 (do
   (java_overload PressStartMenuPaintable "setFlash" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn PressStartMenuPaintable.isFlash [self]
-  self.flash)
-(java_overload PressStartMenuPaintable "isFlash" 0)
+  self.flash_pPressStartMenuPaintable)
+(java_overload PressStartMenuPaintable "isFlash" 0 nil "")
 PressStartMenuPaintable
 

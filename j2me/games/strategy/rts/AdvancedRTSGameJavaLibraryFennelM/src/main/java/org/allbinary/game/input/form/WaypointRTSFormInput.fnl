@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.input.form.WaypointRTSFormInput" WaypointRTSFormInput)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -178,6 +181,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -192,7 +200,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -201,24 +209,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -232,59 +273,175 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_22 false)
-  (var jf_val_22 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_22) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_22 true) (set jf_val_22 method)))
-    (when (not jf_ret_22)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_22 true) (set jf_val_22 method)))
-      (when (not jf_ret_22)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_25 false)
+      (while (and (not jf_brk_25) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_22 jf_val_22
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_25 true)))
+        (when (not jf_brk_25)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set WaypointRTSFormInput.__index WaypointRTSFormInput)
 (set WaypointRTSFormInput.className "WaypointRTSFormInput")
 (set WaypointRTSFormInput.javaClassName "org.allbinary.game.input.form.WaypointRTSFormInput")
 (setmetatable WaypointRTSFormInput {"__index" RTSFormInput})
 (fn WaypointRTSFormInput._init_fields [self]
-  (set self.WAYPOINT_EVENT (RTSLayerEvent.new NullRTSLayer.NULL_RTS_LAYER))
+  (set self.WAYPOINT_EVENT_pWaypointRTSFormInput (RTSLayerEvent.new NullRTSLayer.NULL_RTS_LAYER))
   (if (= self.dragToSpotGameNotificationEvent nil)
     (do
       (set self.dragToSpotGameNotificationEvent nil)))
@@ -303,14 +460,14 @@
   (if (= self.noMoneyGameNotificationEvent nil)
     (do
       (set self.noMoneyGameNotificationEvent nil)))
-  (if (= self.isPrimaryWaypointCreator nil)
+  (if (= self.isPrimaryWaypointCreator_pWaypointRTSFormInput nil)
     (do
-      (set self.isPrimaryWaypointCreator false)))
-  (set self.stickyAssociatedRtsLayer NullPathFindingLayer.NULL_PATH_FINDING_LAYER))
+      (set self.isPrimaryWaypointCreator_pWaypointRTSFormInput false)))
+  (set self.stickyAssociatedRtsLayer_pWaypointRTSFormInput NullPathFindingLayer.NULL_PATH_FINDING_LAYER))
 (fn WaypointRTSFormInput._jinit [self groupInterface isPrimaryWaypointCreator]
   (java_super_init RTSFormInput self groupInterface)
   (WaypointRTSFormInput._init_fields self)
-  (set self.isPrimaryWaypointCreator isPrimaryWaypointCreator)
+  (set self.isPrimaryWaypointCreator_pWaypointRTSFormInput isPrimaryWaypointCreator)
   (var smallIntegerSingletonFactory (SmallIntegerSingletonFactory.getInstance))
   (var basicColorFactory (BasicColorFactory.getInstance))
   (set self.dragToSpotGameNotificationEvent (GameNotificationEvent.new self (. (RTSGameStrings.getInstance) "DRAG_TO_SPOT") (smallIntegerSingletonFactory:getAt 2) basicColorFactory.WHITE (. (BooleanFactory.getInstance) "FALSE")))
@@ -337,7 +494,7 @@
   (values))
 (do
   (java_overload WaypointRTSFormInput "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))) "ClassOrInterfaceType:AllBinaryGameLayerManager"))
 (fn WaypointRTSFormInput.processAtPoint [self associatedRtsLayer rtsPlayerLayerInterface layerManager point]
   ((java_super RTSFormInput "process" 1) self layerManager)
   (if (or (self:isStickyItemSelected) (rawequal associatedRtsLayer (CollidableDestroyableDamageableLayer.getNullInstance)))
@@ -347,8 +504,8 @@
           (var geographicMapCompositeInterface layerManager)
           (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
           (var allBinaryTiledLayer (geographicMapInterface:getAllBinaryTiledLayer))
-          (var x (+ (point:getX) (allBinaryTiledLayer:getXP)))
-          (var y (+ (point:getY) (allBinaryTiledLayer:getYP)))
+          (var x (- (band (+ (+ (point:getX) (allBinaryTiledLayer:getXP)) 0x80000000) 0xFFFFFFFF) 0x80000000))
+          (var y (- (band (+ (+ (point:getY) (allBinaryTiledLayer:getYP)) 0x80000000) 0xFFFFFFFF) 0x80000000))
           (var geographicMapCellPosition (geographicMapInterface:getCellPositionAtXY x y))
           (self:processCellPosition rtsPlayerLayerInterface layerManager geographicMapCellPosition))
         (do
@@ -361,7 +518,7 @@
           (: (GameNotificationEventHandler.getInstance) "fireEvent" self.spotTakenGameNotificationEvent))))))
 (do
   (java_overload WaypointRTSFormInput "processAtPoint" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "GPoint"))))))
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "GPoint")))) "ClassOrInterfaceType:CollidableDestroyableDamageableLayer,ClassOrInterfaceType:RTSPlayerLayerInterface,ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GPoint"))
 (fn WaypointRTSFormInput.processCellPosition [self rtsPlayerLayerInterface layerManager geographicMapCellPosition]
   (var itemIndex (self:getSelectedStickyItemIndex))
   (if (rawequal (. self.newUnconstructedRTSLayerInterfaceArray (+ itemIndex 1)) (CollidableDestroyableDamageableLayer.getNullInstance))
@@ -378,22 +535,22 @@
   (values))
 (do
   (java_overload WaypointRTSFormInput "processCellPosition" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition"))))))
+      (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "GeographicMapCellPosition")))) "ClassOrInterfaceType:RTSPlayerLayerInterface,ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GeographicMapCellPosition"))
 (fn WaypointRTSFormInput.processStickyGameSpecific [self associatedRtsLayer rtsPlayerLayerInterface layerManager item index]
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Set Sticking Item: ") ((. (require "allbinary_java") "to_string") item)) self "processSticky")
+  (self.logUtil:putF (.. "Set Sticking Item: " ((. (require "allbinary_java") "to_string") item)) self "processSticky")
   (self:setSelectedStickyItem item)
   (self:setSelectedStickyItemIndex index)
   (self:setStickyItemSelected true)
-  (set self.stickyAssociatedRtsLayer associatedRtsLayer)
+  (set self.stickyAssociatedRtsLayer_pWaypointRTSFormInput associatedRtsLayer)
   (: (self:getHashtable) "put" Layer.ID associatedRtsLayer)
   (values))
 (do
   (java_overload WaypointRTSFormInput "processStickyGameSpecific" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
-      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "ABCustomItem"))) (= (type java_a5) "number")))))
+      (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "ABCustomItem"))) (= (type java_a5) "number"))) "ClassOrInterfaceType:CollidableDestroyableDamageableLayer,ClassOrInterfaceType:RTSPlayerLayerInterface,ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:ABCustomItem,INT:"))
 (fn WaypointRTSFormInput.attemptBuild [self rtsPlayerLayerInterface layerManager layerInterface itemIndex]
-  (var jf_ret_41 false)
-  (var jf_val_41 nil)
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Layer: ") ((. (require "allbinary_java") "to_string") layerInterface)) self "attemptBuild")
+  (var jf_ret_50 false)
+  (var jf_val_50 nil)
+  (self.logUtil:putF (.. "Layer: " ((. (require "allbinary_java") "to_string") layerInterface)) self "attemptBuild")
   (if (rawequal layerInterface nil)
     (do
       (self.logUtil:put "Layer was null" self "attemptBuild" ((. (require "java.lang.Exception") "new")))
@@ -415,9 +572,10 @@
           (var geographicMapCellType nil)
           (do
             (var index (list_jf:size))
-            (while (and (not jf_ret_41) (>= ((fn []
-      (set index (- index 1))
-      index)) 0))
+            (while (and (not jf_ret_50) (>= ((fn []
+      (var java_v (- (band (+ (- index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set index java_v)
+      java_v)) 0))
               (set geographicMapCellType (geographicMapInterface:getCellTypeAt (list_jf:get index)))
               (if (raceTrackGeographicMapCellTypeFactory:isPath geographicMapCellType)
                 (do
@@ -425,8 +583,8 @@
                   (if (not (pick-values 1 (rtsPlayerLayerInterface:implmentsArtificialIntelligenceCompositeInterface)))
                     (do
                       (: (GameNotificationEventHandler.getInstance) "fireEvent" self.roadCollisionGameNotificationEvent)))
-                  (set jf_ret_41 true) (set jf_val_41 false)))))
-          (if jf_ret_41 jf_val_41
+                  (set jf_ret_50 true) (set jf_val_50 false)))))
+          (if jf_ret_50 jf_val_50
             (do
             (var cost (layerInterface:getCost))
             (var capital (rtsPlayerLayerInterface:getCapital))
@@ -436,8 +594,8 @@
             (stringBuffer:append " for: $")
             (stringBuffer:appendint cost)
             (stringBuffer:append " with ")
-            (stringBuffer:appendint (java_int (capital:getTotalMoney)))
-            (self.logUtil:putF (tostring stringBuffer) self "attemptBuild")
+            (stringBuffer:appendint (capital:getTotalMoney))
+            (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "attemptBuild")
             (if (<= cost (capital:getTotalMoney))
               (do
                 (layerInterface:construct rtsPlayerLayerInterface)
@@ -466,20 +624,20 @@
                 false)))))))))
 (do
   (java_overload WaypointRTSFormInput "attemptBuild" 4 (fn [java_a1 java_a2 java_a3 java_a4]
-      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer"))) (= (type java_a4) "number")))))
+      (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "RTSPlayerLayerInterface"))) (or (= java_a2 nil) (java_is java_a2 "AllBinaryLayerManager"))) (or (= java_a3 nil) (java_is java_a3 "RTSLayer"))) (= (type java_a4) "number"))) "ClassOrInterfaceType:RTSPlayerLayerInterface,ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:RTSLayer,INT:"))
 (fn WaypointRTSFormInput.addWayPoint [self layerInterface]
-  (var stickyAssociatedAdvandedRtsLayer self.stickyAssociatedRtsLayer)
+  (var stickyAssociatedAdvandedRtsLayer self.stickyAssociatedRtsLayer_pWaypointRTSFormInput)
   (var list_jf (: (stickyAssociatedAdvandedRtsLayer:getWaypointBehavior) "getOwnedWaypointList"))
   (: (RTSLayerUtil.getInstance) "destroyAndClear" list_jf)
   (list_jf:add layerInterface)
-  (if self.isPrimaryWaypointCreator
+  (if self.isPrimaryWaypointCreator_pWaypointRTSFormInput
     (do
       (: (PrimaryWaypointHelper.getInstance) "setWaypointLayer" layerInterface)))
-  (self.WAYPOINT_EVENT:setRtsLayer layerInterface)
-  (: (WaypointEventHandlerFactory.getInstance (. (layerInterface:getGroupInterface) 1)) "fireEvent" self.WAYPOINT_EVENT)
+  (self.WAYPOINT_EVENT_pWaypointRTSFormInput:setRtsLayer layerInterface)
+  (: (WaypointEventHandlerFactory.getInstance (. (layerInterface:getGroupInterface) 1)) "fireEvent" self.WAYPOINT_EVENT_pWaypointRTSFormInput)
   (values))
 (do
   (java_overload WaypointRTSFormInput "addWayPoint" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "WaypointLayer"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "WaypointLayer")))) "ClassOrInterfaceType:WaypointLayer"))
 WaypointRTSFormInput
 

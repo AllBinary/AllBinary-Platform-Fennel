@@ -12,16 +12,16 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.logic.java.anyType
-(var jf_ret_1 false)
-(var jf_val_1 nil)
-(var jf_pack_1 nil)
 (var InterfaceUtil {})
 (tset package.loaded "org.allbinary.logic.java.anyType.InterfaceUtil" InterfaceUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -118,28 +118,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set InterfaceUtil.__index InterfaceUtil)
 (set InterfaceUtil.className "InterfaceUtil")
 (set InterfaceUtil.javaClassName "org.allbinary.logic.java.anyType.InterfaceUtil")
@@ -157,41 +253,41 @@
   (stringBuffer:append lineBreak)
   (for [index 0 (- (or interfaces.n (length interfaces)) 1)]
     (stringBuffer:append "Interface: ")
-    (stringBuffer:append (: (. interfaces (+ index 1)) "getName"))
+    (stringBuffer:append (or (. (. interfaces (+ index 1)) "javaClassName") (. (. interfaces (+ index 1)) "className")))
     (stringBuffer:append lineBreak))
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 (fn InterfaceUtil.getClass [interfaceName interfaces]
-  (var jf_ret_18 false)
-  (var jf_val_18 nil)
+  (var jf_ret_25 false)
+  (var jf_val_25 nil)
   (if (and (and (not (rawequal interfaceName nil)) (not (rawequal interfaces nil))) (> (or interfaces.n (length interfaces)) 0))
     (do
-      (for [index 0 (- (or interfaces.n (length interfaces)) 1) &until jf_ret_18]
-        (if (>= (: (: (. interfaces (+ index 1)) "getName") "indexOf" interfaceName) 0)
+      (for [index 0 (- (or interfaces.n (length interfaces)) 1) &until jf_ret_25]
+        (if (>= (: (or (. (. interfaces (+ index 1)) "javaClassName") (. (. interfaces (+ index 1)) "className")) "indexOf" interfaceName) 0)
           (do
-            (set jf_ret_18 true) (set jf_val_18 (. interfaces (+ index 1))))))))
-  (if jf_ret_18 jf_val_18
+            (set jf_ret_25 true) (set jf_val_25 (. interfaces (+ index 1))))))))
+  (if jf_ret_25 jf_val_25
     (do
     nil)))
 (fn InterfaceUtil.isImplemented_j2_1 [clazz anyType]
-  (var jf_ret_20 false)
-  (var jf_val_20 nil)
-  (var classes (: (getmetatable anyType) "getInterfaces"))
-  (for [index 0 (- (or classes.n (length classes)) 1) &until jf_ret_20]
-    (if (rawequal (: (or clazz.javaClassName clazz.className) "compareTo" (: (. classes (+ index 1)) "getName")) 0)
+  (var jf_ret_27 false)
+  (var jf_val_27 nil)
+  (var classes (: ((. (require "allbinary_java") "get_class") anyType) "getInterfaces"))
+  (for [index 0 (- (or classes.n (length classes)) 1) &until jf_ret_27]
+    (if (rawequal (: (or clazz.javaClassName clazz.className) "compareTo" (or (. (. classes (+ index 1)) "javaClassName") (. (. classes (+ index 1)) "className"))) 0)
       (do
-        (set jf_ret_20 true) (set jf_val_20 true))))
-  (if jf_ret_20 jf_val_20
+        (set jf_ret_27 true) (set jf_val_27 true))))
+  (if jf_ret_27 jf_val_27
     (do
     false)))
 (fn InterfaceUtil.isImplemented_j2_2 [className anyType]
-  (var jf_ret_22 false)
-  (var jf_val_22 nil)
-  (var classes (: (getmetatable anyType) "getInterfaces"))
-  (for [index 0 (- (or classes.n (length classes)) 1) &until jf_ret_22]
-    (if (rawequal (: (: (. classes (+ index 1)) "getName") "indexOf" className) 0)
+  (var jf_ret_29 false)
+  (var jf_val_29 nil)
+  (var classes (: ((. (require "allbinary_java") "get_class") anyType) "getInterfaces"))
+  (for [index 0 (- (or classes.n (length classes)) 1) &until jf_ret_29]
+    (if (rawequal (: (or (. (. classes (+ index 1)) "javaClassName") (. (. classes (+ index 1)) "className")) "indexOf" className) 0)
       (do
-        (set jf_ret_22 true) (set jf_val_22 true))))
-  (if jf_ret_22 jf_val_22
+        (set jf_ret_29 true) (set jf_val_29 true))))
+  (if jf_ret_29 jf_val_29
     (do
     false)))
 (fn InterfaceUtil.isImplemented [...]
@@ -212,14 +308,14 @@
       (InterfaceUtil.isImplemented_j2_2 ...))))
 (fn InterfaceUtil.isImplementedView [clazz anyType]
   (var stringBuffer (StringMaker.new))
-  (var classes (: (getmetatable anyType) "getInterfaces"))
+  (var classes (: ((. (require "allbinary_java") "get_class") anyType) "getInterfaces"))
   (stringBuffer:append "isImplementedView: \n")
   (for [index 0 (- (or classes.n (length classes)) 1)]
     (stringBuffer:append (or clazz.javaClassName clazz.className))
     (stringBuffer:append " should be = ")
-    (stringBuffer:append (: (. classes (+ index 1)) "getName"))
-    (stringBuffer:append (: (. classes (+ index 1)) "getName"))
+    (stringBuffer:append (or (. (. classes (+ index 1)) "javaClassName") (. (. classes (+ index 1)) "className")))
+    (stringBuffer:append (or (. (. classes (+ index 1)) "javaClassName") (. (. classes (+ index 1)) "className")))
     (stringBuffer:append (. (CommonSeps.getInstance) "NEW_LINE")))
-  (tostring stringBuffer))
+  ((. (require "allbinary_java") "to_string") stringBuffer))
 InterfaceUtil
 

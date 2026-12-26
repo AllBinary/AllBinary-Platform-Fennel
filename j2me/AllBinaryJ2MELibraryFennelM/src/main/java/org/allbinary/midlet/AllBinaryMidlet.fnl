@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.midlet
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var AllBinaryMidlet {})
 (tset package.loaded "org.allbinary.midlet.AllBinaryMidlet" AllBinaryMidlet)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -133,6 +139,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -147,7 +158,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -156,24 +167,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -187,28 +231,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AllBinaryMidlet.__index AllBinaryMidlet)
 (set AllBinaryMidlet.className "AllBinaryMidlet")
 (set AllBinaryMidlet.javaClassName "org.allbinary.midlet.AllBinaryMidlet")
@@ -220,14 +360,14 @@
 (fn AllBinaryMidlet._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (set self.SET_DISPLAY "setDisplay")
-  (set self.SETTING_ "Setting: ")
-  (set self._DISPLAY_ " Display: ")
-  (set self.SETTING_NO_TITLE "Setting: No Title, Display: ")
-  (set self.hashtable (: (StdUtil.getInstance) "createHashtable"))
-  (if (= self.midletDestroyed nil)
+  (set self.SET_DISPLAY_pAllBinaryMidlet "setDisplay")
+  (set self.SETTING__pAllBinaryMidlet "Setting: ")
+  (set self._DISPLAY__pAllBinaryMidlet " Display: ")
+  (set self.SETTING_NO_TITLE_pAllBinaryMidlet "Setting: No Title, Display: ")
+  (set self.hashtable_pAllBinaryMidlet (: (StdUtil.getInstance) "createHashtable"))
+  (if (= self.midletDestroyed_pAllBinaryMidlet nil)
     (do
-      (set self.midletDestroyed false))))
+      (set self.midletDestroyed_pAllBinaryMidlet false))))
 (fn AllBinaryMidlet.getNullInstance []
   (if (rawequal AllBinaryMidlet.NULL_ALLBINARY_MIDLET (. (NullUtil.getInstance) "NULL_OBJECT"))
     (do
@@ -247,39 +387,42 @@
   (if (not (rawequal newDisplay NullCanvas.NULL_CANVAS))
     (do
       (set title (newDisplay:getTitle))
-      (self.logUtil:putF (tostring (: (: (: (: (StringMaker.new) "append" self.SETTING_) "append" title) "append" self._DISPLAY_) "append" (: (StringUtil.getInstance) "toString" newDisplay))) self self.SET_DISPLAY)))
+      (if (rawequal title nil)
+        (do
+          (set title (. (StringUtil.getInstance) "EMPTY_STRING"))))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (: (: (StringMaker.new) "append" self.SETTING__pAllBinaryMidlet) "append" title) "append" self._DISPLAY__pAllBinaryMidlet) "append" (: (StringUtil.getInstance) "toString" newDisplay))) self self.SET_DISPLAY_pAllBinaryMidlet)))
   (var display (self:getDisplay))
   (display:setCurrent newDisplay)
   (values))
 (do
   (java_overload AllBinaryMidlet "setDisplay" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "Displayable"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "Displayable")))) "ClassOrInterfaceType:Displayable"))
 (fn AllBinaryMidlet.getDisplay [self]
   (Display.getDisplay self))
-(java_overload AllBinaryMidlet "getDisplay" 0)
+(java_overload AllBinaryMidlet "getDisplay" 0 nil "")
 (fn AllBinaryMidlet.getCurrentDisplayable [self]
   (: (Display.getDisplay self) "getCurrent"))
-(java_overload AllBinaryMidlet "getCurrentDisplayable" 0)
+(java_overload AllBinaryMidlet "getCurrentDisplayable" 0 nil "")
 (fn AllBinaryMidlet.setDestroyed [self destroyed]
-  (set self.midletDestroyed destroyed))
+  (set self.midletDestroyed_pAllBinaryMidlet destroyed))
 (do
   (java_overload AllBinaryMidlet "setDestroyed" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn AllBinaryMidlet.isDestroyed [self]
-  self.midletDestroyed)
-(java_overload AllBinaryMidlet "isDestroyed" 0)
+  self.midletDestroyed_pAllBinaryMidlet)
+(java_overload AllBinaryMidlet "isDestroyed" 0 nil "")
 (fn AllBinaryMidlet.startApp [self]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload AllBinaryMidlet "startApp" 0)
+(java_overload AllBinaryMidlet "startApp" 0 nil "")
 (fn AllBinaryMidlet.pauseApp [self]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
-(java_overload AllBinaryMidlet "pauseApp" 0)
+(java_overload AllBinaryMidlet "pauseApp" 0 nil "")
 (fn AllBinaryMidlet.destroyAppInRunnable [self unconditional isProgress] nil)
 (do
   (java_overload AllBinaryMidlet "destroyAppInRunnable" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "boolean")) (= (type java_a2) "boolean")))))
+      (and (and true (= (type java_a1) "boolean")) (= (type java_a2) "boolean"))) "BOOLEAN:,BOOLEAN:"))
 (fn AllBinaryMidlet.destroyApp [self unconditional]
   (var METHOD_NAME "AllBinaryMidlet::destroyApp")
   (var (try_ok try_error try_value) (pcall (fn []
@@ -289,32 +432,36 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self METHOD_NAME e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self METHOD_NAME e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (do
   (java_overload AllBinaryMidlet "destroyApp" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn AllBinaryMidlet.setStartStateHashtable [self hashtable]
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" (: (StringUtil.getInstance) "toString" hashtable))) self "setStartStateHashtable")
-  (set self.hashtable hashtable))
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" (: (StringUtil.getInstance) "toString" hashtable))) self "setStartStateHashtable")
+  (set self.hashtable_pAllBinaryMidlet hashtable))
 (do
   (java_overload AllBinaryMidlet "setStartStateHashtable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "ABHashtable")))) "ClassOrInterfaceType:ABHashtable"))
 (fn AllBinaryMidlet.getStartStateHashtable [self]
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" (: (StringUtil.getInstance) "toString" self.hashtable))) self "getStartStateHashtable")
-  self.hashtable)
-(java_overload AllBinaryMidlet "getStartStateHashtable" 0)
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "START_LABEL")) "append" (: (StringUtil.getInstance) "toString" self.hashtable_pAllBinaryMidlet))) self "getStartStateHashtable")
+  self.hashtable_pAllBinaryMidlet)
+(java_overload AllBinaryMidlet "getStartStateHashtable" 0 nil "")
 (fn AllBinaryMidlet.getCurrentStateHashtable [self]
   (self.logUtil:putF self.commonStrings.START self "getStateHashtable")
   (. (StdUtil.getInstance) "NULL_TABLE"))
-(java_overload AllBinaryMidlet "getCurrentStateHashtable" 0)
+(java_overload AllBinaryMidlet "getCurrentStateHashtable" 0 nil "")
 (fn AllBinaryMidlet.commandAction [self command displayable] nil)
 (do
   (java_overload AllBinaryMidlet "commandAction" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Command"))) (or (= java_a2 nil) (java_is java_a2 "Displayable"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Command"))) (or (= java_a2 nil) (java_is java_a2 "Displayable")))) "ClassOrInterfaceType:Command,ClassOrInterfaceType:Displayable"))
 (set AllBinaryMidlet.NULL_ALLBINARY_MIDLET (. (NullUtil.getInstance) "NULL_OBJECT"))
 AllBinaryMidlet
 

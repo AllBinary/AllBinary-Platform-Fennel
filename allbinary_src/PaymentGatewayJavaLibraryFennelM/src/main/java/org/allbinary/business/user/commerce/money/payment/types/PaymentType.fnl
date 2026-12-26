@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.money.payment.types.PaymentType" PaymentType)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -146,41 +149,137 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PaymentType.__index PaymentType)
 (set PaymentType.className "PaymentType")
 (set PaymentType.javaClassName "org.allbinary.business.user.commerce.money.payment.types.PaymentType")
 (fn PaymentType._init_fields [self]
-  (if (= self.basicPaymentType nil)
+  (if (= self.basicPaymentType_pPaymentType nil)
     (do
-      (set self.basicPaymentType nil)))
-  (if (= self.paymentTransactionInterfaceFactoryInterface nil)
+      (set self.basicPaymentType_pPaymentType nil)))
+  (if (= self.paymentTransactionInterfaceFactoryInterface_pPaymentType nil)
     (do
-      (set self.paymentTransactionInterfaceFactoryInterface nil)))
-  (if (= self.paymentProcessorInterfaceFactoryInterface nil)
+      (set self.paymentTransactionInterfaceFactoryInterface_pPaymentType nil)))
+  (if (= self.paymentProcessorInterfaceFactoryInterface_pPaymentType nil)
     (do
-      (set self.paymentProcessorInterfaceFactoryInterface nil))))
+      (set self.paymentProcessorInterfaceFactoryInterface_pPaymentType nil))))
 (fn PaymentType._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -197,49 +296,49 @@
   self)
 (fn PaymentType._new1 [self basicPaymentType]
   (PaymentType._init_fields self)
-  (set self.basicPaymentType basicPaymentType)
-  (set self.paymentTransactionInterfaceFactoryInterface nil)
-  (set self.paymentProcessorInterfaceFactoryInterface nil)
+  (set self.basicPaymentType_pPaymentType basicPaymentType)
+  (set self.paymentTransactionInterfaceFactoryInterface_pPaymentType nil)
+  (set self.paymentProcessorInterfaceFactoryInterface_pPaymentType nil)
   (: (PaymentTypeUtil.getInstance) "add" self)
   self)
 (fn PaymentType._new3 [self basicPaymentType paymentTransactionInterfaceFactoryInterface paymentProcessorInterfaceFactoryInterface]
   (PaymentType._init_fields self)
-  (set self.basicPaymentType basicPaymentType)
-  (set self.paymentTransactionInterfaceFactoryInterface paymentTransactionInterfaceFactoryInterface)
-  (set self.paymentProcessorInterfaceFactoryInterface paymentProcessorInterfaceFactoryInterface)
+  (set self.basicPaymentType_pPaymentType basicPaymentType)
+  (set self.paymentTransactionInterfaceFactoryInterface_pPaymentType paymentTransactionInterfaceFactoryInterface)
+  (set self.paymentProcessorInterfaceFactoryInterface_pPaymentType paymentProcessorInterfaceFactoryInterface)
   (: (PaymentTypeUtil.getInstance) "add" self)
   self)
 (fn PaymentType.getPaymentTransactionInterfaceFactoryInterface [self]
-  (if (rawequal self.paymentTransactionInterfaceFactoryInterface nil)
+  (if (rawequal self.paymentTransactionInterfaceFactoryInterface_pPaymentType nil)
     (do
       (error ((. (require "java.lang.Exception") "new") "PaymentTransactionInterfaceFactoryInterface is Null") 0)))
-  self.paymentTransactionInterfaceFactoryInterface)
+  self.paymentTransactionInterfaceFactoryInterface_pPaymentType)
 (fn PaymentType.getPaymentProcessorInterfaceFactoryInterface [self]
-  (if (rawequal self.paymentProcessorInterfaceFactoryInterface nil)
+  (if (rawequal self.paymentProcessorInterfaceFactoryInterface_pPaymentType nil)
     (do
       (error ((. (require "java.lang.Exception") "new") "PaymentProcessorInterfaceFactoryInterface is Null") 0)))
-  self.paymentProcessorInterfaceFactoryInterface)
+  self.paymentProcessorInterfaceFactoryInterface_pPaymentType)
 (fn PaymentType.toVector [self]
   (var vector (BasicArrayListD.new))
   (vector:addAllList (: (self:getBasicPaymentType) "toVector"))
-  (if (not (rawequal self.paymentTransactionInterfaceFactoryInterface nil))
+  (if (not (rawequal self.paymentTransactionInterfaceFactoryInterface_pPaymentType nil))
     (do
-      (vector:add (or (. (getmetatable self.paymentTransactionInterfaceFactoryInterface) "javaClassName") (. (getmetatable self.paymentTransactionInterfaceFactoryInterface) "className")))))
-  (if (not (rawequal self.paymentProcessorInterfaceFactoryInterface nil))
+      (vector:add (or (. ((. (require "allbinary_java") "get_class") self.paymentTransactionInterfaceFactoryInterface_pPaymentType) "javaClassName") (. ((. (require "allbinary_java") "get_class") self.paymentTransactionInterfaceFactoryInterface_pPaymentType) "className")))))
+  (if (not (rawequal self.paymentProcessorInterfaceFactoryInterface_pPaymentType nil))
     (do
-      (vector:add (or (. (getmetatable self.paymentProcessorInterfaceFactoryInterface) "javaClassName") (. (getmetatable self.paymentProcessorInterfaceFactoryInterface) "className")))))
+      (vector:add (or (. ((. (require "allbinary_java") "get_class") self.paymentProcessorInterfaceFactoryInterface_pPaymentType) "javaClassName") (. ((. (require "allbinary_java") "get_class") self.paymentProcessorInterfaceFactoryInterface_pPaymentType) "className")))))
   vector)
 (fn PaymentType.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
   (hashMap:putAll (: (self:getBasicPaymentType) "toHashMap"))
-  (if (not (rawequal self.paymentTransactionInterfaceFactoryInterface nil))
+  (if (not (rawequal self.paymentTransactionInterfaceFactoryInterface_pPaymentType nil))
     (do
-      (hashMap:put (tostring PaymentGatewayData.PAYMENTTRANSACTIONINTERFACEFACTORYINTERFACE) (or (. (getmetatable self.paymentTransactionInterfaceFactoryInterface) "javaClassName") (. (getmetatable self.paymentTransactionInterfaceFactoryInterface) "className")))))
-  (if (not (rawequal self.paymentProcessorInterfaceFactoryInterface nil))
+      (hashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PAYMENTTRANSACTIONINTERFACEFACTORYINTERFACE) (or (. ((. (require "allbinary_java") "get_class") self.paymentTransactionInterfaceFactoryInterface_pPaymentType) "javaClassName") (. ((. (require "allbinary_java") "get_class") self.paymentTransactionInterfaceFactoryInterface_pPaymentType) "className")))))
+  (if (not (rawequal self.paymentProcessorInterfaceFactoryInterface_pPaymentType nil))
     (do
-      (hashMap:put (tostring PaymentGatewayData.PAYMENTPROCESSORINTERFACEFACTORYINTERFACE) (or (. (getmetatable self.paymentProcessorInterfaceFactoryInterface) "javaClassName") (. (getmetatable self.paymentProcessorInterfaceFactoryInterface) "className")))))
+      (hashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PAYMENTPROCESSORINTERFACEFACTORYINTERFACE) (or (. ((. (require "allbinary_java") "get_class") self.paymentProcessorInterfaceFactoryInterface_pPaymentType) "javaClassName") (. ((. (require "allbinary_java") "get_class") self.paymentProcessorInterfaceFactoryInterface_pPaymentType) "className")))))
   hashMap)
 (fn PaymentType.getBasicPaymentType [self]
-  self.basicPaymentType)
+  self.basicPaymentType_pPaymentType)
 PaymentType
 

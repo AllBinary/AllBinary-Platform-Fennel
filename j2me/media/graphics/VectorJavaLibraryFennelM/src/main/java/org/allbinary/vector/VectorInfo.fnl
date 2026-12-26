@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.vector.VectorInfo" VectorInfo)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -26,70 +29,166 @@
       (require metatable.__jmodule))
     (do
       class)))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set VectorInfo.__index VectorInfo)
 (set VectorInfo.className "VectorInfo")
 (set VectorInfo.javaClassName "org.allbinary.vector.VectorInfo")
 (fn VectorInfo._init_fields [self]
-  (if (= self.width nil)
+  (if (= self.width_pVectorInfo nil)
     (do
-      (set self.width 0)))
-  (if (= self.height nil)
+      (set self.width_pVectorInfo 0)))
+  (if (= self.height_pVectorInfo nil)
     (do
-      (set self.height 0)))
-  (if (= self.points nil)
+      (set self.height_pVectorInfo 0)))
+  (if (= self.points_pVectorInfo nil)
     (do
-      (set self.points nil)))
-  (if (= self.totalFrames nil)
+      (set self.points_pVectorInfo nil)))
+  (if (= self.totalFrames_pVectorInfo nil)
     (do
-      (set self.totalFrames 0))))
+      (set self.totalFrames_pVectorInfo 0))))
 (fn VectorInfo._jinit [self width height points totalFrames]
   (VectorInfo._init_fields self)
-  (set self.width width)
-  (set self.height height)
-  (set self.points points)
-  (set self.totalFrames totalFrames)
+  (set self.width_pVectorInfo width)
+  (set self.height_pVectorInfo height)
+  (set self.points_pVectorInfo points)
+  (set self.totalFrames_pVectorInfo totalFrames)
   self)
 (fn VectorInfo.new [...]
   (var self (setmetatable {} VectorInfo))
   (VectorInfo._jinit self ...)
   self)
 (fn VectorInfo.getWidth [self]
-  self.width)
+  self.width_pVectorInfo)
 (fn VectorInfo.setWidth [self width]
-  (set self.width width))
+  (set self.width_pVectorInfo width))
 (fn VectorInfo.getHeight [self]
-  self.height)
+  self.height_pVectorInfo)
 (fn VectorInfo.setHeight [self height]
-  (set self.height height))
+  (set self.height_pVectorInfo height))
 (fn VectorInfo.getPoints [self]
-  self.points)
+  self.points_pVectorInfo)
 (fn VectorInfo.setPoints [self points]
-  (set self.points points))
+  (set self.points_pVectorInfo points))
 (fn VectorInfo.getTotalFrames [self]
-  self.totalFrames)
+  self.totalFrames_pVectorInfo)
 (fn VectorInfo.setTotalFrames [self totalFrames]
-  (set self.totalFrames totalFrames))
+  (set self.totalFrames_pVectorInfo totalFrames))
 VectorInfo
 

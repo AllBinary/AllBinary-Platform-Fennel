@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.category.properties.root.store.RootStoreCategoryProperties" RootStoreCategoryProperties)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -138,28 +141,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set RootStoreCategoryProperties.__index RootStoreCategoryProperties)
 (set RootStoreCategoryProperties.className "RootStoreCategoryProperties")
 (set RootStoreCategoryProperties.javaClassName "org.allbinary.business.category.properties.root.store.RootStoreCategoryProperties")
@@ -169,19 +268,19 @@
       [RootCategoryPropertiesInterface CategoryPropertiesInterface])))
 (fn RootStoreCategoryProperties._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.pathData (AbPathData.getInstance))
-  (if (= self.fileAbPath nil)
+  (set self.pathData_pRootStoreCategoryProperties (AbPathData.getInstance))
+  (if (= self.fileAbPath_pRootStoreCategoryProperties nil)
     (do
-      (set self.fileAbPath nil)))
-  (if (= self.abPath nil)
+      (set self.fileAbPath_pRootStoreCategoryProperties nil)))
+  (if (= self.abPath_pRootStoreCategoryProperties nil)
     (do
-      (set self.abPath nil)))
-  (if (= self.category nil)
+      (set self.abPath_pRootStoreCategoryProperties nil)))
+  (if (= self.category_pRootStoreCategoryProperties nil)
     (do
-      (set self.category nil)))
-  (if (= self.isRealRoot_f nil)
+      (set self.category_pRootStoreCategoryProperties nil)))
+  (if (= self.isRealRoot_f_pRootStoreCategoryProperties nil)
     (do
-      (set self.isRealRoot_f false)))
+      (set self.isRealRoot_f_pRootStoreCategoryProperties false)))
   (if (= self.webAppAbPath nil)
     (do
       (set self.webAppAbPath nil)))
@@ -216,21 +315,21 @@
 (fn RootStoreCategoryProperties._new1 [self transformInfoInterface]
   (RootStoreCategoryProperties._init_fields self)
   (set self.transformInfoInterface transformInfoInterface)
-  (set self.abPath (AbPath.createAbPath))
-  (set self.category (. (CategoryData.getInstance) "ROOTCATEGORY"))
-  (set self.isRealRoot_f true)
+  (set self.abPath_pRootStoreCategoryProperties (AbPath.createAbPath))
+  (set self.category_pRootStoreCategoryProperties (. (CategoryData.getInstance) "ROOTCATEGORY"))
+  (set self.isRealRoot_f_pRootStoreCategoryProperties true)
   (self:initPath)
   (self:log)
   self)
 (fn RootStoreCategoryProperties._new2_1 [self transformInfoInterface categoryAbPath]
   (RootStoreCategoryProperties._init_fields self)
   (set self.transformInfoInterface transformInfoInterface)
-  (set self.abPath categoryAbPath)
-  (set self.category (self.pathData:getNameFromPath (tostring categoryAbPath)))
-  (if (: (StringValidationUtil.getInstance) "isEmpty" self.category)
+  (set self.abPath_pRootStoreCategoryProperties categoryAbPath)
+  (set self.category_pRootStoreCategoryProperties (self.pathData_pRootStoreCategoryProperties:getNameFromPath ((. (require "allbinary_java") "to_string") categoryAbPath)))
+  (if (: (StringValidationUtil.getInstance) "isEmpty" self.category_pRootStoreCategoryProperties)
     (do
-      (set self.isRealRoot_f true)
-      (set self.category (. (CategoryData.getInstance) "ROOTCATEGORY"))))
+      (set self.isRealRoot_f_pRootStoreCategoryProperties true)
+      (set self.category_pRootStoreCategoryProperties (. (CategoryData.getInstance) "ROOTCATEGORY"))))
   (self:initPath)
   (self:log)
   self)
@@ -238,12 +337,12 @@
   (RootStoreCategoryProperties._init_fields self)
   (set self.transformInfoInterface transformInfoInterface)
   (var categoryPath (CategoryUtil.getNameFromNode node))
-  (set self.abPath (AbPath.new categoryPath (. (StringUtil.getInstance) "EMPTY_STRING")))
-  (set self.category (self.pathData:getNameFromPath categoryPath))
-  (if (: (StringValidationUtil.getInstance) "isEmpty" self.category)
+  (set self.abPath_pRootStoreCategoryProperties (AbPath.new categoryPath (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (set self.category_pRootStoreCategoryProperties (self.pathData_pRootStoreCategoryProperties:getNameFromPath categoryPath))
+  (if (: (StringValidationUtil.getInstance) "isEmpty" self.category_pRootStoreCategoryProperties)
     (do
-      (set self.isRealRoot_f true)
-      (set self.category (. (CategoryData.getInstance) "ROOTCATEGORY"))))
+      (set self.isRealRoot_f_pRootStoreCategoryProperties true)
+      (set self.category_pRootStoreCategoryProperties (. (CategoryData.getInstance) "ROOTCATEGORY"))))
   (self:initPath)
   (self:log)
   self)
@@ -251,12 +350,12 @@
   (RootStoreCategoryProperties._init_fields self)
   (set self.transformInfoInterface transformInfoInterface)
   (var categoryPath (tostring (categoryPropertiesHashMap:get (. (CategoryData.getInstance) "NAME"))))
-  (set self.abPath (AbPath.new categoryPath (. (StringUtil.getInstance) "EMPTY_STRING")))
-  (set self.category (self.pathData:getNameFromPath categoryPath))
-  (if (: (StringValidationUtil.getInstance) "isEmpty" self.category)
+  (set self.abPath_pRootStoreCategoryProperties (AbPath.new categoryPath (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (set self.category_pRootStoreCategoryProperties (self.pathData_pRootStoreCategoryProperties:getNameFromPath categoryPath))
+  (if (: (StringValidationUtil.getInstance) "isEmpty" self.category_pRootStoreCategoryProperties)
     (do
-      (set self.isRealRoot_f true)
-      (set self.category (. (CategoryData.getInstance) "ROOTCATEGORY"))))
+      (set self.isRealRoot_f_pRootStoreCategoryProperties true)
+      (set self.category_pRootStoreCategoryProperties (. (CategoryData.getInstance) "ROOTCATEGORY"))))
   (self:initPath)
   (self:log)
   self)
@@ -269,27 +368,27 @@
   (self:setRootFilePath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") postPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (values))
 (fn RootStoreCategoryProperties.isRealRoot [self]
-  self.isRealRoot_f)
+  self.isRealRoot_f_pRootStoreCategoryProperties)
 (fn RootStoreCategoryProperties.isRoot [self]
   true)
 (fn RootStoreCategoryProperties.getKey [self]
   (self:getValue))
 (fn RootStoreCategoryProperties.setPath [self path]
-  (set self.abPath path))
+  (set self.abPath_pRootStoreCategoryProperties path))
 (fn RootStoreCategoryProperties.setRootFilePath [self value]
-  (set self.fileAbPath value))
+  (set self.fileAbPath_pRootStoreCategoryProperties value))
 (fn RootStoreCategoryProperties.getRootFilePath [self]
-  self.fileAbPath)
+  self.fileAbPath_pRootStoreCategoryProperties)
 (fn RootStoreCategoryProperties.getValue [self]
-  self.category)
+  self.category_pRootStoreCategoryProperties)
 (fn RootStoreCategoryProperties.getWebAppPath [self]
   self.webAppAbPath)
 (fn RootStoreCategoryProperties.getPath [self categoryHierarchyInterface]
-  self.abPath)
+  self.abPath_pRootStoreCategoryProperties)
 (fn RootStoreCategoryProperties.getFileName [self]
   (+ (+ (self:getValue) (. (AbPathData.getInstance) "EXTENSION_SEP")) (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION")))
 (fn RootStoreCategoryProperties.setValue [self value]
-  (set self.category value))
+  (set self.category_pRootStoreCategoryProperties value))
 (fn RootStoreCategoryProperties.isValid [self]
   true)
 (fn RootStoreCategoryProperties.toHashMap [self]
@@ -309,6 +408,6 @@
 (fn RootStoreCategoryProperties.log [self]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "CATEGORY"))
     (do
-      (self.logUtil:putF (tostring (: (: (: (: (: (: (StringMaker.new) "append" "filePath = ") "append" (tostring self.fileAbPath)) "append" "\npath = ") "append" (tostring self.abPath)) "append" "\ncategory = ") "append" self.category)) self "log()"))))
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (: (: (: (: (StringMaker.new) "append" "filePath = ") "append" ((. (require "allbinary_java") "to_string") self.fileAbPath_pRootStoreCategoryProperties)) "append" "\npath = ") "append" ((. (require "allbinary_java") "to_string") self.abPath_pRootStoreCategoryProperties)) "append" "\ncategory = ") "append" self.category_pRootStoreCategoryProperties)) self "log()"))))
 RootStoreCategoryProperties
 

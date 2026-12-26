@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.communication.http.request.NameSpaceRequestParam" NameSpaceRequestParam)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -58,57 +61,153 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set NameSpaceRequestParam.__index NameSpaceRequestParam)
 (set NameSpaceRequestParam.className "NameSpaceRequestParam")
 (set NameSpaceRequestParam.javaClassName "org.allbinary.logic.communication.http.request.NameSpaceRequestParam")
 (fn NameSpaceRequestParam._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.nameSpaceVector nil)
+  (if (= self.nameSpaceVector_pNameSpaceRequestParam nil)
     (do
-      (set self.nameSpaceVector nil)))
-  (if (= self.nameSpacePropertiesHashMap nil)
+      (set self.nameSpaceVector_pNameSpaceRequestParam nil)))
+  (if (= self.nameSpacePropertiesHashMap_pNameSpaceRequestParam nil)
     (do
-      (set self.nameSpacePropertiesHashMap nil)))
-  (if (= self.value nil)
+      (set self.nameSpacePropertiesHashMap_pNameSpaceRequestParam nil)))
+  (if (= self.value_pNameSpaceRequestParam nil)
     (do
-      (set self.value nil))))
+      (set self.value_pNameSpaceRequestParam nil))))
 (fn NameSpaceRequestParam._jinit [self nameSpace value]
   (NameSpaceRequestParam._init_fields self)
-  (set self.nameSpaceVector (BasicArrayListD.new))
-  (set self.nameSpacePropertiesHashMap (: (StdUtil.getInstance) "createHashMap"))
-  (set self.value value)
+  (set self.nameSpaceVector_pNameSpaceRequestParam (BasicArrayListD.new))
+  (set self.nameSpacePropertiesHashMap_pNameSpaceRequestParam (: (StdUtil.getInstance) "createHashMap"))
+  (set self.value_pNameSpaceRequestParam value)
   (var beginIndex (- (or (string.find nameSpace NameSpaceRequestParamData.NAME 1 true) 0) 1))
   (if (< beginIndex 0)
     (do
       (error ((. (require "java.lang.Exception") "new") "Not a NameSpaceRequest") 0)))
-  (var packages (string.sub nameSpace (+ (+ (+ beginIndex (: NameSpaceRequestParamData.NAME "length")) (: NameSpaceRequestParamData.SEP "length")) 1)))
+  (var packages (string.sub nameSpace (+ (- (band (+ (+ (+ beginIndex (length NameSpaceRequestParamData.NAME)) (length NameSpaceRequestParamData.SEP)) 0x80000000) 0xFFFFFFFF) 0x80000000) 1)))
   (var sepTokenizer (Tokenizer.new NameSpaceRequestParamData.SEP))
   (var nameSpaceWithPropertiesVector (sepTokenizer:getTokensFromString packages (BasicArrayListD.new)))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "\nSep Tokens: ") ((. (require "allbinary_java") "to_string") (tostring nameSpaceWithPropertiesVector))) self "NameSpaceRequestParam()")))
+      (self.logUtil:putF (.. "\nSep Tokens: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") nameSpaceWithPropertiesVector))) self "NameSpaceRequestParam()")))
   (var nameSpaceAndPropertiesTokenizer (Tokenizer.new NameSpaceRequestParamData.PROPERTIES))
   (var packageIndex 0)
   (var list_jf (BasicArrayListD.new))
@@ -116,30 +215,30 @@
   (var size (nameSpaceWithPropertiesVector:size))
   (while (< index size)
     (var nameSpaceWithProperties (nameSpaceWithPropertiesVector:get ((fn []
-      (var value index)
-      (set index (+ value 1))
-      value))))
+      (var java_v index)
+      (set index (- (band (+ (+ java_v 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      java_v))))
     (list_jf:clear)
     (var nameSpaceAndPropertiesVector (nameSpaceAndPropertiesTokenizer:getTokensFromString nameSpaceWithProperties list_jf))
     (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
       (do
-        (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "\nPackageName and PackageName Properties Tokens: ") ((. (require "allbinary_java") "to_string") (tostring nameSpaceAndPropertiesVector))) self "NameSpaceRequestParam()")))
+        (self.logUtil:putF (.. "\nPackageName and PackageName Properties Tokens: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") nameSpaceAndPropertiesVector))) self "NameSpaceRequestParam()")))
     (if (> (nameSpaceAndPropertiesVector:size) 0)
       (do
         (var packageName (nameSpaceAndPropertiesVector:get 0))
         (if (rawequal packageName nil)
           (do
             (error ((. (require "java.lang.Exception") "new") "Package Name Is Null") 0)))
-        (self.nameSpaceVector:add packageName)
+        (self.nameSpaceVector_pNameSpaceRequestParam:add packageName)
         (if (> (nameSpaceAndPropertiesVector:size) 1)
           (do
             (var properties (nameSpaceAndPropertiesVector:get 1))
             (var packagePropertiesHashMap (self:generatePackagePropertiesHashMap properties))
-            (self.nameSpacePropertiesHashMap:put (tostring packageIndex) packagePropertiesHashMap)))
-        (set packageIndex (+ packageIndex 1)))))
+            (self.nameSpacePropertiesHashMap_pNameSpaceRequestParam:put ((. (require "java.lang.Integer") "toString") packageIndex) packagePropertiesHashMap)))
+        (set packageIndex (- (band (+ (+ packageIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "NameSpace: ") ((. (require "allbinary_java") "to_string") (tostring self.nameSpaceVector))) self "NameSpaceRequestParam()")))
+      (self.logUtil:putF (.. "NameSpace: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self.nameSpaceVector_pNameSpaceRequestParam))) self "NameSpaceRequestParam()")))
   self)
 (fn NameSpaceRequestParam.new [...]
   (var self (setmetatable {} NameSpaceRequestParam))
@@ -148,22 +247,22 @@
 (fn NameSpaceRequestParam.getPackages [self]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "NameSpace: ") ((. (require "allbinary_java") "to_string") (tostring self.nameSpaceVector))) self "getPackages()")))
-  self.nameSpaceVector)
+      (self.logUtil:putF (.. "NameSpace: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") self.nameSpaceVector_pNameSpaceRequestParam))) self "getPackages()")))
+  self.nameSpaceVector_pNameSpaceRequestParam)
 (fn NameSpaceRequestParam.getPackageProperties [self packageIndex]
-  (var packagePropertiesHashMap (self.nameSpacePropertiesHashMap:get (tostring packageIndex)))
+  (var packagePropertiesHashMap (self.nameSpacePropertiesHashMap_pNameSpaceRequestParam:get ((. (require "java.lang.Integer") "toString") packageIndex)))
   (if (rawequal packagePropertiesHashMap nil)
     (do
       (set packagePropertiesHashMap (: (StdUtil.getInstance) "createHashMap"))))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Package Properties: ") ((. (require "allbinary_java") "to_string") (tostring packagePropertiesHashMap))) self "getPackagesProperties()")))
+      (self.logUtil:putF (.. "Package Properties: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") packagePropertiesHashMap))) self "getPackagesProperties()")))
   packagePropertiesHashMap)
 (fn NameSpaceRequestParam.getValue [self]
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
     (do
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "\nValue: ") ((. (require "allbinary_java") "to_string") self.value)) self "getValue()")))
-  self.value)
+      (self.logUtil:putF (.. "\nValue: " ((. (require "allbinary_java") "to_string") self.value_pNameSpaceRequestParam)) self "getValue()")))
+  self.value_pNameSpaceRequestParam)
 (fn NameSpaceRequestParam.generatePackagePropertiesHashMap [self properties]
   (var propertiesTokenizer (Tokenizer.new NameSpaceRequestParamData.PROPERTIESSEPARATOR))
   (var packagePropertiesHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -179,18 +278,18 @@
     (var index2 0)
     (while (< index2 (propertyNameValueVector:size))
       (var propertyName (propertyNameValueVector:get ((fn []
-      (var value index2)
-      (set index2 (+ value 1))
-      value))))
+      (var java_v index2)
+      (set index2 (- (band (+ (+ java_v 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      java_v))))
       (if (> (propertyNameValueVector:size) 1)
         (do
           (var propertyValue (propertyNameValueVector:get ((fn []
-      (var value index2)
-      (set index2 (+ value 1))
-      value))))
+      (var java_v index2)
+      (set index2 (- (band (+ (+ java_v 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      java_v))))
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
             (do
-              (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "\nProperty Name: ") ((. (require "allbinary_java") "to_string") propertyName))) ((. (require "allbinary_java") "to_string") "\nProperty Value: "))) ((. (require "allbinary_java") "to_string") propertyValue)) self "generatePackagePropertiesHashMap()")))
+              (self.logUtil:putF (.. "\nProperty Name: " (.. ((. (require "allbinary_java") "to_string") propertyName) (.. "\nProperty Value: " ((. (require "allbinary_java") "to_string") propertyValue)))) self "generatePackagePropertiesHashMap()")))
           (packagePropertiesHashMap:put propertyName propertyValue))
         (do
           (packagePropertiesHashMap:put propertyName (. (StringUtil.getInstance) "EMPTY_STRING"))))))

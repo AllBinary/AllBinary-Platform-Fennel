@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.inventory.order.Order" Order)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -131,28 +134,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Order.__index Order)
 (set Order.className "Order")
 (set Order.javaClassName "org.allbinary.business.user.commerce.inventory.order.Order")
@@ -161,36 +260,36 @@
   (set Order.java_interfaces (fn []
       [OrderInterface Serializable])))
 (fn Order._init_fields [self]
-  (if (= self.basket nil)
+  (if (= self.basket_pOrder nil)
     (do
-      (set self.basket nil)))
-  (if (= self.paymentMethod nil)
+      (set self.basket_pOrder nil)))
+  (if (= self.paymentMethod_pOrder nil)
     (do
-      (set self.paymentMethod nil)))
-  (if (= self.shippingType nil)
+      (set self.paymentMethod_pOrder nil)))
+  (if (= self.shippingType_pOrder nil)
     (do
-      (set self.shippingType nil)))
-  (if (= self.storeName nil)
+      (set self.shippingType_pOrder nil)))
+  (if (= self.storeName_pOrder nil)
     (do
-      (set self.storeName nil)))
-  (if (= self.special nil)
+      (set self.storeName_pOrder nil)))
+  (if (= self.special_pOrder nil)
     (do
-      (set self.special nil)))
-  (if (= self.id nil)
+      (set self.special_pOrder nil)))
+  (if (= self.id_pOrder nil)
     (do
-      (set self.id nil)))
-  (if (= self.userComment nil)
+      (set self.id_pOrder nil)))
+  (if (= self.userComment_pOrder nil)
     (do
-      (set self.userComment nil)))
-  (if (= self.userCancelComment nil)
+      (set self.userComment_pOrder nil)))
+  (if (= self.userCancelComment_pOrder nil)
     (do
-      (set self.userCancelComment nil)))
-  (if (= self.storeComment nil)
+      (set self.userCancelComment_pOrder nil)))
+  (if (= self.storeComment_pOrder nil)
     (do
-      (set self.storeComment nil)))
-  (if (= self.storeCancelComment nil)
+      (set self.storeComment_pOrder nil)))
+  (if (= self.storeCancelComment_pOrder nil)
     (do
-      (set self.storeCancelComment nil))))
+      (set self.storeCancelComment_pOrder nil))))
 (fn Order._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -207,21 +306,21 @@
   self)
 (fn Order._new1 [self basket]
   (Order._init_fields self)
-  (set self.basket basket)
-  (set self.id nil)
-  (set self.shippingType (. (StringUtil.getInstance) "EMPTY_STRING"))
+  (set self.basket_pOrder basket)
+  (set self.id_pOrder nil)
+  (set self.shippingType_pOrder (. (StringUtil.getInstance) "EMPTY_STRING"))
   self)
 (fn Order._new6 [self storeName basket id shippingType special paymentMethod]
   (Order._init_fields self)
-  (set self.storeName storeName)
-  (set self.basket basket)
-  (set self.id id)
-  (set self.shippingType shippingType)
-  (set self.special special)
-  (set self.paymentMethod paymentMethod)
+  (set self.storeName_pOrder storeName)
+  (set self.basket_pOrder basket)
+  (set self.id_pOrder id)
+  (set self.shippingType_pOrder shippingType)
+  (set self.special_pOrder special)
+  (set self.paymentMethod_pOrder paymentMethod)
   self)
 (fn Order.isIdValid [self]
-  (if (or (or (or (rawequal (self:getId) nil) (rawequal (: (self:getId) "compareTo" (. (StringUtil.getInstance) "EMPTY_STRING")) 0)) (> (: (self:getId) "length") OrderHistoryData.MAXIDLEN)) (not (pick-values 1 (: (StringValidationUtil.getInstance) "isNumber" (self:getId)))))
+  (if (or (or (or (rawequal (self:getId) nil) (rawequal (or (or (and (< (self:getId) (. (StringUtil.getInstance) "EMPTY_STRING")) (- 1)) (and (> (self:getId) (. (StringUtil.getInstance) "EMPTY_STRING")) 1)) 0) 0)) (> (length (self:getId)) OrderHistoryData.MAXIDLEN)) (not (pick-values 1 (: (StringValidationUtil.getInstance) "isNumber" (self:getId)))))
     (do
       false)
     (do
@@ -230,49 +329,49 @@
   true)
 (fn Order.getIdValidationInfo [self]
   (var EMPTY_STRING (. (StringUtil.getInstance) "EMPTY_STRING"))
-  (if (or (or (or (rawequal (self:getId) nil) (rawequal (: (self:getId) "compareTo" EMPTY_STRING) 0)) (> (: (self:getId) "length") OrderHistoryData.MAXIDLEN)) (not (pick-values 1 (: (StringValidationUtil.getInstance) "isNumber" (self:getId)))))
+  (if (or (or (or (rawequal (self:getId) nil) (rawequal (or (or (and (< (self:getId) EMPTY_STRING) (- 1)) (and (> (self:getId) EMPTY_STRING) 1)) 0) 0)) (> (length (self:getId)) OrderHistoryData.MAXIDLEN)) (not (pick-values 1 (: (StringValidationUtil.getInstance) "isNumber" (self:getId)))))
     (do
-      (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Please enter a valid order Id < ") ((. (require "allbinary_java") "to_string") OrderHistoryData.MAXIDLEN))) ((. (require "allbinary_java") "to_string") " digits in length.<br>")))
+      (.. "Please enter a valid order Id < " (.. ((. (require "allbinary_java") "to_string") OrderHistoryData.MAXIDLEN) " digits in length.<br>")))
     (do
       EMPTY_STRING)))
 (fn Order.setShippingMethod [self shippingType]
-  (set self.shippingType shippingType))
+  (set self.shippingType_pOrder shippingType))
 (fn Order.setPaymentMethod [self value]
-  (set self.paymentMethod value))
+  (set self.paymentMethod_pOrder value))
 (fn Order.setSpecial [self special]
-  (set self.special special))
+  (set self.special_pOrder special))
 (fn Order.setId [self value]
-  (set self.id value))
+  (set self.id_pOrder value))
 (fn Order.setStoreName [self value]
-  (set self.storeName value))
+  (set self.storeName_pOrder value))
 (fn Order.setUserComments [self value]
-  (set self.userComment value))
+  (set self.userComment_pOrder value))
 (fn Order.setUserCancelComments [self value]
-  (set self.userCancelComment value))
+  (set self.userCancelComment_pOrder value))
 (fn Order.setStoreComments [self value]
-  (set self.storeComment value))
+  (set self.storeComment_pOrder value))
 (fn Order.setStoreCancelComments [self value]
-  (set self.storeCancelComment value))
+  (set self.storeCancelComment_pOrder value))
 (fn Order.getBasket [self]
-  self.basket)
+  self.basket_pOrder)
 (fn Order.getShippingMethod [self]
-  self.shippingType)
+  self.shippingType_pOrder)
 (fn Order.getPaymentMethod [self]
-  self.paymentMethod)
+  self.paymentMethod_pOrder)
 (fn Order.getSpecial [self]
-  self.special)
+  self.special_pOrder)
 (fn Order.getId [self]
-  self.id)
+  self.id_pOrder)
 (fn Order.getStoreName [self]
-  self.storeName)
+  self.storeName_pOrder)
 (fn Order.getUserComments [self]
-  self.userComment)
+  self.userComment_pOrder)
 (fn Order.getUserCancelComments [self]
-  self.userCancelComment)
+  self.userCancelComment_pOrder)
 (fn Order.getStoreComments [self]
-  self.storeComment)
+  self.storeComment_pOrder)
 (fn Order.getStoreCancelComments [self]
-  self.storeCancelComment)
+  self.storeCancelComment_pOrder)
 (fn Order.reviewOrder [self paymentMethod]
   "Create your own Order.reviewOrder")
 (fn Order.viewOrder [self paymentMethod]
@@ -281,15 +380,15 @@
   "Create your own Order.emailOrder")
 (fn Order.toHashMapOrder [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
-  (hashMap:put PaymentData.METHOD self.paymentMethod)
-  (hashMap:put ShippingMethodData.NAME self.shippingType)
-  (hashMap:put (. (StoreFrontData.getInstance) "NAME") self.storeName)
-  (hashMap:put (. (EntryData.getInstance) "SPECIAL") self.special)
-  (hashMap:put OrderData.ID self.id)
-  (hashMap:put OrderData.CUSTOMERCOMMENT self.userComment)
-  (hashMap:put OrderData.CUSTOMERCANCELCOMMENT self.userCancelComment)
-  (hashMap:put OrderData.STORECOMMENT self.storeComment)
-  (hashMap:put OrderData.STORECANCELCOMMENT self.storeCancelComment)
+  (hashMap:put PaymentData.METHOD self.paymentMethod_pOrder)
+  (hashMap:put ShippingMethodData.NAME self.shippingType_pOrder)
+  (hashMap:put (. (StoreFrontData.getInstance) "NAME") self.storeName_pOrder)
+  (hashMap:put (. (EntryData.getInstance) "SPECIAL") self.special_pOrder)
+  (hashMap:put OrderData.ID self.id_pOrder)
+  (hashMap:put OrderData.CUSTOMERCOMMENT self.userComment_pOrder)
+  (hashMap:put OrderData.CUSTOMERCANCELCOMMENT self.userCancelComment_pOrder)
+  (hashMap:put OrderData.STORECOMMENT self.storeComment_pOrder)
+  (hashMap:put OrderData.STORECANCELCOMMENT self.storeCancelComment_pOrder)
   hashMap)
 (fn Order.toXmlNode [self document]
   (var hashMap (self:toHashMapOrder))

@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.midlet.GameMidlet" GameMidlet)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -117,6 +120,7 @@
 (var BasicArrayList (java_lazy "org.allbinary.util.BasicArrayList"))
 (var EnumerationUtil (java_lazy "org.allbinary.util.EnumerationUtil"))
 (var StdUtil (java_lazy "org.allbinary.logic.StdUtil"))
+(var SynchObject (java_lazy "org.allbinary.thread.SynchObject"))
 (var ABHashtable (java_lazy "org.allbinary.util.ABHashtable"))
 (var DemoGameMidletEvent (java_lazy "org.allbinary.game.midlet.DemoGameMidletEvent"))
 (var DemoGameMidletStateFactory (java_lazy "org.allbinary.game.midlet.DemoGameMidletStateFactory"))
@@ -143,25 +147,56 @@
           (tostring self.message))
         (do
           self.className)))}))
-(fn java_instanceof [object class]
+(fn java_instanceof_interface [interface wanted depth]
   (var jf_ret_11 false)
   (var jf_val_11 nil)
+  (var interface interface)
+  (set interface (java_real interface))
+  (if (= interface wanted)
+    (do
+      true)
+    (do
+      (if (or (not= (type interface) "table") (> depth 32))
+        (do
+          false)
+        (do
+          (var interfaces (rawget interface "java_interfaces"))
+          (if (not= interfaces nil)
+            (do
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_11]
+                (if (java_instanceof_interface each_jf wanted (+ depth 1))
+                  (do
+                    (set jf_ret_11 true) (set jf_val_11 true))))))
+          (if jf_ret_11 jf_val_11
+            (do
+            false)))))))
+(fn java_instanceof [object class]
+  (var jf_ret_13 false)
+  (var jf_val_13 nil)
   (var class class)
   (set class (java_real class))
   (var metatable (getmetatable object))
-  (while (and (not jf_ret_11) metatable)
+  (while (and (not jf_ret_13) metatable)
     (if (= metatable class)
       (do
-        (set jf_ret_11 true) (set jf_val_11 true)))
-    (when (not jf_ret_11)
-      (var parent (getmetatable metatable))
-      (set metatable (and parent parent.__index))))
-  (if jf_ret_11 jf_val_11
+        (set jf_ret_13 true) (set jf_val_13 true)))
+    (when (not jf_ret_13)
+      (var interfaces (rawget metatable "java_interfaces"))
+      (if (not= interfaces nil)
+        (do
+          (each [_ each_jf (pairs (interfaces)) &until jf_ret_13]
+            (if (java_instanceof_interface each_jf class 0)
+              (do
+                (set jf_ret_13 true) (set jf_val_13 true))))))
+      (when (not jf_ret_13)
+        (var parent (getmetatable metatable))
+        (set metatable (and parent (java_real parent.__index))))))
+  (if jf_ret_13 jf_val_13
     (do
     false)))
 (fn java_is_interface [interface name depth]
-  (var jf_ret_13 false)
-  (var jf_val_13 nil)
+  (var jf_ret_16 false)
+  (var jf_val_16 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -175,37 +210,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_13]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_16]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_13 true) (set jf_val_13 true))))))
-          (if jf_ret_13 jf_val_13
+                    (set jf_ret_16 true) (set jf_val_16 true))))))
+          (if jf_ret_16 jf_val_16
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_15 false)
-  (var jf_val_15 nil)
+  (var jf_ret_18 false)
+  (var jf_val_18 nil)
   (var class class)
-  (while (and (not jf_ret_15) (= (type class) "table"))
+  (while (and (not jf_ret_18) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_15 true) (set jf_val_15 true)))
-    (when (not jf_ret_15)
+        (set jf_ret_18 true) (set jf_val_18 true)))
+    (when (not jf_ret_18)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_15 true) (set jf_val_15 true)))
-      (when (not jf_ret_15)
+          (set jf_ret_18 true) (set jf_val_18 true)))
+      (when (not jf_ret_18)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_15]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_18]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_15 true) (set jf_val_15 true))))))
-        (when (not jf_ret_15)
+                  (set jf_ret_18 true) (set jf_val_18 true))))))
+        (when (not jf_ret_18)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -217,7 +252,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_15 jf_val_15
+  (if jf_ret_18 jf_val_18
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -247,6 +282,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -261,7 +301,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -270,24 +310,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_25 false)
+        (var jf_val_25 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_26 false)
+                (while (and (not (or jf_brk_26 jf_ret_25)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_25 true) (set jf_val_25 false)))
+                      (when (not jf_ret_25)
+                        (set jf_brk_26 true))))
+                  (when (not (or jf_brk_26 jf_ret_25))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_25 jf_val_25
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -301,53 +374,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_24 false)
-  (var jf_val_24 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_24) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_24 true) (set jf_val_24 method)))
-    (when (not jf_ret_24)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_24 true) (set jf_val_24 method)))
-      (when (not jf_ret_24)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_30 false)
+      (while (and (not jf_brk_30) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_24 jf_val_24
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_30 true)))
+        (when (not jf_brk_30)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set GameMidlet.__index GameMidlet)
 (set GameMidlet.className "GameMidlet")
 (set GameMidlet.javaClassName "org.allbinary.game.midlet.GameMidlet")
@@ -357,7 +546,8 @@
   (set GameMidlet.java_interfaces (fn []
       [CommandListener])))
 (fn GameMidlet._init_fields [self]
-  (set self.enumerationUtil (EnumerationUtil.getInstance))
+  (set self.lockObject (SynchObject.new))
+  (set self.enumerationUtil_pGameMidlet (EnumerationUtil.getInstance))
   (set self.basicColorFactory (BasicColorFactory.getInstance))
   (set self.features (Features.getInstance))
   (set self.midletStrings (MidletStrings.getInstance))
@@ -366,43 +556,43 @@
   (set self.gameAdStateFactory (GameAdStateFactory.getInstance))
   (set self.gameStateFactory (GameStateFactory.getInstance))
   (set self.tsUtil (TsUtil.getInstance))
-  (set self.DISPLAYABLE " Displayable: ")
-  (set self.COMMAND_NAME "command Name/Label: ")
-  (set self.NO_COMMAND "No Command")
-  (set self.NO_DISPLAYABLE "No Displayable")
-  (set self.COMMAND_ACTION (tostring (: (: (StringMaker.new) "append" "GameMidlet::") "append" self.midletStrings.COMMAND_ACTION)))
-  (set self.PAUSE_APP_BACKGROUND "pauseAppBackground")
-  (set self.UN_PAUSE_APP_BACKGROUND "unPauseAppBackground")
-  (set self.aboutCommandProcessor (AboutCommandProcessor.getInstance))
-  (set self.webCommandProcessor (WebCommandProcessor.getInstance))
-  (set self.gameMidletStateFactory (GameMidletStateFactory.getInstance))
+  (set self.DISPLAYABLE_pGameMidlet " Displayable: ")
+  (set self.COMMAND_NAME_pGameMidlet "command Name/Label: ")
+  (set self.NO_COMMAND_pGameMidlet "No Command")
+  (set self.NO_DISPLAYABLE_pGameMidlet "No Displayable")
+  (set self.COMMAND_ACTION_pGameMidlet ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "GameMidlet::") "append" self.midletStrings.COMMAND_ACTION)))
+  (set self.PAUSE_APP_BACKGROUND_pGameMidlet "pauseAppBackground")
+  (set self.UN_PAUSE_APP_BACKGROUND_pGameMidlet "unPauseAppBackground")
+  (set self.aboutCommandProcessor_pGameMidlet (AboutCommandProcessor.getInstance))
+  (set self.webCommandProcessor_pGameMidlet (WebCommandProcessor.getInstance))
+  (set self.gameMidletStateFactory_pGameMidlet (GameMidletStateFactory.getInstance))
   (set self.gameStartTimeHelper (TimeDelayHelper.new 240))
-  (set self.fullScreenUtil (FullScreenUtil.getInstance))
-  (if (= self.debugInterface nil)
+  (set self.fullScreenUtil_pGameMidlet (FullScreenUtil.getInstance))
+  (if (= self.debugInterface_pGameMidlet nil)
     (do
-      (set self.debugInterface nil)))
-  (set self.allbinaryGameCanvasRunnableInterface NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE)
-  (set self.thread NullThread.NULL_THREAD)
-  (if (= self.loadGameForm nil)
+      (set self.debugInterface_pGameMidlet nil)))
+  (set self.allbinaryGameCanvasRunnableInterface_pGameMidlet NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE)
+  (set self.thread_pGameMidlet NullThread.NULL_THREAD)
+  (if (= self.loadGameForm_pGameMidlet nil)
     (do
-      (set self.loadGameForm nil)))
-  (if (= self.isFullScreen nil)
+      (set self.loadGameForm_pGameMidlet nil)))
+  (if (= self.isFullScreen_pGameMidlet nil)
     (do
-      (set self.isFullScreen false)))
-  (if (= self.resized nil)
+      (set self.isFullScreen_pGameMidlet false)))
+  (if (= self.resized_pGameMidlet nil)
     (do
-      (set self.resized false)))
-  (set self.startedBefore false))
+      (set self.resized_pGameMidlet false)))
+  (set self.startedBefore_pGameMidlet false))
 (fn GameMidlet._jinit [self clientInformationFactory]
   (java_super_init ProgressMidlet self clientInformationFactory)
   (GameMidlet._init_fields self)
   (: (SmallIntegerSingletonFactory.getInstance) "initWithRange" 0x291 6)
-  (set self.loadGameForm (CommandForm.getNullCommandForm))
+  (set self.loadGameForm_pGameMidlet (CommandForm.getNullCommandForm))
   (var progressCanvas (ProgressCanvasFactory.getInstance))
   (progressCanvas:init self)
   (: (GameFeatureEventHandler.getInstance) "addListenerInterface" (ChangedGameFeatureListener.getInstance))
   (: (GamePersistanceSingleton.getInstance) "clear")
-  (set self.debugInterface (DebugFactory.getInstance))
+  (set self.debugInterface_pGameMidlet (DebugFactory.getInstance))
   (self:init)
   self)
 (fn GameMidlet.new [...]
@@ -410,57 +600,57 @@
   (GameMidlet._jinit self ...)
   self)
 (fn GameMidlet.init [self] nil)
-(java_overload GameMidlet "init" 0)
+(java_overload GameMidlet "init" 0 nil "")
 (fn GameMidlet.setDemo [self]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload GameMidlet "setDemo" 0)
+(java_overload GameMidlet "setDemo" 0 nil "")
 (fn GameMidlet.createGame [self]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload GameMidlet "createGame" 0)
+(java_overload GameMidlet "createGame" 0 nil "")
 (fn GameMidlet.mediaShutdown [self]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload GameMidlet "mediaShutdown" 0)
+(java_overload GameMidlet "mediaShutdown" 0 nil "")
 (fn GameMidlet.stopAll [self] nil)
-(java_overload GameMidlet "stopAll" 0)
+(java_overload GameMidlet "stopAll" 0 nil "")
 (fn GameMidlet.pauseApp [self]
   (self:pauseAppBackground true)
   (var gameAdState (self.gameAdStateFactory:getCurrentInstance))
   (: (gameAdState:getAdvertisements) "stopAll")
   (values))
-(java_overload GameMidlet "pauseApp" 0)
+(java_overload GameMidlet "pauseApp" 0 nil "")
 (fn GameMidlet.pauseAppBackground [self background]
-  (self.logUtil:putF self.commonStrings.START self self.PAUSE_APP_BACKGROUND)
-  (if (not (rawequal self.allbinaryGameCanvasRunnableInterface NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE))
+  (self.logUtil:putF self.commonStrings.START self self.PAUSE_APP_BACKGROUND_pGameMidlet)
+  (if (not (rawequal self.allbinaryGameCanvasRunnableInterface_pGameMidlet NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE))
     (do
-      (self.allbinaryGameCanvasRunnableInterface:pause))
+      (self.allbinaryGameCanvasRunnableInterface_pGameMidlet:pause))
     (do
-      (self.logUtil:putF "<<<<<< Null" self self.PAUSE_APP_BACKGROUND)))
+      (self.logUtil:putF "<<<<<< Null" self self.PAUSE_APP_BACKGROUND_pGameMidlet)))
   (: (AllBinarySensorManager.getInstance) "shutdown")
   (values))
 (do
   (java_overload GameMidlet "pauseAppBackground" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn GameMidlet.unPauseApp [self]
   (self:unPauseAppBackground true)
   (var gameAdState (self.gameAdStateFactory:getCurrentInstance))
   (: (gameAdState:getAdvertisements) "startAll")
   (values))
-(java_overload GameMidlet "unPauseApp" 0)
+(java_overload GameMidlet "unPauseApp" 0 nil "")
 (fn GameMidlet.unPauseAppBackground [self background]
-  (self.logUtil:putF self.commonStrings.START self self.UN_PAUSE_APP_BACKGROUND)
+  (self.logUtil:putF self.commonStrings.START self self.UN_PAUSE_APP_BACKGROUND_pGameMidlet)
   (: (AllBinarySensorManager.getInstance) "init")
-  (var gameCanvasRunnableInterface self.allbinaryGameCanvasRunnableInterface)
+  (var gameCanvasRunnableInterface self.allbinaryGameCanvasRunnableInterface_pGameMidlet)
   (if (not (rawequal gameCanvasRunnableInterface NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE))
     (do
       (gameCanvasRunnableInterface:unPause))
     (do
-      (self.logUtil:putF "<<<<<< Null" self self.UN_PAUSE_APP_BACKGROUND))))
+      (self.logUtil:putF "<<<<<< Null" self self.UN_PAUSE_APP_BACKGROUND_pGameMidlet))))
 (do
   (java_overload GameMidlet "unPauseAppBackground" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn GameMidlet.destroyAppInRunnable [self unconditional isProgress]
   (var progressCanvas (ProgressCanvasFactory.getInstance))
   (if isProgress
@@ -473,11 +663,11 @@
       (progressCanvas:end_))))
 (do
   (java_overload GameMidlet "destroyAppInRunnable" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "boolean")) (= (type java_a2) "boolean")))))
+      (and (and true (= (type java_a1) "boolean")) (= (type java_a2) "boolean"))) "BOOLEAN:,BOOLEAN:"))
 (fn GameMidlet.destroyApp [self unconditional]
   (var METHOD_NAME "GameMidlet::destroyApp")
   (var (try_ok try_error try_value) (pcall (fn []
-      (PreLogUtil.put (tostring (GameStatisticsFactory.getInstance)) self METHOD_NAME)
+      (PreLogUtil.put ((. (require "allbinary_java") "to_string") (GameStatisticsFactory.getInstance)) self METHOD_NAME)
       (var gameAdState (self.gameAdStateFactory:getCurrentInstance))
       (: (gameAdState:getAdvertisements) "stopAll")
       (if (not (pick-values 1 (self:isDestroyed)))
@@ -492,26 +682,30 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self METHOD_NAME e)))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self METHOD_NAME e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (self.logUtil:putF self.commonStrings.END self METHOD_NAME)
   (values))
 (do
   (java_overload GameMidlet "destroyApp" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn GameMidlet.startApp [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var gameAdState (self.gameAdStateFactory:getCurrentInstance))
       (: (gameAdState:getAdvertisements) "startAll")
       (var START_APP "startApp")
       (self.logUtil:putF self.commonStrings.START self START_APP)
-      (var gameCanvasRunnableInterface self.allbinaryGameCanvasRunnableInterface)
+      (var gameCanvasRunnableInterface self.allbinaryGameCanvasRunnableInterface_pGameMidlet)
       (if (rawequal gameCanvasRunnableInterface NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE)
         (do
-          (self.gameMidletStateFactory:setCurrentGameState self.gameStateFactory.NO_GAME_STATE)
+          (self.gameMidletStateFactory_pGameMidlet:setCurrentGameState self.gameStateFactory.NO_GAME_STATE)
           (self:setDemo))
         (do
           (self.logUtil:putF "GameCanvasRunnableInterface is available" self START_APP)
@@ -522,27 +716,35 @@
               (self.logUtil:putF "GameCanvasRunnableInterface is not current displayable" self START_APP))))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self "startApp" e)
-      (self:destroyApp false)
-      (self:notifyDestroyed))))
-(java_overload GameMidlet "startApp" 0)
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings.EXCEPTION self "startApp" e)
+          (self:destroyApp false)
+          (self:notifyDestroyed)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
+(java_overload GameMidlet "startApp" 0 nil "")
 (fn GameMidlet.commandAction [self command displayable]
-  (var (try_ok try_error try_value) (pcall (fn []
-      (var displayableAsString self.NO_DISPLAYABLE)
+  (do
+    (if (= self.lockObject nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var (try_ok try_error try_value) (pcall (fn []
+      (var displayableAsString self.NO_DISPLAYABLE_pGameMidlet)
       (if (not (rawequal displayable nil))
         (do
-          (set displayableAsString (tostring displayable))))
-      (var label self.NO_COMMAND)
+          (set displayableAsString ((. (require "allbinary_java") "to_string") displayable))))
+      (var label self.NO_COMMAND_pGameMidlet)
       (if (not (rawequal command nil))
         (do
           (set label (command:getLabel))))
-      (PreLogUtil.put (tostring (: (: (: (: (StringMaker.new) "append" self.COMMAND_NAME) "append" label) "append" self.DISPLAYABLE) "append" displayableAsString)) self self.COMMAND_ACTION)
+      (PreLogUtil.put ((. (require "allbinary_java") "to_string") (: (: (: (: (StringMaker.new) "append" self.COMMAND_NAME_pGameMidlet) "append" label) "append" self.DISPLAYABLE_pGameMidlet) "append" displayableAsString)) self self.COMMAND_ACTION_pGameMidlet)
       (var gameCommandsFactory (GameCommandsFactory.getInstance))
-      (var allbinaryGameCanvasRunnableInterface self.allbinaryGameCanvasRunnableInterface)
+      (var allbinaryGameCanvasRunnableInterface self.allbinaryGameCanvasRunnableInterface_pGameMidlet)
       (var gameCanvasRunnableInterface allbinaryGameCanvasRunnableInterface)
       (if (rawequal command gameCommandsFactory.SHOW_GAME_CANVAS)
         (do
@@ -563,7 +765,7 @@
         (do
           (self:exitProgress false)) (or (or (rawequal command gameCommandsFactory.START_COMMAND) (rawequal command gameCommandsFactory.RESTART_COMMAND)) (rawequal command gameCommandsFactory.CONTINUE_COMMAND))
         (do
-          (if (or (not (rawequal (self.gameMidletStateFactory:getCurrentGameState) self.gameStateFactory.PLAYING_GAME_STATE)) (rawequal command gameCommandsFactory.RESTART_COMMAND))
+          (if (or (not (rawequal (self.gameMidletStateFactory_pGameMidlet:getCurrentGameState) self.gameStateFactory.PLAYING_GAME_STATE)) (rawequal command gameCommandsFactory.RESTART_COMMAND))
             (do
               (if (self.gameStartTimeHelper:isTimeTNT)
                 (do
@@ -571,13 +773,13 @@
                     (do
                       (self.logUtil:putF "Trying to Start Game Before Loading Complete" self self.midletStrings.COMMAND_ACTION))
                     (do
-                      (set self.startedBefore true)
+                      (set self.startedBefore_pGameMidlet true)
                       (self:createGame)
-                      (self.gameMidletStateFactory:setCurrentGameState self.gameStateFactory.PLAYING_GAME_STATE))))
+                      (self.gameMidletStateFactory_pGameMidlet:setCurrentGameState self.gameStateFactory.PLAYING_GAME_STATE))))
                 (do
                   (self.logUtil:putF "Starting Game Too Often" self self.midletStrings.COMMAND_ACTION))))
             (do
-              (self.logUtil:putF "Already in playing state" self self.COMMAND_ACTION)))) (rawequal command gameCommandsFactory.BUY_COMMAND)
+              (self.logUtil:putF "Already in playing state" self self.COMMAND_ACTION_pGameMidlet)))) (rawequal command gameCommandsFactory.BUY_COMMAND)
         (do
           (var inApplicationPurchaseFactory (InApplicationPurchaseFactory.getInstance))
           (var list_jf (: (LockableFeatureFactory.getInstance) "getList"))
@@ -595,7 +797,7 @@
                   (var menuListener displayable)
                   (menuListener:close)))
               (self:stopGameCanvasRunnableInterface)
-              (self.gameMidletStateFactory:setCurrentGameState self.gameStateFactory.NO_GAME_STATE)
+              (self.gameMidletStateFactory_pGameMidlet:setCurrentGameState self.gameStateFactory.NO_GAME_STATE)
               (self:setDemo)))) (rawequal command self.myCommandsFactory.RESUME_COMMAND)
         (do
           (self:unPauseAppBackground false)) (rawequal command self.myCommandsFactory.PAUSE_COMMAND)
@@ -610,13 +812,13 @@
           (menuListener:open)
           (self:setDisplay displayable)) (rawequal command gameCommandsFactory.START_TRACE)
         (do
-          (self.debugInterface:start)
+          (self.debugInterface_pGameMidlet:start)
           (var gameCanvas allbinaryGameCanvasRunnableInterface)
           (gameCanvas:addCommand gameCommandsFactory.STOP_TRACE)
           (gameCanvas:removeCommand gameCommandsFactory.START_TRACE)) (rawequal command gameCommandsFactory.STOP_TRACE)
         (do
           (self:pauseAppBackground false)
-          (self.debugInterface:stop)
+          (self.debugInterface_pGameMidlet:stop)
           (self:unPauseAppBackground false)
           (var gameCanvas allbinaryGameCanvasRunnableInterface)
           (gameCanvas:addCommand gameCommandsFactory.START_TRACE)
@@ -673,7 +875,7 @@
           (AllBinaryMediaManager.setMuted true)
           (self:stopAll)
           (var mainFeatureFactory (MainFeatureFactory.getInstance))
-          (set self.isFullScreen (self.features:isFeature mainFeatureFactory.FULL_SCREEN))
+          (set self.isFullScreen_pGameMidlet (self.features:isFeature mainFeatureFactory.FULL_SCREEN))
           (: (ResizableListenerHandler.getInstance) "fireEvent" true)
           (self:setResized false)
           (self:commandAction gameCommandsFactory.SET_MENU_DISPLAYABLE (self:getGameOptionsForm))) (rawequal command gameCommandsFactory.CLOSE_OPTIONS)
@@ -682,12 +884,12 @@
           (self:commandAction gameCommandsFactory.CLOSE_AND_SHOW_GAME_CANVAS displayable)
           (var stringBuffer (StringMaker.new))
           (stringBuffer:append "Close isFullScreen/change: ")
-          (stringBuffer:appendboolean self.isFullScreen)
-          (stringBuffer:appendboolean (self.fullScreenUtil:isScreenChange self.isFullScreen))
+          (stringBuffer:appendboolean self.isFullScreen_pGameMidlet)
+          (stringBuffer:appendboolean (self.fullScreenUtil_pGameMidlet:isScreenChange self.isFullScreen_pGameMidlet))
           (stringBuffer:append " isResized: ")
           (stringBuffer:appendboolean (self:isResized))
-          (PreLogUtil.put (tostring stringBuffer) self self.COMMAND_ACTION)
-          (if (or (self:isResized) (self.fullScreenUtil:isScreenChange self.isFullScreen))
+          (PreLogUtil.put ((. (require "allbinary_java") "to_string") stringBuffer) self self.COMMAND_ACTION_pGameMidlet)
+          (if (or (self:isResized) (self.fullScreenUtil_pGameMidlet:isScreenChange self.isFullScreen_pGameMidlet))
             (do
               (self:updateFullScreen)))
           (AllBinaryMediaManager.setMuted false)) (rawequal command gameCommandsFactory.DISPLAY_LOAD_FORM)
@@ -712,9 +914,9 @@
               (self:setStartStateHashtable (keyValuePersistance:get index))
               (var menuListener (self:getLoadGameForm))
               (menuListener:close)
-              (PreLogUtil.put (tostring (BasicMotionGesturesHandler.getInstance)) self self.COMMAND_ACTION)
+              (PreLogUtil.put ((. (require "allbinary_java") "to_string") (BasicMotionGesturesHandler.getInstance)) self self.COMMAND_ACTION_pGameMidlet)
               (self:commandAction gameCommandsFactory.START_COMMAND NullCanvas.NULL_CANVAS)
-              (PreLogUtil.put (tostring (BasicMotionGesturesHandler.getInstance)) self self.COMMAND_ACTION)))) (rawequal command gameCommandsFactory.DELETE_FILE)
+              (PreLogUtil.put ((. (require "allbinary_java") "to_string") (BasicMotionGesturesHandler.getInstance)) self self.COMMAND_ACTION_pGameMidlet)))) (rawequal command gameCommandsFactory.DELETE_FILE)
         (do
           (var loadGameForm (self:getLoadGameForm))
           (var index (loadGameForm:getSelectedText))
@@ -731,7 +933,7 @@
           (keyValuePersistance:save self.abeClientInformation (self:getCurrentStateHashtable))
           (self:unPauseAppBackground false)) (rawequal command HighScoreUtil.SUBMIT_TEXTBOX_COMMAND)
         (do
-          (self.logUtil:putF "Submitted Score" self self.COMMAND_ACTION)
+          (self.logUtil:putF "Submitted Score" self self.COMMAND_ACTION_pGameMidlet)
           (if (java_instanceof displayable HighScoreTextBox)
             (do
               (var highScoreTextBox displayable)
@@ -739,9 +941,9 @@
           (allbinaryGameCanvasRunnableInterface:setHighScoreSubmitted true)
           (self:commandAction gameCommandsFactory.CLOSE_AND_SHOW_GAME_CANVAS displayable)) (rawequal command gameCommandsFactory.DISPLAY_ABOUT)
         (do
-          (self.aboutCommandProcessor:process self gameCommandsFactory.SET_MENU_DISPLAYABLE (self:getAboutCanvas))) (rawequal command gameCommandsFactory.OPEN_WEB_URL)
+          (self.aboutCommandProcessor_pGameMidlet:process self gameCommandsFactory.SET_MENU_DISPLAYABLE (self:getAboutCanvas))) (rawequal command gameCommandsFactory.OPEN_WEB_URL)
         (do
-          (self.webCommandProcessor:process self gameCommandsFactory.OPEN_WEB_URL NullCanvas.NULL_CANVAS)) (rawequal command gameCommandsFactory.TOGGLE_KEYBOARD)
+          (self.webCommandProcessor_pGameMidlet:process self gameCommandsFactory.OPEN_WEB_URL NullCanvas.NULL_CANVAS)) (rawequal command gameCommandsFactory.TOGGLE_KEYBOARD)
         (do
           (var virtualKeyboardEventHandler (VirtualKeyboardEventHandler.getInstance))
           (virtualKeyboardEventHandler:fireEvent virtualKeyboardEventHandler.SHOW_EVENT)) (rawequal (self.tsUtil:compareTo (command:getLabel) (gameCommandsFactory.TOGGLE_FULLSCREEN:getLabel)) 0)
@@ -754,19 +956,23 @@
             (do
               (self.features:addDefault mainFeatureFactory.FULL_SCREEN)))
           (self:updateFullScreen))))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
-        (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put (tostring (: (: (StringMaker.new) "append" self.commonStrings.EXCEPTION_LABEL) "append" (command:getLabel))) self self.midletStrings.COMMAND_ACTION e)
-      (if (not (rawequal command (. (GameCommandsFactory.getInstance) "EXIT_COMMAND")))
-        (do
-          (self:exitProgress false))))))
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (self.logUtil:put ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" self.commonStrings.EXCEPTION_LABEL) "append" (command:getLabel))) self self.midletStrings.COMMAND_ACTION e)
+            (if (not (rawequal command (. (GameCommandsFactory.getInstance) "EXIT_COMMAND")))
+              (do
+                (self:exitProgress false)))))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))))
 (do
   (java_overload GameMidlet "commandAction" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "Command"))) (or (= java_a2 nil) (java_is java_a2 "Displayable"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "Command"))) (or (= java_a2 nil) (java_is java_a2 "Displayable")))) "ClassOrInterfaceType:Command,ClassOrInterfaceType:Displayable"))
 (fn GameMidlet.updateFullScreen [self]
   (var mainFeatureFactory (MainFeatureFactory.getInstance))
   (var isFullScreen (self.features:isFeature mainFeatureFactory.FULL_SCREEN))
@@ -775,51 +981,51 @@
     (do
       (var canvas displayable)
       (canvas:setFullScreenMode isFullScreen))))
-(java_overload GameMidlet "updateFullScreen" 0)
+(java_overload GameMidlet "updateFullScreen" 0 nil "")
 (fn GameMidlet.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
 (do
   (java_overload GameMidlet "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))) "ClassOrInterfaceType:AllBinaryEventObject"))
 (fn GameMidlet.getInputMappingInstructionsCanvas [self]
   (GameInputMappingInstructionsCanvas.new self (self:createGameLayerManager)))
-(java_overload GameMidlet "getInputMappingInstructionsCanvas" 0)
+(java_overload GameMidlet "getInputMappingInstructionsCanvas" 0 nil "")
 (fn GameMidlet.getInputMappingCanvas [self]
   (GameInputMappingCanvas.new self.abeClientInformation self (self:createGameLayerManager) (self:getHelpPaintable)))
-(java_overload GameMidlet "getInputMappingCanvas" 0)
+(java_overload GameMidlet "getInputMappingCanvas" 0 nil "")
 (fn GameMidlet.getAboutCanvas [self]
   (BasicPaintablesCanvas.new self (. (CanvasStrings.getInstance) "ABOUT") (self:createGameLayerManager) (. (AboutPaintableFactory.getInstance) "paintableArray")))
-(java_overload GameMidlet "getAboutCanvas" 0)
+(java_overload GameMidlet "getAboutCanvas" 0 nil "")
 (fn GameMidlet.getHelpPaintable [self]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload GameMidlet "getHelpPaintable" 0)
+(java_overload GameMidlet "getHelpPaintable" 0 nil "")
 (fn GameMidlet.createHighScoresCanvas [self]
   (error ((. (require "java.lang.Exception") "new") self.commonStrings.NOT_IMPLEMENTED) 0)
   (values))
-(java_overload GameMidlet "createHighScoresCanvas" 0)
+(java_overload GameMidlet "createHighScoresCanvas" 0 nil "")
 (fn GameMidlet.startGameCanvasRunnableInterface [self]
   (var threadFactoryUtil (ThreadFactoryUtil.getInstance))
-  (set self.thread (threadFactoryUtil:getInstanceGameCanvasRunnable self.allbinaryGameCanvasRunnableInterface))
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Thread Priority: ") "appendint" (java_int (self.thread:getPriority)))) self "startGameCanvasRunnableInterface")
-  (self.allbinaryGameCanvasRunnableInterface:setThread self.thread)
-  (threadFactoryUtil:start self.thread)
+  (set self.thread_pGameMidlet (threadFactoryUtil:getInstanceGameCanvasRunnable self.allbinaryGameCanvasRunnableInterface_pGameMidlet))
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Thread Priority: ") "appendint" (java_int (self.thread_pGameMidlet:getPriority)))) self "startGameCanvasRunnableInterface")
+  (self.allbinaryGameCanvasRunnableInterface_pGameMidlet:setThread self.thread_pGameMidlet)
+  (threadFactoryUtil:start self.thread_pGameMidlet)
   (values))
-(java_overload GameMidlet "startGameCanvasRunnableInterface" 0)
+(java_overload GameMidlet "startGameCanvasRunnableInterface" 0 nil "")
 (fn GameMidlet.stopGameCanvasRunnableInterface [self]
   (self.logUtil:putF self.commonStrings.START self self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE)
   (: (GameNotificationEventHandler.getInstance) "removeAllListeners")
   (: (ColorChangeEventHandler.getInstance) "removeAllListeners")
   (GameEventHandlerUtil.removeAllListeners)
-  (var gameCanvasRunnableInterface self.allbinaryGameCanvasRunnableInterface)
+  (var gameCanvasRunnableInterface self.allbinaryGameCanvasRunnableInterface_pGameMidlet)
   (if (not (rawequal gameCanvasRunnableInterface NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE))
     (do
-      (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Set Running False: ") "append" (tostring gameCanvasRunnableInterface))) self self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE)
+      (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Set Running False: ") "append" ((. (require "allbinary_java") "to_string") gameCanvasRunnableInterface))) self self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE)
       (gameCanvasRunnableInterface:setRunning false))
     (do
       (self.logUtil:putF "StopGame - Could Not Stop" self self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE)))
-  (: (ThreadUtil.getInstance) "join" self.thread)
+  (: (ThreadUtil.getInstance) "join" self.thread_pGameMidlet)
   (var progressCanvas (ProgressCanvasFactory.getInstance))
   (if (self.features:isFeature (. (MainFeatureFactory.getInstance) "LOAD_ALL"))
     (do
@@ -828,62 +1034,62 @@
       (progressCanvas:addNormalPortion 50 "Stopped Main Runnable")))
   (self.logUtil:putF self.commonStrings.END self self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE)
   (values))
-(java_overload GameMidlet "stopGameCanvasRunnableInterface" 0)
+(java_overload GameMidlet "stopGameCanvasRunnableInterface" 0 nil "")
 (fn GameMidlet.getGameCanvasRunnableInterface [self]
-  self.allbinaryGameCanvasRunnableInterface)
-(java_overload GameMidlet "getGameCanvasRunnableInterface" 0)
+  self.allbinaryGameCanvasRunnableInterface_pGameMidlet)
+(java_overload GameMidlet "getGameCanvasRunnableInterface" 0 nil "")
 (fn GameMidlet.setGameCanvasRunnableInterface [self gameCanvasRunnableInterface]
-  (set self.allbinaryGameCanvasRunnableInterface gameCanvasRunnableInterface))
+  (set self.allbinaryGameCanvasRunnableInterface_pGameMidlet gameCanvasRunnableInterface))
 (do
   (java_overload GameMidlet "setGameCanvasRunnableInterface" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GameCanvasRunnableInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GameCanvasRunnableInterface")))) "ClassOrInterfaceType:GameCanvasRunnableInterface"))
 (fn GameMidlet.createGameLayerManager [self]
   (var gameInfo (GameInfo.new (. (GameTypeFactory.getInstance) "SINGLE_PLAYER") GameMode.SERVER (. (PlayerTypesFactory.getInstance) "PLAYER_TYPE_ONE") 1 1))
   (AllBinaryGameLayerManager.new self.basicColorFactory.BLACK self.basicColorFactory.WHITE gameInfo))
-(java_overload GameMidlet "createGameLayerManager" 0)
+(java_overload GameMidlet "createGameLayerManager" 0 nil "")
 (fn GameMidlet.getGameOptionsForm [self]
   (var layerManager (self:createGameLayerManager))
   (: (GameOptionsFormFactory.getInstance) "init" self "Game Options" (layerManager:getBackgroundBasicColor) (layerManager:getForegroundBasicColor)))
-(java_overload GameMidlet "getGameOptionsForm" 0)
+(java_overload GameMidlet "getGameOptionsForm" 0 nil "")
 (fn GameMidlet.save [self]
   (self.logUtil:putF self.commonStrings.START self self.commonStrings.SAVE)
   (var hashtable (self:getCurrentStateHashtable))
   (: (GamePersistanceSingleton.getInstance) "save" self.abeClientInformation hashtable)
   (values))
-(java_overload GameMidlet "save" 0)
+(java_overload GameMidlet "save" 0 nil "")
 (fn GameMidlet.getCurrentStateHashtable [self]
   (self.logUtil:putF self.commonStrings.START self "getCurrentStateHashtable")
   (var hashtable (: (StdUtil.getInstance) "createHashtable"))
-  (if (not (rawequal self.allbinaryGameCanvasRunnableInterface NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE))
+  (if (not (rawequal self.allbinaryGameCanvasRunnableInterface_pGameMidlet NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE))
     (do
-      (var currentHashtable (self.allbinaryGameCanvasRunnableInterface:getCurrentStateHashtable))
+      (var currentHashtable (self.allbinaryGameCanvasRunnableInterface_pGameMidlet:getCurrentStateHashtable))
       (var enumeration (currentHashtable:keys))
       (var key nil)
-      (while (self.enumerationUtil:hasMoreElements enumeration)
-        (set key (self.enumerationUtil:nextElement enumeration))
+      (while (self.enumerationUtil_pGameMidlet:hasMoreElements enumeration)
+        (set key (self.enumerationUtil_pGameMidlet:nextElement enumeration))
         (hashtable:put key (currentHashtable:get key)))))
   hashtable)
-(java_overload GameMidlet "getCurrentStateHashtable" 0)
+(java_overload GameMidlet "getCurrentStateHashtable" 0 nil "")
 (fn GameMidlet.setLoadGameForm [self loadGameForm]
-  (set self.loadGameForm loadGameForm))
+  (set self.loadGameForm_pGameMidlet loadGameForm))
 (do
   (java_overload GameMidlet "setLoadGameForm" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "LoadGameForm"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "LoadGameForm")))) "ClassOrInterfaceType:LoadGameForm"))
 (fn GameMidlet.getLoadGameForm [self]
-  self.loadGameForm)
-(java_overload GameMidlet "getLoadGameForm" 0)
+  self.loadGameForm_pGameMidlet)
+(java_overload GameMidlet "getLoadGameForm" 0 nil "")
 (fn GameMidlet.setResized [self resized]
-  (set self.resized resized))
+  (set self.resized_pGameMidlet resized))
 (do
   (java_overload GameMidlet "setResized" 1 (fn [java_a1]
-      (and true (= (type java_a1) "boolean")))))
+      (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn GameMidlet.isResized [self]
-  self.resized)
-(java_overload GameMidlet "isResized" 0)
+  self.resized_pGameMidlet)
+(java_overload GameMidlet "isResized" 0 nil "")
 (fn GameMidlet.isDemoLoading [self]
-  (var jf_ret_87 false)
-  (var jf_val_87 nil)
-  (if self.startedBefore
+  (var jf_ret_99 false)
+  (var jf_val_99 nil)
+  (if self.startedBefore_pGameMidlet
     (do
       false)
     (do
@@ -893,10 +1099,10 @@
           (var demoCanvas displayable)
           (if (demoCanvas:isDemoLoading)
             (do
-              (set jf_ret_87 true) (set jf_val_87 true)))))
-      (if jf_ret_87 jf_val_87
+              (set jf_ret_99 true) (set jf_val_99 true)))))
+      (if jf_ret_99 jf_val_99
         (do
         false)))))
-(java_overload GameMidlet "isDemoLoading" 0)
+(java_overload GameMidlet "isDemoLoading" 0 nil "")
 GameMidlet
 

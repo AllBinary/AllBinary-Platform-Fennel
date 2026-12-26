@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.media.audio.PlayerComposite" PlayerComposite)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -57,28 +60,124 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PlayerComposite.__index PlayerComposite)
 (set PlayerComposite.className "PlayerComposite")
 (set PlayerComposite.javaClassName "org.allbinary.media.audio.PlayerComposite")
@@ -87,117 +186,144 @@
   (set PlayerComposite.java_interfaces (fn []
       [Controllable Player])))
 (fn PlayerComposite._init_fields [self]
+  (set self.lockObject_pPlayerComposite {})
   (set self.logUtil (LogUtil.getInstance))
-  (set self.commonStrings (CommonStrings.getInstance))
-  (if (= self.player nil)
+  (set self.commonStrings_pPlayerComposite (CommonStrings.getInstance))
+  (if (= self.player_pPlayerComposite nil)
     (do
-      (set self.player nil)))
-  (set self.timeElapsedHelper (TimeDelayHelper.new 0))
-  (set self.gameTickTimeDelayHelper (GameTickTimeDelayHelperFactory.getInstance)))
+      (set self.player_pPlayerComposite nil)))
+  (set self.timeElapsedHelper_pPlayerComposite (TimeDelayHelper.new 0))
+  (set self.gameTickTimeDelayHelper_pPlayerComposite (GameTickTimeDelayHelperFactory.getInstance)))
 (fn PlayerComposite._jinit [self player repeatTime]
   (PlayerComposite._init_fields self)
-  (set self.player player)
-  (set self.timeElapsedHelper.delay repeatTime)
+  (set self.player_pPlayerComposite player)
+  (set self.timeElapsedHelper_pPlayerComposite.delay repeatTime)
   self)
 (fn PlayerComposite.new [...]
   (var self (setmetatable {} PlayerComposite))
   (PlayerComposite._jinit self ...)
   self)
 (fn PlayerComposite.addPlayerListener [self playerListener]
-  (self.player:addPlayerListener playerListener)
-  (values))
+  (do
+    (if (= self.lockObject_pPlayerComposite nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self.player_pPlayerComposite:addPlayerListener playerListener)))
 (fn PlayerComposite.removePlayerListener [self playerListener]
-  (self.player:removePlayerListener playerListener)
+  (self.player_pPlayerComposite:removePlayerListener playerListener)
   (values))
 (fn PlayerComposite.close [self]
-  (self.player:close)
+  (self.player_pPlayerComposite:close)
   (values))
 (fn PlayerComposite.deallocate [self]
-  (self.player:deallocate)
+  (self.player_pPlayerComposite:deallocate)
   (values))
 (fn PlayerComposite.getContentType [self]
-  (self.player:getContentType))
+  (self.player_pPlayerComposite:getContentType))
 (fn PlayerComposite.getDuration [self]
-  (self.player:getDuration))
+  (self.player_pPlayerComposite:getDuration))
 (fn PlayerComposite.getMediaTime [self]
-  (self.player:getMediaTime))
+  (self.player_pPlayerComposite:getMediaTime))
 (fn PlayerComposite.prefetch [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.player:prefetch)
+      (self.player_pPlayerComposite:prefetch)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self "prefetch" e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings_pPlayerComposite.EXCEPTION self "prefetch" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn PlayerComposite.realize [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.player:realize)
+      (self.player_pPlayerComposite:realize)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self "realize" e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings_pPlayerComposite.EXCEPTION self "realize" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn PlayerComposite.getState [self]
-  (self.player:getState))
+  (self.player_pPlayerComposite:getState))
 (fn PlayerComposite.setLoopCount [self count]
-  (self.player:setLoopCount count)
+  (self.player_pPlayerComposite:setLoopCount count)
   (values))
 (fn PlayerComposite.setMediaTime [self now]
+  (var jf_ret_38 false)
+  (var jf_val_38 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (do
-        (values "__jreturn" (self.player:setMediaTime now))))))
+        (values "__jreturn" (self.player_pPlayerComposite:setMediaTime now))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self "setMediaTime" e)
-      (- 1))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings_pPlayerComposite.EXCEPTION self "setMediaTime" e)
+          (set jf_ret_38 true) (set jf_val_38 (- 1))))))
+  (if jf_ret_38 jf_val_38
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn PlayerComposite.start [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (if (self.timeElapsedHelper:isTime self.gameTickTimeDelayHelper.startTime)
+      (if (self.timeElapsedHelper_pPlayerComposite:isTime self.gameTickTimeDelayHelper_pPlayerComposite.startTime)
         (do
-          (self.player:start))))))
+          (self.player_pPlayerComposite:start))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.START_METHOD_NAME e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings_pPlayerComposite.EXCEPTION self self.commonStrings_pPlayerComposite.START_METHOD_NAME e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn PlayerComposite.stop [self]
   (var (try_ok try_error try_value) (pcall (fn []
-      (self.player:stop)
+      (self.player_pPlayerComposite:stop)
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (self.logUtil:put self.commonStrings.EXCEPTION self "stop" e))))
+          (set try_ok true)
+          (var e try_error)
+          (self.logUtil:put self.commonStrings_pPlayerComposite.EXCEPTION self "stop" e)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn PlayerComposite.getControl [self controlType]
-  (self.player:getControl controlType))
+  (self.player_pPlayerComposite:getControl controlType))
 (fn PlayerComposite.getControls [self]
   (error ((. (require "java.lang.RuntimeException") "new")) 0)
   (values))
 (fn PlayerComposite.setVolume [self leftVolume rightVolume]
-  (var controllable2 self.player)
+  (var controllable2 self.player_pPlayerComposite)
   (controllable2:setVolume leftVolume rightVolume)
   (values))
 (fn PlayerComposite.getPlayerP [self]
-  self.player)
+  self.player_pPlayerComposite)
 PlayerComposite
 

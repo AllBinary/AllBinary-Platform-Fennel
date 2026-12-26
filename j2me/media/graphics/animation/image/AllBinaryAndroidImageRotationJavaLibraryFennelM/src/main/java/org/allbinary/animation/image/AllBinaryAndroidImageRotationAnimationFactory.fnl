@@ -12,13 +12,19 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.animation.image
+(var jf_ret_1 false)
+(var jf_val_1 nil)
+(var jf_pack_1 nil)
 (var AllBinaryAndroidImageRotationAnimationFactory {})
 (tset package.loaded "org.allbinary.animation.image.AllBinaryAndroidImageRotationAnimationFactory" AllBinaryAndroidImageRotationAnimationFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -127,6 +133,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -141,7 +152,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -150,24 +161,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -181,49 +225,145 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AllBinaryAndroidImageRotationAnimationFactory.__index AllBinaryAndroidImageRotationAnimationFactory)
 (set AllBinaryAndroidImageRotationAnimationFactory.className "AllBinaryAndroidImageRotationAnimationFactory")
 (set AllBinaryAndroidImageRotationAnimationFactory.javaClassName "org.allbinary.animation.image.AllBinaryAndroidImageRotationAnimationFactory")
 (setmetatable AllBinaryAndroidImageRotationAnimationFactory {"__index" BaseImageAnimationFactory})
 (fn AllBinaryAndroidImageRotationAnimationFactory._init_fields [self]
-  (if (= self.angleIncrement nil)
+  (if (= self.angleIncrement_pAllBinaryAndroidImageRotationAnimationFactory nil)
     (do
-      (set self.angleIncrement 0)))
-  (if (= self.resizeCanvasForRotation nil)
+      (set self.angleIncrement_pAllBinaryAndroidImageRotationAnimationFactory 0)))
+  (if (= self.resizeCanvasForRotation_pAllBinaryAndroidImageRotationAnimationFactory nil)
     (do
-      (set self.resizeCanvasForRotation false))))
+      (set self.resizeCanvasForRotation_pAllBinaryAndroidImageRotationAnimationFactory false))))
 (fn AllBinaryAndroidImageRotationAnimationFactory.createFactory [image width height animationBehaviorFactory]
-  (AllBinaryAndroidImageRotationAnimationFactory.new image width height (java_int (/ (. (AngleFactory.getInstance) "TOTAL_ANGLE") (: (GameConfigurationCentral.getInstance) "getGameControlFidelity"))) animationBehaviorFactory false))
+  (AllBinaryAndroidImageRotationAnimationFactory.new image width height (- (band (+ (pick-values 1 (java_idiv (. (AngleFactory.getInstance) "TOTAL_ANGLE") (: (GameConfigurationCentral.getInstance) "getGameControlFidelity"))) 0x8000) 0xFFFF) 0x8000) animationBehaviorFactory false))
 (fn AllBinaryAndroidImageRotationAnimationFactory.createFactoryA [image width height angleIncrement animationBehaviorFactory]
   (AllBinaryAndroidImageRotationAnimationFactory.new image width height angleIncrement animationBehaviorFactory false))
 (fn AllBinaryAndroidImageRotationAnimationFactory.createFactoryU [image animationBehaviorFactory]
-  (var androidImageRotationAnimationFactory (AllBinaryAndroidImageRotationAnimationFactory.new image (image:getWidth) (image:getHeight) (java_int (/ (. (AngleFactory.getInstance) "TOTAL_ANGLE") (: (GameConfigurationCentral.getInstance) "getGameControlFidelity"))) animationBehaviorFactory false))
-  (androidImageRotationAnimationFactory:init (- (// (pick-values 1 (image:getWidth)) (lshift 1 2))) (- (// (pick-values 1 (image:getHeight)) (lshift 1 2))))
+  (var androidImageRotationAnimationFactory (AllBinaryAndroidImageRotationAnimationFactory.new image (image:getWidth) (image:getHeight) (- (band (+ (pick-values 1 (java_idiv (. (AngleFactory.getInstance) "TOTAL_ANGLE") (: (GameConfigurationCentral.getInstance) "getGameControlFidelity"))) 0x8000) 0xFFFF) 0x8000) animationBehaviorFactory false))
+  (androidImageRotationAnimationFactory:init (- (// (pick-values 1 (image:getWidth)) (lshift 1 (band 2 31)))) (- (// (pick-values 1 (image:getHeight)) (lshift 1 (band 2 31)))))
   androidImageRotationAnimationFactory)
 (fn AllBinaryAndroidImageRotationAnimationFactory.createFactoryDXYU [image dx dy animationBehaviorFactory]
-  (var androidImageRotationAnimationFactory (AllBinaryAndroidImageRotationAnimationFactory.new image (image:getWidth) (image:getHeight) (java_int (/ (. (AngleFactory.getInstance) "TOTAL_ANGLE") (: (GameConfigurationCentral.getInstance) "getGameControlFidelity"))) animationBehaviorFactory false))
+  (var androidImageRotationAnimationFactory (AllBinaryAndroidImageRotationAnimationFactory.new image (image:getWidth) (image:getHeight) (- (band (+ (pick-values 1 (java_idiv (. (AngleFactory.getInstance) "TOTAL_ANGLE") (: (GameConfigurationCentral.getInstance) "getGameControlFidelity"))) 0x8000) 0xFFFF) 0x8000) animationBehaviorFactory false))
   (androidImageRotationAnimationFactory:init dx dy)
   androidImageRotationAnimationFactory)
 (fn AllBinaryAndroidImageRotationAnimationFactory.createFactoryADXY [image width height dx dy angleIncrement animationBehaviorFactory resizeCanvasForRotation]
@@ -237,37 +377,38 @@
   (set self.animationFactoryInitializationVisitor.originalDy dy))
 (do
   (java_overload AllBinaryAndroidImageRotationAnimationFactory "init" 2 (fn [java_a1 java_a2]
-      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number")))))
+      (and (and true (= (type java_a1) "number")) (= (type java_a2) "number"))) "INT:,INT:"))
 (fn AllBinaryAndroidImageRotationAnimationFactory._jinit [self image width height angleIncrement animationBehaviorFactory resizeCanvasForRotation]
   (java_super_init BaseImageAnimationFactory self image (PrimitiveIntUtil.getArrayInstance) width height 0 0 animationBehaviorFactory)
   (AllBinaryAndroidImageRotationAnimationFactory._init_fields self)
-  (set self.angleIncrement angleIncrement)
-  (set self.resizeCanvasForRotation resizeCanvasForRotation)
+  (set self.angleIncrement_pAllBinaryAndroidImageRotationAnimationFactory angleIncrement)
+  (set self.resizeCanvasForRotation_pAllBinaryAndroidImageRotationAnimationFactory resizeCanvasForRotation)
   self)
 (fn AllBinaryAndroidImageRotationAnimationFactory.new [...]
   (var self (setmetatable {} AllBinaryAndroidImageRotationAnimationFactory))
   (AllBinaryAndroidImageRotationAnimationFactory._jinit self ...)
   self)
-(fn AllBinaryAndroidImageRotationAnimationFactory.getCanvasImage [self]
-  (var features (Features.getInstance))
-  (if (and self.resizeCanvasForRotation (not (pick-values 1 (features:isDefault (. (OpenGLFeatureFactory.getInstance) "OPENGL")))))
-    (do
-      (: (ImageCopyUtil.getInstance) "createImageScale" (self:getImage) 1.44 false))
-    (do
-      (self:getImage))))
-(java_overload AllBinaryAndroidImageRotationAnimationFactory "getCanvasImage" 0)
 (fn AllBinaryAndroidImageRotationAnimationFactory.getInstance [self instanceId]
-  (var canvasImage (self:getCanvasImage))
-  (var scaledImage (self.animationFactoryImageScaleUtil:createImage canvasImage self.animationFactoryInitializationVisitor.width self.animationFactoryInitializationVisitor.height self.scaleProperties.scaleWidth self.scaleProperties.scaleHeight))
-  (var copyOfScaledImage (: (ImageCopyUtil.getInstance) "createImage" scaledImage))
+  (var sprite (self.animationFactoryImageScaleUtil:createImage (self:getImage) self.animationFactoryInitializationVisitor.width self.animationFactoryInitializationVisitor.height self.scaleProperties.scaleWidth self.scaleProperties.scaleHeight))
+  (var canvas nil)
+  (if (and self.resizeCanvasForRotation_pAllBinaryAndroidImageRotationAnimationFactory (not (pick-values 1 (: (Features.getInstance) "isDefault" (. (OpenGLFeatureFactory.getInstance) "OPENGL")))))
+    (do
+      (set canvas (: (ImageCopyUtil.getInstance) "createImageScale" sprite 1.44 false)))
+    (do
+      (set canvas sprite)))
+  (var copy (: (ImageCopyUtil.getInstance) "createImage" canvas))
   (if (or (not (rawequal self.animationFactoryInitializationVisitor.dx 0)) (not (rawequal self.animationFactoryInitializationVisitor.dy 0)))
     (do
-      (self.animationFactoryImageScaleUtil:processAdjust self)
-      (AllBinaryAdjustedAndroidImageRotationAnimation.new scaledImage copyOfScaledImage (AngleInfo.getInstance self.angleIncrement) (. (AngleFactory.getInstance) "TOTAL_ANGLE") self.animationFactoryInitializationVisitor.dx self.animationFactoryInitializationVisitor.dy (self.animationBehaviorFactory:getOrCreateInstance)))
+      (self.animationFactoryImageScaleUtil:processAdjust self)))
+  (var dx (- (band (+ (- self.animationFactoryInitializationVisitor.dx (java_idiv (- (band (+ (- (canvas:getWidth) (sprite:getWidth)) 0x80000000) 0xFFFFFFFF) 0x80000000) 2)) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var dy (- (band (+ (- self.animationFactoryInitializationVisitor.dy (java_idiv (- (band (+ (- (canvas:getHeight) (sprite:getHeight)) 0x80000000) 0xFFFFFFFF) 0x80000000) 2)) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (if (or (not (rawequal dx 0)) (not (rawequal dy 0)))
     (do
-      (AllBinaryFlickerAndroidImageRotationAnimation.new scaledImage copyOfScaledImage (AngleInfo.getInstance self.angleIncrement) (. (AngleFactory.getInstance) "TOTAL_ANGLE") (self.animationBehaviorFactory:getOrCreateInstance)))))
+      (AllBinaryAdjustedAndroidImageRotationAnimation.new canvas copy (AngleInfo.getInstance self.angleIncrement_pAllBinaryAndroidImageRotationAnimationFactory) (. (AngleFactory.getInstance) "TOTAL_ANGLE") dx dy (self.animationBehaviorFactory:getOrCreateInstance)))
+    (do
+      (AllBinaryFlickerAndroidImageRotationAnimation.new canvas copy (AngleInfo.getInstance self.angleIncrement_pAllBinaryAndroidImageRotationAnimationFactory) (. (AngleFactory.getInstance) "TOTAL_ANGLE") (self.animationBehaviorFactory:getOrCreateInstance)))))
 (do
   (java_overload AllBinaryAndroidImageRotationAnimationFactory "getInstance" 1 (fn [java_a1]
-      (and true (= (type java_a1) "number")))))
+      (and true (= (type java_a1) "number"))) "INT:"))
 AllBinaryAndroidImageRotationAnimationFactory
 

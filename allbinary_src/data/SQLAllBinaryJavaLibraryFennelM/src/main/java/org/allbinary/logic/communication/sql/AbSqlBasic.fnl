@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.logic.communication.sql.AbSqlBasic" AbSqlBasic)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -42,28 +45,124 @@
 (var LogConfigTypes (java_lazy "org.allbinary.logic.communication.log.config.type.LogConfigTypes"))
 (var SqlStrings (java_lazy "org.allbinary.logic.communication.sql.SqlStrings"))
 (var SqlTypeStrings (java_lazy "org.allbinary.logic.communication.sql.SqlTypeStrings"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (fn java_sleep [milliseconds]
   (var finish (+ (os.clock) (/ milliseconds 1000)))
   (while (< (os.clock) finish) nil))
@@ -72,13 +171,13 @@
 (set AbSqlBasic.javaClassName "org.allbinary.logic.communication.sql.AbSqlBasic")
 (fn AbSqlBasic._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.sqlConnectionPool (SqlConnectionPool.getInstance))
-  (if (= self.databaseConnectionInfoInterface nil)
+  (set self.sqlConnectionPool_pAbSqlBasic (SqlConnectionPool.getInstance))
+  (if (= self.databaseConnectionInfoInterface_pAbSqlBasic nil)
     (do
-      (set self.databaseConnectionInfoInterface nil)))
-  (if (= self.connectAttemptCounter nil)
+      (set self.databaseConnectionInfoInterface_pAbSqlBasic nil)))
+  (if (= self.connectAttemptCounter_pAbSqlBasic nil)
     (do
-      (set self.connectAttemptCounter 0)))
+      (set self.connectAttemptCounter_pAbSqlBasic 0)))
   (if (= self.conn nil)
     (do
       (set self.conn nil)))
@@ -92,20 +191,20 @@
   (set self.UPDATE "update")
   (set self.FAILED_SQL_STATEMENT "Failed\nSQL Statement: ")
   (set self.SUCCESS_SQL_STATEMENT "Success\nSQL Statement: ")
-  (set self.METHOD_EXECUTED_SQL_STATEMENT "executedSQLStatement")
-  (set self.METHOD_CREATE "create")
-  (set self.DATABASE_CREATED_LABEL "Database Created: ")
-  (set self.DATABASE_CREATION_FAILED_LABEL "Database Creation Failed: ")
-  (set self.SQL_CONNECTION_FAILED "SQL Connection Failed")
-  (set self.SQL_CONNECTION_RETRYING "SQL Connection Retrying")
-  (set self.SQL_CONNECTION_RETRY "SQL Connection Retry")
-  (set self.METHOD_CREATE_CONNECTION "createConnection()")
-  (set self.METHOD_INITIALIZE "initialize")
-  (set self.LOAD_JDBC_DRIVER_FAILED_LABEL "Load JDBC Driver Failed: "))
+  (set self.METHOD_EXECUTED_SQL_STATEMENT_pAbSqlBasic "executedSQLStatement")
+  (set self.METHOD_CREATE_pAbSqlBasic "create")
+  (set self.DATABASE_CREATED_LABEL_pAbSqlBasic "Database Created: ")
+  (set self.DATABASE_CREATION_FAILED_LABEL_pAbSqlBasic "Database Creation Failed: ")
+  (set self.SQL_CONNECTION_FAILED_pAbSqlBasic "SQL Connection Failed")
+  (set self.SQL_CONNECTION_RETRYING_pAbSqlBasic "SQL Connection Retrying")
+  (set self.SQL_CONNECTION_RETRY_pAbSqlBasic "SQL Connection Retry")
+  (set self.METHOD_CREATE_CONNECTION_pAbSqlBasic "createConnection()")
+  (set self.METHOD_INITIALIZE_pAbSqlBasic "initialize")
+  (set self.LOAD_JDBC_DRIVER_FAILED_LABEL_pAbSqlBasic "Load JDBC Driver Failed: "))
 (fn AbSqlBasic._jinit [self databaseConnectionInfoInterface]
   (AbSqlBasic._init_fields self)
-  (set self.databaseConnectionInfoInterface databaseConnectionInfoInterface)
-  (set self.connectAttemptCounter 0)
+  (set self.databaseConnectionInfoInterface_pAbSqlBasic databaseConnectionInfoInterface)
+  (set self.connectAttemptCounter_pAbSqlBasic 0)
   (set self.conn nil)
   self)
 (fn AbSqlBasic.new [...]
@@ -121,75 +220,94 @@
       (stmt:close)
       (var tempConnection self.conn)
       (set self.conn nil)
-      (self.sqlConnectionPool:add (: (self:getDatabaseConnectionInfoInterface) "getUrl") tempConnection)
+      (self.sqlConnectionPool_pAbSqlBasic:add (: (self:getDatabaseConnectionInfoInterface) "getUrl") tempConnection)
       (do
         (values "__jreturn" rset)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "SQLException")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
-        (do
-          (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") statement)) self self.METHOD_EXECUTED_SQL_STATEMENT e)))
-      (self.conn:close)
-      (set self.conn nil)
-      (error e 0)))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
+            (do
+              (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") statement)) self self.METHOD_EXECUTED_SQL_STATEMENT_pAbSqlBasic e)))
+          (self.conn:close)
+          (set self.conn nil)
+          (error e 0)))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
     (values)))
 (fn AbSqlBasic.create [self databaseName]
+  (var jf_ret_22 false)
+  (var jf_val_22 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (self:executeSQLStatement (.. ((. (require "allbinary_java") "to_string") self.sqlStrings.CREATE_DATABASE) ((. (require "allbinary_java") "to_string") databaseName)))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.DATABASE_CREATED_LABEL) ((. (require "allbinary_java") "to_string") databaseName)) self self.METHOD_CREATE)))
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.DATABASE_CREATED_LABEL_pAbSqlBasic) ((. (require "allbinary_java") "to_string") databaseName)) self self.METHOD_CREATE_pAbSqlBasic)))
       (do
         (values "__jreturn" (.. ((. (require "allbinary_java") "to_string") databaseName) ((. (require "allbinary_java") "to_string") self.sqlStrings.CREATE_RETURN)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
-        (do
-          (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.DATABASE_CREATION_FAILED_LABEL) ((. (require "allbinary_java") "to_string") databaseName)) self self.METHOD_CREATE e)))
-      (.. ((. (require "allbinary_java") "to_string") self.DATABASE_CREATION_FAILED_LABEL) ((. (require "allbinary_java") "to_string") databaseName)))
-    (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(fn AbSqlBasic.createConnection [self]
-  (var (try_ok try_error try_value) (pcall (fn []
-      (set self.conn (self.sqlConnectionPool:get (: (self:getDatabaseConnectionInfoInterface) "getUrl"))))))
-  (if (not try_ok)
-    (do
-      (var se try_error)
-      (if (not= (type se) "table")
-        (do
-          (set se ((. (require "java.lang.RuntimeException") "new") (tostring se)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
-        (do
-          (self.logUtil:put self.SQL_CONNECTION_RETRYING self self.METHOD_CREATE_CONNECTION se)))
-      (var (try_ok try_error try_value) (pcall (fn []
-      (: ((. (require "java.lang.Thread") "currentThread")) "sleep" 2000)
-      (if (< self.connectAttemptCounter 10)
-        (do
-          (set self.connectAttemptCounter (+ self.connectAttemptCounter 1))
-          (self:initialize))))))
-      (if (not try_ok)
-        (do
+          (set try_ok true)
           (var e try_error)
-          (if (not= (type e) "table")
-            (do
-              (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
             (do
-              (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.SQL_CONNECTION_RETRY) ((. (require "allbinary_java") "to_string") (tostring se))) self self.METHOD_CREATE_CONNECTION e))))))))
+              (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.DATABASE_CREATION_FAILED_LABEL_pAbSqlBasic) ((. (require "allbinary_java") "to_string") databaseName)) self self.METHOD_CREATE_pAbSqlBasic e)))
+          (set jf_ret_22 true) (set jf_val_22 (.. ((. (require "allbinary_java") "to_string") self.DATABASE_CREATION_FAILED_LABEL_pAbSqlBasic) ((. (require "allbinary_java") "to_string") databaseName)))))))
+  (if jf_ret_22 jf_val_22
+    (do
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(fn AbSqlBasic.createConnection [self]
+  (var (try_ok try_error try_value) (pcall (fn []
+      (set self.conn (self.sqlConnectionPool_pAbSqlBasic:get (: (self:getDatabaseConnectionInfoInterface) "getUrl"))))))
+  (if (not try_ok)
+    (do
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "SQLException")
+        (do
+          (set try_ok true)
+          (var se try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
+            (do
+              (self.logUtil:put self.SQL_CONNECTION_RETRYING_pAbSqlBasic self self.METHOD_CREATE_CONNECTION_pAbSqlBasic se)))
+          (var (try_ok try_error try_value) (pcall (fn []
+      (: ((. (require "java.lang.Thread") "currentThread")) "sleep" 2000)
+      (if (< self.connectAttemptCounter_pAbSqlBasic 10)
+        (do
+          (set self.connectAttemptCounter_pAbSqlBasic (- (band (+ (+ self.connectAttemptCounter_pAbSqlBasic 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+          (self:initialize))))))
+          (if (not try_ok)
+            (do
+              (set try_error ((. (require "allbinary_java") "throwable") try_error))
+              (if ((. (require "allbinary_java") "catches") try_error "Exception")
+                (do
+                  (set try_ok true)
+                  (var e try_error)
+                  (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
+                    (do
+                      (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.SQL_CONNECTION_RETRY_pAbSqlBasic) ((. (require "allbinary_java") "to_string") (se:getMessage))) self self.METHOD_CREATE_CONNECTION_pAbSqlBasic e)))))))
+          (if (not try_ok)
+            (do
+              (error try_error 0)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn AbSqlBasic.initialize [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (do
@@ -200,27 +318,35 @@
       (values))))
         (if (not try_ok)
           (do
-            (var e try_error)
-            (if (not= (type e) "table")
+            (set try_error ((. (require "allbinary_java") "throwable") try_error))
+            (if ((. (require "allbinary_java") "catches") try_error "Exception")
               (do
-                (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-            (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
-              (do
-                (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.LOAD_JDBC_DRIVER_FAILED_LABEL) ((. (require "allbinary_java") "to_string") (: (self:getDatabaseConnectionInfoInterface) "getJdbcDriver"))) self self.METHOD_INITIALIZE e))))))
+                (set try_ok true)
+                (var e try_error)
+                (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
+                  (do
+                    (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.LOAD_JDBC_DRIVER_FAILED_LABEL_pAbSqlBasic) ((. (require "allbinary_java") "to_string") (: (self:getDatabaseConnectionInfoInterface) "getJdbcDriver"))) self self.METHOD_INITIALIZE_pAbSqlBasic e)))))))
+        (if (not try_ok)
+          (do
+            (error try_error 0))))
       (self:createConnection)
       (values))))
   (if (not try_ok)
     (do
-      (var se try_error)
-      (if (not= (type se) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set se ((. (require "java.lang.RuntimeException") "new") (tostring se)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
-        (do
-          (self.logUtil:put self.SQL_CONNECTION_FAILED self self.METHOD_INITIALIZE se))))))
+          (set try_ok true)
+          (var se try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
+            (do
+              (self.logUtil:put self.SQL_CONNECTION_FAILED_pAbSqlBasic self self.METHOD_INITIALIZE_pAbSqlBasic se)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn AbSqlBasic.getDatabaseConnectionInfoInterface [self]
-  self.databaseConnectionInfoInterface)
+  self.databaseConnectionInfoInterface_pAbSqlBasic)
 (fn AbSqlBasic.setDatabaseConnectionInfoInterface [self databaseConnectionInfoInterface]
-  (set self.databaseConnectionInfoInterface databaseConnectionInfoInterface))
+  (set self.databaseConnectionInfoInterface_pAbSqlBasic databaseConnectionInfoInterface))
 AbSqlBasic
 

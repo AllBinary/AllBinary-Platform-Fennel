@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.game.layer.waypoint.NoCacheWaypoint" NoCacheWaypoint)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -160,6 +163,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -174,7 +182,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -183,24 +191,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -214,53 +255,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_22 false)
-  (var jf_val_22 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_22) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_22 true) (set jf_val_22 method)))
-    (when (not jf_ret_22)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_22 true) (set jf_val_22 method)))
-      (when (not jf_ret_22)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_25 false)
+      (while (and (not jf_brk_25) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_22 jf_val_22
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_25 true)))
+        (when (not jf_brk_25)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set NoCacheWaypoint.__index NoCacheWaypoint)
 (set NoCacheWaypoint.className "NoCacheWaypoint")
 (set NoCacheWaypoint.javaClassName "org.allbinary.game.layer.waypoint.NoCacheWaypoint")
@@ -287,37 +444,37 @@
   (values))
 (do
   (java_overload NoCacheWaypoint "setAllBinaryGameLayerManager" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager")))) "ClassOrInterfaceType:AllBinaryGameLayerManager"))
 (fn NoCacheWaypoint.releaseCachedPaths [self] nil)
-(java_overload NoCacheWaypoint "releaseCachedPaths" 0)
+(java_overload NoCacheWaypoint "releaseCachedPaths" 0 nil "")
 (fn NoCacheWaypoint.getPathsListFromCacheOnly [self geographicMapCellPosition]
   (: (BasicArrayListUtil.getInstance) "getImmutableInstance"))
 (do
   (java_overload NoCacheWaypoint "getPathsListFromCacheOnly" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))) "ClassOrInterfaceType:GeographicMapCellPosition"))
 (fn NoCacheWaypoint.getPathsListRunnable [self geographicMapCellPosition]
   (self:createPaths geographicMapCellPosition))
 (do
   (java_overload NoCacheWaypoint "getPathsListRunnable" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))) "ClassOrInterfaceType:GeographicMapCellPosition"))
 (fn NoCacheWaypoint.getEndGeographicMapCellPosition [self startGeographicMapCellPosition]
   (var endList (self.ownerLayer:getEndGeographicMapCellPositionList))
   (var endGeographicMapCellPosition (: (BasicArrayListUtil.getInstance) "getRandom" endList))
   (if (rawequal startGeographicMapCellPosition endGeographicMapCellPosition)
     (do
-      (var jf_brk_42 false)
-      (for [index (- (endList:size) 1) 0 (- 1) &until jf_brk_42]
+      (var jf_brk_51 false)
+      (for [index (- (endList:size) 1) 0 (- 1) &until jf_brk_51]
         (set endGeographicMapCellPosition (endList:get index))
         (if (not (rawequal startGeographicMapCellPosition endGeographicMapCellPosition))
           (do
-            (set jf_brk_42 true))))))
+            (set jf_brk_51 true))))))
   endGeographicMapCellPosition)
 (do
   (java_overload NoCacheWaypoint "getEndGeographicMapCellPosition" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))) "ClassOrInterfaceType:GeographicMapCellPosition"))
 (fn NoCacheWaypoint.createPaths [self startGeographicMapCellPosition]
-  (var jf_ret_45 false)
-  (var jf_pack_45 nil)
+  (var jf_ret_54 false)
+  (var jf_pack_54 nil)
   (var endGeographicMapCellPosition (self:getEndGeographicMapCellPosition startGeographicMapCellPosition))
   (if (rawequal endGeographicMapCellPosition nil)
     (do
@@ -327,10 +484,10 @@
         (do
           (if (self.ownerLayer:shouldHandleStartSameAsEnd)
             (do
-              (set jf_ret_45 true) (set jf_pack_45 (table.pack (: (BasicArrayListUtil.getInstance) "getImmutableInstance"))))
+              (set jf_ret_54 true) (set jf_pack_54 (table.pack (: (BasicArrayListUtil.getInstance) "getImmutableInstance"))))
             (do
-              (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Start should not be End: ") ((. (require "allbinary_java") "to_string") endGeographicMapCellPosition))) 0)))))
-      (if jf_ret_45 (if jf_pack_45 (table.unpack jf_pack_45 1 jf_pack_45.n))
+              (error ((. (require "java.lang.Exception") "new") (.. "Start should not be End: " ((. (require "allbinary_java") "to_string") endGeographicMapCellPosition))) 0)))))
+      (if jf_ret_54 (if jf_pack_54 (table.unpack jf_pack_54 1 jf_pack_54.n))
         (do
         (var geographicMapCompositeInterface self.allBinaryGameLayerManagerP)
         (var geographicMapInterface (. (geographicMapCompositeInterface:getGeographicMapInterface) 1))
@@ -339,8 +496,12 @@
         (var customMapGenerator (raceTrackGeographicMap:getCustomMapGenerator))
         (customMapGenerator:copyMapIntoCustomMap)
         (var customMapArray (customMapGenerator:getCustomMapArray))
-        (tset (. customMapArray (+ (startGeographicMapCellPosition:getRow) 1)) (+ (startGeographicMapCellPosition:getColumn) 1) (raceTrackGeographicMapCellTypeFactory:getStartType))
-        (tset (. customMapArray (+ (endGeographicMapCellPosition:getRow) 1)) (+ (endGeographicMapCellPosition:getColumn) 1) (raceTrackGeographicMapCellTypeFactory:getEndType))
+        (do
+          (var (java_a java_i) (values (. customMapArray (+ (startGeographicMapCellPosition:getRow) 1)) (startGeographicMapCellPosition:getColumn)))
+          (tset java_a (+ java_i 1) (raceTrackGeographicMapCellTypeFactory:getStartType)))
+        (do
+          (var (java_a java_i) (values (. customMapArray (+ (endGeographicMapCellPosition:getRow) 1)) (endGeographicMapCellPosition:getColumn)))
+          (tset java_a (+ java_i 1) (raceTrackGeographicMapCellTypeFactory:getEndType)))
         (var pathFindingInfo (: (PathFindingInfoFactory.getInstance) "getInstancePathFindingInfo" raceTrackGeographicMap customMapArray))
         (var list_jf (: (PathGenerator.getInstance) "getInstanceNoCache" geographicMapInterface pathFindingInfo 2))
         (if (< (list_jf:size) 1)
@@ -349,21 +510,21 @@
         list_jf)))))
 (do
   (java_overload NoCacheWaypoint "createPaths" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))) "ClassOrInterfaceType:GeographicMapCellPosition"))
 (fn NoCacheWaypoint.onEvent [self eventObject]
   (ForcedLogUtil.log (. (EventStrings.getInstance) "PERFORMANCE_MESSAGE") self)
   (values))
 (do
   (java_overload NoCacheWaypoint "onEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryEventObject")))) "ClassOrInterfaceType:AllBinaryEventObject"))
 (fn NoCacheWaypoint.onBuildingEvent [self event] nil)
 (do
   (java_overload NoCacheWaypoint "onBuildingEvent" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "RTSLayerEvent")))) "ClassOrInterfaceType:RTSLayerEvent"))
 (fn NoCacheWaypoint.reset [self]
   (: (self:getConnectedWaypointList) "clear")
   (values))
-(java_overload NoCacheWaypoint "reset" 0)
+(java_overload NoCacheWaypoint "reset" 0 nil "")
 (fn NoCacheWaypoint.visit [self unitLayer]
   (if (not (rawequal (. (unitLayer:getGroupInterface) 1) (. (self.ownerLayer:getGroupInterface) 1)))
     (do
@@ -373,8 +534,8 @@
       (if (> size 0)
         (do
           (var unitWaypointBehavior (unitLayer:getWaypointBehavior))
-          (var jf_brk_56 false)
-          (while (and (not jf_brk_56) (> (: (self:getConnectedWaypointList) "size") 0))
+          (var jf_brk_65 false)
+          (while (and (not jf_brk_65) (> (: (self:getConnectedWaypointList) "size") 0))
             (var rtsLayer (: (self:getConnectedWaypointList) "get" 0))
             (if (rtsLayer:isDestroyed)
               (do
@@ -382,9 +543,9 @@
               (do
                 (unitLayer:handleCost self.ownerLayer)
                 (unitWaypointBehavior:insertWaypoint 0 rtsLayer)
-                (set jf_brk_56 true)))))))))
+                (set jf_brk_65 true)))))))))
 (do
   (java_overload NoCacheWaypoint "visit" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "PathFindingLayerInterface")))) "ClassOrInterfaceType:PathFindingLayerInterface"))
 NoCacheWaypoint
 

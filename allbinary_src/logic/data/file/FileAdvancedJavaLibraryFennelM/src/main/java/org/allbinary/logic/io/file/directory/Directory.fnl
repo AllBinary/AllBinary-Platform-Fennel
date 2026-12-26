@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.io.file.directory.Directory" Directory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -145,28 +148,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Directory.__index Directory)
 (set Directory.className "Directory")
 (set Directory.javaClassName "org.allbinary.logic.io.file.directory.Directory")
@@ -184,34 +283,41 @@
   (self:remove (existingDirectoryAbPath:toFileSystemString))
   (values))
 (fn Directory.create_j1_2 [self directory]
+  (var jf_ret_31 false)
+  (var jf_val_31 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_25 false)
-      (var jf_pack_25 nil)
+      (var jf_ret_32 false)
+      (var jf_pack_32 nil)
       (var directoryFile (: (FileFactory.getInstance) "getInstance" directory))
       (if (not (pick-values 1 (directoryFile:isDirectory)))
         (do
-          (PreLogUtil.put (.. ((. (require "allbinary_java") "to_string") "Creating Directories: ") ((. (require "allbinary_java") "to_string") directory)) self "create")
+          (PreLogUtil.put (.. "Creating Directories: " ((. (require "allbinary_java") "to_string") directory)) self "create")
           (if (not (pick-values 1 (directoryFile:mkdirs)))
             (do
               (do
-                (set jf_ret_25 true) (set jf_pack_25 (table.pack "__jreturn" false)))))))
-      (if jf_ret_25 (if jf_pack_25 (table.unpack jf_pack_25 1 jf_pack_25.n))
+                (set jf_ret_32 true) (set jf_pack_32 (table.pack "__jreturn" false)))))))
+      (if jf_ret_32 (if jf_pack_32 (table.unpack jf_pack_32 1 jf_pack_32.n))
         (do
         (do
           (values "__jreturn" true)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (PreLogUtil.putOE (.. ((. (require "allbinary_java") "to_string") "Error Creating Directories: ") ((. (require "allbinary_java") "to_string") directory)) self "create" e)
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (PreLogUtil.putOE (.. "Error Creating Directories: " ((. (require "allbinary_java") "to_string") directory)) self "create" e)
+          (set jf_ret_31 true) (set jf_val_31 false)))))
+  (if jf_ret_31 jf_val_31
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn Directory.create [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -234,11 +340,11 @@
     (do
       (if (> (or (. (: existingDirectoryFile "list") "n") (length (: existingDirectoryFile "list"))) 0)
         (do
-          (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Did not remove category: ") ((. (require "allbinary_java") "to_string") existingDirectory))) ((. (require "allbinary_java") "to_string") " because files exist"))) 0)) (existingDirectoryFile:delete)
+          (error ((. (require "java.lang.Exception") "new") (.. "Did not remove category: " (.. ((. (require "allbinary_java") "to_string") existingDirectory) " because files exist"))) 0)) (existingDirectoryFile:delete)
         (do
-          (PreLogUtil.put (.. ((. (require "allbinary_java") "to_string") "Successfully Removed: ") ((. (require "allbinary_java") "to_string") existingDirectory)) "Directory" "remove"))))
+          (PreLogUtil.put (.. "Successfully Removed: " ((. (require "allbinary_java") "to_string") existingDirectory)) "Directory" "remove"))))
     (do
-      (error ((. (require "java.lang.Exception") "new") (.. ((. (require "allbinary_java") "to_string") "Category Directory Is Missing:") ((. (require "allbinary_java") "to_string") existingDirectory))) 0))))
+      (error ((. (require "java.lang.Exception") "new") (.. "Category Directory Is Missing:" ((. (require "allbinary_java") "to_string") existingDirectory))) 0))))
 (fn Directory.remove [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -258,8 +364,8 @@
 (fn Directory.search_j2_1 [self fileFilter file]
   (self:search fileFilter file false))
 (fn Directory.search_j3_1 [self fileFilter file isRecursiveSearch]
-  (var jf_ret_32 false)
-  (var jf_val_32 nil)
+  (var jf_ret_39 false)
+  (var jf_val_39 nil)
   (var fileList (BasicArrayListD.new))
   (var recursiveFileList nil)
   (if (file:isDirectory)
@@ -267,13 +373,13 @@
       (var fileArray (file:listFilesFileFilter fileFilter))
       (if (rawequal fileArray nil)
         (do
-          (set jf_ret_32 true) (set jf_val_32 fileList)))
-      (when (not jf_ret_32)
+          (set jf_ret_39 true) (set jf_val_39 fileList)))
+      (when (not jf_ret_39)
         (var files (FileWrapperUtil.wrapFiles fileArray))
         (if (rawequal files nil)
           (do
-            (set jf_ret_32 true) (set jf_val_32 fileList)))
-        (when (not jf_ret_32)
+            (set jf_ret_39 true) (set jf_val_39 fileList)))
+        (when (not jf_ret_39)
           (var size (or files.n (length files)))
           (for [index 0 (- size 1)]
             (fileList:add (. files (+ index 1)))
@@ -281,14 +387,14 @@
               (do
                 (set recursiveFileList (self:search fileFilter (. files (+ index 1)) isRecursiveSearch))
                 (fileList:addAllList recursiveFileList))))))))
-  (if jf_ret_32 jf_val_32
+  (if jf_ret_39 jf_val_39
     (do
     fileList)))
 (fn Directory.search_j1 [self file]
   (self:search file false))
 (fn Directory.search_j2_2 [self file isRecursiveSearch]
-  (var jf_ret_35 false)
-  (var jf_val_35 nil)
+  (var jf_ret_42 false)
+  (var jf_val_42 nil)
   (var fileList (BasicArrayListD.new))
   (var recursiveFileList nil)
   (if (file:isDirectory)
@@ -296,27 +402,27 @@
       (var fileArray (file:listFiles))
       (if (rawequal fileArray nil)
         (do
-          (set jf_ret_35 true) (set jf_val_35 fileList)))
-      (when (not jf_ret_35)
+          (set jf_ret_42 true) (set jf_val_42 fileList)))
+      (when (not jf_ret_42)
         (var files (FileWrapperUtil.wrapFiles fileArray))
         (if (rawequal files nil)
           (do
-            (set jf_ret_35 true) (set jf_val_35 fileList)))
-        (when (not jf_ret_35)
+            (set jf_ret_42 true) (set jf_val_42 fileList)))
+        (when (not jf_ret_42)
           (for [index 0 (- (or files.n (length files)) 1)]
             (fileList:add (. files (+ index 1)))
             (if isRecursiveSearch
               (do
                 (set recursiveFileList (self:search (. files (+ index 1)) isRecursiveSearch))
                 (fileList:addAllList recursiveFileList))))))))
-  (if jf_ret_35 jf_val_35
+  (if jf_ret_42 jf_val_42
     (do
     fileList)))
 (fn Directory.search_j2_3 [self searchValue file]
   (self:search searchValue file false))
 (fn Directory.search_j3_2 [self searchValue file isRecursiveSearch]
-  (var jf_ret_38 false)
-  (var jf_val_38 nil)
+  (var jf_ret_45 false)
+  (var jf_val_45 nil)
   (var fileList (BasicArrayListD.new))
   (var recursiveFileList nil)
   (if (file:isDirectory)
@@ -324,29 +430,29 @@
       (var fileArray (file:listFiles))
       (if (rawequal fileArray nil)
         (do
-          (set jf_ret_38 true) (set jf_val_38 fileList)))
-      (when (not jf_ret_38)
+          (set jf_ret_45 true) (set jf_val_45 fileList)))
+      (when (not jf_ret_45)
         (var files (FileWrapperUtil.wrapFiles fileArray))
         (if (rawequal files nil)
           (do
-            (set jf_ret_38 true) (set jf_val_38 fileList)))
-        (when (not jf_ret_38)
+            (set jf_ret_45 true) (set jf_val_45 fileList)))
+        (when (not jf_ret_45)
           (for [index 0 (- (or files.n (length files)) 1)]
-            (if (>= (: (: (. files (+ index 1)) "getPath") "indexOf" searchValue) 0)
+            (if (>= (- (or (string.find (: (. files (+ index 1)) "getPath") searchValue 1 true) 0) 1) 0)
               (do
                 (fileList:add (. files (+ index 1)))))
             (if isRecursiveSearch
               (do
                 (set recursiveFileList (self:search searchValue (. files (+ index 1)) isRecursiveSearch))
                 (fileList:addAllList recursiveFileList))))))))
-  (if jf_ret_38 jf_val_38
+  (if jf_ret_45 jf_val_45
     (do
     fileList)))
 (fn Directory.search_j2_4 [self level file]
   (self:search level file false))
 (fn Directory.search_j3_3 [self level file isRecursiveSearch]
-  (var jf_ret_41 false)
-  (var jf_val_41 nil)
+  (var jf_ret_48 false)
+  (var jf_val_48 nil)
   (var fileList (BasicArrayListD.new))
   (var recursiveFileList nil)
   (if (file:isDirectory)
@@ -354,22 +460,22 @@
       (var fileArray (file:listFiles))
       (if (rawequal fileArray nil)
         (do
-          (set jf_ret_41 true) (set jf_val_41 fileList)))
-      (when (not jf_ret_41)
+          (set jf_ret_48 true) (set jf_val_48 fileList)))
+      (when (not jf_ret_48)
         (var files (FileWrapperUtil.wrapFiles fileArray))
         (if (rawequal files nil)
           (do
-            (set jf_ret_41 true) (set jf_val_41 fileList)))
-        (when (not jf_ret_41)
-          (for [index 0 (- (or files.n (length files)) 1) &until jf_ret_41]
+            (set jf_ret_48 true) (set jf_val_48 fileList)))
+        (when (not jf_ret_48)
+          (for [index 0 (- (or files.n (length files)) 1) &until jf_ret_48]
             (fileList:add (. files (+ index 1)))
             (if (<= level 0)
               (do
-                (set jf_ret_41 true) (set jf_val_41 fileList)))
-            (when (not jf_ret_41)
-              (set recursiveFileList (self:search (- level 1) (. files (+ index 1)) isRecursiveSearch))
+                (set jf_ret_48 true) (set jf_val_48 fileList)))
+            (when (not jf_ret_48)
+              (set recursiveFileList (self:search (- (band (+ (- level 1) 0x80000000) 0xFFFFFFFF) 0x80000000) (. files (+ index 1)) isRecursiveSearch))
               (fileList:addAllList recursiveFileList)))))))
-  (if jf_ret_41 jf_val_41
+  (if jf_ret_48 jf_val_48
     (do
     fileList)))
 (fn Directory.search [self ...]

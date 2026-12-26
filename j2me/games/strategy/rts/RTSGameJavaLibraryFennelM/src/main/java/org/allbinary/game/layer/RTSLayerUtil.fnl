@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.game.layer.RTSLayerUtil" RTSLayerUtil)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -45,45 +48,142 @@
 (var RTSLayer (java_lazy "org.allbinary.game.layer.RTSLayer"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set RTSLayerUtil.__index RTSLayerUtil)
 (set RTSLayerUtil.className "RTSLayerUtil")
 (set RTSLayerUtil.javaClassName "org.allbinary.game.layer.RTSLayerUtil")
 (fn RTSLayerUtil._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.groupCommonFactory (GroupCommonFactory.getInstance))
-  (set self.MAX_RELOAD_TIME (java_idiv (java_int (. (require "java.lang.Integer") "MAX_VALUE")) 100000)))
+  (set self.groupCommonFactory_pRTSLayerUtil (GroupCommonFactory.getInstance))
+  (set self.MAX_RELOAD_TIME_pRTSLayerUtil (java_ldiv (. (require "java.lang.Integer") "MAX_VALUE") 100000)))
 (fn RTSLayerUtil._jinit [self]
   (RTSLayerUtil._init_fields self)
   self)
@@ -98,42 +198,44 @@
       (set reloadTime (+ reloadTime 50))) (< lastLevel currentLevel)
     (do
       (set reloadTime (- reloadTime 50))))
-  (var newWeaponProperties (WeaponProperties.new reloadTime (weaponProperties:getTargetingTime) (: (weaponProperties:getSpeed) "getUnscaled") (* (/ (weaponProperties:getDamage) lastLevel) currentLevel) (weaponProperties:getDissipation)))
+  (var newWeaponProperties (WeaponProperties.new reloadTime (weaponProperties:getTargetingTime) (: (weaponProperties:getSpeed) "getUnscaled") (- (band (+ (* (java_idiv (weaponProperties:getDamage) lastLevel) currentLevel) 0x80000000) 0xFFFFFFFF) 0x80000000) (weaponProperties:getDissipation)))
   newWeaponProperties)
 (fn RTSLayerUtil.downgrade [self rtsLayer]
-  (rtsLayer:setLevel (- (rtsLayer:getLevel) 1))
+  (rtsLayer:setLevel (- (band (+ (- (rtsLayer:getLevel) 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (var partInterfaceArray (rtsLayer:getPartInterfaceArray))
   (var size (or partInterfaceArray.n (length partInterfaceArray)))
   (var partInterface nil)
   (do
     (var index size)
     (while (>= ((fn []
-      (set index (- index 1))
-      index)) 0)
+      (var java_v (- (band (+ (- index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set index java_v)
+      java_v)) 0)
       (set partInterface (. partInterfaceArray (+ index 1)))
-      (partInterface:setWeaponProperties (self:createWeaponProperties (partInterface:getWeaponProperties) (rtsLayer:getLevel) (+ (rtsLayer:getLevel) 1)))))
+      (partInterface:setWeaponProperties (self:createWeaponProperties (partInterface:getWeaponProperties) (rtsLayer:getLevel) (- (band (+ (+ (rtsLayer:getLevel) 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
   (rtsLayer:select)
   (values))
 (fn RTSLayerUtil.upgrade [self rtsLayer]
-  (rtsLayer:setLevel (+ (rtsLayer:getLevel) 1))
+  (rtsLayer:setLevel (- (band (+ (+ (rtsLayer:getLevel) 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (var partInterfaceArray (rtsLayer:getPartInterfaceArray))
   (var size (or partInterfaceArray.n (length partInterfaceArray)))
   (var partInterface nil)
   (do
     (var index size)
     (while (>= ((fn []
-      (set index (- index 1))
-      index)) 0)
+      (var java_v (- (band (+ (- index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (set index java_v)
+      java_v)) 0)
       (set partInterface (. partInterfaceArray (+ index 1)))
-      (partInterface:setWeaponProperties (self:createWeaponProperties (partInterface:getWeaponProperties) (rtsLayer:getLevel) (- (rtsLayer:getLevel) 1)))))
+      (partInterface:setWeaponProperties (self:createWeaponProperties (partInterface:getWeaponProperties) (rtsLayer:getLevel) (- (band (+ (- (rtsLayer:getLevel) 1) 0x80000000) 0xFFFFFFFF) 0x80000000)))))
   (rtsLayer:select)
   (values))
 (fn RTSLayerUtil.getCostExponential [self cost]
-  (pick-values 1 (java_idiv (* (* cost cost) cost) (* cost 1000))))
+  (pick-values 1 (java_ldiv (* (* cost cost) cost) (* cost 1000))))
 (fn RTSLayerUtil.getWeaponPropertiesCost [self weaponProperties]
-  (var cost (+ (+ (weaponProperties:getDamage) (weaponProperties:getRange)) (// (/ self.MAX_RELOAD_TIME (weaponProperties:getReloadTime)) (lshift 1 1))))
+  (var cost (+ (- (band (+ (+ (weaponProperties:getDamage) (weaponProperties:getRange)) 0x80000000) 0xFFFFFFFF) 0x80000000) (pick-values 1 (java_lsar (pick-values 1 (java_ldiv self.MAX_RELOAD_TIME_pRTSLayerUtil (weaponProperties:getReloadTime))) 1))))
   (set cost (self:getCostExponential cost))
-  cost)
+  (- (band (+ cost 0x80000000) 0xFFFFFFFF) 0x80000000))
 (fn RTSLayerUtil.getCost [self rtsLayer]
   (var total 0)
   (var partInterfaceArray (rtsLayer:getPartInterfaceArray))
@@ -143,7 +245,7 @@
   (for [index (- size 1) 0 (- 1)]
     (set partInterface (. partInterfaceArray (+ index 1)))
     (set weaponProperties (partInterface:getWeaponProperties))
-    (set total (+ total (pick-values 1 (self:getWeaponPropertiesCost weaponProperties)))))
+    (set total (- (band (+ (+ total (pick-values 1 (self:getWeaponPropertiesCost weaponProperties))) 0x80000000) 0xFFFFFFFF) 0x80000000)))
   total)
 (fn RTSLayerUtil.getDowngradeCost [self rtsLayer]
   (var partInterfaceArray (rtsLayer:getPartInterfaceArray))
@@ -156,11 +258,11 @@
   (for [index (- size 1) 0 (- 1)]
     (set partInterface (. partInterfaceArray (+ index 1)))
     (set weaponProperties (partInterface:getWeaponProperties))
-    (set downgradeWeaponCost (self:getWeaponPropertiesCost (self:createWeaponProperties weaponProperties (- (rtsLayer:getLevel) 1) (rtsLayer:getLevel))))
+    (set downgradeWeaponCost (self:getWeaponPropertiesCost (self:createWeaponProperties weaponProperties (- (band (+ (- (rtsLayer:getLevel) 1) 0x80000000) 0xFFFFFFFF) 0x80000000) (rtsLayer:getLevel))))
     (set currentWeaponCost (self:getWeaponPropertiesCost weaponProperties))
-    (set downgradeCost (+ downgradeCost (- currentWeaponCost downgradeWeaponCost))))
-  (set downgradeCost (java_idiv (* downgradeCost 9) 10))
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Total Cost: ") "appendint" downgradeCost)) self "getDowngradeCost")
+    (set downgradeCost (- (band (+ (+ downgradeCost (- currentWeaponCost downgradeWeaponCost)) 0x80000000) 0xFFFFFFFF) 0x80000000)))
+  (set downgradeCost (java_idiv (- (band (+ (* downgradeCost 9) 0x80000000) 0xFFFFFFFF) 0x80000000) 10))
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Total Cost: ") "appendint" downgradeCost)) self "getDowngradeCost")
   downgradeCost)
 (fn RTSLayerUtil.getUpgradeCost [self rtsLayer]
   (var upgradeCost 0)
@@ -173,10 +275,10 @@
   (for [index (- size 1) 0 (- 1)]
     (set partInterface (. partInterfaceArray (+ index 1)))
     (set weaponProperties (partInterface:getWeaponProperties))
-    (set upgradedWeaponCost (self:getWeaponPropertiesCost (self:createWeaponProperties weaponProperties (+ (rtsLayer:getLevel) 1) (rtsLayer:getLevel))))
+    (set upgradedWeaponCost (self:getWeaponPropertiesCost (self:createWeaponProperties weaponProperties (- (band (+ (+ (rtsLayer:getLevel) 1) 0x80000000) 0xFFFFFFFF) 0x80000000) (rtsLayer:getLevel))))
     (set currentWeaponCost (self:getWeaponPropertiesCost weaponProperties))
-    (set upgradeCost (+ upgradeCost (- upgradedWeaponCost currentWeaponCost))))
-  (self.logUtil:putF (tostring (: (: (StringMaker.new) "append" "Total Cost: ") "appendint" upgradeCost)) self "getUpgradeCost")
+    (set upgradeCost (- (band (+ (+ upgradeCost (- upgradedWeaponCost currentWeaponCost)) 0x80000000) 0xFFFFFFFF) 0x80000000)))
+  (self.logUtil:putF ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" "Total Cost: ") "appendint" upgradeCost)) self "getUpgradeCost")
   upgradeCost)
 (fn RTSLayerUtil.destroyAndClear [self list_jf]
   (var rtsLayer nil)
@@ -191,7 +293,7 @@
   (layerManager:setGeographicMapInterface [baseRaceTrackGeographicMap])
   (hashtable:put AllBinaryGameLayerManager.ID layerManager)
   (hashtable:put (. (DirectionFactory.getInstance) "NAME") (. (DirectionFactory.getInstance) "LEFT"))
-  (hashtable:put self.groupCommonFactory.ID (. (BasicGroupFactory.getInstance) "NONE_ARRAY"))
+  (hashtable:put self.groupCommonFactory_pRTSLayerUtil.ID (. (BasicGroupFactory.getInstance) "NONE_ARRAY"))
   hashtable)
 (set RTSLayerUtil.instance_f (RTSLayerUtil.new))
 RTSLayerUtil

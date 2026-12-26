@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.layer.Layer" Layer)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -53,28 +56,124 @@
           (tostring self.message))
         (do
           self.className)))}))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set Layer.__index Layer)
 (set Layer.className "Layer")
 (set Layer.javaClassName "org.allbinary.layer.Layer")
@@ -87,13 +186,13 @@
     (do
       (set self.y 0)))
   (set self.z 3)
-  (if (= self.width nil)
+  (if (= self.width_pLayer nil)
     (do
-      (set self.width 0)))
-  (if (= self.height nil)
+      (set self.width_pLayer 0)))
+  (if (= self.height_pLayer nil)
     (do
-      (set self.height 0)))
-  (set self.visible true))
+      (set self.height_pLayer 0)))
+  (set self.visible_pLayer true))
 (fn Layer._jinit [self width height]
   (Layer._init_fields self)
   (self:setLayerWidth width)
@@ -108,12 +207,12 @@
   (set self.y y)
   (set self.z z))
 (fn Layer.moveDXY [self dx dy]
-  (set self.x (+ self.x dx))
-  (set self.y (+ self.y dy)))
+  (set self.x (- (band (+ (+ self.x dx) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (set self.y (- (band (+ (+ self.y dy) 0x80000000) 0xFFFFFFFF) 0x80000000)))
 (fn Layer.moveDXYZ [self dx dy dz]
-  (set self.x (+ self.x dx))
-  (set self.y (+ self.y dy))
-  (set self.z (+ self.z dz)))
+  (set self.x (- (band (+ (+ self.x dx) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (set self.y (- (band (+ (+ self.y dy) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (set self.z (- (band (+ (+ self.z dz) 0x80000000) 0xFFFFFFFF) 0x80000000)))
 (fn Layer.getXP [self]
   self.x)
 (fn Layer.getYP [self]
@@ -121,15 +220,15 @@
 (fn Layer.getZP [self]
   self.z)
 (fn Layer.getWidth [self]
-  self.width)
+  self.width_pLayer)
 (fn Layer.getHeight [self]
-  self.height)
+  self.height_pLayer)
 (fn Layer.getDepth [self]
   0)
 (fn Layer.setVisible [self visible]
-  (set self.visible visible))
+  (set self.visible_pLayer visible))
 (fn Layer.isVisible [self]
-  self.visible)
+  self.visible_pLayer)
 (fn Layer.paint [self graphics]
   (var commonStrings (CommonStrings.getInstance))
   (var canvasStrings (CanvasStrings.getInstance))
@@ -139,12 +238,12 @@
   (if (< width 0)
     (do
       (error ((. (require "java.lang.IllegalArgumentException") "new")) 0)))
-  (set self.width width))
+  (set self.width_pLayer width))
 (fn Layer.setLayerHeight [self height]
   (if (< height 0)
     (do
       (error ((. (require "java.lang.IllegalArgumentException") "new")) 0)))
-  (set self.height height))
+  (set self.height_pLayer height))
 (fn Layer.toStringAppend [self stringBuffer] nil)
 (set Layer.ID (: (SmallIntegerSingletonFactory.getInstance) "getAt" 0))
 Layer

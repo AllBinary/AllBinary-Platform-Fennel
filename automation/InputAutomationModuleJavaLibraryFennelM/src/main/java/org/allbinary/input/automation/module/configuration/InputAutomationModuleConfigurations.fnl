@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.input.automation.module.configuration.InputAutomationModuleConfigurations" InputAutomationModuleConfigurations)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -44,19 +47,20 @@
 (var InputAutomationModuleConfiguration (java_lazy "org.allbinary.input.automation.module.configuration.InputAutomationModuleConfiguration"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
-  (for [index 1 size]
-    (if (> (select "#" ...) 0)
-      (do
-        (tset array index (java_new_array default ...)))
-      (do
+  (if (> (select "#" ...) 0)
+    (do
+      (for [index 1 size]
+        (tset array index (java_new_array default ...))))
+    (do
+      (for [index 1 size]
         (tset array index default))))
   array)
 (fn java_typed_array [code array]
   (set array.jt code)
   array)
 (fn java_is_interface [interface name depth]
-  (var jf_ret_9 false)
-  (var jf_val_9 nil)
+  (var jf_ret_10 false)
+  (var jf_val_10 nil)
   (var interface interface)
   (set interface (java_real interface))
   (if (or (not= (type interface) "table") (> depth 32))
@@ -70,37 +74,37 @@
           (var interfaces (rawget interface "java_interfaces"))
           (if (not= interfaces nil)
             (do
-              (each [_ each_jf (pairs (interfaces)) &until jf_ret_9]
+              (each [_ each_jf (pairs (interfaces)) &until jf_ret_10]
                 (if (java_is_interface each_jf name (+ depth 1))
                   (do
-                    (set jf_ret_9 true) (set jf_val_9 true))))))
-          (if jf_ret_9 jf_val_9
+                    (set jf_ret_10 true) (set jf_val_10 true))))))
+          (if jf_ret_10 jf_val_10
             (do
             (var parent (getmetatable interface))
             (and (and (not= parent nil) (not= parent.__index interface)) (java_is_interface parent.__index name (+ depth 1))))))))))
 (fn java_class_matches [class name]
-  (var jf_ret_11 false)
-  (var jf_val_11 nil)
+  (var jf_ret_12 false)
+  (var jf_val_12 nil)
   (var class class)
-  (while (and (not jf_ret_11) (= (type class) "table"))
+  (while (and (not jf_ret_12) (= (type class) "table"))
     (set class (java_real class))
     (if (= (rawget class "className") name)
       (do
-        (set jf_ret_11 true) (set jf_val_11 true)))
-    (when (not jf_ret_11)
+        (set jf_ret_12 true) (set jf_val_12 true)))
+    (when (not jf_ret_12)
       (var implements (rawget class "java_implements"))
       (if (and (not= implements nil) (string.find implements (.. " " (.. name " ")) 1 true))
         (do
-          (set jf_ret_11 true) (set jf_val_11 true)))
-      (when (not jf_ret_11)
+          (set jf_ret_12 true) (set jf_val_12 true)))
+      (when (not jf_ret_12)
         (var interfaces (rawget class "java_interfaces"))
         (if (not= interfaces nil)
           (do
-            (each [_ each_jf (pairs (interfaces)) &until jf_ret_11]
+            (each [_ each_jf (pairs (interfaces)) &until jf_ret_12]
               (if (java_is_interface each_jf name 0)
                 (do
-                  (set jf_ret_11 true) (set jf_val_11 true))))))
-        (when (not jf_ret_11)
+                  (set jf_ret_12 true) (set jf_val_12 true))))))
+        (when (not jf_ret_12)
           (var parent (getmetatable class))
           (if (not= parent nil)
             (do
@@ -112,7 +116,7 @@
                   (set class index))
                 (do
                   (set class nil)))))))))
-  (if jf_ret_11 jf_val_11
+  (if jf_ret_12 jf_val_12
     (do
     false)))
 (var java_type_matches (setmetatable {} {"__mode" "k"}))
@@ -141,36 +145,132 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set InputAutomationModuleConfigurations.__index InputAutomationModuleConfigurations)
 (set InputAutomationModuleConfigurations.className "InputAutomationModuleConfigurations")
 (set InputAutomationModuleConfigurations.javaClassName "org.allbinary.input.automation.module.configuration.InputAutomationModuleConfigurations")
 (fn InputAutomationModuleConfigurations._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.hashMap nil)
+  (if (= self.hashMap_pInputAutomationModuleConfigurations nil)
     (do
-      (set self.hashMap nil))))
+      (set self.hashMap_pInputAutomationModuleConfigurations nil))))
 (fn InputAutomationModuleConfigurations._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 2)
@@ -206,24 +306,30 @@
         (tset parts index (string.char (band (. value index) 0xFF))))
       (table.concat parts)) bytes))
   (var endIndex (data:lastIndexOf ">"))
-  (var document (DomDocumentHelper.create (string.sub data (+ 0 1) (+ endIndex 1))))
+  (var document (DomDocumentHelper.create (string.sub data (+ 0 1) (- (band (+ (+ endIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
   (var nodeList (document:getElementsByTagName NewInputAutomationModulesData.NAME))
   (if (> (nodeList:getLength) 0)
     (do
       (var nameNodeList (document:getElementsByTagName InputAutomationModuleData.NAME))
-      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Number Of Module(s) Specified: ") ((. (require "allbinary_java") "to_string") (nameNodeList:getLength))) self "Contructor")
-      (for [index 0 (- (nameNodeList:getLength) 1)]
-        (var node (nameNodeList:item index))
-        (self:add (InputAutomationModuleConfiguration.new abeClientInformation node)))))
+      (self.logUtil:putF (.. "Number Of Module(s) Specified: " ((. (require "allbinary_java") "to_string") (nameNodeList:getLength))) self "Contructor")
+      (do
+        (var index 0)
+        (while (< index (nameNodeList:getLength))
+          (var node (nameNodeList:item index))
+          (self:add (InputAutomationModuleConfiguration.new abeClientInformation node))
+          (set index (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))))
   self)
 (fn InputAutomationModuleConfigurations._new2_2 [self abeClientInformation document]
   (InputAutomationModuleConfigurations._init_fields self)
   (self:setHashMap (HashMap.new))
   (var nameNodeList (document:getElementsByTagName InputAutomationModuleData.NAME))
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Number Of Module(s) Specified: ") ((. (require "allbinary_java") "to_string") (nameNodeList:getLength))) self "Contructor")
-  (for [index 0 (- (nameNodeList:getLength) 1)]
-    (var node (nameNodeList:item index))
-    (self:add (InputAutomationModuleConfiguration.new abeClientInformation node)))
+  (self.logUtil:putF (.. "Number Of Module(s) Specified: " ((. (require "allbinary_java") "to_string") (nameNodeList:getLength))) self "Contructor")
+  (do
+    (var index 0)
+    (while (< index (nameNodeList:getLength))
+      (var node (nameNodeList:item index))
+      (self:add (InputAutomationModuleConfiguration.new abeClientInformation node))
+      (set index (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
   self)
 (fn InputAutomationModuleConfigurations._new1 [self inputAutomationModuleConfigurationList]
   (InputAutomationModuleConfigurations._init_fields self)
@@ -245,8 +351,8 @@
   (: (self:getHashMap) "remove" (inputAutomationModuleConfiguration:getClassName))
   (values))
 (fn InputAutomationModuleConfigurations.getHashMap [self]
-  self.hashMap)
+  self.hashMap_pInputAutomationModuleConfigurations)
 (fn InputAutomationModuleConfigurations.setHashMap [self hashMap]
-  (set self.hashMap hashMap))
+  (set self.hashMap_pInputAutomationModuleConfigurations hashMap))
 InputAutomationModuleConfigurations
 

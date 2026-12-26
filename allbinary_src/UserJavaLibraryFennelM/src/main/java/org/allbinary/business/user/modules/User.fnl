@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.modules.User" User)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -143,28 +146,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set User.__index User)
 (set User.className "User")
 (set User.javaClassName "org.allbinary.business.user.modules.User")
@@ -174,75 +273,75 @@
       [UserInterface])))
 (fn User._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (if (= self.userName nil)
+  (if (= self.userName_pUser nil)
     (do
-      (set self.userName nil)))
-  (if (= self.prefixName nil)
+      (set self.userName_pUser nil)))
+  (if (= self.prefixName_pUser nil)
     (do
-      (set self.prefixName nil)))
-  (if (= self.firstName nil)
+      (set self.prefixName_pUser nil)))
+  (if (= self.firstName_pUser nil)
     (do
-      (set self.firstName nil)))
-  (if (= self.lastName nil)
+      (set self.firstName_pUser nil)))
+  (if (= self.lastName_pUser nil)
     (do
-      (set self.lastName nil)))
-  (if (= self.middleName nil)
+      (set self.lastName_pUser nil)))
+  (if (= self.middleName_pUser nil)
     (do
-      (set self.middleName nil)))
-  (if (= self.suffixName nil)
+      (set self.middleName_pUser nil)))
+  (if (= self.suffixName_pUser nil)
     (do
-      (set self.suffixName nil)))
-  (if (= self.company nil)
+      (set self.suffixName_pUser nil)))
+  (if (= self.company_pUser nil)
     (do
-      (set self.company nil)))
-  (if (= self.positionAtCompany nil)
+      (set self.company_pUser nil)))
+  (if (= self.positionAtCompany_pUser nil)
     (do
-      (set self.positionAtCompany nil)))
-  (if (= self.mainEmail nil)
+      (set self.positionAtCompany_pUser nil)))
+  (if (= self.mainEmail_pUser nil)
     (do
-      (set self.mainEmail nil)))
-  (if (= self.secondaryEmail nil)
+      (set self.mainEmail_pUser nil)))
+  (if (= self.secondaryEmail_pUser nil)
     (do
-      (set self.secondaryEmail nil)))
-  (if (= self.homePhone nil)
+      (set self.secondaryEmail_pUser nil)))
+  (if (= self.homePhone_pUser nil)
     (do
-      (set self.homePhone nil)))
-  (if (= self.cellPhone nil)
+      (set self.homePhone_pUser nil)))
+  (if (= self.cellPhone_pUser nil)
     (do
-      (set self.cellPhone nil)))
-  (if (= self.workPhone nil)
+      (set self.cellPhone_pUser nil)))
+  (if (= self.workPhone_pUser nil)
     (do
-      (set self.workPhone nil)))
-  (if (= self.otherContact nil)
+      (set self.workPhone_pUser nil)))
+  (if (= self.otherContact_pUser nil)
     (do
-      (set self.otherContact nil)))
-  (if (= self.electronicDevice nil)
+      (set self.otherContact_pUser nil)))
+  (if (= self.electronicDevice_pUser nil)
     (do
-      (set self.electronicDevice nil)))
-  (if (= self.fax nil)
+      (set self.electronicDevice_pUser nil)))
+  (if (= self.fax_pUser nil)
     (do
-      (set self.fax nil)))
-  (if (= self.role nil)
+      (set self.fax_pUser nil)))
+  (if (= self.role_pUser nil)
     (do
-      (set self.role nil)))
-  (if (= self.encryption nil)
+      (set self.role_pUser nil)))
+  (if (= self.encryption_pUser nil)
     (do
-      (set self.encryption nil)))
-  (if (= self.secret nil)
+      (set self.encryption_pUser nil)))
+  (if (= self.secret_pUser nil)
     (do
-      (set self.secret nil)))
-  (if (= self.password nil)
+      (set self.secret_pUser nil)))
+  (if (= self.password_pUser nil)
     (do
-      (set self.password nil)))
-  (if (= self.enable_f nil)
+      (set self.password_pUser nil)))
+  (if (= self.enable_f_pUser nil)
     (do
-      (set self.enable_f nil)))
-  (if (= self.permissions nil)
+      (set self.enable_f_pUser nil)))
+  (if (= self.permissions_pUser nil)
     (do
-      (set self.permissions nil)))
-  (if (= self.userConfigurationInterface nil)
+      (set self.permissions_pUser nil)))
+  (if (= self.userConfigurationInterface_pUser nil)
     (do
-      (set self.userConfigurationInterface nil))))
+      (set self.userConfigurationInterface_pUser nil))))
 (fn User._jinit [self ...]
   (var count (select "#" ...))
   (if (= count 0)
@@ -266,165 +365,179 @@
       (User._new1_2 self ...))))
 (fn User._new0 [self]
   (User._init_fields self)
-  (set self.userConfigurationInterface (UserConfigurationInterfaceFactory.getInstance))
-  (set self.password (Password.new (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (set self.userConfigurationInterface_pUser (UserConfigurationInterfaceFactory.getInstance))
+  (set self.password_pUser (Password.new (. (StringUtil.getInstance) "EMPTY_STRING")))
   self)
 (fn User._new1_1 [self request]
   (User._init_fields self)
   (self:getFormData (: (RequestParams.new request) "toHashMap"))
-  (set self.userConfigurationInterface (UserConfigurationInterfaceFactory.getInstance (self:getRole)))
+  (set self.userConfigurationInterface_pUser (UserConfigurationInterfaceFactory.getInstance (self:getRole)))
   self)
 (fn User._new1_2 [self userHashMap]
   (User._init_fields self)
   (self:getFormData userHashMap)
-  (set self.userConfigurationInterface (UserConfigurationInterfaceFactory.getInstance (self:getRole)))
+  (set self.userConfigurationInterface_pUser (UserConfigurationInterfaceFactory.getInstance (self:getRole)))
   self)
 (fn User.getFormData [self userHashMap]
-  (set self.userName (: (UserName.new userHashMap) "get"))
+  (set self.userName_pUser (: (UserName.new userHashMap) "get"))
   (var stringUtil (StringUtil.getInstance))
   (var passwordString (stringUtil:getNonNull (userHashMap:get UserData.PASSWORD)))
   (var stringValidationUtil (StringValidationUtil.getInstance))
-  (if (and (stringValidationUtil:isEmpty self.userName) (stringValidationUtil:isEmpty passwordString))
+  (if (and (stringValidationUtil:isEmpty self.userName_pUser) (stringValidationUtil:isEmpty passwordString))
     (do
-      (set self.userName (stringUtil:getNonNull (userHashMap:get WeblisketSessionData.REMOVABLEUSERNAME)))
+      (set self.userName_pUser (stringUtil:getNonNull (userHashMap:get WeblisketSessionData.REMOVABLEUSERNAME)))
       (set passwordString (stringUtil:getNonNull (userHashMap:get WeblisketSessionData.REMOVABLEPASSWORD)))))
   (var encryption (stringUtil:getNonNull (userHashMap:get (. (EntryData.getInstance) "ENCRYPTION"))))
   (var secret (stringUtil:getNonNull (userHashMap:get UserData.SECRET)))
-  (set self.password (Password.new passwordString))
-  (set self.prefixName (stringUtil:getNonNull (userHashMap:get UserData.PREFIXNAME)))
-  (set self.firstName (stringUtil:getNonNull (userHashMap:get UserData.FIRSTNAME)))
-  (set self.lastName (stringUtil:getNonNull (userHashMap:get UserData.LASTNAME)))
-  (set self.middleName (stringUtil:getNonNull (userHashMap:get UserData.MIDDLENAME)))
-  (set self.suffixName (stringUtil:getNonNull (userHashMap:get UserData.SUFFIXNAME)))
-  (set self.company (stringUtil:getNonNull (userHashMap:get UserData.COMPANY)))
-  (set self.positionAtCompany (stringUtil:getNonNull (userHashMap:get UserData.POSITIONATCOMPANY)))
-  (set self.mainEmail (stringUtil:getNonNull (userHashMap:get UserData.MAINEMAIL)))
-  (set self.secondaryEmail (stringUtil:getNonNull (userHashMap:get UserData.SECONDARYEMAIL)))
-  (set self.homePhone (stringUtil:getNonNull (userHashMap:get UserData.HOMEPHONE)))
-  (set self.cellPhone (stringUtil:getNonNull (userHashMap:get UserData.CELLPHONE)))
-  (set self.workPhone (stringUtil:getNonNull (userHashMap:get UserData.WORKPHONE)))
-  (set self.otherContact (stringUtil:getNonNull (userHashMap:get UserData.OTHERCONTACT)))
-  (set self.electronicDevice (stringUtil:getNonNull (userHashMap:get UserData.ELECTRONICDEVICE)))
-  (set self.fax (stringUtil:getNonNull (userHashMap:get UserData.FAX)))
-  (set self.role (UserRoleB.getRole (userHashMap:get (tostring UserRoleData.NAME))))
-  (set self.permissions (stringUtil:getNonNull (userHashMap:get UserData.PERMISSIONS)))
-  (if (and (not (pick-values 1 (stringValidationUtil:isEmpty self.permissions))) (rawequal (or (or (and (< self.permissions (. (StoreFrontData.getInstance) "NAME")) (- 1)) (and (> self.permissions (. (StoreFrontData.getInstance) "NAME")) 1)) 0) 0))
+  (set self.password_pUser (Password.new passwordString))
+  (set self.prefixName_pUser (stringUtil:getNonNull (userHashMap:get UserData.PREFIXNAME)))
+  (set self.firstName_pUser (stringUtil:getNonNull (userHashMap:get UserData.FIRSTNAME)))
+  (set self.lastName_pUser (stringUtil:getNonNull (userHashMap:get UserData.LASTNAME)))
+  (set self.middleName_pUser (stringUtil:getNonNull (userHashMap:get UserData.MIDDLENAME)))
+  (set self.suffixName_pUser (stringUtil:getNonNull (userHashMap:get UserData.SUFFIXNAME)))
+  (set self.company_pUser (stringUtil:getNonNull (userHashMap:get UserData.COMPANY)))
+  (set self.positionAtCompany_pUser (stringUtil:getNonNull (userHashMap:get UserData.POSITIONATCOMPANY)))
+  (set self.mainEmail_pUser (stringUtil:getNonNull (userHashMap:get UserData.MAINEMAIL)))
+  (set self.secondaryEmail_pUser (stringUtil:getNonNull (userHashMap:get UserData.SECONDARYEMAIL)))
+  (set self.homePhone_pUser (stringUtil:getNonNull (userHashMap:get UserData.HOMEPHONE)))
+  (set self.cellPhone_pUser (stringUtil:getNonNull (userHashMap:get UserData.CELLPHONE)))
+  (set self.workPhone_pUser (stringUtil:getNonNull (userHashMap:get UserData.WORKPHONE)))
+  (set self.otherContact_pUser (stringUtil:getNonNull (userHashMap:get UserData.OTHERCONTACT)))
+  (set self.electronicDevice_pUser (stringUtil:getNonNull (userHashMap:get UserData.ELECTRONICDEVICE)))
+  (set self.fax_pUser (stringUtil:getNonNull (userHashMap:get UserData.FAX)))
+  (set self.role_pUser (UserRoleB.getRole (userHashMap:get UserRoleData.NAME)))
+  (set self.permissions_pUser (stringUtil:getNonNull (userHashMap:get UserData.PERMISSIONS)))
+  (if (and (not (pick-values 1 (stringValidationUtil:isEmpty self.permissions_pUser))) (rawequal (or (or (and (< self.permissions_pUser (. (StoreFrontData.getInstance) "NAME")) (- 1)) (and (> self.permissions_pUser (. (StoreFrontData.getInstance) "NAME")) 1)) 0) 0))
     (do
-      (set self.permissions (stringUtil:getNonNull (userHashMap:get (. (StoreFrontData.getInstance) "NAME"))))) (rawequal self.permissions nil)
+      (set self.permissions_pUser (stringUtil:getNonNull (userHashMap:get (. (StoreFrontData.getInstance) "NAME"))))) (rawequal self.permissions_pUser nil)
     (do
-      (set self.permissions "No Permissions")))
-  (set self.enable_f (stringUtil:getNonNull (userHashMap:get (. (EntryData.getInstance) "ENABLE")))))
+      (set self.permissions_pUser "No Permissions")))
+  (set self.enable_f_pUser (stringUtil:getNonNull (userHashMap:get (. (EntryData.getInstance) "ENABLE")))))
 (fn User.isValid [self]
+  (var jf_ret_31 false)
+  (var jf_val_31 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var valid true)
-      (if (not (pick-values 1 (: (UserName.getInstance) "isValid" self.userName)))
+      (if (not (pick-values 1 (: (UserName.getInstance) "isValid" self.userName_pUser)))
         (do
           (set valid false)))
-      (if (not (pick-values 1 (self.password:isValid)))
+      (if (not (pick-values 1 (self.password_pUser:isValid)))
         (do
           (set valid false)))
       (var stringValidationUtil (StringValidationUtil.getInstance))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.firstName 1 UserData.MAXLEN)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.firstName_pUser 1 UserData.MAXLEN)))
         (do
           (set valid false)))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.lastName 1 UserData.MAXLEN)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.lastName_pUser 1 UserData.MAXLEN)))
         (do
           (set valid false)))
-      (if (or (not (pick-values 1 (stringValidationUtil:isValidRequired self.mainEmail 1 UserData.MAXLEN))) (rawequal (- (or (string.find self.mainEmail "@" 1 true) 0) 1) (- 1)))
+      (if (or (not (pick-values 1 (stringValidationUtil:isValidRequired self.mainEmail_pUser 1 UserData.MAXLEN))) (rawequal (- (or (string.find self.mainEmail_pUser "@" 1 true) 0) 1) (- 1)))
         (do
           (set valid false)))
       (do
         (values "__jreturn" valid)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VALIDATIONERROR"))
-        (do
-          (var commonStrings (CommonStrings.getInstance))
-          (self.logUtil:put "Failed to validate form" self commonStrings.IS_VALID e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VALIDATIONERROR"))
+            (do
+              (var commonStrings (CommonStrings.getInstance))
+              (self.logUtil:put "Failed to validate form" self commonStrings.IS_VALID e)))
+          (set jf_ret_31 true) (set jf_val_31 false)))))
+  (if jf_ret_31 jf_val_31
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn User.validationInfo [self]
+  (var jf_ret_33 false)
+  (var jf_val_33 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var stringValidationUtil (StringValidationUtil.getInstance))
       (var stringBuffer (StringMaker.new))
-      (stringBuffer:append (UserName.getValidationInfo self.userName))
-      (stringBuffer:append (self.password:getValidationInfo))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.firstName 1 UserData.MAXLEN)))
+      (stringBuffer:append (UserName.getValidationInfo self.userName_pUser))
+      (stringBuffer:append (self.password_pUser:getValidationInfo))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.firstName_pUser 1 UserData.MAXLEN)))
         (do
           (stringBuffer:append "Please enter a valid First Name.<br />")))
-      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.lastName 1 UserData.MAXLEN)))
+      (if (not (pick-values 1 (stringValidationUtil:isValidRequired self.lastName_pUser 1 UserData.MAXLEN)))
         (do
           (stringBuffer:append "Please enter a valid Last Name.<br />")))
-      (if (or (not (pick-values 1 (stringValidationUtil:isValidRequired self.mainEmail 1 UserData.MAXLEN))) (rawequal (- (or (string.find self.mainEmail "@" 1 true) 0) 1) (- 1)))
+      (if (or (not (pick-values 1 (stringValidationUtil:isValidRequired self.mainEmail_pUser 1 UserData.MAXLEN))) (rawequal (- (or (string.find self.mainEmail_pUser "@" 1 true) 0) 1) (- 1)))
         (do
           (stringBuffer:append "Please enter a valid email address.<br />")))
       (do
-        (values "__jreturn" (tostring stringBuffer))))))
+        (values "__jreturn" ((. (require "allbinary_java") "to_string") stringBuffer))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
-        (do
-          (self.logUtil:put "Failed to generate validation error info" self "validationInfo()" e)))
-      "Error Validating Form")
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+            (do
+              (self.logUtil:put "Failed to generate validation error info" self "validationInfo()" e)))
+          (set jf_ret_33 true) (set jf_val_33 "Error Validating Form")))))
+  (if jf_ret_33 jf_val_33
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (fn User.setUserName [self value]
-  (set self.userName value))
+  (set self.userName_pUser value))
 (fn User.setPrefixName [self value]
-  (set self.prefixName value))
+  (set self.prefixName_pUser value))
 (fn User.setFirstName [self value]
-  (set self.firstName value))
+  (set self.firstName_pUser value))
 (fn User.setLastName [self value]
-  (set self.lastName value))
+  (set self.lastName_pUser value))
 (fn User.setMiddleName [self value]
-  (set self.middleName value))
+  (set self.middleName_pUser value))
 (fn User.setSuffixName [self value]
-  (set self.suffixName value))
+  (set self.suffixName_pUser value))
 (fn User.setCompany [self value]
-  (set self.company value))
+  (set self.company_pUser value))
 (fn User.setPositionAtCompany [self value]
-  (set self.positionAtCompany value))
+  (set self.positionAtCompany_pUser value))
 (fn User.setMainEmail [self value]
-  (set self.mainEmail value))
+  (set self.mainEmail_pUser value))
 (fn User.setSecondaryEmail [self value]
-  (set self.secondaryEmail value))
+  (set self.secondaryEmail_pUser value))
 (fn User.setHomePhone [self value]
-  (set self.homePhone value))
+  (set self.homePhone_pUser value))
 (fn User.setCellPhone [self value]
-  (set self.cellPhone value))
+  (set self.cellPhone_pUser value))
 (fn User.setWorkPhone [self value]
-  (set self.workPhone value))
+  (set self.workPhone_pUser value))
 (fn User.setOtherContact [self value]
-  (set self.otherContact value))
+  (set self.otherContact_pUser value))
 (fn User.setElectronicContact [self value]
-  (set self.electronicDevice value))
+  (set self.electronicDevice_pUser value))
 (fn User.setFax [self value]
-  (set self.fax value))
+  (set self.fax_pUser value))
 (fn User.setRole [self role]
-  (set self.role role))
+  (set self.role_pUser role))
 (fn User.setPermissions [self value]
-  (set self.permissions value))
+  (set self.permissions_pUser value))
 (fn User.setEncryption [self value]
-  (set self.encryption value))
+  (set self.encryption_pUser value))
 (fn User.setSecret [self value]
-  (set self.secret value))
+  (set self.secret_pUser value))
 (fn User.setPassword [self value]
-  (: self.password "set" value)
+  (: self.password_pUser "set" value)
   (values))
 (fn User.enable [self]
   (self:setEnable "Yes")
@@ -433,110 +546,110 @@
   (self:setEnable "No")
   (values))
 (fn User.setEnable [self enable]
-  (set self.enable_f enable))
+  (set self.enable_f_pUser enable))
 (fn User.getUserName [self]
-  self.userName)
+  self.userName_pUser)
 (fn User.getPrefixName [self]
-  self.prefixName)
+  self.prefixName_pUser)
 (fn User.getFirstName [self]
-  self.firstName)
+  self.firstName_pUser)
 (fn User.getLastName [self]
-  self.lastName)
+  self.lastName_pUser)
 (fn User.getMiddleName [self]
-  self.middleName)
+  self.middleName_pUser)
 (fn User.getSuffixName [self]
-  self.suffixName)
+  self.suffixName_pUser)
 (fn User.getCompany [self]
-  self.company)
+  self.company_pUser)
 (fn User.getPositionAtCompany [self]
-  self.positionAtCompany)
+  self.positionAtCompany_pUser)
 (fn User.getMainEmail [self]
-  self.mainEmail)
+  self.mainEmail_pUser)
 (fn User.getSecondaryEmail [self]
-  self.secondaryEmail)
+  self.secondaryEmail_pUser)
 (fn User.getHomePhone [self]
-  self.homePhone)
+  self.homePhone_pUser)
 (fn User.getCellPhone [self]
-  self.cellPhone)
+  self.cellPhone_pUser)
 (fn User.getWorkPhone [self]
-  self.workPhone)
+  self.workPhone_pUser)
 (fn User.getOtherContact [self]
-  self.otherContact)
+  self.otherContact_pUser)
 (fn User.getElectronicContact [self]
-  self.electronicDevice)
+  self.electronicDevice_pUser)
 (fn User.getFax [self]
-  self.fax)
+  self.fax_pUser)
 (fn User.getRole [self]
-  self.role)
+  self.role_pUser)
 (fn User.getPermissions [self]
-  self.permissions)
+  self.permissions_pUser)
 (fn User.getEncryption [self]
-  self.encryption)
+  self.encryption_pUser)
 (fn User.getSecret [self]
-  self.secret)
+  self.secret_pUser)
 (fn User.getPassword [self]
-  (self.password:get))
+  (self.password_pUser:get))
 (fn User.toVector [self]
   (var values_jf (BasicArrayListD.new))
-  (values_jf:add self.userName)
-  (values_jf:add self.prefixName)
-  (values_jf:add self.firstName)
-  (values_jf:add self.lastName)
-  (values_jf:add self.middleName)
-  (values_jf:add self.suffixName)
-  (values_jf:add self.company)
-  (values_jf:add self.positionAtCompany)
-  (values_jf:add self.mainEmail)
-  (values_jf:add self.secondaryEmail)
-  (values_jf:add self.homePhone)
-  (values_jf:add self.cellPhone)
-  (values_jf:add self.workPhone)
-  (values_jf:add self.otherContact)
-  (values_jf:add self.electronicDevice)
-  (values_jf:add self.fax)
-  (values_jf:add (tostring (self:getRole)))
+  (values_jf:add self.userName_pUser)
+  (values_jf:add self.prefixName_pUser)
+  (values_jf:add self.firstName_pUser)
+  (values_jf:add self.lastName_pUser)
+  (values_jf:add self.middleName_pUser)
+  (values_jf:add self.suffixName_pUser)
+  (values_jf:add self.company_pUser)
+  (values_jf:add self.positionAtCompany_pUser)
+  (values_jf:add self.mainEmail_pUser)
+  (values_jf:add self.secondaryEmail_pUser)
+  (values_jf:add self.homePhone_pUser)
+  (values_jf:add self.cellPhone_pUser)
+  (values_jf:add self.workPhone_pUser)
+  (values_jf:add self.otherContact_pUser)
+  (values_jf:add self.electronicDevice_pUser)
+  (values_jf:add self.fax_pUser)
+  (values_jf:add ((. (require "allbinary_java") "to_string") (self:getRole)))
   (var userConfigurationDomDocumentMapping (UserConfigurationDomDocumentMapping.new (self:getUserConfigurationInterface)))
   (values_jf:add (userConfigurationDomDocumentMapping:toDomDocumentString))
-  (values_jf:add self.permissions)
-  (values_jf:addAllList (self.password:toVector self.secret))
-  (values_jf:add self.enable_f)
+  (values_jf:add self.permissions_pUser)
+  (values_jf:addAllList (self.password_pUser:toVector self.secret_pUser))
+  (values_jf:add self.enable_f_pUser)
   (var calendar (Calendar.getInstance))
-  (var time (tostring (tostring (calendar:getTimeInMillis))))
+  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:add time)
   (values_jf:add time)
   values_jf)
 (fn User.toHashMap [self]
   (var values_jf (: (StdUtil.getInstance) "createHashMap"))
-  (values_jf:put UserData.USERNAME self.userName)
-  (values_jf:put UserData.PREFIXNAME self.prefixName)
-  (values_jf:put UserData.FIRSTNAME self.firstName)
-  (values_jf:put UserData.LASTNAME self.lastName)
-  (values_jf:put UserData.MIDDLENAME self.middleName)
-  (values_jf:put UserData.SUFFIXNAME self.suffixName)
-  (values_jf:put UserData.COMPANY self.company)
-  (values_jf:put UserData.POSITIONATCOMPANY self.positionAtCompany)
-  (values_jf:put UserData.MAINEMAIL self.mainEmail)
-  (values_jf:put UserData.SECONDARYEMAIL self.secondaryEmail)
-  (values_jf:put UserData.HOMEPHONE self.homePhone)
-  (values_jf:put UserData.CELLPHONE self.cellPhone)
-  (values_jf:put UserData.WORKPHONE self.workPhone)
-  (values_jf:put UserData.OTHERCONTACT self.otherContact)
-  (values_jf:put UserData.ELECTRONICDEVICE self.electronicDevice)
-  (values_jf:put UserData.FAX self.fax)
+  (values_jf:put UserData.USERNAME self.userName_pUser)
+  (values_jf:put UserData.PREFIXNAME self.prefixName_pUser)
+  (values_jf:put UserData.FIRSTNAME self.firstName_pUser)
+  (values_jf:put UserData.LASTNAME self.lastName_pUser)
+  (values_jf:put UserData.MIDDLENAME self.middleName_pUser)
+  (values_jf:put UserData.SUFFIXNAME self.suffixName_pUser)
+  (values_jf:put UserData.COMPANY self.company_pUser)
+  (values_jf:put UserData.POSITIONATCOMPANY self.positionAtCompany_pUser)
+  (values_jf:put UserData.MAINEMAIL self.mainEmail_pUser)
+  (values_jf:put UserData.SECONDARYEMAIL self.secondaryEmail_pUser)
+  (values_jf:put UserData.HOMEPHONE self.homePhone_pUser)
+  (values_jf:put UserData.CELLPHONE self.cellPhone_pUser)
+  (values_jf:put UserData.WORKPHONE self.workPhone_pUser)
+  (values_jf:put UserData.OTHERCONTACT self.otherContact_pUser)
+  (values_jf:put UserData.ELECTRONICDEVICE self.electronicDevice_pUser)
+  (values_jf:put UserData.FAX self.fax_pUser)
   (if (not (rawequal (self:getRole) nil))
     (do
-      (values_jf:put (tostring UserRoleData.NAME) (tostring (self:getRole)))))
+      (values_jf:put UserRoleData.NAME ((. (require "allbinary_java") "to_string") (self:getRole)))))
   (var userConfigurationDomDocumentMapping (UserConfigurationDomDocumentMapping.new (self:getUserConfigurationInterface)))
   (values_jf:put UserData.CONFIGURATION (userConfigurationDomDocumentMapping:toDomDocumentString))
-  (values_jf:put UserData.PERMISSIONS self.permissions)
-  (values_jf:putAll (self.password:toHashMap self.secret))
-  (values_jf:put (. (EntryData.getInstance) "ENABLE") self.enable_f)
+  (values_jf:put UserData.PERMISSIONS self.permissions_pUser)
+  (values_jf:putAll (self.password_pUser:toHashMap self.secret_pUser))
+  (values_jf:put (. (EntryData.getInstance) "ENABLE") self.enable_f_pUser)
   (var calendar (Calendar.getInstance))
-  (var time (tostring (tostring (calendar:getTimeInMillis))))
+  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   values_jf)
 (fn User.toPasswordHashMap [self]
-  (self.password:toHashMap self.secret))
+  (self.password_pUser:toHashMap self.secret_pUser))
 (fn User.validateSession [self weblisketSession]
   (weblisketSession:setAuthenticated)
   (weblisketSession:setRole (self:getRole))
@@ -546,14 +659,14 @@
 (fn User.isSessionValid [self]
   true)
 (fn User.getKey [self]
-  self.userName)
+  self.userName_pUser)
 (fn User.toValidationInfoDoc [self]
   nil)
 (fn User.toValidationInfoNode [self document]
   nil)
 (fn User.getUserConfigurationInterface [self]
-  self.userConfigurationInterface)
+  self.userConfigurationInterface_pUser)
 (fn User.setUserConfigurationInterface [self userConfigurationInterface]
-  (set self.userConfigurationInterface userConfigurationInterface))
+  (set self.userConfigurationInterface_pUser userConfigurationInterface))
 User
 

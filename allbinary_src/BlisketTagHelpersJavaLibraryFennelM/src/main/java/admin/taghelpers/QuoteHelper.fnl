@@ -19,9 +19,12 @@
 (tset package.loaded "admin.taghelpers.QuoteHelper" QuoteHelper)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -169,6 +172,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -183,7 +191,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -192,24 +200,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -223,28 +264,124 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set QuoteHelper.__index QuoteHelper)
 (set QuoteHelper.className "QuoteHelper")
 (set QuoteHelper.javaClassName "admin.taghelpers.QuoteHelper")
@@ -284,7 +421,7 @@
   (stringBuffer:append "This is just a verification email. ")
   (stringBuffer:append "We usually respond to quote request within 24 hours.")
   (stringBuffer:append "\n\nThank You For Your Business.")
-  (var userEmailTextBody (tostring stringBuffer))
+  (var userEmailTextBody ((. (require "allbinary_java") "to_string") stringBuffer))
   (var basicEmailInfo (StoreEmailInfo.new self.storeFrontInterface userEmailSubject userEmailTextBody))
   (var emailInfo (EmailInfo.new basicEmailInfo))
   (var userEmailEventHandler (: (UserEmailEventHandlerSingletons.getInstance) "getInstance" self.abeClientInformation UserEmailEventNameData.QUOTEREQUEST user))
@@ -292,7 +429,7 @@
   (values))
 (do
   (java_overload QuoteHelper "emailUser" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "QuoteRequest"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "QuoteRequest")))) "ClassOrInterfaceType:QuoteRequest"))
 (fn QuoteHelper.emailAdmins [self quoteRequest]
   (var adminEmailSubject "Quote Request")
   (var stringBuffer (StringMaker.new))
@@ -308,7 +445,7 @@
   (stringBuffer:append (quoteRequest:getTimeFrame))
   (stringBuffer:append "\nComments: \n")
   (stringBuffer:append (quoteRequest:getComments))
-  (var adminEmailTextBody (tostring stringBuffer))
+  (var adminEmailTextBody ((. (require "allbinary_java") "to_string") stringBuffer))
   (var basicEmailInfo (StoreEmailInfo.new self.storeFrontInterface adminEmailSubject adminEmailTextBody))
   (var emailInfo (EmailInfo.new basicEmailInfo))
   (var storeAdminUserEmailEventHandler (: (AdminUserEmailEventHandlerSingletons.getInstance) "getInstance" self.abeClientInformation UserEmailEventNameData.QUOTEREQUEST))
@@ -318,8 +455,10 @@
   (values))
 (do
   (java_overload QuoteHelper "emailAdmins" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "QuoteRequest"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "QuoteRequest")))) "ClassOrInterfaceType:QuoteRequest"))
 (fn QuoteHelper.email [self]
+  (var jf_ret_42 false)
+  (var jf_val_42 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var quoteRequestEntity (: (QuoteRequestEntityFactory.getInstance) "getQuoteRequestEntityInstance"))
       (var userName (self.weblisketSession:getUserName))
@@ -343,21 +482,28 @@
           (values))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "email" e)))
-      "Thank You For Your Business.<p>")
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "EMAILLOGGINGERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "email" e)))
+          (set jf_ret_42 true) (set jf_val_42 "Thank You For Your Business.<p>")))))
+  (if jf_ret_42 jf_val_42
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload QuoteHelper "email" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload QuoteHelper "email" 0 nil "")
 (fn QuoteHelper.drop [self]
+  (var jf_ret_45 false)
+  (var jf_val_45 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var success (: (: (QuoteRequestEntityFactory.getInstance) "getQuoteRequestEntityInstance") "dropTable"))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGS"))
@@ -367,22 +513,29 @@
         (values "__jreturn" success)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var error "Failed to drop QuoteRequest table")
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.DROP e)))
-      error)
+          (set try_ok true)
+          (var e try_error)
+          (var error "Failed to drop QuoteRequest table")
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self self.commonStrings.DROP e)))
+          (set jf_ret_45 true) (set jf_val_45 error)))))
+  (if jf_ret_45 jf_val_45
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload QuoteHelper "drop" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload QuoteHelper "drop" 0 nil "")
 (fn QuoteHelper.create [self]
+  (var jf_ret_47 false)
+  (var jf_val_47 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var success (: (: (QuoteRequestEntityFactory.getInstance) "getQuoteRequestEntityInstance") "createTable"))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGS"))
@@ -392,22 +545,29 @@
         (values "__jreturn" success)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var error "Failed to create new QuoteRequest table")
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "create()" e)))
-      error)
+          (set try_ok true)
+          (var e try_error)
+          (var error "Failed to create new QuoteRequest table")
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "create()" e)))
+          (set jf_ret_47 true) (set jf_val_47 error)))))
+  (if jf_ret_47 jf_val_47
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload QuoteHelper "create" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload QuoteHelper "create" 0 nil "")
 (fn QuoteHelper.restore [self]
+  (var jf_ret_49 false)
+  (var jf_val_49 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var success "Restore Successful")
       (var result (: (AbSqlTableUtil.getInstance) "restoreTable" (: (QuoteRequestEntityFactory.getInstance) "getQuoteRequestEntityInstance") self.portion))
@@ -418,22 +578,29 @@
         (values "__jreturn" result)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var error "Failed to restore backup")
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "restore()" e)))
-      error)
+          (set try_ok true)
+          (var e try_error)
+          (var error "Failed to restore backup")
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "restore()" e)))
+          (set jf_ret_49 true) (set jf_val_49 error)))))
+  (if jf_ret_49 jf_val_49
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload QuoteHelper "restore" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload QuoteHelper "restore" 0 nil "")
 (fn QuoteHelper.backup [self]
+  (var jf_ret_51 false)
+  (var jf_val_51 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var success "Restore Successful")
       (var result (: (AbSqlTableUtil.getInstance) "backupTable" (: (QuoteRequestEntityFactory.getInstance) "getQuoteRequestEntityInstance")))
@@ -444,20 +611,25 @@
         (values "__jreturn" result)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (var error "Failed to make backup")
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
-        (do
-          (self.logUtil:put self.commonStrings.EXCEPTION self "backup()" e)))
-      error)
+          (set try_ok true)
+          (var e try_error)
+          (var error "Failed to make backup")
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGSERROR"))
+            (do
+              (self.logUtil:put self.commonStrings.EXCEPTION self "backup()" e)))
+          (set jf_ret_51 true) (set jf_val_51 error)))))
+  (if jf_ret_51 jf_val_51
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
-(java_overload QuoteHelper "backup" 0)
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
+(java_overload QuoteHelper "backup" 0 nil "")
 QuoteHelper
 

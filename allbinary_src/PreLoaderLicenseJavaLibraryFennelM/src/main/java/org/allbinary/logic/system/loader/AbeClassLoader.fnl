@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.logic.system.loader.AbeClassLoader" AbeClassLoader)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -153,6 +156,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -167,7 +175,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -176,24 +184,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -207,70 +248,186 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_22 false)
-  (var jf_val_22 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_22) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_22 true) (set jf_val_22 method)))
-    (when (not jf_ret_22)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_22 true) (set jf_val_22 method)))
-      (when (not jf_ret_22)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_25 false)
+      (while (and (not jf_brk_25) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_22 jf_val_22
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_25 true)))
+        (when (not jf_brk_25)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AbeClassLoader.__index AbeClassLoader)
 (set AbeClassLoader.className "AbeClassLoader")
 (set AbeClassLoader.javaClassName "org.allbinary.logic.system.loader.AbeClassLoader")
 (setmetatable AbeClassLoader {"__index" ClassLoader})
 (fn AbeClassLoader._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
-  (set self.abCryptUtil (AbCryptUtil.getInstance))
-  (set self.LOAD_CLASS "loadClass")
-  (set self.ENCRYPTED_EXTENSION (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")) ((. (require "allbinary_java") "to_string") "abc")))
-  (if (= self.key nil)
+  (set self.abCryptUtil_pAbeClassLoader (AbCryptUtil.getInstance))
+  (set self.LOAD_CLASS_pAbeClassLoader "loadClass")
+  (set self.ENCRYPTED_EXTENSION_pAbeClassLoader (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")) "abc"))
+  (if (= self.key_pAbeClassLoader nil)
     (do
-      (set self.key nil))))
+      (set self.key_pAbeClassLoader nil))))
 (fn AbeClassLoader._jinit [self parent key]
   (java_super_init ClassLoader self parent)
   (AbeClassLoader._init_fields self)
-  (set self.key key)
-  (set AbeClassLoader.PATH (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getWebappPath)) ((. (require "allbinary_java") "to_string") "WEB-INF/classes/")))
+  (set self.key_pAbeClassLoader key)
+  (set AbeClassLoader.PATH (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getWebappPath)) "WEB-INF/classes/"))
   self)
 (fn AbeClassLoader.new [...]
   (var self (setmetatable {} AbeClassLoader))
@@ -280,15 +437,25 @@
   (AbeClassLoader.classes:get name))
 (do
   (java_overload AbeClassLoader "findLoadedClass1" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn AbeClassLoader.loadClass_j1 [self name]
-  (self:loadClass name false))
+  (do
+    (if (= self nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (self:loadClass name false)))
 (fn AbeClassLoader.loadClass_j2 [self name resolve]
-  (var loadedWith "findLoadedClass1")
-  (var logBuffer (LogBuffer.new))
-  (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_34 false)
-      (var jf_pack_34 nil)
+  (var jf_ret_42 false)
+  (var jf_val_42 nil)
+  (do
+    (if (= self nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var loadedWith "findLoadedClass1")
+    (var logBuffer (LogBuffer.new))
+    (var (try_ok try_error try_value) (pcall (fn []
+      (var jf_ret_43 false)
+      (var jf_pack_43 nil)
       (var myClass (self:findLoadedClass1 name))
       (if (rawequal myClass nil)
         (do
@@ -302,47 +469,64 @@
         (values)))))
           (if (not try_ok)
             (do
-              (var e try_error)
-              (if (not= (type e) "table")
+              (set try_error ((. (require "allbinary_java") "throwable") try_error))
+              (if ((. (require "allbinary_java") "catches") try_error "ClassNotFoundException")
                 (do
-                  (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-              (logBuffer:add (LogFactory.getInstance (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Failed to Load Class: ") ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") "\nwith: "))) ((. (require "allbinary_java") "to_string") loadedWith)) self self.LOAD_CLASS e))))
+                  (set try_ok true)
+                  (var e try_error)
+                  (logBuffer:add (LogFactory.getInstance (.. "Failed to Load Class: " (.. ((. (require "allbinary_java") "to_string") name) (.. "\nwith: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader e))) ((. (require "allbinary_java") "catches") try_error "Exception")
+                (do
+                  (set try_ok true)
+                  (var e try_error)
+                  (logBuffer:add (LogFactory.getInstance (.. "Failed to Load Class: " (.. ((. (require "allbinary_java") "to_string") name) (.. "\nwith: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader e))) ((. (require "allbinary_java") "catches") try_error "NoClassDefFoundError")
+                (do
+                  (set try_ok true)
+                  (var e try_error)
+                  (logBuffer:add (LogFactory.getInstanceF (.. "NoClassDefFoundError Failed Loaded Class: " (.. ((. (require "allbinary_java") "to_string") name) (.. "\nwith: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader))))))
+          (if (not try_ok)
+            (do
+              (error try_error 0)))
           (if (and try_ok (= try_error "__jreturn"))
             (do
-              (set jf_ret_34 true) (set jf_pack_34 (table.pack try_error try_value))))
-          (when (not jf_ret_34)
+              (set jf_ret_43 true) (set jf_pack_43 (table.pack try_error try_value))))
+          (when (not jf_ret_43)
             (var classBytes (self:loadClassBytesFromFile name))
             (if (rawequal classBytes nil)
               (do
-                (error ((. (require "java.lang.ClassNotFoundException") "new") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "My Bytes not loaded for: ") ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") "\nwith: "))) ((. (require "allbinary_java") "to_string") "loadClassBytes"))) 0)))
+                (error ((. (require "java.lang.ClassNotFoundException") "new") (.. "My Bytes not loaded for: " (.. ((. (require "allbinary_java") "to_string") name) (.. "\nwith: " "loadClassBytes")))) 0)))
             (set myClass (self:defineClass name classBytes 0 (or classBytes.n (length classBytes))))
             (if (rawequal myClass nil)
               (do
-                (error ((. (require "java.lang.ClassNotFoundException") "new") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "My Class Not Defineable for: ") ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") "\nwith: "))) ((. (require "allbinary_java") "to_string") "loadClassBytes"))) 0)))
+                (error ((. (require "java.lang.ClassNotFoundException") "new") (.. "My Class Not Defineable for: " (.. ((. (require "allbinary_java") "to_string") name) (.. "\nwith: " "loadClassBytes")))) 0)))
             (AbeClassLoader.classes:put name myClass)))
         (do
-          (logBuffer:add (LogFactory.getInstanceF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Already Loaded: ") ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") "\nwith: "))) ((. (require "allbinary_java") "to_string") loadedWith)) self self.LOAD_CLASS))))
-      (if jf_ret_34 (if jf_pack_34 (table.unpack jf_pack_34 1 jf_pack_34.n))
+          (logBuffer:add (LogFactory.getInstanceF (.. "Already Loaded: " (.. ((. (require "allbinary_java") "to_string") name) (.. "\nwith: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader))))
+      (if jf_ret_43 (if jf_pack_43 (table.unpack jf_pack_43 1 jf_pack_43.n))
         (do
         (self:resolveClass myClass)
         (do
           (values "__jreturn" myClass)))))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADERERROR"))
+              (do
+                (logBuffer:logAll)
+                (self.logUtil:put (.. "Failure loading: " (.. ((. (require "allbinary_java") "to_string") name) (.. "\nwith: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader e)))
+            (set jf_ret_42 true) (set jf_val_42 nil)))))
+    (if jf_ret_42 jf_val_42
+      (do
+      (if (not try_ok)
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADERERROR"))
-        (do
-          (logBuffer:logAll)
-          (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Failure loading: ") ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") "\nwith: "))) ((. (require "allbinary_java") "to_string") loadedWith)) self self.LOAD_CLASS e)))
-      nil)
-    (do
+          (error try_error 0)))
       (if (and try_ok (= try_error "__jreturn"))
         (do
           try_value)
-        (values)))))
+        (values))))))
 (fn AbeClassLoader.loadClass [self ...]
   (var count (select "#" ...))
   (if (= count 1)
@@ -365,21 +549,39 @@
   (var in_ nil)
   (var cname (. (StringUtil.getInstance) "EMPTY_STRING"))
   (var (try_ok try_error try_value) (pcall (fn []
-      (set cname (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") AbeClassLoader.PATH) ((. (require "allbinary_java") "to_string") (name:replace "." (. (AbPathData.getInstance) "SEPARATORCHAR"))))) ((. (require "allbinary_java") "to_string") self.ENCRYPTED_EXTENSION)))
+      (set cname (.. ((. (require "allbinary_java") "to_string") AbeClassLoader.PATH) (.. ((. (require "allbinary_java") "to_string") (name:replace "." (. (AbPathData.getInstance) "SEPARATORCHAR"))) ((. (require "allbinary_java") "to_string") self.ENCRYPTED_EXTENSION_pAbeClassLoader))))
       (set in_ (FileInputStream.new cname))
-      (var decrypted (self.abCryptUtil:decrypt in_ self.key))
+      (var decrypted (self.abCryptUtil_pAbeClassLoader:decrypt in_ self.key_pAbeClassLoader))
       (do
         (values "__jreturn" decrypted)))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "IOException")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADERERROR"))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADERERROR"))
+            (do
+              (self.logUtil:put (.. "(Before LogBuffer Output) Failure loading Encrypted: " (.. ((. (require "allbinary_java") "to_string") name) (.. " File: " ((. (require "allbinary_java") "to_string") cname)))) "AbeClassLoader" "loadClassBytes" e)))
+          (: (StreamUtil.getInstance) "close" in_)) ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "(Before LogBuffer Output) Failure loading Encrypted: ") ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") " File: "))) ((. (require "allbinary_java") "to_string") cname)) "AbeClassLoader" "loadClassBytes" e)))
-      (: (StreamUtil.getInstance) "close" in_)))
+          (set try_ok true)
+          (var e try_error)
+          (var loadedWith "loadClassBytes")
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADERERROR"))
+            (do
+              (self.logUtil:put (.. "(Before LogBuffer Output) Failed to Loaded Class: " (.. ((. (require "allbinary_java") "to_string") name) (.. " File: " (.. ((. (require "allbinary_java") "to_string") cname) (.. "\nwith: " ((. (require "allbinary_java") "to_string") loadedWith)))))) self "loadClassBytes" e)))) ((. (require "allbinary_java") "catches") try_error "NoClassDefFoundError")
+        (do
+          (set try_ok true)
+          (var e try_error)
+          (var loadedWith "loadClassBytes")
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADERERROR"))
+            (do
+              (self.logUtil:putF (.. "(Before LogBuffer Output) NoClassDefFoundError Failed Loaded Class: " (.. ((. (require "allbinary_java") "to_string") name) (.. " File: " (.. ((. (require "allbinary_java") "to_string") cname) (.. "\nwith: " ((. (require "allbinary_java") "to_string") loadedWith)))))) self "loadClassBytes")))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0)))
   (if (and try_ok (= try_error "__jreturn"))
     (do
       try_value)
@@ -387,12 +589,18 @@
       nil)))
 (do
   (java_overload AbeClassLoader "loadClassBytesFromFile" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn AbeClassLoader.oldLoadClass [self name resolve]
-  (var loadedWith "findLoadedClass1")
-  (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_42 false)
-      (var jf_pack_42 nil)
+  (var jf_ret_50 false)
+  (var jf_val_50 nil)
+  (do
+    (if (= self nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var loadedWith "findLoadedClass1")
+    (var (try_ok try_error try_value) (pcall (fn []
+      (var jf_ret_51 false)
+      (var jf_pack_51 nil)
       (var myClass (self:findLoadedClass1 name))
       (if (rawequal myClass nil)
         (do
@@ -406,54 +614,75 @@
         (values)))))
           (if (not try_ok)
             (do
-              (var e try_error)
-              (if (not= (type e) "table")
+              (set try_error ((. (require "allbinary_java") "throwable") try_error))
+              (if ((. (require "allbinary_java") "catches") try_error "ClassNotFoundException")
                 (do
-                  (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-              (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADER"))
+                  (set try_ok true)
+                  (var e try_error)
+                  (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADER"))
+                    (do
+                      (self.logUtil:putF (.. "Failed Loaded Class: " (.. ((. (require "allbinary_java") "to_string") name) (.. " with: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader)))) ((. (require "allbinary_java") "catches") try_error "Exception")
                 (do
-                  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Failed Loaded Class: ") ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") " with: "))) ((. (require "allbinary_java") "to_string") loadedWith)) self self.LOAD_CLASS)))))
+                  (set try_ok true)
+                  (var e try_error)
+                  (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADER"))
+                    (do
+                      (self.logUtil:putF (.. "Failed Loaded Class: " (.. ((. (require "allbinary_java") "to_string") name) (.. " with: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader)))) ((. (require "allbinary_java") "catches") try_error "NoClassDefFoundError")
+                (do
+                  (set try_ok true)
+                  (var e try_error)
+                  (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADER"))
+                    (do
+                      (self.logUtil:putF (.. "Failed Loaded Class: " (.. ((. (require "allbinary_java") "to_string") name) (.. " with: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader)))))))
+          (if (not try_ok)
+            (do
+              (error try_error 0)))
           (if (and try_ok (= try_error "__jreturn"))
             (do
-              (set jf_ret_42 true) (set jf_pack_42 (table.pack try_error try_value))))
-          (when (not jf_ret_42)
+              (set jf_ret_51 true) (set jf_pack_51 (table.pack try_error try_value))))
+          (when (not jf_ret_51)
             (set loadedWith "loadClassBytes")
             (var classBytes (self:loadClassBytesFromFile name))
             (if (rawequal classBytes nil)
               (do
-                (error ((. (require "java.lang.ClassNotFoundException") "new") (.. ((. (require "allbinary_java") "to_string") "Bytes not loaded for: ") ((. (require "allbinary_java") "to_string") name))) 0)))
+                (error ((. (require "java.lang.ClassNotFoundException") "new") (.. "Bytes not loaded for: " ((. (require "allbinary_java") "to_string") name))) 0)))
             (set myClass (self:defineClass name classBytes 0 (or classBytes.n (length classBytes))))
             (if (rawequal myClass nil)
               (do
-                (error ((. (require "java.lang.ClassNotFoundException") "new") (.. ((. (require "allbinary_java") "to_string") "Class Not Defineable for: ") ((. (require "allbinary_java") "to_string") name))) 0)))
+                (error ((. (require "java.lang.ClassNotFoundException") "new") (.. "Class Not Defineable for: " ((. (require "allbinary_java") "to_string") name))) 0)))
             (AbeClassLoader.classes:put name myClass)))
         (do
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADER"))
             (do
-              (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") (.. ((. (require "allbinary_java") "to_string") "Already Loaded: ") ((. (require "allbinary_java") "to_string") name))) ((. (require "allbinary_java") "to_string") " with: "))) ((. (require "allbinary_java") "to_string") loadedWith)) self self.LOAD_CLASS)))))
-      (if jf_ret_42 (if jf_pack_42 (table.unpack jf_pack_42 1 jf_pack_42.n))
+              (self.logUtil:putF (.. "Already Loaded: " (.. ((. (require "allbinary_java") "to_string") name) (.. " with: " ((. (require "allbinary_java") "to_string") loadedWith)))) self self.LOAD_CLASS_pAbeClassLoader)))))
+      (if jf_ret_51 (if jf_pack_51 (table.unpack jf_pack_51 1 jf_pack_51.n))
         (do
         (self:resolveClass myClass)
         (do
           (values "__jreturn" myClass)))))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADERERROR"))
+              (do
+                (self.logUtil:put (.. "Failure loading: " ((. (require "allbinary_java") "to_string") name)) "AbeClassLoader" self.LOAD_CLASS_pAbeClassLoader e)))
+            (set jf_ret_50 true) (set jf_val_50 nil)))))
+    (if jf_ret_50 jf_val_50
+      (do
+      (if (not try_ok)
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "LOADERERROR"))
-        (do
-          (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") "Failure loading: ") ((. (require "allbinary_java") "to_string") name)) "AbeClassLoader" self.LOAD_CLASS e)))
-      nil)
-    (do
+          (error try_error 0)))
       (if (and try_ok (= try_error "__jreturn"))
         (do
           try_value)
-        (values)))))
+        (values))))))
 (do
   (java_overload AbeClassLoader "oldLoadClass" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "boolean")))))
+      (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (= (type java_a2) "boolean"))) "ClassOrInterfaceType:String,BOOLEAN:"))
 (set AbeClassLoader.classes (: (StdUtil.getInstance) "createHashMap"))
 (set AbeClassLoader.PATH nil)
 AbeClassLoader

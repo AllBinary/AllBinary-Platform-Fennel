@@ -4,9 +4,12 @@
 (tset package.loaded "org.allbinary.game.input.analog.AnalogLocationInput" AnalogLocationInput)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -15,72 +18,168 @@
     (do
       class)))
 (var CustomGPoint (java_lazy "org.allbinary.graphics.CustomGPoint"))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set AnalogLocationInput.__index AnalogLocationInput)
 (set AnalogLocationInput.className "AnalogLocationInput")
 (set AnalogLocationInput.javaClassName "org.allbinary.game.input.analog.AnalogLocationInput")
 (fn AnalogLocationInput._init_fields [self]
-  (if (= self.playerId nil)
+  (if (= self.playerId_pAnalogLocationInput nil)
     (do
-      (set self.playerId 0)))
-  (if (= self.customGPoint nil)
+      (set self.playerId_pAnalogLocationInput 0)))
+  (if (= self.customGPoint_pAnalogLocationInput nil)
     (do
-      (set self.customGPoint nil)))
-  (if (= self.rz nil)
+      (set self.customGPoint_pAnalogLocationInput nil)))
+  (if (= self.rz_pAnalogLocationInput nil)
     (do
-      (set self.rz 0)))
-  (if (= self.rightTrigger nil)
+      (set self.rz_pAnalogLocationInput 0)))
+  (if (= self.rightTrigger_pAnalogLocationInput nil)
     (do
-      (set self.rightTrigger 0)))
-  (if (= self.leftTrigger nil)
+      (set self.rightTrigger_pAnalogLocationInput 0)))
+  (if (= self.leftTrigger_pAnalogLocationInput nil)
     (do
-      (set self.leftTrigger 0))))
+      (set self.leftTrigger_pAnalogLocationInput 0))))
 (fn AnalogLocationInput._jinit [self playerId]
   (AnalogLocationInput._init_fields self)
-  (set self.playerId playerId)
-  (set self.customGPoint (CustomGPoint.new 0 0 0))
+  (set self.playerId_pAnalogLocationInput playerId)
+  (set self.customGPoint_pAnalogLocationInput (CustomGPoint.new 0 0 0))
   self)
 (fn AnalogLocationInput.new [...]
   (var self (setmetatable {} AnalogLocationInput))
   (AnalogLocationInput._jinit self ...)
   self)
 (fn AnalogLocationInput.getPlayerId [self]
-  self.playerId)
+  self.playerId_pAnalogLocationInput)
 (fn AnalogLocationInput.getCustomGPoint [self]
-  self.customGPoint)
+  self.customGPoint_pAnalogLocationInput)
 (fn AnalogLocationInput.getRz [self]
-  self.rz)
+  self.rz_pAnalogLocationInput)
 (fn AnalogLocationInput.setRz [self rz]
-  (set self.rz rz))
+  (set self.rz_pAnalogLocationInput rz))
 (fn AnalogLocationInput.getRightTrigger [self]
-  self.rightTrigger)
+  self.rightTrigger_pAnalogLocationInput)
 (fn AnalogLocationInput.setRightTrigger [self rightTrigger]
-  (set self.rightTrigger rightTrigger))
+  (set self.rightTrigger_pAnalogLocationInput rightTrigger))
 (fn AnalogLocationInput.getLeftTrigger [self]
-  self.leftTrigger)
+  self.leftTrigger_pAnalogLocationInput)
 (fn AnalogLocationInput.setLeftTrigger [self leftTrigger]
-  (set self.leftTrigger leftTrigger))
+  (set self.leftTrigger_pAnalogLocationInput leftTrigger))
 (set AnalogLocationInput.NULL_ANALOG_LOCATION_INPUT (AnalogLocationInput.new (- 1)))
 AnalogLocationInput
 

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.log.FileLog" FileLog)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -123,28 +126,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set FileLog.__index FileLog)
 (set FileLog.className "FileLog")
 (set FileLog.javaClassName "org.allbinary.log.FileLog")
@@ -155,7 +254,13 @@
   (FileLog._jinit self ...)
   self)
 (fn FileLog.createLogFile []
-  (var (try_ok try_error try_value) (pcall (fn []
+  (var jf_ret_23 false)
+  (var jf_val_23 nil)
+  (do
+    (if (= FileLog.CLASS_LOCK_OBJECT nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var (try_ok try_error try_value) (pcall (fn []
       (set FileLog.logFile (File.new FileLog.logPath FileLog.fileName))
       (if (not FileLog.firstTime)
         (do
@@ -168,27 +273,38 @@
       (var canWrite (FileLog.logFile:canWrite))
       (do
         (values "__jreturn" canWrite)))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (print (.. "Error Creating Log: " ((. (require "allbinary_java") "to_string") e)))
+            (set jf_ret_23 true) (set jf_val_23 false)))))
+    (if jf_ret_23 jf_val_23
+      (do
+      (if (not try_ok)
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (.. ((. (require "allbinary_java") "to_string") "Error Creating Log: ") ((. (require "allbinary_java") "to_string") e)))
-      false)
-    (do
+          (error try_error 0)))
       (if (and try_ok (= try_error "__jreturn"))
         (do
           try_value)
-        (values)))))
+        (values))))))
 (fn FileLog.createLogFileBackup []
-  (var (try_ok try_error try_value) (pcall (fn []
+  (var jf_ret_25 false)
+  (var jf_val_25 nil)
+  (do
+    (if (= FileLog.CLASS_LOCK_OBJECT nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var (try_ok try_error try_value) (pcall (fn []
       (var stringMaker (StringMaker.new))
-      (set FileLog.logFileBak (File.new FileLog.logPath (tostring (: (: (stringMaker:append FileLog.backupFileName) "append" (. (CommonSeps.getInstance) "PERIOD")) "appendint" FileLog.backupIndex))))
+      (set FileLog.logFileBak (File.new FileLog.logPath ((. (require "allbinary_java") "to_string") (: (: (stringMaker:append FileLog.backupFileName) "append" (. (CommonSeps.getInstance) "PERIOD")) "appendint" FileLog.backupIndex))))
       (while (FileLog.logFileBak:isFile)
-        (set FileLog.backupIndex (+ FileLog.backupIndex 1))
+        (set FileLog.backupIndex (- (band (+ (+ FileLog.backupIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
         (stringMaker:delete 0 (: stringMaker "length"))
-        (set FileLog.logFileBak (File.new FileLog.logPath (tostring (: (: (stringMaker:append FileLog.backupFileName) "append" (. (CommonSeps.getInstance) "PERIOD")) "appendint" FileLog.backupIndex)))))
+        (set FileLog.logFileBak (File.new FileLog.logPath ((. (require "allbinary_java") "to_string") (: (: (stringMaker:append FileLog.backupFileName) "append" (. (CommonSeps.getInstance) "PERIOD")) "appendint" FileLog.backupIndex)))))
       (var line "")
       (var tmpOut (BufferedWriter.new (FileWriter.new FileLog.logFileBak)))
       (var tmpIn (BufferedReader.new (FileReader.new FileLog.logFile)))
@@ -202,35 +318,50 @@
       (FileLog.logFile:delete)
       (do
         (values "__jreturn" true)))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (print (.. "Error Creating Backup: " ((. (require "allbinary_java") "to_string") e)))
+            (set jf_ret_25 true) (set jf_val_25 false)))))
+    (if jf_ret_25 jf_val_25
+      (do
+      (if (not try_ok)
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (print (.. ((. (require "allbinary_java") "to_string") "Error Creating Backup: ") ((. (require "allbinary_java") "to_string") e)))
-      false)
-    (do
+          (error try_error 0)))
       (if (and try_ok (= try_error "__jreturn"))
         (do
           try_value)
-        (values)))))
+        (values))))))
 (fn FileLog.put_j3_1 [specialMessage anyType functionName]
-  (FileLog.put specialMessage anyType functionName nil))
+  (do
+    (if (= FileLog.CLASS_LOCK_OBJECT nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (FileLog.put specialMessage anyType functionName nil)))
 (fn FileLog.put_j4_1 [specialMessage anyType functionName exception]
+  (var jf_ret_30 false)
+  (var jf_pack_30 nil)
   (var specialMessage specialMessage)
   (var functionName functionName)
-  (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_24 false)
-      (var jf_pack_24 nil)
+  (do
+    (if (= FileLog.CLASS_LOCK_OBJECT nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var (try_ok try_error try_value) (pcall (fn []
+      (var jf_ret_31 false)
+      (var jf_pack_31 nil)
       (if (rawequal FileLog.firstTime true)
         (do
           (FileLog.createLogFileBackup)
           (if (rawequal (FileLog.createLogFile) false)
             (do
               (do
-                (set jf_ret_24 true) (set jf_pack_24 (table.pack "__jreturn" (tostring "Log File Creation Error"))))))))
-      (if jf_ret_24 (if jf_pack_24 (table.unpack jf_pack_24 1 jf_pack_24.n))
+                (set jf_ret_31 true) (set jf_pack_31 (table.pack "__jreturn" (tostring "Log File Creation Error"))))))))
+      (if jf_ret_31 (if jf_pack_31 (table.unpack jf_pack_31 1 jf_pack_31.n))
         (do
         (var length_jf (: FileLog.logFile "length"))
         (if (> length_jf FileLog.logLength)
@@ -238,8 +369,8 @@
             (if (or (not (pick-values 1 (FileLog.createLogFileBackup))) (rawequal (FileLog.createLogFile) false))
               (do
                 (do
-                  (set jf_ret_24 true) (set jf_pack_24 (table.pack "__jreturn" (tostring "Couldn't Create a Backup file"))))))))
-        (if jf_ret_24 (if jf_pack_24 (table.unpack jf_pack_24 1 jf_pack_24.n))
+                  (set jf_ret_31 true) (set jf_pack_31 (table.pack "__jreturn" (tostring "Couldn't Create a Backup file"))))))))
+        (if jf_ret_31 (if jf_pack_31 (table.unpack jf_pack_31 1 jf_pack_31.n))
           (do
           (var className (tostring FileLog.stringUtil.NULL_STRING))
           (if (rawequal functionName nil)
@@ -248,43 +379,58 @@
           (if (rawequal specialMessage nil)
             (do
               (set specialMessage (tostring FileLog.stringUtil.NULL_STRING))))
-          (if (not (rawequal (or (. (getmetatable anyType) "javaClassName") (. (getmetatable anyType) "className")) nil))
+          (if (not (rawequal (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className")) nil))
             (do
-              (set className (tostring (or (. (getmetatable anyType) "javaClassName") (. (getmetatable anyType) "className"))))))
+              (set className (tostring (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))))))
           (var message (: (LogFormatUtil.getInstance) "get" className functionName specialMessage exception))
           (FileLog.fileOut:write message 0 (length message))
           (FileLog.fileOut:newLine)
           (FileLog.fileOut:flush)
           (do
             (values "__jreturn" (tostring (.. ((. (require "allbinary_java") "to_string") FileLog.ORG_ALLBINARY) ((. (require "allbinary_java") "to_string") message))))))))))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (set jf_ret_30 true) (set jf_pack_30 (table.pack (tostring (.. "Error: " ((. (require "allbinary_java") "to_string") e)))))))))
+    (if jf_ret_30 (if jf_pack_30 (table.unpack jf_pack_30 1 jf_pack_30.n))
+      (do
+      (if (not try_ok)
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (tostring (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))))
-    (do
+          (error try_error 0)))
       (if (and try_ok (= try_error "__jreturn"))
         (do
           try_value)
-        (values)))))
+        (values))))))
 (fn FileLog.put_j3_2 [specialMessage className functionName]
-  (FileLog.put specialMessage className functionName nil))
+  (do
+    (if (= FileLog.CLASS_LOCK_OBJECT nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (FileLog.put specialMessage className functionName nil)))
 (fn FileLog.put_j4_2 [specialMessage className functionName exception]
+  (var jf_ret_33 false)
+  (var jf_pack_33 nil)
   (var specialMessage specialMessage)
   (var functionName functionName)
-  (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_27 false)
-      (var jf_pack_27 nil)
+  (do
+    (if (= FileLog.CLASS_LOCK_OBJECT nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (var (try_ok try_error try_value) (pcall (fn []
+      (var jf_ret_34 false)
+      (var jf_pack_34 nil)
       (if (rawequal FileLog.firstTime true)
         (do
           (FileLog.createLogFileBackup)
           (if (rawequal (FileLog.createLogFile) false)
             (do
               (do
-                (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" (tostring "Log File Creation Error"))))))))
-      (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
+                (set jf_ret_34 true) (set jf_pack_34 (table.pack "__jreturn" (tostring "Log File Creation Error"))))))))
+      (if jf_ret_34 (if jf_pack_34 (table.unpack jf_pack_34 1 jf_pack_34.n))
         (do
         (var length_jf (: FileLog.logFile "length"))
         (if (> length_jf FileLog.logLength)
@@ -292,8 +438,8 @@
             (if (or (not (pick-values 1 (FileLog.createLogFileBackup))) (rawequal (FileLog.createLogFile) false))
               (do
                 (do
-                  (set jf_ret_27 true) (set jf_pack_27 (table.pack "__jreturn" (tostring "Couldn't Create a Backup file"))))))))
-        (if jf_ret_27 (if jf_pack_27 (table.unpack jf_pack_27 1 jf_pack_27.n))
+                  (set jf_ret_34 true) (set jf_pack_34 (table.pack "__jreturn" (tostring "Couldn't Create a Backup file"))))))))
+        (if jf_ret_34 (if jf_pack_34 (table.unpack jf_pack_34 1 jf_pack_34.n))
           (do
           (if (rawequal functionName nil)
             (do
@@ -307,18 +453,23 @@
           (FileLog.fileOut:flush)
           (do
             (values "__jreturn" (tostring (.. ((. (require "allbinary_java") "to_string") FileLog.ORG_ALLBINARY) ((. (require "allbinary_java") "to_string") message))))))))))))
-  (if (not try_ok)
-    (do
-      (var e try_error)
-      (if (not= (type e) "table")
+    (if (not try_ok)
+      (do
+        (set try_error ((. (require "allbinary_java") "throwable") try_error))
+        (if ((. (require "allbinary_java") "catches") try_error "Exception")
+          (do
+            (set try_ok true)
+            (var e try_error)
+            (set jf_ret_33 true) (set jf_pack_33 (table.pack (tostring (.. "Error: " ((. (require "allbinary_java") "to_string") e)))))))))
+    (if jf_ret_33 (if jf_pack_33 (table.unpack jf_pack_33 1 jf_pack_33.n))
+      (do
+      (if (not try_ok)
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (tostring (.. ((. (require "allbinary_java") "to_string") "Error: ") ((. (require "allbinary_java") "to_string") e))))
-    (do
+          (error try_error 0)))
       (if (and try_ok (= try_error "__jreturn"))
         (do
           try_value)
-        (values)))))
+        (values))))))
 (fn FileLog.put [...]
   (var count (select "#" ...))
   (if (= count 3)
@@ -348,11 +499,12 @@
       (FileLog.put_j4_1 ...))))
 (fn FileLog.getFilePath []
   (+ FileLog.logPath FileLog.fileName))
+(set FileLog.CLASS_LOCK_OBJECT {})
 (set FileLog.stringUtil (StringUtil.getInstance))
 (set FileLog.logLength 33000000)
 (set FileLog.logPath "g:\\log\\")
 (set FileLog.extension (tostring "dat"))
-(set FileLog.fileName (tostring (.. ((. (require "allbinary_java") "to_string") "log.") ((. (require "allbinary_java") "to_string") FileLog.extension))))
+(set FileLog.fileName (tostring (.. "log." ((. (require "allbinary_java") "to_string") FileLog.extension))))
 (set FileLog.backupFileName (FileLog.fileName:concat ".bak"))
 (set FileLog.ORG_ALLBINARY "org.allbinary: ")
 (set FileLog.firstTime true)

@@ -16,9 +16,12 @@
 (tset package.loaded "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGateway" PaymentGateway)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -126,28 +129,124 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set PaymentGateway.__index PaymentGateway)
 (set PaymentGateway.className "PaymentGateway")
 (set PaymentGateway.javaClassName "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGateway")
@@ -156,108 +255,108 @@
   (set PaymentGateway.java_interfaces (fn []
       [PaymentGatewayInterface])))
 (fn PaymentGateway._init_fields [self]
-  (if (= self.storeName nil)
+  (if (= self.storeName_pPaymentGateway nil)
     (do
-      (set self.storeName nil)))
-  (if (= self.name_f nil)
+      (set self.storeName_pPaymentGateway nil)))
+  (if (= self.name_f_pPaymentGateway nil)
     (do
-      (set self.name_f nil)))
-  (if (= self.enable_f nil)
+      (set self.name_f_pPaymentGateway nil)))
+  (if (= self.enable_f_pPaymentGateway nil)
     (do
-      (set self.enable_f nil)))
-  (if (= self.paymentMethod nil)
+      (set self.enable_f_pPaymentGateway nil)))
+  (if (= self.paymentMethod_pPaymentGateway nil)
     (do
-      (set self.paymentMethod nil)))
-  (if (= self.mode nil)
+      (set self.paymentMethod_pPaymentGateway nil)))
+  (if (= self.mode_pPaymentGateway nil)
     (do
-      (set self.mode nil)))
-  (if (= self.testProtocol nil)
+      (set self.mode_pPaymentGateway nil)))
+  (if (= self.testProtocol_pPaymentGateway nil)
     (do
-      (set self.testProtocol nil)))
-  (if (= self.testServer nil)
+      (set self.testProtocol_pPaymentGateway nil)))
+  (if (= self.testServer_pPaymentGateway nil)
     (do
-      (set self.testServer nil)))
-  (if (= self.testPort nil)
+      (set self.testServer_pPaymentGateway nil)))
+  (if (= self.testPort_pPaymentGateway nil)
     (do
-      (set self.testPort nil)))
-  (if (= self.testPath nil)
+      (set self.testPort_pPaymentGateway nil)))
+  (if (= self.testPath_pPaymentGateway nil)
     (do
-      (set self.testPath nil)))
-  (if (= self.serverProtocol nil)
+      (set self.testPath_pPaymentGateway nil)))
+  (if (= self.serverProtocol_pPaymentGateway nil)
     (do
-      (set self.serverProtocol nil)))
-  (if (= self.server nil)
+      (set self.serverProtocol_pPaymentGateway nil)))
+  (if (= self.server_pPaymentGateway nil)
     (do
-      (set self.server nil)))
-  (if (= self.serverPort nil)
+      (set self.server_pPaymentGateway nil)))
+  (if (= self.serverPort_pPaymentGateway nil)
     (do
-      (set self.serverPort nil)))
-  (if (= self.serverPath nil)
+      (set self.serverPort_pPaymentGateway nil)))
+  (if (= self.serverPath_pPaymentGateway nil)
     (do
-      (set self.serverPath nil)))
-  (if (= self.timeout nil)
+      (set self.serverPath_pPaymentGateway nil)))
+  (if (= self.timeout_pPaymentGateway nil)
     (do
-      (set self.timeout nil)))
-  (if (= self.userName nil)
+      (set self.timeout_pPaymentGateway nil)))
+  (if (= self.userName_pPaymentGateway nil)
     (do
-      (set self.userName nil)))
-  (if (= self.password nil)
+      (set self.userName_pPaymentGateway nil)))
+  (if (= self.password_pPaymentGateway nil)
     (do
-      (set self.password nil)))
-  (if (= self.proxyProtocol nil)
+      (set self.password_pPaymentGateway nil)))
+  (if (= self.proxyProtocol_pPaymentGateway nil)
     (do
-      (set self.proxyProtocol nil)))
-  (if (= self.proxyServer nil)
+      (set self.proxyProtocol_pPaymentGateway nil)))
+  (if (= self.proxyServer_pPaymentGateway nil)
     (do
-      (set self.proxyServer nil)))
-  (if (= self.proxyPort nil)
+      (set self.proxyServer_pPaymentGateway nil)))
+  (if (= self.proxyPort_pPaymentGateway nil)
     (do
-      (set self.proxyPort nil)))
-  (if (= self.proxyPath nil)
+      (set self.proxyPort_pPaymentGateway nil)))
+  (if (= self.proxyPath_pPaymentGateway nil)
     (do
-      (set self.proxyPath nil)))
-  (if (= self.proxyUserName nil)
+      (set self.proxyPath_pPaymentGateway nil)))
+  (if (= self.proxyUserName_pPaymentGateway nil)
     (do
-      (set self.proxyUserName nil)))
-  (if (= self.proxyPassword nil)
+      (set self.proxyUserName_pPaymentGateway nil)))
+  (if (= self.proxyPassword_pPaymentGateway nil)
     (do
-      (set self.proxyPassword nil)))
-  (if (= self.proxyTimeout nil)
+      (set self.proxyPassword_pPaymentGateway nil)))
+  (if (= self.proxyTimeout_pPaymentGateway nil)
     (do
-      (set self.proxyTimeout nil)))
-  (if (= self.special1 nil)
+      (set self.proxyTimeout_pPaymentGateway nil)))
+  (if (= self.special1_pPaymentGateway nil)
     (do
-      (set self.special1 nil)))
-  (if (= self.special2 nil)
+      (set self.special1_pPaymentGateway nil)))
+  (if (= self.special2_pPaymentGateway nil)
     (do
-      (set self.special2 nil)))
-  (if (= self.special3 nil)
+      (set self.special2_pPaymentGateway nil)))
+  (if (= self.special3_pPaymentGateway nil)
     (do
-      (set self.special3 nil)))
-  (if (= self.special4 nil)
+      (set self.special3_pPaymentGateway nil)))
+  (if (= self.special4_pPaymentGateway nil)
     (do
-      (set self.special4 nil)))
-  (if (= self.special5 nil)
+      (set self.special4_pPaymentGateway nil)))
+  (if (= self.special5_pPaymentGateway nil)
     (do
-      (set self.special5 nil)))
-  (if (= self.special6 nil)
+      (set self.special5_pPaymentGateway nil)))
+  (if (= self.special6_pPaymentGateway nil)
     (do
-      (set self.special6 nil)))
-  (if (= self.special7 nil)
+      (set self.special6_pPaymentGateway nil)))
+  (if (= self.special7_pPaymentGateway nil)
     (do
-      (set self.special7 nil)))
-  (if (= self.special8 nil)
+      (set self.special7_pPaymentGateway nil)))
+  (if (= self.special8_pPaymentGateway nil)
     (do
-      (set self.special8 nil)))
-  (if (= self.special9 nil)
+      (set self.special8_pPaymentGateway nil)))
+  (if (= self.special9_pPaymentGateway nil)
     (do
-      (set self.special9 nil)))
-  (if (= self.lastModified nil)
+      (set self.special9_pPaymentGateway nil)))
+  (if (= self.lastModified_pPaymentGateway nil)
     (do
-      (set self.lastModified nil)))
-  (if (= self.timeEntered nil)
+      (set self.lastModified_pPaymentGateway nil)))
+  (if (= self.timeEntered_pPaymentGateway nil)
     (do
-      (set self.timeEntered nil))))
+      (set self.timeEntered_pPaymentGateway nil))))
 (fn PaymentGateway._jinit [self hashMap]
   (PaymentGateway._init_fields self)
   (self:getFormData hashMap)
@@ -269,309 +368,309 @@
 (fn PaymentGateway.getFormData [self hashMap]
   (var stringUtil (StringUtil.getInstance))
   (var empty stringUtil.EMPTY_STRING)
-  (set self.storeName (hashMap:get (tostring (. (StoreFrontData.getInstance) "NAME"))))
-  (set self.name_f (hashMap:get (tostring PaymentGatewayData.NAME)))
-  (set self.enable_f (stringUtil:getNonNull (hashMap:get (tostring (. (EntryData.getInstance) "ENABLE")))))
-  (set self.paymentMethod (stringUtil:getNonNull (hashMap:get (tostring PaymentData.METHOD))))
-  (set self.mode (stringUtil:getNonNull (hashMap:get (tostring PaymentGatewayData.MODE))))
-  (set self.testProtocol (stringUtil:getNonNull (hashMap:get (tostring PaymentGatewayData.TESTPROTOCOL))))
-  (set self.testServer (stringUtil:getNonNull (hashMap:get (tostring PaymentGatewayData.TESTSERVER))))
-  (set self.testPort (stringUtil:getNonNull (hashMap:get (tostring PaymentGatewayData.TESTPORT))))
-  (set self.testPath (hashMap:get (tostring PaymentGatewayData.TESTPATH)))
-  (if (rawequal self.testPath nil)
+  (set self.storeName_pPaymentGateway (hashMap:get (. (StoreFrontData.getInstance) "NAME")))
+  (set self.name_f_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.NAME)))
+  (set self.enable_f_pPaymentGateway (stringUtil:getNonNull (hashMap:get (. (EntryData.getInstance) "ENABLE"))))
+  (set self.paymentMethod_pPaymentGateway (stringUtil:getNonNull (hashMap:get PaymentData.METHOD)))
+  (set self.mode_pPaymentGateway (stringUtil:getNonNull (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.MODE))))
+  (set self.testProtocol_pPaymentGateway (stringUtil:getNonNull (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.TESTPROTOCOL))))
+  (set self.testServer_pPaymentGateway (stringUtil:getNonNull (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.TESTSERVER))))
+  (set self.testPort_pPaymentGateway (stringUtil:getNonNull (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.TESTPORT))))
+  (set self.testPath_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.TESTPATH)))
+  (if (rawequal self.testPath_pPaymentGateway nil)
     (do
-      (set self.testPath empty)))
-  (set self.serverProtocol (hashMap:get (tostring PaymentGatewayData.SERVERPROTOCOL)))
-  (if (rawequal self.serverProtocol nil)
+      (set self.testPath_pPaymentGateway empty)))
+  (set self.serverProtocol_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SERVERPROTOCOL)))
+  (if (rawequal self.serverProtocol_pPaymentGateway nil)
     (do
-      (set self.serverProtocol empty)))
-  (set self.server (hashMap:get (tostring PaymentGatewayData.SERVER)))
-  (if (rawequal self.server nil)
+      (set self.serverProtocol_pPaymentGateway empty)))
+  (set self.server_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SERVER)))
+  (if (rawequal self.server_pPaymentGateway nil)
     (do
-      (set self.server empty)))
-  (set self.serverPort (hashMap:get (tostring PaymentGatewayData.SERVERPORT)))
-  (if (rawequal self.serverPort nil)
+      (set self.server_pPaymentGateway empty)))
+  (set self.serverPort_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SERVERPORT)))
+  (if (rawequal self.serverPort_pPaymentGateway nil)
     (do
-      (set self.serverPort empty)))
-  (set self.serverPath (hashMap:get (tostring PaymentGatewayData.SERVERPATH)))
-  (if (rawequal self.serverPath nil)
+      (set self.serverPort_pPaymentGateway empty)))
+  (set self.serverPath_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SERVERPATH)))
+  (if (rawequal self.serverPath_pPaymentGateway nil)
     (do
-      (set self.serverPath empty)))
-  (set self.userName (hashMap:get (tostring UserData.USERNAME)))
-  (if (rawequal self.userName nil)
+      (set self.serverPath_pPaymentGateway empty)))
+  (set self.userName_pPaymentGateway (hashMap:get UserData.USERNAME))
+  (if (rawequal self.userName_pPaymentGateway nil)
     (do
-      (set self.userName empty)))
-  (set self.password (hashMap:get (tostring UserData.PASSWORD)))
-  (if (rawequal self.password nil)
+      (set self.userName_pPaymentGateway empty)))
+  (set self.password_pPaymentGateway (hashMap:get UserData.PASSWORD))
+  (if (rawequal self.password_pPaymentGateway nil)
     (do
-      (set self.password empty)))
-  (set self.timeout (hashMap:get (tostring PaymentGatewayData.TIMEOUT)))
-  (if (rawequal self.timeout nil)
+      (set self.password_pPaymentGateway empty)))
+  (set self.timeout_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.TIMEOUT)))
+  (if (rawequal self.timeout_pPaymentGateway nil)
     (do
-      (set self.timeout empty)))
-  (set self.proxyProtocol (hashMap:get (tostring PaymentGatewayData.PROXYPROTOCOL)))
-  (if (rawequal self.proxyProtocol nil)
+      (set self.timeout_pPaymentGateway empty)))
+  (set self.proxyProtocol_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYPROTOCOL)))
+  (if (rawequal self.proxyProtocol_pPaymentGateway nil)
     (do
-      (set self.proxyProtocol empty)))
-  (set self.proxyServer (hashMap:get (tostring PaymentGatewayData.PROXYSERVER)))
-  (if (rawequal self.proxyServer nil)
+      (set self.proxyProtocol_pPaymentGateway empty)))
+  (set self.proxyServer_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYSERVER)))
+  (if (rawequal self.proxyServer_pPaymentGateway nil)
     (do
-      (set self.proxyServer empty)))
-  (set self.proxyPort (hashMap:get (tostring PaymentGatewayData.PROXYPORT)))
-  (if (rawequal self.proxyPort nil)
+      (set self.proxyServer_pPaymentGateway empty)))
+  (set self.proxyPort_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYPORT)))
+  (if (rawequal self.proxyPort_pPaymentGateway nil)
     (do
-      (set self.proxyPort empty)))
-  (set self.proxyPath (hashMap:get (tostring PaymentGatewayData.PROXYPATH)))
-  (if (rawequal self.proxyPath nil)
+      (set self.proxyPort_pPaymentGateway empty)))
+  (set self.proxyPath_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYPATH)))
+  (if (rawequal self.proxyPath_pPaymentGateway nil)
     (do
-      (set self.proxyPath empty)))
-  (set self.proxyUserName (hashMap:get (tostring PaymentGatewayData.PROXYUSERNAME)))
-  (if (rawequal self.proxyUserName nil)
+      (set self.proxyPath_pPaymentGateway empty)))
+  (set self.proxyUserName_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYUSERNAME)))
+  (if (rawequal self.proxyUserName_pPaymentGateway nil)
     (do
-      (set self.proxyUserName empty)))
-  (set self.proxyPassword (hashMap:get (tostring PaymentGatewayData.PROXYPASSWORD)))
-  (if (rawequal self.proxyPassword nil)
+      (set self.proxyUserName_pPaymentGateway empty)))
+  (set self.proxyPassword_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYPASSWORD)))
+  (if (rawequal self.proxyPassword_pPaymentGateway nil)
     (do
-      (set self.proxyPassword empty)))
-  (set self.proxyTimeout (hashMap:get (tostring PaymentGatewayData.PROXYTIMEOUT)))
-  (if (rawequal self.proxyTimeout nil)
+      (set self.proxyPassword_pPaymentGateway empty)))
+  (set self.proxyTimeout_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYTIMEOUT)))
+  (if (rawequal self.proxyTimeout_pPaymentGateway nil)
     (do
-      (set self.proxyTimeout empty)))
-  (set self.special1 (hashMap:get (tostring PaymentGatewayData.SPECIAL1)))
-  (if (rawequal self.special1 nil)
+      (set self.proxyTimeout_pPaymentGateway empty)))
+  (set self.special1_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL1)))
+  (if (rawequal self.special1_pPaymentGateway nil)
     (do
-      (set self.special1 empty)))
-  (set self.special2 (hashMap:get (tostring PaymentGatewayData.SPECIAL2)))
-  (if (rawequal self.special2 nil)
+      (set self.special1_pPaymentGateway empty)))
+  (set self.special2_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL2)))
+  (if (rawequal self.special2_pPaymentGateway nil)
     (do
-      (set self.special2 empty)))
-  (set self.special3 (hashMap:get (tostring PaymentGatewayData.SPECIAL3)))
-  (if (rawequal self.special3 nil)
+      (set self.special2_pPaymentGateway empty)))
+  (set self.special3_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL3)))
+  (if (rawequal self.special3_pPaymentGateway nil)
     (do
-      (set self.special3 empty)))
-  (set self.special4 (hashMap:get (tostring PaymentGatewayData.SPECIAL4)))
-  (if (rawequal self.special4 nil)
+      (set self.special3_pPaymentGateway empty)))
+  (set self.special4_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL4)))
+  (if (rawequal self.special4_pPaymentGateway nil)
     (do
-      (set self.special4 empty)))
-  (set self.special5 (hashMap:get (tostring PaymentGatewayData.SPECIAL5)))
-  (if (rawequal self.special5 nil)
+      (set self.special4_pPaymentGateway empty)))
+  (set self.special5_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL5)))
+  (if (rawequal self.special5_pPaymentGateway nil)
     (do
-      (set self.special5 empty)))
-  (set self.special6 (hashMap:get (tostring PaymentGatewayData.SPECIAL6)))
-  (if (rawequal self.special6 nil)
+      (set self.special5_pPaymentGateway empty)))
+  (set self.special6_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL6)))
+  (if (rawequal self.special6_pPaymentGateway nil)
     (do
-      (set self.special6 empty)))
-  (set self.special7 (hashMap:get (tostring PaymentGatewayData.SPECIAL7)))
-  (if (rawequal self.special7 nil)
+      (set self.special6_pPaymentGateway empty)))
+  (set self.special7_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL7)))
+  (if (rawequal self.special7_pPaymentGateway nil)
     (do
-      (set self.special7 empty)))
-  (set self.special8 (hashMap:get (tostring PaymentGatewayData.SPECIAL8)))
-  (if (rawequal self.special8 nil)
+      (set self.special7_pPaymentGateway empty)))
+  (set self.special8_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL8)))
+  (if (rawequal self.special8_pPaymentGateway nil)
     (do
-      (set self.special8 empty)))
-  (set self.special9 (hashMap:get (tostring PaymentGatewayData.SPECIAL9)))
-  (if (rawequal self.special9 nil)
+      (set self.special8_pPaymentGateway empty)))
+  (set self.special9_pPaymentGateway (hashMap:get ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL9)))
+  (if (rawequal self.special9_pPaymentGateway nil)
     (do
-      (set self.special9 empty)))
-  (set self.lastModified (hashMap:get (tostring (. (EntryData.getInstance) "LASTMODIFIED"))))
-  (if (rawequal self.lastModified nil)
+      (set self.special9_pPaymentGateway empty)))
+  (set self.lastModified_pPaymentGateway (hashMap:get (. (EntryData.getInstance) "LASTMODIFIED")))
+  (if (rawequal self.lastModified_pPaymentGateway nil)
     (do
-      (set self.lastModified empty)))
-  (set self.timeEntered (hashMap:get (tostring (. (EntryData.getInstance) "TIMECREATED"))))
-  (if (rawequal self.timeEntered nil)
+      (set self.lastModified_pPaymentGateway empty)))
+  (set self.timeEntered_pPaymentGateway (hashMap:get (. (EntryData.getInstance) "TIMECREATED")))
+  (if (rawequal self.timeEntered_pPaymentGateway nil)
     (do
-      (set self.timeEntered empty))))
+      (set self.timeEntered_pPaymentGateway empty))))
 (fn PaymentGateway.getStoreName [self]
-  self.storeName)
+  self.storeName_pPaymentGateway)
 (fn PaymentGateway.getName [self]
-  self.name_f)
+  self.name_f_pPaymentGateway)
 (fn PaymentGateway.getEnable [self]
-  self.enable_f)
+  self.enable_f_pPaymentGateway)
 (fn PaymentGateway.getPaymentMethod [self]
-  self.paymentMethod)
+  self.paymentMethod_pPaymentGateway)
 (fn PaymentGateway.getMode [self]
-  self.mode)
+  self.mode_pPaymentGateway)
 (fn PaymentGateway.getTestProtocol [self]
-  self.testProtocol)
+  self.testProtocol_pPaymentGateway)
 (fn PaymentGateway.getTestServer [self]
-  self.testServer)
+  self.testServer_pPaymentGateway)
 (fn PaymentGateway.getTestPort [self]
-  self.testPort)
+  self.testPort_pPaymentGateway)
 (fn PaymentGateway.getTestPath [self]
-  self.testPath)
+  self.testPath_pPaymentGateway)
 (fn PaymentGateway.getServerProtocol [self]
-  self.serverProtocol)
+  self.serverProtocol_pPaymentGateway)
 (fn PaymentGateway.getServer [self]
-  self.server)
+  self.server_pPaymentGateway)
 (fn PaymentGateway.getServerPort [self]
-  self.serverPort)
+  self.serverPort_pPaymentGateway)
 (fn PaymentGateway.getServerPath [self]
-  self.serverPath)
+  self.serverPath_pPaymentGateway)
 (fn PaymentGateway.getUserName [self]
-  self.userName)
+  self.userName_pPaymentGateway)
 (fn PaymentGateway.getPassword [self]
-  self.password)
+  self.password_pPaymentGateway)
 (fn PaymentGateway.getProxyProtocol [self]
-  self.proxyProtocol)
+  self.proxyProtocol_pPaymentGateway)
 (fn PaymentGateway.getProxyServer [self]
-  self.proxyServer)
+  self.proxyServer_pPaymentGateway)
 (fn PaymentGateway.getProxyPath [self]
-  self.proxyPath)
+  self.proxyPath_pPaymentGateway)
 (fn PaymentGateway.getProxyPort [self]
-  self.proxyPort)
+  self.proxyPort_pPaymentGateway)
 (fn PaymentGateway.getProxyUserName [self]
-  self.proxyUserName)
+  self.proxyUserName_pPaymentGateway)
 (fn PaymentGateway.getProxyPassword [self]
-  self.proxyPassword)
+  self.proxyPassword_pPaymentGateway)
 (fn PaymentGateway.getTimeout [self]
-  self.timeout)
+  self.timeout_pPaymentGateway)
 (fn PaymentGateway.getProxyTimeout [self]
-  self.proxyTimeout)
+  self.proxyTimeout_pPaymentGateway)
 (fn PaymentGateway.getSpecial1 [self]
-  self.special1)
+  self.special1_pPaymentGateway)
 (fn PaymentGateway.getSpecial2 [self]
-  self.special2)
+  self.special2_pPaymentGateway)
 (fn PaymentGateway.getSpecial3 [self]
-  self.special3)
+  self.special3_pPaymentGateway)
 (fn PaymentGateway.getSpecial4 [self]
-  self.special4)
+  self.special4_pPaymentGateway)
 (fn PaymentGateway.getSpecial5 [self]
-  self.special5)
+  self.special5_pPaymentGateway)
 (fn PaymentGateway.getSpecial6 [self]
-  self.special6)
+  self.special6_pPaymentGateway)
 (fn PaymentGateway.getSpecial7 [self]
-  self.special7)
+  self.special7_pPaymentGateway)
 (fn PaymentGateway.getSpecial8 [self]
-  self.special8)
+  self.special8_pPaymentGateway)
 (fn PaymentGateway.getSpecial9 [self]
-  self.special9)
+  self.special9_pPaymentGateway)
 (fn PaymentGateway.getLastModified [self]
-  self.lastModified)
+  self.lastModified_pPaymentGateway)
 (fn PaymentGateway.getTimeEntered [self]
-  self.timeEntered)
+  self.timeEntered_pPaymentGateway)
 (fn PaymentGateway.setEnable [self value]
-  (set self.enable_f value))
+  (set self.enable_f_pPaymentGateway value))
 (fn PaymentGateway.setStoreName [self value]
-  (set self.storeName value))
+  (set self.storeName_pPaymentGateway value))
 (fn PaymentGateway.setName [self value]
-  (set self.name_f value))
+  (set self.name_f_pPaymentGateway value))
 (fn PaymentGateway.setPaymentMethod [self value]
-  (set self.paymentMethod value))
+  (set self.paymentMethod_pPaymentGateway value))
 (fn PaymentGateway.setMode [self value]
-  (set self.mode value))
+  (set self.mode_pPaymentGateway value))
 (fn PaymentGateway.setTestProtocol [self value]
-  (set self.testProtocol value))
+  (set self.testProtocol_pPaymentGateway value))
 (fn PaymentGateway.setTestServer [self value]
-  (set self.testServer value))
+  (set self.testServer_pPaymentGateway value))
 (fn PaymentGateway.setTestPort [self value]
-  (set self.testPort value))
+  (set self.testPort_pPaymentGateway value))
 (fn PaymentGateway.setTestPath [self value]
-  (set self.testPath value))
+  (set self.testPath_pPaymentGateway value))
 (fn PaymentGateway.setServerProtocol [self value]
-  (set self.serverProtocol value))
+  (set self.serverProtocol_pPaymentGateway value))
 (fn PaymentGateway.setServer [self value]
-  (set self.server value))
+  (set self.server_pPaymentGateway value))
 (fn PaymentGateway.setServerPort [self value]
-  (set self.serverPort value))
+  (set self.serverPort_pPaymentGateway value))
 (fn PaymentGateway.setServerPath [self value]
-  (set self.serverPath value))
+  (set self.serverPath_pPaymentGateway value))
 (fn PaymentGateway.setTimeout [self value]
-  (set self.timeout value))
+  (set self.timeout_pPaymentGateway value))
 (fn PaymentGateway.setUserName [self value]
-  (set self.userName value))
+  (set self.userName_pPaymentGateway value))
 (fn PaymentGateway.setPassword [self value]
-  (set self.password value))
+  (set self.password_pPaymentGateway value))
 (fn PaymentGateway.setProxyProtocol [self value]
-  (set self.proxyProtocol value))
+  (set self.proxyProtocol_pPaymentGateway value))
 (fn PaymentGateway.setProxyServer [self value]
-  (set self.proxyServer value))
+  (set self.proxyServer_pPaymentGateway value))
 (fn PaymentGateway.setProxyPort [self value]
-  (set self.proxyPort value))
+  (set self.proxyPort_pPaymentGateway value))
 (fn PaymentGateway.setProxyPath [self value]
-  (set self.proxyPath value))
+  (set self.proxyPath_pPaymentGateway value))
 (fn PaymentGateway.setProxyUserName [self value]
-  (set self.proxyUserName value))
+  (set self.proxyUserName_pPaymentGateway value))
 (fn PaymentGateway.setProxyPassword [self value]
-  (set self.proxyPassword value))
+  (set self.proxyPassword_pPaymentGateway value))
 (fn PaymentGateway.setProxyTimeout [self value]
-  (set self.proxyTimeout value))
+  (set self.proxyTimeout_pPaymentGateway value))
 (fn PaymentGateway.setSpecial1 [self value]
-  (set self.special1 value))
+  (set self.special1_pPaymentGateway value))
 (fn PaymentGateway.setSpecial2 [self value]
-  (set self.special2 value))
+  (set self.special2_pPaymentGateway value))
 (fn PaymentGateway.setSpecial3 [self value]
-  (set self.special3 value))
+  (set self.special3_pPaymentGateway value))
 (fn PaymentGateway.setSpecial4 [self value]
-  (set self.special4 value))
+  (set self.special4_pPaymentGateway value))
 (fn PaymentGateway.setSpecial5 [self value]
-  (set self.special5 value))
+  (set self.special5_pPaymentGateway value))
 (fn PaymentGateway.setSpecial6 [self value]
-  (set self.special6 value))
+  (set self.special6_pPaymentGateway value))
 (fn PaymentGateway.setSpecial7 [self value]
-  (set self.special7 value))
+  (set self.special7_pPaymentGateway value))
 (fn PaymentGateway.setSpecial8 [self value]
-  (set self.special8 value))
+  (set self.special8_pPaymentGateway value))
 (fn PaymentGateway.setSpecial9 [self value]
-  (set self.special9 value))
+  (set self.special9_pPaymentGateway value))
 (fn PaymentGateway.setLastModified [self value]
-  (set self.lastModified value))
+  (set self.lastModified_pPaymentGateway value))
 (fn PaymentGateway.setTimeEntered [self value]
-  (set self.timeEntered value))
+  (set self.timeEntered_pPaymentGateway value))
 (fn PaymentGateway.toHashMap_j0 [self]
   (self:toHashMap true))
 (fn PaymentGateway.toHashMap_j1 [self isEncrypted]
   (var paymentGatewayHashMap (: (StdUtil.getInstance) "createHashMap"))
-  (paymentGatewayHashMap:put (. (EntryData.getInstance) "ENABLE") self.enable_f)
-  (paymentGatewayHashMap:put (tostring (. (StoreFrontData.getInstance) "NAME")) self.storeName)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.NAME) (self:getName))
-  (paymentGatewayHashMap:put (tostring PaymentData.METHOD) self.paymentMethod)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.MODE) self.mode)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.TESTPROTOCOL) self.testProtocol)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.TESTSERVER) self.testServer)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.TESTPORT) self.testPort)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.TESTPATH) self.testPath)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.SERVERPROTOCOL) self.serverProtocol)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.SERVER) self.server)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.SERVERPORT) self.serverPort)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.SERVERPATH) self.serverPath)
+  (paymentGatewayHashMap:put (. (EntryData.getInstance) "ENABLE") self.enable_f_pPaymentGateway)
+  (paymentGatewayHashMap:put (. (StoreFrontData.getInstance) "NAME") self.storeName_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.NAME) (self:getName))
+  (paymentGatewayHashMap:put PaymentData.METHOD self.paymentMethod_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.MODE) self.mode_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.TESTPROTOCOL) self.testProtocol_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.TESTSERVER) self.testServer_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.TESTPORT) self.testPort_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.TESTPATH) self.testPath_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SERVERPROTOCOL) self.serverProtocol_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SERVER) self.server_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SERVERPORT) self.serverPort_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SERVERPATH) self.serverPath_pPaymentGateway)
   (if isEncrypted
     (do
       (var superCrypt (SuperCrypt.new PaymentGatewayData.CRYPTNUM))
-      (paymentGatewayHashMap:put (tostring UserData.USERNAME) (superCrypt:encrypt self.userName))
-      (paymentGatewayHashMap:put (tostring UserData.PASSWORD) (superCrypt:encrypt self.password)))
+      (paymentGatewayHashMap:put UserData.USERNAME (superCrypt:encrypt self.userName_pPaymentGateway))
+      (paymentGatewayHashMap:put UserData.PASSWORD (superCrypt:encrypt self.password_pPaymentGateway)))
     (do
-      (paymentGatewayHashMap:put (tostring UserData.USERNAME) self.userName)
-      (paymentGatewayHashMap:put (tostring UserData.PASSWORD) self.password)))
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.TIMEOUT) self.timeout)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.PROXYPROTOCOL) self.proxyProtocol)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.PROXYSERVER) self.proxyServer)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.PROXYPORT) self.proxyPort)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.PROXYPATH) self.proxyPath)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.PROXYUSERNAME) self.proxyUserName)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.PROXYPASSWORD) self.proxyPassword)
-  (paymentGatewayHashMap:put (tostring PaymentGatewayData.PROXYTIMEOUT) self.proxyTimeout)
+      (paymentGatewayHashMap:put UserData.USERNAME self.userName_pPaymentGateway)
+      (paymentGatewayHashMap:put UserData.PASSWORD self.password_pPaymentGateway)))
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.TIMEOUT) self.timeout_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYPROTOCOL) self.proxyProtocol_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYSERVER) self.proxyServer_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYPORT) self.proxyPort_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYPATH) self.proxyPath_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYUSERNAME) self.proxyUserName_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYPASSWORD) self.proxyPassword_pPaymentGateway)
+  (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.PROXYTIMEOUT) self.proxyTimeout_pPaymentGateway)
   (if isEncrypted
     (do
       (var superCrypt (SuperCrypt.new PaymentGatewayData.CRYPTNUM))
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL1) (superCrypt:encrypt self.special1))
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL2) (superCrypt:encrypt self.special2))
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL3) (superCrypt:encrypt self.special3))
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL4) (superCrypt:encrypt self.special4))
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL5) (superCrypt:encrypt self.special5))
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL6) (superCrypt:encrypt self.special6))
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL7) (superCrypt:encrypt self.special7))
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL8) (superCrypt:encrypt self.special8)))
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL1) (superCrypt:encrypt self.special1_pPaymentGateway))
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL2) (superCrypt:encrypt self.special2_pPaymentGateway))
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL3) (superCrypt:encrypt self.special3_pPaymentGateway))
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL4) (superCrypt:encrypt self.special4_pPaymentGateway))
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL5) (superCrypt:encrypt self.special5_pPaymentGateway))
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL6) (superCrypt:encrypt self.special6_pPaymentGateway))
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL7) (superCrypt:encrypt self.special7_pPaymentGateway))
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL8) (superCrypt:encrypt self.special8_pPaymentGateway)))
     (do
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL1) self.special1)
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL2) self.special2)
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL3) self.special3)
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL4) self.special4)
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL5) self.special5)
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL6) self.special6)
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL7) self.special7)
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL8) self.special8)
-      (paymentGatewayHashMap:put (tostring PaymentGatewayData.SPECIAL9) self.special9)))
-  (paymentGatewayHashMap:put (tostring (. (EntryData.getInstance) "LASTMODIFIED")) self.lastModified)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL1) self.special1_pPaymentGateway)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL2) self.special2_pPaymentGateway)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL3) self.special3_pPaymentGateway)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL4) self.special4_pPaymentGateway)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL5) self.special5_pPaymentGateway)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL6) self.special6_pPaymentGateway)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL7) self.special7_pPaymentGateway)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL8) self.special8_pPaymentGateway)
+      (paymentGatewayHashMap:put ((. (require "allbinary_java") "to_string") PaymentGatewayData.SPECIAL9) self.special9_pPaymentGateway)))
+  (paymentGatewayHashMap:put (. (EntryData.getInstance) "LASTMODIFIED") self.lastModified_pPaymentGateway)
   paymentGatewayHashMap)
 (fn PaymentGateway.toHashMap [self ...]
   (var count (select "#" ...))
@@ -590,57 +689,57 @@
   (self:toVector true))
 (fn PaymentGateway.toVector_j1 [self isEncrypted]
   (var updateVector (BasicArrayListD.new))
-  (updateVector:add self.enable_f)
-  (updateVector:add self.storeName)
+  (updateVector:add self.enable_f_pPaymentGateway)
+  (updateVector:add self.storeName_pPaymentGateway)
   (updateVector:add (self:getName))
-  (updateVector:add self.paymentMethod)
-  (updateVector:add self.mode)
-  (updateVector:add self.testProtocol)
-  (updateVector:add self.testServer)
-  (updateVector:add self.testPort)
-  (updateVector:add self.testPath)
-  (updateVector:add self.serverProtocol)
-  (updateVector:add self.server)
-  (updateVector:add self.serverPort)
-  (updateVector:add self.serverPath)
+  (updateVector:add self.paymentMethod_pPaymentGateway)
+  (updateVector:add self.mode_pPaymentGateway)
+  (updateVector:add self.testProtocol_pPaymentGateway)
+  (updateVector:add self.testServer_pPaymentGateway)
+  (updateVector:add self.testPort_pPaymentGateway)
+  (updateVector:add self.testPath_pPaymentGateway)
+  (updateVector:add self.serverProtocol_pPaymentGateway)
+  (updateVector:add self.server_pPaymentGateway)
+  (updateVector:add self.serverPort_pPaymentGateway)
+  (updateVector:add self.serverPath_pPaymentGateway)
   (if isEncrypted
     (do
       (var superCrypt (SuperCrypt.new PaymentGatewayData.CRYPTNUM))
-      (updateVector:add (superCrypt:encrypt self.userName))
-      (updateVector:add (superCrypt:encrypt self.password)))
+      (updateVector:add (superCrypt:encrypt self.userName_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.password_pPaymentGateway)))
     (do
-      (updateVector:add self.userName)
-      (updateVector:add self.password)))
-  (updateVector:add self.timeout)
-  (updateVector:add self.proxyProtocol)
-  (updateVector:add self.proxyServer)
-  (updateVector:add self.proxyPort)
-  (updateVector:add self.proxyPath)
-  (updateVector:add self.proxyUserName)
-  (updateVector:add self.proxyPassword)
-  (updateVector:add self.proxyTimeout)
+      (updateVector:add self.userName_pPaymentGateway)
+      (updateVector:add self.password_pPaymentGateway)))
+  (updateVector:add self.timeout_pPaymentGateway)
+  (updateVector:add self.proxyProtocol_pPaymentGateway)
+  (updateVector:add self.proxyServer_pPaymentGateway)
+  (updateVector:add self.proxyPort_pPaymentGateway)
+  (updateVector:add self.proxyPath_pPaymentGateway)
+  (updateVector:add self.proxyUserName_pPaymentGateway)
+  (updateVector:add self.proxyPassword_pPaymentGateway)
+  (updateVector:add self.proxyTimeout_pPaymentGateway)
   (if isEncrypted
     (do
       (var superCrypt (SuperCrypt.new PaymentGatewayData.CRYPTNUM))
-      (updateVector:add (superCrypt:encrypt self.special1))
-      (updateVector:add (superCrypt:encrypt self.special2))
-      (updateVector:add (superCrypt:encrypt self.special3))
-      (updateVector:add (superCrypt:encrypt self.special4))
-      (updateVector:add (superCrypt:encrypt self.special5))
-      (updateVector:add (superCrypt:encrypt self.special6))
-      (updateVector:add (superCrypt:encrypt self.special7))
-      (updateVector:add (superCrypt:encrypt self.special8))
-      (updateVector:add (superCrypt:encrypt self.special9)))
+      (updateVector:add (superCrypt:encrypt self.special1_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.special2_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.special3_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.special4_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.special5_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.special6_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.special7_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.special8_pPaymentGateway))
+      (updateVector:add (superCrypt:encrypt self.special9_pPaymentGateway)))
     (do
-      (updateVector:add self.special1)
-      (updateVector:add self.special2)
-      (updateVector:add self.special3)
-      (updateVector:add self.special4)
-      (updateVector:add self.special5)
-      (updateVector:add self.special6)
-      (updateVector:add self.special7)
-      (updateVector:add self.special8)
-      (updateVector:add self.special9)))
+      (updateVector:add self.special1_pPaymentGateway)
+      (updateVector:add self.special2_pPaymentGateway)
+      (updateVector:add self.special3_pPaymentGateway)
+      (updateVector:add self.special4_pPaymentGateway)
+      (updateVector:add self.special5_pPaymentGateway)
+      (updateVector:add self.special6_pPaymentGateway)
+      (updateVector:add self.special7_pPaymentGateway)
+      (updateVector:add self.special8_pPaymentGateway)
+      (updateVector:add self.special9_pPaymentGateway)))
   updateVector)
 (fn PaymentGateway.toVector [self ...]
   (var count (select "#" ...))

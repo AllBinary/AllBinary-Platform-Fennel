@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.data.tables.user.commerce.inventory.order.OrderItemsEntity" OrderItemsEntity)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -148,6 +151,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -162,7 +170,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -171,24 +179,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_15 false)
+        (var jf_val_15 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_16 false)
+                (while (and (not (or jf_brk_16 jf_ret_15)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_15 true) (set jf_val_15 false)))
+                      (when (not jf_ret_15)
+                        (set jf_brk_16 true))))
+                  (when (not (or jf_brk_16 jf_ret_15))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_15 jf_val_15
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -202,53 +243,169 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_super_found (setmetatable {} {"__mode" "k"}))
 (fn java_super [class name count]
-  (var jf_ret_17 false)
-  (var jf_val_17 nil)
-  (var mangled (.. name (.. "_j" count)))
-  (var current class)
-  (while (and (not jf_ret_17) (= (type current) "table"))
-    (var method (rawget current mangled))
-    (if (not= method nil)
-      (do
-        (set jf_ret_17 true) (set jf_val_17 method)))
-    (when (not jf_ret_17)
-      (set method (rawget current name))
-      (if (and (not= method nil) (not= method (rawget current (.. name "__jdispatcher"))))
-        (do
-          (set jf_ret_17 true) (set jf_val_17 method)))
-      (when (not jf_ret_17)
-        (var parent (getmetatable current))
-        (var index (and parent parent.__index))
-        (if (= index current)
+  (var byName (. java_super_found class))
+  (var byCount (and byName (. byName name)))
+  (var found (and byCount (. byCount count)))
+  (if (not= found nil)
+    (do
+      found)
+    (do
+      (var mangled (.. name (.. "_j" count)))
+      (var current class)
+      (var jf_brk_20 false)
+      (while (and (not jf_brk_20) (= (type current) "table"))
+        (var method (rawget current mangled))
+        (if (= method nil)
           (do
-            (set index nil)))
-        (set current index))))
-  (if jf_ret_17 jf_val_17
-    (do
-    (. class name))))
+            (set method (rawget current name))
+            (if (and (not= method nil) (= method (rawget current (.. name "__jdispatcher"))))
+              (do
+                (set method nil)))))
+        (if (not= method nil)
+          (do
+            (set found method)
+            (set jf_brk_20 true)))
+        (when (not jf_brk_20)
+          (var parent (getmetatable current))
+          (var index (and parent parent.__index))
+          (if (= index current)
+            (do
+              (set index nil)))
+          (set current index)))
+      (if (= found nil)
+        (do
+          (. class name))
+        (do
+          (if (= byName nil)
+            (do
+              (set byName {})
+              (tset java_super_found class byName)))
+          (if (= byCount nil)
+            (do
+              (set byCount {})
+              (tset byName name byCount)))
+          (tset byCount count found)
+          found)))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set OrderItemsEntity.__index OrderItemsEntity)
 (set OrderItemsEntity.className "OrderItemsEntity")
 (set OrderItemsEntity.javaClassName "org.allbinary.data.tables.user.commerce.inventory.order.OrderItemsEntity")
@@ -290,7 +447,7 @@
         (vector:add userName)
         (vector:add (order:getStoreName))
         (vector:add (itemInterface:getId))
-        (vector:add (tostring (basket:getNumberOf item)))
+        (vector:add ((. (require "allbinary_java") "to_string") (basket:getNumberOf item)))
         (vector:add (itemInterface:getNewOrUsed))
         (vector:add (itemInterface:getSummary))
         (vector:add (itemInterface:getDistributor))
@@ -306,7 +463,7 @@
         (vector:add (itemInterface:getMediumImage))
         (vector:add (itemInterface:getLargeImage))
         (vector:add (itemInterface:getWeight))
-        (vector:add (tostring (itemInterface:getPrice)))
+        (vector:add ((. (require "allbinary_java") "to_string") (itemInterface:getPrice)))
         (vector:add (itemInterface:getComment))
         (vector:add (itemInterface:getCustoms))
         (vector:add (itemInterface:getDownloads))
@@ -330,16 +487,20 @@
         (self:insert vector))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") "Command Success Added: ") ((. (require "allbinary_java") "to_string") (items:size))) self self.INSERT))))))
+          (self.logUtil:putF (.. "Command Success Added: " ((. (require "allbinary_java") "to_string") (items:size))) self self.INSERT))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") "Command Failed: ") ((. (require "allbinary_java") "to_string") (tostring vector))) self self.INSERT e))))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put (.. "Command Failed: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") vector))) self self.INSERT e)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (fn OrderItemsEntity.setStatus [self orderId groupId status]
   (var (try_ok try_error try_value) (pcall (fn []
       (var whereHashMap (: (StdUtil.getInstance) "createHashMap"))
@@ -351,51 +512,64 @@
       (values))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "setStatus" e))))))
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "setStatus" e)))))))
+  (if (not try_ok)
+    (do
+      (error try_error 0))))
 (do
   (java_overload OrderItemsEntity "setStatus" 3 (fn [java_a1 java_a2 java_a3]
-      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (= (type java_a3) "string"))))))
+      (and (and (and true (or (= java_a1 nil) (= (type java_a1) "string"))) (or (= java_a2 nil) (= (type java_a2) "string"))) (or (= java_a3 nil) (= (type java_a3) "string")))) "ClassOrInterfaceType:String,ClassOrInterfaceType:String,ClassOrInterfaceType:String"))
 (fn OrderItemsEntity.isEverythingShipped [self orderId]
+  (var jf_ret_42 false)
+  (var jf_val_42 nil)
   (var (try_ok try_error try_value) (pcall (fn []
-      (var jf_ret_34 false)
-      (var jf_pack_34 nil)
+      (var jf_ret_43 false)
+      (var jf_pack_43 nil)
       (var itemStatusVector ((java_super AbSqlBean "getColumnWhere" 3) self OrderHistoryData.STATUS OrderData.ID orderId))
       (var size (itemStatusVector:size))
-      (for [index 0 (- size 1) &until jf_ret_34]
+      (for [index 0 (- size 1) &until jf_ret_43]
         (var status (itemStatusVector:get index))
         (if (not (rawequal (or (or (and (< status OrderHistoryData.SHIPPED) (- 1)) (and (> status OrderHistoryData.SHIPPED) 1)) 0) 0))
           (do
             (do
-              (set jf_ret_34 true) (set jf_pack_34 (table.pack "__jreturn" false))))))
-      (if jf_ret_34 (if jf_pack_34 (table.unpack jf_pack_34 1 jf_pack_34.n))
+              (set jf_ret_43 true) (set jf_pack_43 (table.pack "__jreturn" false))))))
+      (if jf_ret_43 (if jf_pack_43 (table.unpack jf_pack_43 1 jf_pack_43.n))
         (do
         (do
           (values "__jreturn" true)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "isEverythingShipped" e)))
-      false)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "isEverythingShipped" e)))
+          (set jf_ret_42 true) (set jf_val_42 false)))))
+  (if jf_ret_42 jf_val_42
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (do
   (java_overload OrderItemsEntity "isEverythingShipped" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn OrderItemsEntity.getBasketReview [self orderId]
+  (var jf_ret_47 false)
+  (var jf_val_47 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var basketReview (BasketReview.new))
       (var keyValues (: (StdUtil.getInstance) "createHashMap"))
@@ -426,22 +600,27 @@
             (values "__jreturn" nil)))))))
   (if (not try_ok)
     (do
-      (var e try_error)
-      (if (not= (type e) "table")
+      (set try_error ((. (require "allbinary_java") "throwable") try_error))
+      (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (set e ((. (require "java.lang.RuntimeException") "new") (tostring e)))))
-      (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
-        (do
-          (self.logUtil:put self.commonStrings.FAILURE self "getBasketReview" e)))
-      nil)
+          (set try_ok true)
+          (var e try_error)
+          (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
+            (do
+              (self.logUtil:put self.commonStrings.FAILURE self "getBasketReview" e)))
+          (set jf_ret_47 true) (set jf_val_47 nil)))))
+  (if jf_ret_47 jf_val_47
     (do
-      (if (and try_ok (= try_error "__jreturn"))
-        (do
-          try_value)
-        (values)))))
+    (if (not try_ok)
+      (do
+        (error try_error 0)))
+    (if (and try_ok (= try_error "__jreturn"))
+      (do
+        try_value)
+      (values)))))
 (do
   (java_overload OrderItemsEntity "getBasketReview" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (= (type java_a1) "string"))))))
+      (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn OrderItemsEntity.createTableStatement [self]
   (var entryData (EntryData.getInstance))
   (var stringBuffer (StringMaker.new))
@@ -537,14 +716,14 @@
   (stringBuffer:append "PRIMARY KEY(")
   (stringBuffer:append entryData.ID)
   (stringBuffer:append ") )")
-  (tostring stringBuffer))
-(java_overload OrderItemsEntity "createTableStatement" 0)
+  ((. (require "allbinary_java") "to_string") stringBuffer))
+(java_overload OrderItemsEntity "createTableStatement" 0 nil "")
 (fn OrderItemsEntity.createTable [self]
   ((java_super AbSqlBean "createTable" 1) self (self:createTableStatement)))
-(java_overload OrderItemsEntity "createTable" 0)
+(java_overload OrderItemsEntity "createTable" 0 nil "")
 (fn OrderItemsEntity.dropTable [self]
   ((java_super AbSqlBean "dropTable" 0) self))
-(java_overload OrderItemsEntity "dropTable" 0)
+(java_overload OrderItemsEntity "dropTable" 0 nil "")
 (fn OrderItemsEntity.insert_j1 [self values_jf]
   ((java_super AbSqlBean "insert" 1) self values_jf)
   (values))

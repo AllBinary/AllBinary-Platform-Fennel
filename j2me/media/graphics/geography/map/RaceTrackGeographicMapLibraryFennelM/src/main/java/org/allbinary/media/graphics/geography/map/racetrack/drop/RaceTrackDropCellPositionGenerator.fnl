@@ -19,9 +19,12 @@
 (tset package.loaded "org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackDropCellPositionGenerator" RaceTrackDropCellPositionGenerator)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -157,6 +160,11 @@
                   (tset matches name true)
                   true)))))))))
 (fn java_super_init [base self ...]
+  (var base base)
+  (var proxy (getmetatable base))
+  (if (and (= (type proxy) "table") (rawget proxy "__jmodule"))
+    (do
+      (set base (require proxy.__jmodule))))
   (var init (rawget base "_jinit"))
   (if (not= init nil)
     (do
@@ -171,7 +179,7 @@
                 (if (= (rawget self key) nil)
                   (do
                     (tset self key value)))))))))))
-(fn java_overload [class name count test]
+(fn java_overload [class name count test signature]
   (var parent (getmetatable class))
   (var base (and parent parent.__index))
   (if (or (not= (type base) "table") (= base class))
@@ -180,24 +188,57 @@
     (do
       (var override (rawget class name))
       (var mangled (.. name (.. "_j" count)))
+      (var signatureKey (.. mangled "__jsignature"))
+      (var resolved nil)
+      (fn resolve []
+        (var jf_ret_20 false)
+        (var jf_val_20 nil)
+        (var inherited (. base mangled))
+        (if (= inherited nil)
+          (do
+            (var plain (. base name))
+            (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
+              (do
+                (set inherited plain)))))
+        (if (or (= inherited nil) (= inherited override))
+          (do
+            false)
+          (do
+            (if (not= signature nil)
+              (do
+                (var current base)
+                (var jf_brk_21 false)
+                (while (and (not (or jf_brk_21 jf_ret_20)) (= (type current) "table"))
+                  (if (not= (rawget current mangled) nil)
+                    (do
+                      (if (= (rawget current signatureKey) signature)
+                        (do
+                          (set jf_ret_20 true) (set jf_val_20 false)))
+                      (when (not jf_ret_20)
+                        (set jf_brk_21 true))))
+                  (when (not (or jf_brk_21 jf_ret_20))
+                    (var up (getmetatable current))
+                    (set up (and up up.__index))
+                    (if (= up current)
+                      (do
+                        (set up nil)))
+                    (set current up)))))
+            (if jf_ret_20 jf_val_20
+              (do
+              inherited)))))
       (var typed (fn [self ...]
-      (if (or (= test nil) (test ...))
+      (if (= resolved nil)
+        (do
+          (set resolved (resolve))))
+      (if (or (or (= resolved false) (= test nil)) (test ...))
         (do
           (override self ...))
         (do
-          (var inherited (. base mangled))
-          (if (= inherited nil)
-            (do
-              (var plain (. base name))
-              (if (and (not= plain nil) (not= plain (. base (.. name "__jdispatcher"))))
-                (do
-                  (set inherited plain)))))
-          (if (or (= inherited nil) (= inherited override))
-            (do
-              (override self ...))
-            (do
-              (inherited self ...)))))))
+          (resolved self ...)))))
       (tset class mangled typed)
+      (if (not= signature nil)
+        (do
+          (tset class signatureKey signature)))
       (var dispatcher (fn [self ...]
       (if (= (select "#" ...) count)
         (do
@@ -211,45 +252,141 @@
               (inherited self ...)))))))
       (tset class name dispatcher)
       (tset class (.. name "__jdispatcher") dispatcher))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set RaceTrackDropCellPositionGenerator.__index RaceTrackDropCellPositionGenerator)
 (set RaceTrackDropCellPositionGenerator.className "RaceTrackDropCellPositionGenerator")
 (set RaceTrackDropCellPositionGenerator.javaClassName "org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackDropCellPositionGenerator")
 (setmetatable RaceTrackDropCellPositionGenerator {"__index" BaseDropCellPositionGenerator})
 (fn RaceTrackDropCellPositionGenerator._init_fields [self]
   (tset self "list" (BasicArrayListD.new))
-  (if (= self.timeDelayHelper nil)
+  (if (= self.timeDelayHelper_pRaceTrackDropCellPositionGenerator nil)
     (do
-      (set self.timeDelayHelper nil)))
-  (set self.STRAIGHTAWAY 4)
+      (set self.timeDelayHelper_pRaceTrackDropCellPositionGenerator nil)))
+  (set self.STRAIGHTAWAY_pRaceTrackDropCellPositionGenerator 4)
   (set self.raceTrackGeographicMap NullRaceTrackGeographicMap.NULL_RACE_TRACK_GEOGRAPHIC_MAP)
   (set self.raceTrackGeographicMapCellTypeFactory (GeographicMapCellTypeFactory.getInstance))
-  (set self.basicArrayListUtil (BasicArrayListUtil.getInstance)))
+  (set self.basicArrayListUtil_pRaceTrackDropCellPositionGenerator (BasicArrayListUtil.getInstance)))
 (fn RaceTrackDropCellPositionGenerator._jinit [self]
   (java_super_init BaseDropCellPositionGenerator self)
   (RaceTrackDropCellPositionGenerator._init_fields self)
-  (set self.timeDelayHelper (TimeDelayHelper.new 10000))
+  (set self.timeDelayHelper_pRaceTrackDropCellPositionGenerator (TimeDelayHelper.new 10000))
   self)
 (fn RaceTrackDropCellPositionGenerator.new [...]
   (var self (setmetatable {} RaceTrackDropCellPositionGenerator))
@@ -258,7 +395,7 @@
 (fn RaceTrackDropCellPositionGenerator.init [self]
   (: (. self "list") "clear")
   (values))
-(java_overload RaceTrackDropCellPositionGenerator "init" 0)
+(java_overload RaceTrackDropCellPositionGenerator "init" 0 nil "")
 (fn RaceTrackDropCellPositionGenerator.isDropAllowedAt [self geographicMapCellPosition]
   (var raceTrackGeographicMapCellType (self.raceTrackGeographicMap:getCellTypeAt geographicMapCellPosition))
   (var raceTrackGeographicMapCellTypeFactory self.raceTrackGeographicMapCellTypeFactory)
@@ -269,7 +406,7 @@
       false)))
 (do
   (java_overload RaceTrackDropCellPositionGenerator "isDropAllowedAt" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "GeographicMapCellPosition")))) "ClassOrInterfaceType:GeographicMapCellPosition"))
 (fn RaceTrackDropCellPositionGenerator.update [self allBinaryGameLayerManager geographicMapInterface]
   (self:init)
   (var baseRaceTrackGeographicMap geographicMapInterface)
@@ -285,37 +422,37 @@
     (set geographicMapCellPosition (trackedList:get index))
     (set total 0)
     (set ahead index)
-    (var jf_brk_33 false)
-    (while (and (not jf_brk_33) (self:isDropAllowedAt (trackedList:get ahead)))
-      (set total (+ total 1))
-      (if (> total self.STRAIGHTAWAY)
+    (var jf_brk_42 false)
+    (while (and (not jf_brk_42) (self:isDropAllowedAt (trackedList:get ahead)))
+      (set total (- (band (+ (+ total 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
+      (if (> total self.STRAIGHTAWAY_pRaceTrackDropCellPositionGenerator)
         (do
           (: (. self "list") "add" geographicMapCellPosition)
-          (set jf_brk_33 true)))
-      (when (not jf_brk_33)
-        (set ahead (+ ahead 1))
+          (set jf_brk_42 true)))
+      (when (not jf_brk_42)
+        (set ahead (- (band (+ (+ ahead 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
         (if (> ahead lastIndex)
           (do
-            (set jf_brk_33 true))))))
+            (set jf_brk_42 true))))))
   (var size (: (. self "list") "size"))
   (for [index (- size 1) 0 (- 1)]
     (self:drop allBinaryGameLayerManager index)))
 (do
   (java_overload RaceTrackDropCellPositionGenerator "update" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicGeographicMap"))))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryGameLayerManager"))) (or (= java_a2 nil) (java_is java_a2 "BasicGeographicMap")))) "ClassOrInterfaceType:AllBinaryGameLayerManager,ClassOrInterfaceType:BasicGeographicMap"))
 (fn RaceTrackDropCellPositionGenerator.processTick [self allBinaryLayerManager]
-  (if (self.timeDelayHelper:isTime (. (GameTickTimeDelayHelperFactory.getInstance) "startTime"))
+  (if (self.timeDelayHelper_pRaceTrackDropCellPositionGenerator:isTime (. (GameTickTimeDelayHelperFactory.getInstance) "startTime"))
     (do
-      (var index (self.basicArrayListUtil:getRandomIndex (. self "list")))
+      (var index (self.basicArrayListUtil_pRaceTrackDropCellPositionGenerator:getRandomIndex (. self "list")))
       (self:drop allBinaryLayerManager index))))
 (do
   (java_overload RaceTrackDropCellPositionGenerator "processTick" 1 (fn [java_a1]
-      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))))))
+      (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager")))) "ClassOrInterfaceType:AllBinaryLayerManager"))
 (fn RaceTrackDropCellPositionGenerator.drop [self allBinaryLayerManager index]
   (error ((. (require "java.lang.Exception") "new") (. (CommonStrings.getInstance) "NOT_IMPLEMENTED")) 0)
   (values))
 (do
   (java_overload RaceTrackDropCellPositionGenerator "drop" 2 (fn [java_a1 java_a2]
-      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number")))))
+      (and (and true (or (= java_a1 nil) (java_is java_a1 "AllBinaryLayerManager"))) (= (type java_a2) "number"))) "ClassOrInterfaceType:AllBinaryLayerManager,INT:"))
 RaceTrackDropCellPositionGenerator
 

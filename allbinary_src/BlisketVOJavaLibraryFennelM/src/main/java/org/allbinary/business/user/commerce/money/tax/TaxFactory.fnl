@@ -12,16 +12,16 @@
 ;; 
 ;; Generated Code Do Not Modify
 ;; package org.allbinary.business.user.commerce.money.tax
-(var jf_ret_1 false)
-(var jf_val_1 nil)
-(var jf_pack_1 nil)
 (var TaxFactory {})
 (tset package.loaded "org.allbinary.business.user.commerce.money.tax.TaxFactory" TaxFactory)
 (require "java.lang.String")
 (fn java_lazy [name]
+  (var module nil)
   (setmetatable {} {"__jmodule" name "__index" (fn [_ key]
-      (. (require name) key)) "__newindex" (fn [_ key value]
-      (tset (require name) key value))}))
+      (set module (or module (require name)))
+      (. module key)) "__newindex" (fn [_ key value]
+      (set module (or module (require name)))
+      (tset module key value))}))
 (fn java_real [class]
   (var metatable (and (= (type class) "table") (getmetatable class)))
   (if (and metatable (rawget metatable "__jmodule"))
@@ -140,35 +140,131 @@
                       (tset java_type_matches class matches)))
                   (tset matches name true)
                   true)))))))))
+(var java_fmod math.fmod)
+(fn java_div_zero []
+  (error ((. (require "java.lang.ArithmeticException") "new") "/ by zero") 0)
+  (values))
 (fn java_idiv [a b]
-  (var q (/ a b))
-  (if (< q 0)
+  (if (= b 0)
     (do
-      (math.ceil q))
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
     (do
-      (math.floor q))))
+      (set q (+ q 1))))
+  (if (= q 0x80000000)
+    (do
+      (- 0x80000000))
+    (do
+      (bor q 0))))
+(fn java_ldiv [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (var q (// a b))
+  (if (and (< q 0) (not= (* q b) a))
+    (do
+      (set q (+ q 1))))
+  (bor q 0))
+(fn java_irem [a b]
+  (if (= b 0)
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_div [a b]
+  (if (and (= (math.type a) "integer") (= (math.type b) "integer"))
+    (do
+      (if (= b 0)
+        (do
+          (java_div_zero)))
+      (var q (// a b))
+      (if (and (< q 0) (not= (* q b) a))
+        (do
+          (set q (+ q 1))))
+      q)
+    (do
+      (/ a b))))
+(fn java_rem [a b]
+  (if (and (and (= b 0) (= (math.type a) "integer")) (= (math.type b) "integer"))
+    (do
+      (java_div_zero)))
+  (java_fmod a b))
+(fn java_lsar [a n]
+  (var n n)
+  (set n (band n 63))
+  (if (= n 63)
+    (do
+      (if (< a 0)
+        (do
+          (- 1))
+        (do
+          0)))
+    (do
+      (// a (lshift 1 n)))))
 (fn java_int [value]
-  (if (= (type value) "string")
+  (if (= (math.type value) "integer")
     (do
-      (var (ok code) (pcall utf8.codepoint value))
-      (if (and ok (not= code nil))
-        (do
-          code)
-        (do
-          (or (string.byte value) 0))))
+      (- (band (+ value 0x80000000) 0xFFFFFFFF) 0x80000000))
     (do
-      (if (< value 0)
+      (if (= (type value) "string")
         (do
-          (math.tointeger (math.ceil value)))
+          (var (ok code) (pcall utf8.codepoint value))
+          (if (and ok (not= code nil))
+            (do
+              code)
+            (do
+              (or (string.byte value) 0))))
         (do
-          (math.tointeger (math.floor value)))))))
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value 2147483647)
+                (do
+                  2147483647)
+                (do
+                  (if (<= value (- 2147483648))
+                    (do
+                      (- 2147483648))
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
+(fn java_long [value]
+  (if (= (math.type value) "integer")
+    (do
+      value)
+    (do
+      (if (= (type value) "string")
+        (do
+          (java_int value))
+        (do
+          (if (not= value value)
+            (do
+              0)
+            (do
+              (if (>= value (lua nil "9.2233720368547758e18"))
+                (do
+                  math.maxinteger)
+                (do
+                  (if (<= value (- (lua nil "9.2233720368547758e18")))
+                    (do
+                      math.mininteger)
+                    (do
+                      (if (< value 0)
+                        (do
+                          (bor (- (// (- value) 1)) 0))
+                        (do
+                          (bor (// value 1) 0))))))))))))))
 (set TaxFactory.__index TaxFactory)
 (set TaxFactory.className "TaxFactory")
 (set TaxFactory.javaClassName "org.allbinary.business.user.commerce.money.tax.TaxFactory")
 (fn TaxFactory._init_fields [self]
   (set self.logUtil (LogUtil.getInstance))
   (set self.commonStrings (CommonStrings.getInstance))
-  (set self.TAXATIONFILENAME "taxationMethod.xml"))
+  (set self.TAXATIONFILENAME_pTaxFactory "taxationMethod.xml"))
 (fn TaxFactory.getInstance []
   TaxFactory.instance_f)
 (set TaxFactory.getInstance__static TaxFactory.getInstance)
@@ -180,8 +276,8 @@
   (TaxFactory._jinit self ...)
   self)
 (fn TaxFactory.getInstance [self abeClientInformation storeFrontInterface]
-  (var jf_ret_18 false)
-  (var jf_pack_18 nil)
+  (var jf_ret_25 false)
+  (var jf_pack_25 nil)
   (var stringBuffer (StringMaker.new))
   (stringBuffer:append (URLGLOBALS.getMainPath))
   (stringBuffer:append (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))
@@ -191,12 +287,12 @@
   (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
   (stringBuffer:append "taxes")
   (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
-  (var abPath (AbPath.new (tostring stringBuffer) self.TAXATIONFILENAME))
+  (var abPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) self.TAXATIONFILENAME_pTaxFactory))
   (var transformInfoObjectConfigData (TransformInfoObjectConfigData.getInstance))
   (var data (: (CryptFileReader.new transformInfoObjectConfigData.UNCRYPTED_EXTENSION transformInfoObjectConfigData.ENCRYPTED_EXTENSION) "get" abPath))
   (var document (DomDocumentHelper.create data))
   (var taxNameNodeList (document:getElementsByTagName TaxData.NAME))
-  (for [index 0 (- (taxNameNodeList:getLength) 1) &until jf_ret_18]
+  (for [index 0 (- (taxNameNodeList:getLength) 1) &until jf_ret_25]
     (var node (taxNameNodeList:item index))
     (var nodeList (node:getChildNodes))
     (if (not (rawequal nodeList nil))
@@ -205,7 +301,7 @@
         (if (not (rawequal classNameNode nil))
           (do
             (var className (DomNodeHelper.getTextNodeValue classNameNode))
-            (set jf_ret_18 true) (set jf_pack_18 (table.pack (: (AbeFactory.getInstance) "getInstance" abeClientInformation className))))
+            (set jf_ret_25 true) (set jf_pack_25 (table.pack (: (AbeFactory.getInstance) "getInstance" abeClientInformation className))))
           (do
             (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAX"))
               (do
@@ -214,7 +310,7 @@
         (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAX"))
           (do
             (self.logUtil:putF "Tax Name Node Node Children" self self.commonStrings.GET_INSTANCE))))))
-  (if jf_ret_18 (if jf_pack_18 (table.unpack jf_pack_18 1 jf_pack_18.n))
+  (if jf_ret_25 (if jf_pack_25 (table.unpack jf_pack_25 1 jf_pack_25.n))
     (do
     (SimpleStateTaxModule.new))))
 (set TaxFactory.getInstance__instance TaxFactory.getInstance)
