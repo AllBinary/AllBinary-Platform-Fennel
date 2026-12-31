@@ -276,7 +276,7 @@
         (timeHelper:setStartTimeTNT)
         (self:process)
         (set self.index_pAbstractInputAutomationWorker (+ self.index_pAbstractInputAutomationWorker 1))
-        (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT))) (.. " Index: " ((. (require "allbinary_java") "to_string") self.index_pAbstractInputAutomationWorker))) self self.commonStrings.RUN))
+        (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "ELAPSED")) (.. ((. (require "allbinary_java") "to_string") (timeHelper:getElapsedTNT)) (.. " Index: " ((. (require "allbinary_java") "to_string") self.index_pAbstractInputAutomationWorker)))) self self.commonStrings.RUN))
       (self:stopDataWorkers)
       (self:waitForDataWorkers)
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)

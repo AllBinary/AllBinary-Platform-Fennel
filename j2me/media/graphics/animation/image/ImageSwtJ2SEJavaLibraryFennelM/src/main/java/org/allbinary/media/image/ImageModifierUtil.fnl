@@ -201,18 +201,19 @@
   (var r basicColor.red)
   (var g basicColor.green)
   (var b basicColor.blue)
-  (var width (image:getWidth))
-  (var height (image:getHeight))
   (var imageData (newBufferedImage:getImageData))
   (if (rawequal imageData.depth 24)
     (do
+      (var width imageData.width)
+      (var height imageData.height)
+      (var bytesPerPixel (java_ldiv imageData.depth (. (require "java.lang.Byte") "SIZE")))
       (var rx 0)
       (var gx 0)
       (var bx 0)
       (var index3 0)
       (for [index 0 (- width 1)]
         (for [index2 0 (- height 1)]
-          (set index3 (- (band (+ (+ (* index2 imageData.bytesPerLine) (* index 4)) 0x80000000) 0xFFFFFFFF) 0x80000000))
+          (set index3 (- (band (+ (+ (* index2 imageData.bytesPerLine) (* index bytesPerPixel)) 0x80000000) 0xFFFFFFFF) 0x80000000))
           (set rx (- (band (+ (lshift (band (. imageData.data (+ index3 1)) 0xFF) (band 16 31)) 0x80000000) 0xffffffff) 0x80000000))
           (set gx (- (band (+ (lshift (band (. imageData.data (+ (+ index3 1) 1)) 0xFF) (band 8 31)) 0x80000000) 0xffffffff) 0x80000000))
           (set bx (band (. imageData.data (+ (+ index3 2) 1)) 0xFF))

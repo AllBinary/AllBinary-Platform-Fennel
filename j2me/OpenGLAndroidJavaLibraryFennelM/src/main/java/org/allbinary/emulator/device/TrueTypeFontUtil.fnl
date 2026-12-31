@@ -373,7 +373,7 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (var commonStrings (CommonStrings.getInstance))
       (var file (: (: (ResourceUtil.getInstance) "getContext") "getFilesDir"))
-      (var path (+ (file:getAbsolutePath) (. (CanvasStrings.getInstance) "FONT_ATLAS")))
+      (var path (.. ((. (require "allbinary_java") "to_string") (file:getAbsolutePath)) ((. (require "allbinary_java") "to_string") (. (CanvasStrings.getInstance) "FONT_ATLAS"))))
       (self.logUtil:putF path self commonStrings.CONSTRUCTOR)
       (var fos (FileOutputStream.new path))
       (var bitmap (: (pick-values 1 (self.fontImage.openGLBitmap:getImage)) "getBitmap"))

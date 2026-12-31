@@ -480,7 +480,7 @@
     (imageData:setPixels 0 row width pixels (- (band (+ (* row width) 0x80000000) 0xFFFFFFFF) 0x80000000)))
   (set imageData.transparentPixel (imageData:getPixel 0 0))
   (set imageLoader.data [imageData])
-  (imageLoader:save (+ (. (CommonSeps.getInstance) "PERIOD") (. (CanvasStrings.getInstance) "FONT_ATLAS")) SWT.IMAGE_PNG)
+  (imageLoader:save (.. ((. (require "allbinary_java") "to_string") (. (CommonSeps.getInstance) "PERIOD")) ((. (require "allbinary_java") "to_string") (. (CanvasStrings.getInstance) "FONT_ATLAS"))) SWT.IMAGE_PNG)
   (values))
 (java_overload TrueTypeFontUtil "saveFontAtlasAsFile" 0 nil "")
 (fn TrueTypeFontUtil.getFontBitmap [self filename cellSize basicColor]

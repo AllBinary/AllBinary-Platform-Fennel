@@ -694,7 +694,7 @@
         try_value)
       (values)))))
 (fn StoreFront.getTestHtmlPath [self]
-  (+ (URLGLOBALS.getTestHtmlPath) (self:getCurrentHostNamePath)))
+  (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getTestHtmlPath)) ((. (require "allbinary_java") "to_string") (self:getCurrentHostNamePath))))
 (fn StoreFront.getCurrentHostName [self]
   (var location self.EMPTY_STRING_pStoreFront)
   (if (URLGLOBALS.isTestingMode)
@@ -868,16 +868,16 @@
 (fn StoreFront.setTestFtpPath [self value]
   (set self.testFtpPath_pStoreFront (AbPath.new value (. (StringUtil.getInstance) "EMPTY_STRING"))))
 (fn StoreFront.createDirectories [self]
-  (var storeAbPath (AbPath.new (+ (URLGLOBALS.getWebappPath) (self:getCurrentHomeHostNamePath)) (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (var storeAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getWebappPath)) ((. (require "allbinary_java") "to_string") (self:getCurrentHomeHostNamePath))) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (if (not (pick-values 1 (self.directory_pStoreFront:create storeAbPath)))
     (do
       false)
     (do
-      (if (not (pick-values 1 (self.directory_pStoreFront:create (AbPath.new (+ storeAbPath (self:getCategoryPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))))
+      (if (not (pick-values 1 (self.directory_pStoreFront:create (AbPath.new (.. ((. (require "allbinary_java") "to_string") storeAbPath) ((. (require "allbinary_java") "to_string") (self:getCategoryPath))) (. (StringUtil.getInstance) "EMPTY_STRING")))))
         (do
           false)
         (do
-          (if (not (pick-values 1 (self.directory_pStoreFront:create (AbPath.new (+ storeAbPath (self:getStaticPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))))
+          (if (not (pick-values 1 (self.directory_pStoreFront:create (AbPath.new (.. ((. (require "allbinary_java") "to_string") storeAbPath) ((. (require "allbinary_java") "to_string") (self:getStaticPath))) (. (StringUtil.getInstance) "EMPTY_STRING")))))
             (do
               false)
             (do
@@ -970,7 +970,7 @@
   (stringBuffer:append "images")
   (stringBuffer:append (. (AbPathData.getInstance) "SEPARATOR"))
   (var viewStoreImagesDirectoryAbPath (AbPath.new ((. (require "allbinary_java") "to_string") stringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
-  (var storeAbPath (AbPath.new (+ (URLGLOBALS.getWebappPath) (self:getCurrentHomeHostNamePath)) (. (StringUtil.getInstance) "EMPTY_STRING")))
+  (var storeAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getWebappPath)) ((. (require "allbinary_java") "to_string") (self:getCurrentHomeHostNamePath))) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (: (FileUtil.getInstance) "copyDirectoryPortion" viewStoreImagesDirectoryAbPath storeAbPath true false current total)
   (values))
 (fn StoreFront.toVector [self]
@@ -1002,7 +1002,7 @@
   (dataVector:add self.testFtpUserName_pStoreFront)
   (dataVector:add self.testFtpPassword_pStoreFront)
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (dataVector:add time)
   (dataVector:add time)
   dataVector)
@@ -1036,7 +1036,7 @@
   (dataHashMap:put storeFrontData.TESTFTPUSERNAME self.testFtpUserName_pStoreFront)
   (dataHashMap:put storeFrontData.TESTFTPPASSWORD self.testFtpPassword_pStoreFront)
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (dataHashMap:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   dataHashMap)
 (fn StoreFront.getKey [self]

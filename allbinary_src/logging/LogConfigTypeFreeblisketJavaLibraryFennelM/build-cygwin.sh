@@ -34,7 +34,10 @@ dependency_dir="$(cygpath -u "$4")"
 runtime_dir="$(cygpath -u "$5")"
 compiler="$(cygpath -u "$6")"
 artifact="${8:-}"
-fail_on_error="${9:-true}"
+# Fennel integration s1 (12-30): the pom's fail_on_error is only printed; every failure exits 1 (Terra s1 precedent: a
+# check that passes with fail_on_error=false is no check)
+echo "fennel fail_on_error argument: ${9:-true} (ignored: failures always fail)"
+fail_on_error=true
 plb="${FENNEL_PLB:-G:/mnt/bc/mydev/work/allbinary_src/JavaAsXmlToLanguageLibraryM/planned_language_build/fennel}"
 checker="$plb/jcheck.fnl"
 chooser="$plb/jdeps.fnl"
@@ -95,11 +98,11 @@ if [ -s "$check_root/candidates.txt" ] || [ -f "$order_file" ]; then
     else
         echo "Fennel duplicates: 0 files with more copies (no dependency files); order file $( [ -f "$order_file" ] && echo present || echo missing )"
     fi
-    while IFS= read -r chosen; do
-        relative="${chosen#*/}"
-        mkdir -p "$check_root/d/$(dirname "$relative")"
-        cp "$check_root/m/$chosen" "$check_root/d/$relative"
-    done < "$check_root/chosen.txt"
+    # Fennel integration s1 (12-30): one tar pipe instead of a mkdir + cp per file (Cygwin process starts made a module with
+    # thousands of dependency files take minutes); the artifact folder (first path part) is stripped like ${chosen#*/}
+    if [ -s "$check_root/chosen.txt" ]; then
+        (cd "$check_root/m" && tar -cf - -T "$check_root/chosen.txt") | (cd "$check_root/d" && tar -xf - --strip-components=1)
+    fi
 fi
 [ -f "$order_file" ] || failures+=("no java-classpath-order.txt")
 if [ -d "$dependency_dir" ]; then
@@ -123,6 +126,10 @@ fi
 [ "$check_status" -eq 124 ] || [ "$check_status" -eq 137 ] && failures+=("timeout after $run_timeout s")
 [ "$check_status" -ne 0 ] && failures+=("checker exit $check_status")
 mapfile -t last_two < <(grep -v '^[[:space:]]*$' "$object_dir/check.out" | tail -2)
+# Fennel integration s1 (12-30): the checker writes the key and count lines once; a module that prints such a line fails
+key_lines=$(grep -c '^Fennel static initializers key: ' "$object_dir/check.out")
+count_lines=$(grep -c '^Fennel static initializers run: ' "$object_dir/check.out")
+[ "$key_lines" -ne 1 ] || [ "$count_lines" -ne 1 ] && failures+=("key/count lines: $key_lines key, $count_lines count (must be 1 each)")
 resets=$(grep -c '^Fennel static initializer [^ ]* left exception .* (reset)$' "$object_dir/check.out")
 if [ "${#last_two[@]}" -ne 2 ] || [ "${last_two[0]}" != "Fennel static initializers key: $key" ]; then
     failures+=("key line missing or not the last but one line")
@@ -137,11 +144,10 @@ else
     [ "$loaded_line" != "Fennel modules loaded: ${#sources[@]} of ${#sources[@]} errors: 0" ] && failures+=("not every module loaded: $loaded_line")
 fi
 
-for source in "${sources[@]}"; do
-    mkdir -p "$output_dir/$(dirname "$source")" "$output_dir/modules/$artifact/$(dirname "$source")"
-    cp "$source_dir/$source" "$output_dir/$source"
-    cp "$source_dir/$source" "$output_dir/modules/$artifact/$source"
-done
+# Fennel integration s1 (12-30): the sources copied with tar (one process each) instead of 2 cp per file
+mkdir -p "$output_dir/modules/$artifact"
+(cd "$source_dir" && tar -cf - -T "$object_dir/modules.txt") | (cd "$output_dir" && tar -xf -)
+(cd "$source_dir" && tar -cf - -T "$object_dir/modules.txt") | (cd "$output_dir/modules/$artifact" && tar -xf -)
 
 # Every literal require("a.b.C") of the project must be found (Lua's dependency check)
 declare -A module_found=()
@@ -171,6 +177,16 @@ while IFS= read -r line; do
     done
 done < <(cd "$source_dir" && find . -type f -name '*.fnl' -print0 | LC_ALL=C sort -z | xargs -0 -r grep -HE '\(require "[^"]+"\)')
 echo "Fennel required modules checked: $checked"
+
+# Dropped code (marker audit 12-29): the Lua converter's "Otherwise - " comment (LuaToFennelTranslator writes it as a
+# ";; Otherwise - " line plus (jf-dropped-code)) and an untranslatable file ((jf-fennel-translation-failed)) fail the module
+mapfile -t dropped < <(cd "$source_dir" && find . -type f -name '*.fnl' -print0 | LC_ALL=C sort -z | xargs -0 -r grep -HnE 'Otherwise - |jf-dropped-code|jf-fennel-translation-failed' | sed 's#^\./##' | head -20)
+dropped_count=$(cd "$source_dir" && find . -type f -name '*.fnl' -print0 | xargs -0 -r grep -lE 'Otherwise - |jf-dropped-code|jf-fennel-translation-failed' | wc -l)
+echo "Fennel dropped-code files: $dropped_count"
+if [ "$dropped_count" -gt 0 ]; then
+    printf '  %s\n' "${dropped[@]}"
+    failures+=("dropped code in $dropped_count files")
+fi
 if [ "${#missing[@]}" -gt 0 ]; then
     echo "Fennel missing dependencies: ${#missing[@]}"
     printf '  %s\n' "${missing[@]}"
@@ -180,7 +196,6 @@ fi
 if [ "${#failures[@]}" -gt 0 ]; then
     printf 'Fennel build failures: %s\n' "$(IFS=';'; echo "${failures[*]}")"
     echo "Fennel build failures: $artifact" >&2
-    [ "$fail_on_error" != "true" ] && { echo "Fennel errors ignored (fail_on_error=$fail_on_error)"; exit 0; }
     exit 1
 fi
 echo "Fennel run checked: $artifact key line ok, ${initializers} initializers, ${left} left an exception"

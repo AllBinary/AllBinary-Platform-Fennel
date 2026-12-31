@@ -832,7 +832,7 @@
   (set self.grid_pCanvasJPanel.isChanged true))
 (java_overload CanvasJPanel "changed" 0 nil "")
 (fn CanvasJPanel.mouseClicked [self mouseEvent]
-  (: (StatusFactory.getInstance) "setStatusNoLog" (+ (. (MouseStrings.getInstance) "MOUSE_CLICKED_LABEL") (self:logMouseEvent mouseEvent)))
+  (: (StatusFactory.getInstance) "setStatusNoLog" (.. ((. (require "allbinary_java") "to_string") (. (MouseStrings.getInstance) "MOUSE_CLICKED_LABEL")) ((. (require "allbinary_java") "to_string") (self:logMouseEvent mouseEvent))))
   (if (and (not (rawequal (self:getSelectedTool) nil)) (: (self:getSelectedTool) "isActive"))
     (do
       (var graphicItem (self:getSelectedTool))
@@ -865,7 +865,7 @@
   (java_overload CanvasJPanel "mouseExited" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))) "ClassOrInterfaceType:MouseEvent"))
 (fn CanvasJPanel.mousePressed [self mouseEvent]
-  (: (StatusFactory.getInstance) "setStatusNoLog" (+ (. (MouseStrings.getInstance) "MOUSE_PRESSED_LABEL") (self:logMouseEvent mouseEvent)))
+  (: (StatusFactory.getInstance) "setStatusNoLog" (.. ((. (require "allbinary_java") "to_string") (. (MouseStrings.getInstance) "MOUSE_PRESSED_LABEL")) ((. (require "allbinary_java") "to_string") (self:logMouseEvent mouseEvent))))
   (if (not (rawequal (self:getSelectedTool) nil))
     (do
       (var graphicItem (self:getSelectedTool))
@@ -878,7 +878,7 @@
   (java_overload CanvasJPanel "mousePressed" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))) "ClassOrInterfaceType:MouseEvent"))
 (fn CanvasJPanel.mouseReleased [self mouseEvent]
-  (: (StatusFactory.getInstance) "setStatusNoLog" (+ (. (MouseStrings.getInstance) "MOUSE_RELEASED_LABEL") (self:logMouseEvent mouseEvent)))
+  (: (StatusFactory.getInstance) "setStatusNoLog" (.. ((. (require "allbinary_java") "to_string") (. (MouseStrings.getInstance) "MOUSE_RELEASED_LABEL")) ((. (require "allbinary_java") "to_string") (self:logMouseEvent mouseEvent))))
   (var graphicItem (self:getSelectedTool))
   (if (not (rawequal graphicItem nil))
     (do
@@ -891,7 +891,7 @@
   (java_overload CanvasJPanel "mouseReleased" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))) "ClassOrInterfaceType:MouseEvent"))
 (fn CanvasJPanel.mouseDragged [self mouseEvent]
-  (: (StatusFactory.getInstance) "setStatusNoLog" (+ (. (MouseStrings.getInstance) "MOUSE_DRAGGED_LABEL") (self:logMouseEvent mouseEvent)))
+  (: (StatusFactory.getInstance) "setStatusNoLog" (.. ((. (require "allbinary_java") "to_string") (. (MouseStrings.getInstance) "MOUSE_DRAGGED_LABEL")) ((. (require "allbinary_java") "to_string") (self:logMouseEvent mouseEvent))))
   (var graphicItem (self:getSelectedTool))
   (if (not (rawequal graphicItem nil))
     (do
@@ -904,7 +904,7 @@
   (java_overload CanvasJPanel "mouseDragged" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (java_is java_a1 "MouseEvent")))) "ClassOrInterfaceType:MouseEvent"))
 (fn CanvasJPanel.mouseMoved [self mouseEvent]
-  (: (StatusFactory.getInstance) "setStatusNoLog" (+ (. (MouseStrings.getInstance) "MOUSE_MOVED_LABEL") (self:logMouseEvent mouseEvent)))
+  (: (StatusFactory.getInstance) "setStatusNoLog" (.. ((. (require "allbinary_java") "to_string") (. (MouseStrings.getInstance) "MOUSE_MOVED_LABEL")) ((. (require "allbinary_java") "to_string") (self:logMouseEvent mouseEvent))))
   (if (and (not (rawequal (self:getSelectedTool) nil)) (: (self:getSelectedTool) "isActive"))
     (do
       (var graphicItem (self:getSelectedTool))

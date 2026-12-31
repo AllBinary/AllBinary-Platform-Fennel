@@ -379,7 +379,7 @@
   (set self.hashMap hashMap)
   (set self.pageContext pageContext)
   (set self.request (pageContext:getRequest))
-  (set self.path (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH")))
+  (set self.path (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))))
   (set self.portion (Portion.new hashMap))
   self)
 (fn UserHelper.new [...]

@@ -433,7 +433,7 @@
             (var e try_error)
             (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
               (do
-                (self.logUtil:put (+ self.FAILED_SQL_STATEMENT stringBuffer) self self.METHOD_UPDATE_WHERE_pAbSqlRow e)))))))
+                (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_UPDATE_WHERE_pAbSqlRow e)))))))
     (if (not try_ok)
       (do
         (error try_error 0)))))
@@ -497,7 +497,7 @@
             (var e try_error)
             (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
               (do
-                (self.logUtil:put (+ self.FAILED_SQL_STATEMENT stringBuffer) self self.METHOD_UPDATE_WHERE_pAbSqlRow e)))
+                (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_UPDATE_WHERE_pAbSqlRow e)))
             (error e 0)))))
     (if (not try_ok)
       (do
@@ -569,7 +569,7 @@
       (var size (or keyArray.n (length keyArray)))
       (for [i 0 (- size 1)]
         (var key (. keyArray (+ i 1)))
-        (var value (tostring (keysAndValues:get key)))
+        (var value ((. (require "allbinary_java") "new_string") (keysAndValues:get key)))
         (stringBuffer:append key)
         (stringBuffer:append self.sqlStrings.EQUAL_QUOTE)
         (stringBuffer:append (self:getValue value))
@@ -665,7 +665,7 @@
       (var size (or keyArray.n (length keyArray)))
       (for [index 0 (- size 1)]
         (var key (. keyArray (+ index 1)))
-        (var value (tostring (keysAndValues:get key)))
+        (var value ((. (require "allbinary_java") "new_string") (keysAndValues:get key)))
         (stringBuffer:append key)
         (stringBuffer:append self.sqlStrings.EQUAL_QUOTE)
         (stringBuffer:append (self:getValue value))
@@ -707,7 +707,7 @@
           (var e try_error)
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
             (do
-              (self.logUtil:put (+ self.FAILED_SQL_STATEMENT stringBuffer) self self.METHOD_GET_ROW_pAbSqlRow e)))
+              (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_GET_ROW_pAbSqlRow e)))
           (set jf_ret_53 true) (set jf_val_53 nil)))))
   (if jf_ret_53 jf_val_53
     (do
@@ -737,7 +737,7 @@
       (var size (or keyArray.n (length keyArray)))
       (for [index 0 (- size 1)]
         (var key (. keyArray (+ index 1)))
-        (var value (tostring (keysAndValues:get key)))
+        (var value ((. (require "allbinary_java") "new_string") (keysAndValues:get key)))
         (stringBuffer:append key)
         (stringBuffer:append self.sqlStrings.EQUAL_QUOTE)
         (stringBuffer:append (self:getValue value))
@@ -747,7 +747,7 @@
             (stringBuffer:append self.sqlStrings.AND))))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
-          (self.logUtil:putF (+ self.sqlStrings.SQL_STATEMENT_LABEL stringBuffer) self self.METHOD_GET_ROWS_pAbSqlRow)))
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.sqlStrings.SQL_STATEMENT_LABEL) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_GET_ROWS_pAbSqlRow)))
       (stringBuffer:append more)
       (var sqlStatement ((. (require "allbinary_java") "to_string") stringBuffer))
       (var rset (self:executeSQLStatement sqlStatement))
@@ -775,7 +775,7 @@
           (var e try_error)
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
             (do
-              (self.logUtil:put (+ self.FAILED_SQL_STATEMENT stringBuffer) self self.METHOD_GET_ROWS_pAbSqlRow e)))
+              (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_GET_ROWS_pAbSqlRow e)))
           (set jf_ret_61 true) (set jf_val_61 nil)))))
   (if jf_ret_61 jf_val_61
     (do
@@ -813,7 +813,7 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
         (do
-          (self.logUtil:putF (+ self.sqlStrings.SQL_STATEMENT_LABEL stringBuffer) self self.METHOD_GET_ALL_ROWS_pAbSqlRow)))
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.sqlStrings.SQL_STATEMENT_LABEL) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_GET_ALL_ROWS_pAbSqlRow)))
       (var rows (BasicArrayListD.new))
       (var sqlStatement ((. (require "allbinary_java") "to_string") stringBuffer))
       (var rset (self:executeSQLStatement sqlStatement))
@@ -840,7 +840,7 @@
           (var e try_error)
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
             (do
-              (self.logUtil:put (+ self.FAILED_SQL_STATEMENT stringBuffer) self self.METHOD_GET_ALL_ROWS_pAbSqlRow e)))
+              (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_GET_ALL_ROWS_pAbSqlRow e)))
           (set jf_ret_67 true) (set jf_val_67 nil)))))
   (if jf_ret_67 jf_val_67
     (do
@@ -917,7 +917,7 @@
           (var e try_error)
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
             (do
-              (self.logUtil:put (+ self.FAILED_SQL_STATEMENT stringBuffer) self self.METHOD_GET_ROWS_WHERE_BETWEEN_pAbSqlRow e)))
+              (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_GET_ROWS_WHERE_BETWEEN_pAbSqlRow e)))
           (set jf_ret_71 true) (set jf_val_71 nil)))))
   (if jf_ret_71 jf_val_71
     (do
@@ -980,7 +980,7 @@
           (var e try_error)
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGINGERROR"))
             (do
-              (self.logUtil:put (+ self.FAILED_SQL_STATEMENT stringBuffer) self self.METHOD_GET_ROWS_WHERE_BETWEEN_pAbSqlRow e)))
+              (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.FAILED_SQL_STATEMENT) ((. (require "allbinary_java") "to_string") stringBuffer)) self self.METHOD_GET_ROWS_WHERE_BETWEEN_pAbSqlRow e)))
           (set jf_ret_76 true) (set jf_val_76 nil)))))
   (if jf_ret_76 jf_val_76
     (do

@@ -230,11 +230,7 @@
       (var bytes (java_typed_array "B" (java_new_array 0 100000)))
       (var idFile (FileInputStream.new fileName))
       (var length_jf (idFile:read bytes))
-      (var data ((fn [value]
-      (var parts {})
-      (for [index 1 (or value.n (length value))]
-        (tset parts index (string.char (band (. value index) 0xFF))))
-      (table.concat parts)) bytes))
+      (var data ((. (require "allbinary_java") "new_string") bytes))
       (var endIndex (data:lastIndexOf ">"))
       (var document (DomDocumentHelper.create (string.sub data (+ 0 1) (- (band (+ (+ endIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
       (var nodeList (document:getElementsByTagName GenericProfilesData.NAME))

@@ -971,6 +971,11 @@
 (fn AllBinaryGameCanvas.close [self]
   (self.basicMotionGesturesHandler_pAllBinaryGameCanvas:removeListener self.menuInputProcessor_pAllBinaryGameCanvas)
   (self.gameKeyEventHandler_pAllBinaryGameCanvas:removeListener self.menuInputProcessor_pAllBinaryGameCanvas)
+  (var popupMenuInputProcessor (self:getPopupMenuInputProcessor))
+  (if (not (rawequal popupMenuInputProcessor self.menuInputProcessor_pAllBinaryGameCanvas))
+    (do
+      (self.basicMotionGesturesHandler_pAllBinaryGameCanvas:removeListener popupMenuInputProcessor)
+      (self.gameKeyEventHandler_pAllBinaryGameCanvas:removeListener popupMenuInputProcessor)))
   (self.primaryPlayerQueue_pAllBinaryGameCanvas:clear)
   (self.secondaryPlayerQueue_pAllBinaryGameCanvas:clear)
   (values))

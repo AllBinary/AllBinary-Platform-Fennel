@@ -436,7 +436,7 @@
   (java_overload CustomTextBoxIndexedAnimation "updateMeasurement" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
 (fn CustomTextBoxIndexedAnimation.setText [self text]
-  (if (not (rawequal self.lastText_pCustomTextBoxIndexedAnimation text))
+  (if (or (not (rawequal self.lastText_pCustomTextBoxIndexedAnimation text)) (and (not (rawequal text nil)) (not (= text (self:getText)))))
     (do
       (set self.hasChanged true)
       (set self.lastText_pCustomTextBoxIndexedAnimation text)

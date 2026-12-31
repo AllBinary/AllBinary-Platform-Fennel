@@ -361,8 +361,8 @@
   (if (not (rawequal storeName nil))
     (do
       (set self.storeFrontInterface (StoreFrontFactory.getInstance storeName))
-      (set self.currentLocation (: (Replace.new (. (CommonSeps.getInstance) "SPACE") "%20") "all" (+ (self.storeFrontInterface:getCurrentHostName) (self.storeFrontInterface:getCurrentHostNamePath))))
-      (set self.currentHomeLocation (: (Replace.new (. (CommonSeps.getInstance) "SPACE") "%20") "all" (+ (self.storeFrontInterface:getCurrentHomeHostName) (self.storeFrontInterface:getCurrentHomeHostNamePath)))))
+      (set self.currentLocation (: (Replace.new (. (CommonSeps.getInstance) "SPACE") "%20") "all" (.. ((. (require "allbinary_java") "to_string") (self.storeFrontInterface:getCurrentHostName)) ((. (require "allbinary_java") "to_string") (self.storeFrontInterface:getCurrentHostNamePath)))))
+      (set self.currentHomeLocation (: (Replace.new (. (CommonSeps.getInstance) "SPACE") "%20") "all" (.. ((. (require "allbinary_java") "to_string") (self.storeFrontInterface:getCurrentHomeHostName)) ((. (require "allbinary_java") "to_string") (self.storeFrontInterface:getCurrentHomeHostNamePath))))))
     (do
       (var stringUtil (StringUtil.getInstance))
       (set self.storeFrontInterface (StoreFront.new))

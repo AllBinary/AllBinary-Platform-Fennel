@@ -481,7 +481,7 @@
   (if (not (rawequal intent nil))
     (do
       (var command (intent:getIntExtra self.commonStateStrings_pBaseMusicService.ON_START_COMMAND (- 1)))
-      (self.logUtil:putF (+ (. (CommonLabels.getInstance) "COMMAND_LABEL") command) self self.commonStateStrings_pBaseMusicService.ON_START_COMMAND)
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "COMMAND_LABEL")) ((. (require "allbinary_java") "to_string") command)) self self.commonStateStrings_pBaseMusicService.ON_START_COMMAND)
       (if (rawequal command 1)
         (do
           (self:pause)

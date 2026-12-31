@@ -323,7 +323,7 @@
   self)
 (fn CategoryProperties._new1_3 [self categoryPropertiesHashMap]
   (CategoryProperties._init_fields self)
-  (set self.category_pCategoryProperties (tostring (categoryPropertiesHashMap:get (. (CategoryData.getInstance) "NAME"))))
+  (set self.category_pCategoryProperties ((. (require "allbinary_java") "new_string") (categoryPropertiesHashMap:get (. (CategoryData.getInstance) "NAME"))))
   self)
 (fn CategoryProperties.isRealRoot [self]
   false)
@@ -373,7 +373,7 @@
       (self.logUtil:putF (.. "path = " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") pathStringBuffer))) self "getPath")))
   (AbPath.new ((. (require "allbinary_java") "to_string") pathStringBuffer) (. (StringUtil.getInstance) "EMPTY_STRING")))
 (fn CategoryProperties.getFileName [self]
-  (+ (+ (self:getValue) (. (AbPathData.getInstance) "EXTENSION_SEP")) (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION")))
+  (.. ((. (require "allbinary_java") "to_string") (self:getValue)) (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")) ((. (require "allbinary_java") "to_string") (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION")))))
 (fn CategoryProperties.getWebAppPath [self]
   (error ((. (require "java.lang.Exception") "new") "Not Root") 0)
   (values))

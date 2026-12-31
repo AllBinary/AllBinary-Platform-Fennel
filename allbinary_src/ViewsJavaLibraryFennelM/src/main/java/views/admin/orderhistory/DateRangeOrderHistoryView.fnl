@@ -651,7 +651,7 @@
                   (set rangeDate ((. (require "allbinary_java") "to_string") currentTime))))
               (var rangeDateLong ((. (require "allbinary_java") "number_value") rangeDate "longValue"))
               (set self.fromDate ((. (require "allbinary_java") "to_string") (- currentTime rangeDateLong)))
-              (var time (tostring ((. (require "allbinary_java") "to_string") currentTime)))
+              (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") currentTime)))
               (set self.toDate time)) (rawequal (or (or (and (< self.dateType OrderHistoryData.TYPECAESAR) (- 1)) (and (> self.dateType OrderHistoryData.TYPECAESAR) 1)) 0) 0)
             (do
               (var calendar (Calendar.getInstance))

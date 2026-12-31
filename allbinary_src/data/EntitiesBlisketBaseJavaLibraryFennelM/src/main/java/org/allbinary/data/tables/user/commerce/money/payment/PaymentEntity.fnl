@@ -575,7 +575,7 @@
       (vector:add (: (SuperCrypt.new random) "encrypt" (paymentInterface:getNumber)))
       (vector:add ((. (require "allbinary_java") "to_string") random))
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (vector:add time)
       ((java_super AbSqlBean "insert" 1) self vector)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))

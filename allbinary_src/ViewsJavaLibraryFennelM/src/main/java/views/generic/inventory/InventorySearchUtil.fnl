@@ -277,7 +277,7 @@
               (var size (column:size))
               (var jf_brk_28 false)
               (for [index 0 (- size 1) &until jf_brk_28]
-                (var product (tostring (column:get index)))
+                (var product ((. (require "allbinary_java") "new_string") (column:get index)))
                 (var itemInterface (inventoryEntityInterface:getItem product))
                 (var keywords (itemInterface:getKeywords))
                 (set keywords (string.upper keywords))

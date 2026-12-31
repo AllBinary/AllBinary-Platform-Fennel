@@ -183,6 +183,50 @@
                           (bor (- (// (- value) 1)) 0))
                         (do
                           (bor (// value 1) 0))))))))))))))
+(fn java_fmax [a b]
+  (if (not= a a)
+    (do
+      a)
+    (do
+      (if (not= b b)
+        (do
+          b)
+        (do
+          (if (and (= a 0) (= b 0))
+            (do
+              (if (< (/ 1 a) 0)
+                (do
+                  b)
+                (do
+                  a)))
+            (do
+              (if (>= a b)
+                (do
+                  a)
+                (do
+                  b)))))))))
+(fn java_fmin [a b]
+  (if (not= a a)
+    (do
+      a)
+    (do
+      (if (not= b b)
+        (do
+          b)
+        (do
+          (if (and (= a 0) (= b 0))
+            (do
+              (if (< (/ 1 b) 0)
+                (do
+                  b)
+                (do
+                  a)))
+            (do
+              (if (<= a b)
+                (do
+                  a)
+                (do
+                  b)))))))))
 (set GeographicMapCellTypeFactory.__index GeographicMapCellTypeFactory)
 (set GeographicMapCellTypeFactory.className "GeographicMapCellTypeFactory")
 (set GeographicMapCellTypeFactory.javaClassName "org.allbinary.media.graphics.geography.map.GeographicMapCellTypeFactory")
@@ -196,6 +240,24 @@
   (GeographicMapCellTypeFactory._jinit (setmetatable {} GeographicMapCellTypeFactory)))
 (fn GeographicMapCellTypeFactory.getInstance []
   GeographicMapCellTypeFactory.instance_f)
+(fn GeographicMapCellTypeFactory.getOrCreate [type]
+  (var registry (GeographicMapCellTypeFactory.getInstance))
+  (registry:resolveType type))
+(fn GeographicMapCellTypeFactory.resolveType [self type]
+  (if (< type 0)
+    (do
+      (error ((. (require "java.lang.IllegalArgumentException") "new") "Negative geographic cell type") 0)))
+  (var previous self.geographicMapCellTypeArray_pGeographicMapCellTypeFactory)
+  (if (>= type (or previous.n (length previous)))
+    (do
+      (var expanded (java_new_array nil (math.max (- (band (+ (+ type 1) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (* (or previous.n (length previous)) 2) 0x80000000) 0xFFFFFFFF) 0x80000000))))
+      (table.move previous (+ 0 1) (+ 0 (or previous.n (length previous))) (+ 0 1) expanded)
+      (set self.geographicMapCellTypeArray_pGeographicMapCellTypeFactory expanded)))
+  (if (rawequal (. self.geographicMapCellTypeArray_pGeographicMapCellTypeFactory (+ type 1)) nil)
+    (do
+      (GeographicMapCellType.new type 0))
+    (do
+      (. self.geographicMapCellTypeArray_pGeographicMapCellTypeFactory (+ type 1)))))
 (fn GeographicMapCellTypeFactory.get [self type]
   (. self.geographicMapCellTypeArray_pGeographicMapCellTypeFactory (+ type 1)))
 (fn GeographicMapCellTypeFactory.getGeographicMapCellTypeArray [self]

@@ -455,7 +455,7 @@
       (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "CollidableDestroyableDamageableLayer"))) (or (= java_a2 nil) (java_is java_a2 "RTSPlayerLayerInterface"))) (or (= java_a3 nil) (java_is java_a3 "AllBinaryLayerManager"))) (or (= java_a4 nil) (java_is java_a4 "GPoint")))) "ClassOrInterfaceType:CollidableDestroyableDamageableLayer,ClassOrInterfaceType:RTSPlayerLayerInterface,ClassOrInterfaceType:AllBinaryLayerManager,ClassOrInterfaceType:GPoint"))
 (fn CompositeRTSFormInput.processGameSpecific [self associatedRtsLayer rtsPlayerLayerInterface layerManager item index]
   (var commonStrings (CommonStrings.getInstance))
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (+ (. (CommonLabels.getInstance) "INDEX_LABEL") index)) (.. " > " ((. (require "allbinary_java") "to_string") (. self.itemIndex_pCompositeRTSFormInput 1)))) self commonStrings.PROCESS)
+  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "INDEX_LABEL")) (.. ((. (require "allbinary_java") "to_string") index) (.. " > " ((. (require "allbinary_java") "to_string") (. self.itemIndex_pCompositeRTSFormInput 1))))) self commonStrings.PROCESS)
   (if (and (self:isStickyItemSelected) (rawequal associatedRtsLayer (CollidableDestroyableDamageableLayer.getNullInstance)))
     (do
       (if (<= (self:getSelectedStickyItemIndex) (. self.itemIndex_pCompositeRTSFormInput 1))

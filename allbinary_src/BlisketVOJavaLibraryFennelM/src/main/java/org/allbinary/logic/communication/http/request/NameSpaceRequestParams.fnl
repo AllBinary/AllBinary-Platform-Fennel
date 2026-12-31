@@ -693,9 +693,9 @@
             (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
               (do
                 (self.logUtil:putF (.. "Not NameSpace key: " (.. ((. (require "allbinary_java") "to_string") key) (.. " Value: " ((. (require "allbinary_java") "to_string") value)))) self "toHashMap()")))
-            (hashMap:put (tostring key) (tostring value)))
+            (hashMap:put ((. (require "allbinary_java") "new_string") key) ((. (require "allbinary_java") "new_string") value)))
           (do
-            (set document (self:addNameSpace (tostring key) (tostring value) document))))) (java_instanceof (: (self:getMap) "get" key) table)
+            (set document (self:addNameSpace ((. (require "allbinary_java") "new_string") key) ((. (require "allbinary_java") "new_string") value) document))))) (java_instanceof (: (self:getMap) "get" key) table)
       (do
         (var values_jf (: (self:getMap) "get" key))
         (if (< (- (or (string.find key NameSpaceRequestParamData.NAME 1 true) 0) 1) 0)
@@ -703,9 +703,9 @@
             (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
               (do
                 (self.logUtil:putF (.. "Not NameSpace key: " (.. ((. (require "allbinary_java") "to_string") key) (.. " Value: " ((. (require "allbinary_java") "to_string") (. values_jf 1))))) self "toHashMap()")))
-            (hashMap:put (tostring key) (tostring (. values_jf 1))))
+            (hashMap:put ((. (require "allbinary_java") "new_string") key) ((. (require "allbinary_java") "new_string") (. values_jf 1))))
           (do
-            (set document (self:addNameSpace (tostring key) (tostring (. values_jf 1)) document)))))))
+            (set document (self:addNameSpace ((. (require "allbinary_java") "new_string") key) ((. (require "allbinary_java") "new_string") (. values_jf 1)) document)))))))
   (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "HTTPREQUEST"))
     (do
       (self.logUtil:putF (.. "NameSpaceRequestParams: " (.. ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") (self:getMap))) (.. "\ntoHashMap(): " (.. ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") hashMap)) (.. "\nDocument Created: " ((. (require "allbinary_java") "to_string") (XmlDocumentHelper.toString document))))))) self "toHashMap()")))

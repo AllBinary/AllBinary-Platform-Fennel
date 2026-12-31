@@ -301,7 +301,8 @@
     (if self.isAlive_pThreadPool
       (do
         (set self.isAlive_pThreadPool false)
-        (self.taskQueue_pThreadPool:clear)))))
+        (self.taskQueue_pThreadPool:clear)
+        ((. (require "java.lang.Thread") "signal") self.lockObject true)))))
 (fn ThreadPool.join [self]
   (do
     (if (= self.lockObject nil)

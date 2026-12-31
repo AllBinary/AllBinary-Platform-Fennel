@@ -414,9 +414,9 @@
   (var storeName (transformInfoHttpStoreInterface:getStoreName))
   (var hashMap (self:createHashMap transformInfoHttpStoreInterface objectConfigDocumentString))
   (var transformInfoObjectConfigData (TransformInfoObjectConfigData.getInstance))
-  (hashMap:put (+ transformInfoObjectConfigData.VARKEY (. (StoreFrontData.getInstance) "NAME")) storeName)
+  (hashMap:put (.. ((. (require "allbinary_java") "to_string") transformInfoObjectConfigData.VARKEY) ((. (require "allbinary_java") "to_string") (. (StoreFrontData.getInstance) "NAME"))) storeName)
   (var pageName (: (TransformTemplateCustomizerUtil.getInstance) "getPageNameHack" (: (self:getTransformInfoInterface) "getName") storeName))
-  (hashMap:put (+ transformInfoObjectConfigData.VARKEY (. (TransformInfoData.getInstance) "PARTIAL")) pageName)
+  (hashMap:put (.. ((. (require "allbinary_java") "to_string") transformInfoObjectConfigData.VARKEY) ((. (require "allbinary_java") "to_string") (. (TransformInfoData.getInstance) "PARTIAL"))) pageName)
   hashMap)
 (do
   (java_overload GenericStoreTransformInfoObjectConfig "createReplaceHashMap" 2 (fn [java_a1 java_a2]
@@ -434,7 +434,7 @@
   (templateNameStringBuffer:append templateNameOverride)
   (templateNameStringBuffer:append (. (CommonSeps.getInstance) "SPACE"))
   (templateNameStringBuffer:append RootTransformInfoData.NAME)
-  (var templateNameKey (+ (. (TransformInfoObjectConfigData.getInstance) "VARKEY") (. (TransformInfoData.getInstance) "OWNER")))
+  (var templateNameKey (.. ((. (require "allbinary_java") "to_string") (. (TransformInfoObjectConfigData.getInstance) "VARKEY")) ((. (require "allbinary_java") "to_string") (. (TransformInfoData.getInstance) "OWNER"))))
   (if (not (rawequal (- (or (string.find objectConfigDocumentString templateNameKey 1 true) 0) 1) (- 1)))
     (do
       (var templateInterface (: (TransformTemplateFactory.getInstance) "getInstance" self.abeClientInformation ((. (require "allbinary_java") "to_string") templateNameStringBuffer) (transformInfoHttpStoreInterface:getPropertiesHashMap) (transformInfoHttpStoreInterface:getPageContext)))

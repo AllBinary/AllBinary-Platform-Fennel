@@ -431,7 +431,7 @@
       (var value nil)
       (for [i 0 (- size 1)]
         (set key (. keyArray (+ i 1)))
-        (set value (tostring (keysAndValues:get key)))
+        (set value ((. (require "allbinary_java") "new_string") (keysAndValues:get key)))
         (stringBuffer:append key)
         (stringBuffer:append self.sqlStrings.EQUAL_QUOTE)
         (stringBuffer:append value)

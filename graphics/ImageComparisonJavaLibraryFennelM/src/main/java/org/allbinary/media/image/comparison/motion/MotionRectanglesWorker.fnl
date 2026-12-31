@@ -430,7 +430,7 @@
       (self:fireEvent (MotionRectanglesResultsEvent.new self (imageComparisonInfo:getFrameTwo) constrainedMotionRectangles))
       (self.imageComparisonInfoVector_pMotionRectanglesWorker:remove imageComparisonResultsEvent)
       (set self.index_pMotionRectanglesWorker (+ self.index_pMotionRectanglesWorker 1))
-      (self.logUtil:putF (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT)) self self.commonStrings.RUN)
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "ELAPSED")) ((. (require "allbinary_java") "to_string") (timeHelper:getElapsedTNT))) self self.commonStrings.RUN)
       (self:setRunning false)
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)
       (values))))

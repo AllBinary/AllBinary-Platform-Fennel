@@ -420,7 +420,7 @@
 (fn MouseActionScriptInputJPanel._jinit [self mouseActionScriptInputInterface]
   (java_super_init JPanel self)
   (MouseActionScriptInputJPanel._init_fields self)
-  (self.logUtil:putF (+ (. (CommonLabels.getInstance) "START") mouseActionScriptInputInterface) self self.commonStrings_pMouseActionScriptInputJPanel.CONSTRUCTOR)
+  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "START")) ((. (require "allbinary_java") "to_string") mouseActionScriptInputInterface)) self self.commonStrings_pMouseActionScriptInputJPanel.CONSTRUCTOR)
   (self:initComponents)
   (set self.mouseActionScriptInputInterface_pMouseActionScriptInputJPanel mouseActionScriptInputInterface)
   (var defaultComboBoxModel (DefaultComboBoxModel.new))

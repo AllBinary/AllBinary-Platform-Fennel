@@ -215,7 +215,7 @@
         (error ((. (require "java.lang.NullPointerException") "new")) 0)))
     (if (rawequal self.filePath_pLicenseInitInfoUtil self.stringUtil_pLicenseInitInfoUtil.EMPTY_STRING)
       (do
-        (set self.filePath_pLicenseInitInfoUtil (+ (URLGLOBALS.getMainPath) (. (PATH_GLOBALS.getInstance) "INIT_PATH")))))
+        (set self.filePath_pLicenseInitInfoUtil (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (PATH_GLOBALS.getInstance) "INIT_PATH"))))))
     (var (try_ok try_error try_value) (pcall (fn []
       (var tsUtil (TsUtil.getInstance))
       (var dataOutputStream (: (DataOutputStreamFactory.getInstance) "getInstance" self.filePath_pLicenseInitInfoUtil self.INITFILENAME))
@@ -254,7 +254,7 @@
     (var METHOD_NAME "readAgain")
     (if (rawequal self.filePath_pLicenseInitInfoUtil self.stringUtil_pLicenseInitInfoUtil.EMPTY_STRING)
       (do
-        (set self.filePath_pLicenseInitInfoUtil (+ (URLGLOBALS.getMainPath) (. (PATH_GLOBALS.getInstance) "INIT_PATH")))))
+        (set self.filePath_pLicenseInitInfoUtil (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (PATH_GLOBALS.getInstance) "INIT_PATH"))))))
     (var (try_ok try_error try_value) (pcall (fn []
       (self.logUtil:putF (.. "LicenseInitInfo File: " ((. (require "allbinary_java") "to_string") self.INITFILENAME)) self METHOD_NAME)
       (var fileStreamFactory (FileStreamFactory.getInstance))
@@ -264,22 +264,14 @@
           (var iData (AbDataInputStream.new iFile))
           (var initInfo (LicenseInitInfo.new))
           (var decodedByteArray (DatabaseEncoder.decode (iData:readUTF)))
-          (var licenseIdDecoded ((fn [value]
-      (var parts {})
-      (for [index 1 (or value.n (length value))]
-        (tset parts index (string.char (band (. value index) 0xFF))))
-      (table.concat parts)) decodedByteArray))
+          (var licenseIdDecoded ((. (require "allbinary_java") "new_string") decodedByteArray))
           (initInfo:setLicenseId (: (WeakCrypt.new 1) "decrypt" licenseIdDecoded))
           (var numberOfLicenseServers (iData:readInt))
           (var NEXT_FILE ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" (. (CommonLabels.getInstance) "NEXT")) "append" " License Server From File: ")))
           (var licenseServerDecoded nil)
           (for [index 0 (- numberOfLicenseServers 1)]
             (set decodedByteArray (DatabaseEncoder.decode (iData:readUTF)))
-            (set licenseServerDecoded ((fn [value]
-      (var parts {})
-      (for [index 1 (or value.n (length value))]
-        (tset parts index (string.char (band (. value index) 0xFF))))
-      (table.concat parts)) decodedByteArray))
+            (set licenseServerDecoded ((. (require "allbinary_java") "new_string") decodedByteArray))
             (initInfo:setServer (: (WeakCrypt.new 3) "decrypt" licenseServerDecoded) index)
             (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") NEXT_FILE) ((. (require "allbinary_java") "to_string") (initInfo:getServer index))) self METHOD_NAME))
           (do

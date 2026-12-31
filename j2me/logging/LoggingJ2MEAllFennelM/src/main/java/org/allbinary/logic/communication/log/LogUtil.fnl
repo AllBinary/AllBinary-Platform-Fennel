@@ -179,7 +179,7 @@
   (var className (. (CommonStrings.getInstance) "EMPTY"))
   (if (not (rawequal (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className")) nil))
     (do
-      (set className (tostring ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" (. (CommonSeps.getInstance) "COLON")) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" anyType)) 0xFFFFFFFF))))))))
+      (set className ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" (. (CommonSeps.getInstance) "COLON")) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" anyType)) 0xFFFFFFFF))))))))
   (var message (self.logFormatUtil_pLogUtil:getS className functionName specialMessage))
   (io.write (tostring self.LOG_SUCCESS_pLogUtil))
   (print message)
@@ -195,7 +195,7 @@
     (do
       (var hashCodeValue (: (TsUtil.getInstance) "hashCode" anyType))
       (var hexString (string.format "%x" (band hashCodeValue 0xFFFFFFFF)))
-      (set className (tostring ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" (. (CommonSeps.getInstance) "COLON")) "append" hexString))))))
+      (set className ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" (. (CommonSeps.getInstance) "COLON")) "append" hexString))))))
   (var message (self.logFormatUtil_pLogUtil:get className functionName specialMessage exception))
   (io.write (tostring self.LOG_SUCCESS_pLogUtil))
   (print message)

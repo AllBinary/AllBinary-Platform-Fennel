@@ -159,7 +159,7 @@
 (fn PCKeyFactory._init_fields [self]
   (set self.keyEventWrapper_pPCKeyFactory (ABKeyEventWrapper.getInstance))
   (set self.UNKNOWN (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_UNDEFINED "UNKNOWN"))
-  (set self.ENTER (PCGameKey.new 5 "Enter"))
+  (set self.ENTER (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_ENTER "Enter"))
   (set self._A (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_A "A"))
   (set self._B (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_B "B"))
   (set self._C (PCGameKey.new self.keyEventWrapper_pPCKeyFactory.VK_C "C"))

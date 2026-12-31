@@ -360,15 +360,22 @@
   (PooledThread._jinit self ...)
   self)
 (fn PooledThread.run [self]
+  (var jf_ret_31 false)
+  (var jf_val_31 nil)
   (self.threadPool_pPooledThread:threadStarted)
   (var jf_brk_32 false)
-  (while (and (not jf_brk_32) true)
+  (while (and (not (or jf_brk_32 jf_ret_31)) true)
     (var task2 self.threadObjectUtil_pPooledThread.NULL_PRIORITY_RUNNABLE)
     (var (try_ok try_error try_value) (pcall (fn []
       (set task2 (self.threadPool_pPooledThread:getTask))
-      (set self.threadPool_pPooledThread.runningTask true)
-      (self.threadPool_pPooledThread:startTask task2)
-      (values))))
+      (if (rawequal task2 self.threadPool_pPooledThread.NULL_RUNNABLE)
+        (do
+          (do
+            "__jreturn"))
+        (do
+          (set self.threadPool_pPooledThread.runningTask true)
+          (self.threadPool_pPooledThread:startTask task2)
+          (values))))))
     (if (not try_ok)
       (do
         (set try_error ((. (require "allbinary_java") "throwable") try_error))
@@ -383,28 +390,34 @@
       (if (not try_ok)
         (do
           (error try_error 0)))
-      (if (rawequal task2 self.threadObjectUtil_pPooledThread.NULL_PRIORITY_RUNNABLE)
+      (if (and try_ok (= try_error "__jreturn"))
         (do
-          (set jf_brk_32 true)))
-      (when (not jf_brk_32)
-        (var (try_ok try_error try_value) (pcall (fn []
+          (set jf_ret_31 true) (set jf_val_31 try_value)))
+      (when (not jf_ret_31)
+        (if (rawequal task2 self.threadObjectUtil_pPooledThread.NULL_PRIORITY_RUNNABLE)
+          (do
+            (set jf_brk_32 true)))
+        (when (not jf_brk_32)
+          (var (try_ok try_error try_value) (pcall (fn []
       (task2:run)
       (self.threadPool_pPooledThread:completedTask task2)
       (set self.threadPool_pPooledThread.runningTask false))))
-        (if (not try_ok)
-          (do
-            (set try_error ((. (require "allbinary_java") "throwable") try_error))
-            (if ((. (require "allbinary_java") "catches") try_error "Exception")
-              (do
-                (set try_ok true)
-                (var e try_error)
-                (var logUtil (LogUtil.getInstance))
-                (logUtil:put ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" self.commonStrings_pPooledThread.EXCEPTION_LABEL) "append" (: (StringUtil.getInstance) "toString" task2))) self self.commonStrings_pPooledThread.RUN e)))))
-        (if (not try_ok)
-          (do
-            (error try_error 0))))))
-  (self.threadPool_pPooledThread:threadStopped)
-  (values))
+          (if (not try_ok)
+            (do
+              (set try_error ((. (require "allbinary_java") "throwable") try_error))
+              (if ((. (require "allbinary_java") "catches") try_error "Exception")
+                (do
+                  (set try_ok true)
+                  (var e try_error)
+                  (var logUtil (LogUtil.getInstance))
+                  (logUtil:put ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" self.commonStrings_pPooledThread.EXCEPTION_LABEL) "append" (: (StringUtil.getInstance) "toString" task2))) self self.commonStrings_pPooledThread.RUN e)))))
+          (if (not try_ok)
+            (do
+              (error try_error 0)))))))
+  (if jf_ret_31 jf_val_31
+    (do
+    (self.threadPool_pPooledThread:threadStopped)
+    (values))))
 (java_overload PooledThread "run" 0 nil "")
 PooledThread
 

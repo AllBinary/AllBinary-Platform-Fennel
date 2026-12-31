@@ -442,7 +442,7 @@
       (: (: (DownloadItemsEntityFactory.getInstance) "getDownloadItemsEntityInstance") "update" values_jf)
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLTAGS"))
         (do
-          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (+ (self.downloadableItem:getId) (. (CommonSeps.getInstance) "SPACE"))) ((. (require "allbinary_java") "to_string") success)) self "update()")))
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (self.downloadableItem:getId)) (.. ((. (require "allbinary_java") "to_string") (. (CommonSeps.getInstance) "SPACE")) ((. (require "allbinary_java") "to_string") success))) self "update()")))
       (do
         (values "__jreturn" success)))))
   (if (not try_ok)

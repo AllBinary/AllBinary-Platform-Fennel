@@ -183,7 +183,7 @@
       (set self.currentIntent_pMusicManager nil))))
 (fn MusicManager._jinit [self musicServiceClass songList]
   (MusicManager._init_fields self)
-  (PreLogUtil.put (+ self.commonStateStrings_pMusicManager.CONTEXT (self.resourceUtil_pMusicManager:getContext)) self self.commonStrings_pMusicManager.CONSTRUCTOR)
+  (PreLogUtil.put (.. ((. (require "allbinary_java") "to_string") self.commonStateStrings_pMusicManager.CONTEXT) ((. (require "allbinary_java") "to_string") (self.resourceUtil_pMusicManager:getContext))) self self.commonStrings_pMusicManager.CONSTRUCTOR)
   (set self.musicServiceClass_pMusicManager musicServiceClass)
   (set self.currentIntent_pMusicManager (Intent.new (self.resourceUtil_pMusicManager:getContext) musicServiceClass))
   (set self.songList_pMusicManager songList)

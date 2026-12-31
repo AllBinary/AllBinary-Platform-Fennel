@@ -184,13 +184,13 @@
   (values))
 (fn LogUtil.put [self specialMessage anyType functionName exception]
   (var className self.LABEL_pLogUtil)
-  (set className (tostring ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" self.commonSeps_pLogUtil.COLON) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" anyType)) 0xFFFFFFFF))))))
+  (set className ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" self.commonSeps_pLogUtil.COLON) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" anyType)) 0xFFFFFFFF))))))
   (var message (self.logFormatUtil_pLogUtil:get className functionName specialMessage exception))
   (android.util.Log:i self.LABEL_pLogUtil message)
   (values))
 (fn LogUtil.putS [self specialMessage string_ functionName exception]
   (var className self.LABEL_pLogUtil)
-  (set className (tostring ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" string_) "append" self.commonSeps_pLogUtil.COLON) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" string_)) 0xFFFFFFFF))))))
+  (set className ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" string_) "append" self.commonSeps_pLogUtil.COLON) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" string_)) 0xFFFFFFFF))))))
   (var message (self.logFormatUtil_pLogUtil:get className functionName specialMessage exception))
   (android.util.Log:i self.LABEL_pLogUtil message)
   (values))

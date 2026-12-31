@@ -315,7 +315,7 @@
         (stringBuffer:append self.VALUE_pRequestParams)
         (stringBuffer:append (. values_jf 1))
         (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) self "toXmlNode(document)")
-        (node:appendChild (ModDomHelper.createNameValueNodes document RequestData.PARAMETER (tostring key) (tostring (. values_jf 1)))))
+        (node:appendChild (ModDomHelper.createNameValueNodes document RequestData.PARAMETER ((. (require "allbinary_java") "new_string") key) ((. (require "allbinary_java") "new_string") (. values_jf 1)))))
       (do
         (values "__jreturn" node)))))
   (if (not try_ok)
@@ -345,7 +345,7 @@
   (for [i 0 (- size 1)]
     (var key (. keyArray (+ i 1)))
     (var values_jf (self.map_pRequestParams:get key))
-    (hashMap:put (tostring key) (tostring (. values_jf 1))))
+    (hashMap:put ((. (require "allbinary_java") "new_string") key) ((. (require "allbinary_java") "new_string") (. values_jf 1))))
   (stringBuffer:delete 0 (: stringBuffer "length"))
   (stringBuffer:append "RequestParams: ")
   (stringBuffer:append ((. (require "allbinary_java") "to_string") self.map_pRequestParams))

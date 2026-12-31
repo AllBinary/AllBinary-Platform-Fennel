@@ -45,6 +45,7 @@
 (var CommandTextItem (java_lazy "org.allbinary.graphics.form.item.CommandTextItem"))
 (var ABCustomItem (java_lazy "org.allbinary.graphics.form.item.ABCustomItem"))
 (var ScrollCurrentSelectionForm (require "org.allbinary.graphics.form.ScrollCurrentSelectionForm"))
+(var CommandFormColors (java_lazy "org.allbinary.graphics.form.CommandFormColors"))
 (var ItemPaintableFactory (java_lazy "org.allbinary.graphics.form.ItemPaintableFactory"))
 (fn java_new_array [default size ...]
   (var array {"n" size})
@@ -411,6 +412,7 @@
   (set CommandCurrentSelectionForm.java_interfaces (fn []
       [UpdateMyFontInterface])))
 (fn CommandCurrentSelectionForm._init_fields [self]
+  (set self.commandFormColors_pCommandCurrentSelectionForm (CommandFormColors.getInstance))
   (set self.selectedAnimationArray (java_new_array nil 16))
   (set self.unSelectedAnimationArray (java_new_array nil 16)))
 (fn CommandCurrentSelectionForm.centeredLeft [self width]
@@ -596,15 +598,36 @@
 (do
   (java_overload CommandCurrentSelectionForm "paint" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (java_is java_a1 "Graphics")))) "ClassOrInterfaceType:Graphics"))
+(fn CommandCurrentSelectionForm.paintButton [self graphics index item x y buttonBasicColor]
+  (var offset (- (band (+ (+ self.halfBorder CommandCurrentSelectionForm.BUTTON_GAP) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var width (- (band (+ (- (+ (item:getMinimumWidth) self.border) CommandCurrentSelectionForm.BUTTON_GAP) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (var height (- (band (+ (- (+ (item:getMinimumHeight) self.border) CommandCurrentSelectionForm.BUTTON_GAP) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (graphics:setColor ((. (require "allbinary_java") "number_value") buttonBasicColor "intValue"))
+  (graphics:fillRect (- (band (+ (- x offset) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (- y offset) 0x80000000) 0xFFFFFFFF) 0x80000000) width height)
+  (graphics:setColor ((. (require "allbinary_java") "number_value") (self.commandFormColors_pCommandCurrentSelectionForm:getTextBasicColor) "intValue"))
+  (graphics:drawRect (- (band (+ (- x offset) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (- y offset) 0x80000000) 0xFFFFFFFF) 0x80000000) width height)
+  (item:paintUnselected graphics (- (band (+ (+ (- x offset) (// (- (band (+ (- width (: (graphics:getFont) "stringWidth" (item:getLabel))) 0x80000000) 0xFFFFFFFF) 0x80000000) (lshift 1 (band 1 31)))) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (+ (- y offset) (// (- (band (+ (- height (item:getMinimumHeight)) 0x80000000) 0xFFFFFFFF) 0x80000000) (lshift 1 (band 1 31)))) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (self.scrollSelectionFormFormTypeItemIndexPaintable:paint graphics index item x y))
+(do
+  (java_overload CommandCurrentSelectionForm "paintButton" 6 (fn [java_a1 java_a2 java_a3 java_a4 java_a5 java_a6]
+      (and (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number")) (or (= java_a6 nil) (java_is java_a6 "BasicColor")))) "ClassOrInterfaceType:Graphics,INT:,ClassOrInterfaceType:ABCustomItem,INT:,INT:,ClassOrInterfaceType:BasicColor"))
 (fn CommandCurrentSelectionForm.paintItem [self graphics index item x y]
-  (: (. self.selectedAnimationArray (+ index 1)) "paintXY" graphics x y)
-  ((java_super ScrollCurrentSelectionForm "paintItem" 5) self graphics index item x y))
+  (if (self.commandFormColors_pCommandCurrentSelectionForm:isSet)
+    (do
+      (self:paintButton graphics index item x y (self.commandFormColors_pCommandCurrentSelectionForm:getSelectedButtonBasicColor)))
+    (do
+      (: (. self.selectedAnimationArray (+ index 1)) "paintXY" graphics x y)
+      ((java_super ScrollCurrentSelectionForm "paintItem" 5) self graphics index item x y))))
 (do
   (java_overload CommandCurrentSelectionForm "paintItem" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
       (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number"))) "ClassOrInterfaceType:Graphics,INT:,ClassOrInterfaceType:ABCustomItem,INT:,INT:"))
 (fn CommandCurrentSelectionForm.paintUnselectedItem [self graphics index item x y]
-  (: (. self.unSelectedAnimationArray (+ index 1)) "paintXY" graphics x y)
-  ((java_super ScrollCurrentSelectionForm "paintUnselectedItem" 5) self graphics index item x y))
+  (if (self.commandFormColors_pCommandCurrentSelectionForm:isSet)
+    (do
+      (self:paintButton graphics index item x y (self.commandFormColors_pCommandCurrentSelectionForm:getButtonBasicColor)))
+    (do
+      (: (. self.unSelectedAnimationArray (+ index 1)) "paintXY" graphics x y)
+      ((java_super ScrollCurrentSelectionForm "paintUnselectedItem" 5) self graphics index item x y))))
 (do
   (java_overload CommandCurrentSelectionForm "paintUnselectedItem" 5 (fn [java_a1 java_a2 java_a3 java_a4 java_a5]
       (and (and (and (and (and true (or (= java_a1 nil) (java_is java_a1 "Graphics"))) (= (type java_a2) "number")) (or (= java_a3 nil) (java_is java_a3 "ABCustomItem"))) (= (type java_a4) "number")) (= (type java_a5) "number"))) "ClassOrInterfaceType:Graphics,INT:,ClassOrInterfaceType:ABCustomItem,INT:,INT:"))

@@ -430,7 +430,7 @@
       (var productArray (items:toArray))
       (var size (or productArray.n (length productArray)))
       (for [index 0 (- size 1)]
-        (var product (tostring (. productArray (+ index 1))))
+        (var product ((. (require "allbinary_java") "new_string") (. productArray (+ index 1))))
         (var itemInterface (inventoryEntity:getItem product))
         (if (not (rawequal itemInterface nil))
           (do

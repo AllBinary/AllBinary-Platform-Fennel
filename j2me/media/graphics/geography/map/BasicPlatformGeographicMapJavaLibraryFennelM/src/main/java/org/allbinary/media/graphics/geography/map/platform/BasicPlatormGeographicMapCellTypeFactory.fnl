@@ -362,7 +362,7 @@
   (var commonStrings (CommonStrings.getInstance))
   (self.logUtil:putF commonStrings.START self commonStrings.INIT)
   (set self.maxTileId_pBasicPlatormGeographicMapCellTypeFactory maxTileId)
-  (GeographicMapCellType.new 0 0)
+  (GeographicMapCellTypeFactory.getOrCreate 0)
   (var BLOCK_CELL_TYPE (BasicPlatormGeographicMapCellType.createType 1))
   (var JUMP_THRU_CELL_TYPE BLOCK_CELL_TYPE)
   (var LADDER_CELL_TYPE BLOCK_CELL_TYPE)
@@ -390,8 +390,12 @@
   (set self.BLOCK_CELL_TYPE BLOCK_CELL_TYPE)
   (set self.JUMP_THRU_CELL_TYPE JUMP_THRU_CELL_TYPE)
   (set self.LADDER_CELL_TYPE LADDER_CELL_TYPE)
-  (GeographicMapCellType.new (- (band (+ (- self.maxTileId_pBasicPlatormGeographicMapCellTypeFactory 1) 0x80000000) 0xFFFFFFFF) 0x80000000) 0)
-  (GeographicMapCellType.new (- (band (+ (- self.maxTileId_pBasicPlatormGeographicMapCellTypeFactory 2) 0x80000000) 0xFFFFFFFF) 0x80000000) 0)
+  (if (>= self.maxTileId_pBasicPlatormGeographicMapCellTypeFactory 1)
+    (do
+      (GeographicMapCellTypeFactory.getOrCreate (- (band (+ (- self.maxTileId_pBasicPlatormGeographicMapCellTypeFactory 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
+  (if (>= self.maxTileId_pBasicPlatormGeographicMapCellTypeFactory 2)
+    (do
+      (GeographicMapCellTypeFactory.getOrCreate (- (band (+ (- self.maxTileId_pBasicPlatormGeographicMapCellTypeFactory 2) 0x80000000) 0xFFFFFFFF) 0x80000000))))
   self)
 (fn BasicPlatormGeographicMapCellTypeFactory.new [...]
   (var self (setmetatable {} BasicPlatormGeographicMapCellTypeFactory))

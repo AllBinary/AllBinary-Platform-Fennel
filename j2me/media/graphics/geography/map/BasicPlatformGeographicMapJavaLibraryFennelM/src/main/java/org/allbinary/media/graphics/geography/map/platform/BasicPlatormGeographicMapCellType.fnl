@@ -31,6 +31,7 @@
       class)))
 (var SmallIntegerSingletonFactory (java_lazy "org.allbinary.logic.math.SmallIntegerSingletonFactory"))
 (var GeographicMapCellType (java_lazy "org.allbinary.media.graphics.geography.map.GeographicMapCellType"))
+(var GeographicMapCellTypeFactory (java_lazy "org.allbinary.media.graphics.geography.map.GeographicMapCellTypeFactory"))
 (var BasicArrayList (java_lazy "org.allbinary.util.BasicArrayList"))
 (var BasicArrayListS (java_lazy "org.allbinary.util.BasicArrayListS"))
 (fn java_new_array [default size ...]
@@ -185,7 +186,7 @@
   (for [index 0 (- size 1)]
     (set typeAsInteger (pick-values 1 (types:get index)))
     (set type ((. (require "allbinary_java") "number_value") typeAsInteger "intValue"))
-    (GeographicMapCellType.new type 0)
+    (GeographicMapCellTypeFactory.getOrCreate type)
     (tset typeArray (+ index 1) type))
   (set self.types_pBasicPlatormGeographicMapCellType typeArray)
   self)

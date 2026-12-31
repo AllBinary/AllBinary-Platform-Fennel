@@ -452,7 +452,7 @@
                 (values "__jreturn" false)))
             (do
               (var storeFrontInterface (StoreFrontFactory.getInstance (: (self:getWeblisketSession) "getStoreName")))
-              (self.itemInterface:setCategory (+ (storeFrontInterface:getCategoryPath) (self.itemInterface:getCategory)))
+              (self.itemInterface:setCategory (.. ((. (require "allbinary_java") "to_string") (storeFrontInterface:getCategoryPath)) ((. (require "allbinary_java") "to_string") (self.itemInterface:getCategory))))
               (var fullCategory ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (URLGLOBALS.getWebappPath)) "append" (storeFrontInterface:getCurrentHostNamePath)) "append" (self.itemInterface:getCategory))))
               (var categoryFile (AbFile.createAbFile fullCategory))
               (if (not (pick-values 1 (categoryFile:isDirectory)))

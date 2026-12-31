@@ -230,7 +230,7 @@
                   (set self.isFirstException_pLogUtil false)
                   (if (and (not (rawequal anyType nil)) (not (rawequal (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className")) nil)))
                     (do
-                      (set className (tostring (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))))))
+                      (set className ((. (require "allbinary_java") "new_string") (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))))))
                   (var message (: (LogFormatUtil.getInstance) "get" className functionName specialMessage exception))
                   (var (try_ok try_error try_value) (pcall (fn []
       (print "Eeeek")

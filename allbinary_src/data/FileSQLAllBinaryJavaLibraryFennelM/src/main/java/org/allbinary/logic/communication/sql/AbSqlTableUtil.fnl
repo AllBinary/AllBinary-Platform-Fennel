@@ -335,7 +335,7 @@
     (var (try_ok try_error try_value) (pcall (fn []
       (var count 0)
       (var sqlStatement (.. ((. (require "allbinary_java") "to_string") self.sqlStrings.SELECT_ALL_FROM) ((. (require "allbinary_java") "to_string") tableName)))
-      (var path (+ (URLGLOBALS.getMainPath) (. (PATH_GLOBALS.getInstance) "BACKUP_PATH")))
+      (var path (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (PATH_GLOBALS.getInstance) "BACKUP_PATH"))))
       (if (not (pick-values 1 (Directory.create (AbPath.new path))))
         (do
           (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "SQLLOGGING"))
@@ -393,7 +393,7 @@
         (error ((. (require "java.lang.NullPointerException") "new")) 0)))
     (var tableName (abSqlTable:getTableName))
     (var (try_ok try_error try_value) (pcall (fn []
-      (var path (+ (URLGLOBALS.getMainPath) (. (PATH_GLOBALS.getInstance) "BACKUP_PATH")))
+      (var path (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (PATH_GLOBALS.getInstance) "BACKUP_PATH"))))
       (var current ((. (require "allbinary_java") "number_value") (portion:getCurrent) "intValue"))
       (if (rawequal current 0)
         (do

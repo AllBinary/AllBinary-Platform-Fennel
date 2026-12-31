@@ -486,12 +486,12 @@
       (if (not (rawequal anyType nil))
         (do
           (var string_ anyType)
-          (hashMap:put transformInfoData.OBJECTCONFIG (tostring (Encoder.decode string_)))))
+          (hashMap:put transformInfoData.OBJECTCONFIG ((. (require "allbinary_java") "new_string") (Encoder.decode string_)))))
       (var objectData (hashMap:get transformInfoData.DATA))
       (if (not (rawequal objectData nil))
         (do
           (var string_ objectData)
-          (hashMap:put transformInfoData.DATA (tostring (Encoder.decode string_)))))
+          (hashMap:put transformInfoData.DATA ((. (require "allbinary_java") "new_string") (Encoder.decode string_)))))
       (self.transformInfoFactoryInterface_pTransformInfoEntity:getInstance hashMap propertiesHashMap pageContext))
     (do
       nil)))
@@ -504,7 +504,7 @@
   (var size (objectConfigColumnVector:size))
   (for [i 0 (- size 1)]
     (var objectConfigString (objectConfigColumnVector:get i))
-    (set objectConfigString (tostring (Encoder.decode objectConfigString)))
+    (set objectConfigString ((. (require "allbinary_java") "new_string") (Encoder.decode objectConfigString)))
     (objectConfigVector:add (self.transformInfoObjectConfigAndManipulatorFactoryInterface_pTransformInfoEntity:getInstance self.abeClientInformation_pTransformInfoEntity self (DomDocumentHelper.create objectConfigString))))
   objectConfigVector)
 (do

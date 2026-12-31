@@ -465,7 +465,7 @@
       (vector:add userName)
       (vector:add (order:getStoreName))
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (vector:add ZERO)
       (vector:add time)
       (vector:add ZERO)
@@ -583,7 +583,7 @@
 (fn OrderHistoryEntity.setStatus [self orderId status]
   (var (try_ok try_error try_value) (pcall (fn []
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (var updateHashMap (: (StdUtil.getInstance) "createHashMap"))
       (updateHashMap:put OrderHistoryData.STATUS status)
       (if (rawequal (or (or (and (< status OrderHistoryData.CANCELLED) (- 1)) (and (> status OrderHistoryData.CANCELLED) 1)) 0) 0)
@@ -612,7 +612,7 @@
 (fn OrderHistoryEntity.setPaymentMethod [self orderId paymentMethod]
   (var (try_ok try_error try_value) (pcall (fn []
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (var updateHashMap (: (StdUtil.getInstance) "createHashMap"))
       (updateHashMap:put PaymentData.METHOD paymentMethod)
       (updateHashMap:put OrderHistoryData.TRANSDATE time)

@@ -216,11 +216,7 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (var decrypted (self.abCrypt_pWeakCrypt:decrypt (DatabaseEncoder.decode value)))
       (do
-        (values "__jreturn" ((fn [value]
-      (var parts {})
-      (for [index 1 (or value.n (length value))]
-        (tset parts index (string.char (band (. value index) 0xFF))))
-      (table.concat parts)) decrypted))))))
+        (values "__jreturn" ((. (require "allbinary_java") "new_string") decrypted))))))
   (if (not try_ok)
     (do
       (set try_error ((. (require "allbinary_java") "throwable") try_error))

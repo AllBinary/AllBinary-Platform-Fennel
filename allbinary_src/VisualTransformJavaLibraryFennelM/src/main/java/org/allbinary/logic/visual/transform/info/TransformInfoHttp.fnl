@@ -470,13 +470,13 @@
   (self.abContext_pTransformInfoHttp:getPropertiesHashMap))
 (java_overload TransformInfoHttp "getPropertiesHashMap" 0 nil "")
 (fn TransformInfoHttp.getTemplateFilePath [self]
-  (AbPath.new (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH")) (self:getTemplateFile)))
+  (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))) (self:getTemplateFile)))
 (java_overload TransformInfoHttp "getTemplateFilePath" 0 nil "")
 (fn TransformInfoHttp.getObjectConfigFilePath [self]
-  (AbPath.new (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH")) (self:getObjectConfigFile)))
+  (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))) (self:getObjectConfigFile)))
 (java_overload TransformInfoHttp "getObjectConfigFilePath" 0 nil "")
 (fn TransformInfoHttp.getDataFilePath [self]
-  (AbPath.new (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH")) (self:getDataFile)))
+  (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))) (self:getDataFile)))
 (java_overload TransformInfoHttp "getDataFilePath" 0 nil "")
 TransformInfoHttp
 

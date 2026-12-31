@@ -533,6 +533,9 @@
   (set self.paintedSpecialAnimationInterface_pDemoCanvas (SpecialAnimation.getInstance))
   (set self.fullScreenUtil_pDemoCanvas (FullScreenUtil.getInstance))
   (set self.gameCanvas_pDemoCanvas (NullGameCanvas.getInstance))
+  (if (= self.demoEnded_pDemoCanvas nil)
+    (do
+      (set self.demoEnded_pDemoCanvas false)))
   (set self.highScoresHelper_pDemoCanvas (HighScoresHelper.new))
   (set self.realHighScoresPaintable_pDemoCanvas (HighScoresPaintable.new))
   (set self.highScoresPaintable_pDemoCanvas (NullPaintable.getInstance))
@@ -1103,6 +1106,13 @@
   (values))
 (java_overload DemoCanvas "run3" 0 nil "")
 (fn DemoCanvas.setRunning [self running]
+  (if running
+    (do
+      (do
+        (if (= self nil)
+          (do
+            (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+        (set self.demoEnded_pDemoCanvas false))))
   ((java_super RunnableCanvas "setRunning" 1) self running)
   (var (try_ok try_error try_value) (pcall (fn []
       (var features (Features.getInstance))
@@ -1130,18 +1140,31 @@
   (java_overload DemoCanvas "setRunning" 1 (fn [java_a1]
       (and true (= (type java_a1) "boolean"))) "BOOLEAN:"))
 (fn DemoCanvas.end_ [self]
-  (var progressCanvas (ProgressCanvasFactory.getInstance))
-  (var features (Features.getInstance))
-  (self.baseGameStatistics_pDemoCanvas:add ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" DemoCanvas.BOT_GAME_STATS) "append" ((. (require "allbinary_java") "to_string") self.baseGameStatistics_pDemoCanvas)) "append" (. (CommonSeps.getInstance) "NEW_LINE"))))
-  (self.baseGameStatistics_pDemoCanvas:init)
-  (if (features:isFeature (. (MainFeatureFactory.getInstance) "LOAD_ONDEMAND"))
+  (var jf_ret_135 false)
+  (var jf_val_135 nil)
+  (do
+    (if (= self nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if self.demoEnded_pDemoCanvas
+      (do
+        (set jf_ret_135 true)))
+    (when (not jf_ret_135)
+      (set self.demoEnded_pDemoCanvas true)))
+  (if jf_ret_135 jf_val_135
     (do
-      (progressCanvas:start)))
-  (self.logUtil:putF "Demo End" self self.commonStrings.RUN)
-  (self:close)
-  (: (DisplayChangeEventHandler.getInstance) "removeListener" self)
-  (self:stopGameDemo)
-  (values))
+    (var progressCanvas (ProgressCanvasFactory.getInstance))
+    (var features (Features.getInstance))
+    (self.baseGameStatistics_pDemoCanvas:add ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" DemoCanvas.BOT_GAME_STATS) "append" ((. (require "allbinary_java") "to_string") self.baseGameStatistics_pDemoCanvas)) "append" (. (CommonSeps.getInstance) "NEW_LINE"))))
+    (self.baseGameStatistics_pDemoCanvas:init)
+    (if (features:isFeature (. (MainFeatureFactory.getInstance) "LOAD_ONDEMAND"))
+      (do
+        (progressCanvas:start)))
+    (self.logUtil:putF "Demo End" self self.commonStrings.RUN)
+    (self:close)
+    (: (DisplayChangeEventHandler.getInstance) "removeListener" self)
+    (self:stopGameDemo)
+    (values))))
 (java_overload DemoCanvas "end_" 0 nil "")
 (fn DemoCanvas.setGameState [self gameState] nil)
 (do

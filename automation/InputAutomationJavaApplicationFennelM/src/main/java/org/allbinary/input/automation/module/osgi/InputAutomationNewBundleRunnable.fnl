@@ -243,7 +243,7 @@
             (var symbolicName (: (manifest:getMainAttributes) "getValue" Constants.BUNDLE_SYMBOLICNAME))
             (if (not (rawequal symbolicName nil))
               (do
-                (hashMap:put symbolicName (URL.new (+ InputAutomationNewBundleRunnable.FILE (file:getAbsolutePath)))))))))))
+                (hashMap:put symbolicName (URL.new (.. ((. (require "allbinary_java") "to_string") InputAutomationNewBundleRunnable.FILE) ((. (require "allbinary_java") "to_string") (file:getAbsolutePath))))))))))))
   hashMap)
 (fn InputAutomationNewBundleRunnable.getJarModuleFileBasicArrayList [self]
   (self.logUtil:putF self.commonStrings.START self "getJarModuleFileBasicArrayList")
@@ -299,7 +299,7 @@
         (vector:add (hashMap:get symbolicName)))))
   vector)
 (fn InputAutomationNewBundleRunnable.install [self url]
-  (self.logUtil:putF (+ (. (CommonLabels.getInstance) "START") url) self "install")
+  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "START")) ((. (require "allbinary_java") "to_string") url)) self "install")
   (var bundleContext (InputAutomationBundleActivator.getBundleContext))
   (bundleContext:installBundle ((. (require "allbinary_java") "to_string") url)))
 (fn InputAutomationNewBundleRunnable.run [self]
@@ -310,7 +310,7 @@
       (var jf_brk_37 false)
       (while (and (not jf_brk_37) (self:isRunning))
         (timeHelper:setStartTimeTNT)
-        (self.logUtil:putF (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT)) self self.commonStrings.RUN)
+        (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "ELAPSED")) ((. (require "allbinary_java") "to_string") (timeHelper:getElapsedTNT))) self self.commonStrings.RUN)
         (self:updateModules)
         (set jf_brk_37 true))
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)

@@ -474,7 +474,7 @@
   (var jf_val_46 nil)
   (var geographicMapCellPosition (: (. self "list") "get" index))
   (var randomGeographicMapCellPosition (self:getFirstNonRoadAdjacentCellPosition (geographicMapCellPosition:getColumn) (geographicMapCellPosition:getRow)))
-  (if (rawequal randomGeographicMapCellPosition nil)
+  (if (or (rawequal randomGeographicMapCellPosition nil) (rawequal randomGeographicMapCellPosition SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION))
     (do
       (values))
     (do

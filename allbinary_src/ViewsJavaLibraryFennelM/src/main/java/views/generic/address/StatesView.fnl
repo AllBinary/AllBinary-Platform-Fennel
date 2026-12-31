@@ -181,7 +181,7 @@
   (var jf_val_20 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var node (document:createElement StreetAddressData.STATES))
-      (var statesFile (.. ((. (require "allbinary_java") "to_string") (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "LINEDATAPATH"))) "states.txt"))
+      (var statesFile (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) (.. ((. (require "allbinary_java") "to_string") (. (FREEBLISKET_PATH_GLOBALS.getInstance) "LINEDATAPATH")) "states.txt")))
       (var lineReader (LineReader.new statesFile))
       (while (lineReader:hasNext)
         (var option (lineReader:next))

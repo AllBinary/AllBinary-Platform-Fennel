@@ -261,7 +261,7 @@
   (var configurationNode (DomSearchHelper.getNode UserConfigurationData.NAME (document:getChildNodes)))
   (: (UserConfigurationView.new configurationNode) "getUserConfigurationInterface"))
 (fn UserConfigurationInterfaceFactory.getInstance_j1_2 [userRole]
-  (var abPath (AbPath.new (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "USERCONFIGURATIONPATH")) (.. ((. (require "allbinary_java") "to_string") UserConfigurationInterfaceFactory.configurationName) (.. ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") userRole)) (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")) ((. (require "allbinary_java") "to_string") UserConfigurationData.UNCRYPTED_EXTENSION))))))
+  (var abPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") (. (FREEBLISKET_PATH_GLOBALS.getInstance) "USERCONFIGURATIONPATH"))) (.. ((. (require "allbinary_java") "to_string") UserConfigurationInterfaceFactory.configurationName) (.. ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") userRole)) (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")) ((. (require "allbinary_java") "to_string") UserConfigurationData.UNCRYPTED_EXTENSION))))))
   (var documentString (: (CryptFileReader.new UserConfigurationData.UNCRYPTED_EXTENSION UserConfigurationData.ENCRYPTED_EXTENSION) "get" abPath))
   (var document (DomDocumentHelper.create documentString))
   (UserConfigurationInterfaceFactory.getInstance document))

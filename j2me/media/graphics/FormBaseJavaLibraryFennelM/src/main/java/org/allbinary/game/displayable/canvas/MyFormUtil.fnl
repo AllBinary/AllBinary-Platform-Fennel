@@ -179,7 +179,7 @@
   (var features (Features.getInstance))
   (var isOpenGL (features:isDefault (. (OpenGLFeatureFactory.getInstance) "OPENGL")))
   (var TOTAL_CHAR_WIDTH ((fn []
-      (if (and (: (SWTJOGLProcessor.getInstance) "isJOGL") isOpenGL)
+      (if (or (and (: (SWTJOGLProcessor.getInstance) "isJOGL") isOpenGL) (: (MyFontProcessor.getInstance) "isFontLoaded"))
         (do
           2)
         (do

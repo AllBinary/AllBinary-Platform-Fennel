@@ -187,7 +187,7 @@
   (var className (. (CommonStrings.getInstance) "EMPTY"))
   (if (not (rawequal (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className")) nil))
     (do
-      (set className (tostring (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))))))
+      (set className ((. (require "allbinary_java") "new_string") (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))))))
   (var message (self.logFormatUtil_pLogUtil:get className functionName specialMessage exception))
   (io.write (tostring self.LOG_SUCCESS_pLogUtil))
   (print message)

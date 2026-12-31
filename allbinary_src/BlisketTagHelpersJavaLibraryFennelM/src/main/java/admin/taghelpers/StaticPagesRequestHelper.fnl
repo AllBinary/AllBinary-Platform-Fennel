@@ -470,7 +470,7 @@
   (var jf_val_38 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var storeFrontInterface (StoreFrontFactory.getInstance self.storeName))
-      (var fromAbPath (AbPath.new (+ (storeFrontInterface:getTestHtmlPath) (storeFrontInterface:getStaticPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))
+      (var fromAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (storeFrontInterface:getTestHtmlPath)) ((. (require "allbinary_java") "to_string") (storeFrontInterface:getStaticPath))) (. (StringUtil.getInstance) "EMPTY_STRING")))
       (var toAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getWebappPath)) (.. ((. (require "allbinary_java") "to_string") (storeFrontInterface:getName)) (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "SEPARATOR")) ((. (require "allbinary_java") "to_string") (storeFrontInterface:getStaticPath))))) (. (StringUtil.getInstance) "EMPTY_STRING")))
       (: (FileUtil.getInstance) "copy" fromAbPath toAbPath)
       (var success "Made Public")

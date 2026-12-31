@@ -198,7 +198,7 @@
     (if (= LoggingInitInfo.CLASS_LOCK_OBJECT nil)
       (do
         (error ((. (require "java.lang.NullPointerException") "new")) 0)))
-    (var path (+ (URLGLOBALS.getWebappPath) LoggingInitInfo.PACKAGE))
+    (var path (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getWebappPath)) ((. (require "allbinary_java") "to_string") LoggingInitInfo.PACKAGE)))
     (var FILEABPATH (AbPath.new path LoggingInitInfo.INITFILENAME))
     (var file (AbFile.createAbFileFromAbPath FILEABPATH))
     (var document (DomDocumentHelper.create (AbFileLocalInputStream.new file)))

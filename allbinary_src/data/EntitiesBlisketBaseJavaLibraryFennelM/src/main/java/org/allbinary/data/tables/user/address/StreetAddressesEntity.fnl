@@ -470,7 +470,7 @@
       (values_jf:add (address:getCode))
       (values_jf:add (address:getCountry))
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (values_jf:add time)
       ((java_super AbSqlBean "insert" 1) self values_jf)
       (self:setDefault (self:getLastId))

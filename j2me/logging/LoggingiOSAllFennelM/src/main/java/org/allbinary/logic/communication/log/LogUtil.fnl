@@ -178,14 +178,14 @@
   (var className (. (CommonStrings.getInstance) "EMPTY"))
   (if (not (rawequal (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className")) nil))
     (do
-      (set className (tostring ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" (. (CommonSeps.getInstance) "COLON")) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" anyType)) 0xFFFFFFFF))))))))
+      (set className ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" (. (CommonSeps.getInstance) "COLON")) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" anyType)) 0xFFFFFFFF))))))))
   (var message (self.logFormatUtil_pLogUtil:getS className functionName specialMessage))
   (io.write (tostring LogUtil.LOG_SUCCESS))
   (print message)
   (values))
 (fn LogUtil.putFS [self specialMessage className functionName]
   (var className className)
-  (set className (tostring ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" className) "append" (. (CommonSeps.getInstance) "COLON")) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" self.anyType)) 0xFFFFFFFF))))))
+  (set className ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" className) "append" (. (CommonSeps.getInstance) "COLON")) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" self.anyType)) 0xFFFFFFFF))))))
   (var message (self.logFormatUtil_pLogUtil:getS className functionName specialMessage))
   (io.write (tostring LogUtil.LOG_SUCCESS))
   (print message)
@@ -194,7 +194,7 @@
   (var className (. (CommonStrings.getInstance) "EMPTY"))
   (if (not (rawequal (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className")) nil))
     (do
-      (set className (tostring ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" (. (CommonSeps.getInstance) "COLON")) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" anyType)) 0xFFFFFFFF))))))))
+      (set className ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (: (: (: (StringMaker.new) "append" (or (. ((. (require "allbinary_java") "get_class") anyType) "javaClassName") (. ((. (require "allbinary_java") "get_class") anyType) "className"))) "append" (. (CommonSeps.getInstance) "COLON")) "append" (string.format "%x" (band (pick-values 1 (: (TsUtil.getInstance) "hashCode" anyType)) 0xFFFFFFFF))))))))
   (var message (self.logFormatUtil_pLogUtil:get className functionName specialMessage exception))
   (io.write (tostring LogUtil.LOG_SUCCESS))
   (print message)

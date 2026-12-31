@@ -402,7 +402,7 @@
         (: (CapturedBufferedImagesCacheSingleton.getInstance) "add" (BufferedImageFrameCacheable.new bufferedImage frame))
         (var capturedImageEvent (CapturedImageWorkerResultsEvent.new self frame bufferedImage))
         (self:fireEvent capturedImageEvent)
-        (self.logUtil:putF (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT)) self self.commonStrings.RUN)
+        (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "ELAPSED")) ((. (require "allbinary_java") "to_string") (timeHelper:getElapsedTNT))) self self.commonStrings.RUN)
         (self:setRunning false))
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)
       (values))))

@@ -444,7 +444,7 @@
       (values_jf:add userName)
       (values_jf:addAllList (paymentTransactionInterface:toVector))
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (values_jf:add time)
       (values_jf:add time)
       ((java_super AbSqlBean "insert" 1) self values_jf)

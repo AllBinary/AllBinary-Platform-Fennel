@@ -297,7 +297,7 @@
       (var size (or keyArray.n (length keyArray)))
       (for [i 0 (- size 1)]
         (var key (. keyArray (+ i 1)))
-        (var value (tostring (keysAndValues:get key)))
+        (var value ((. (require "allbinary_java") "new_string") (keysAndValues:get key)))
         (stringBuffer:append key)
         (stringBuffer:append self.sqlStrings.EQUAL_QUOTE)
         (stringBuffer:append (self:getValue value))

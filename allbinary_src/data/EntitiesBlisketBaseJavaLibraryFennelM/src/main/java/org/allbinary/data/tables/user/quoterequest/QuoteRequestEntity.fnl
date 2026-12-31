@@ -502,7 +502,7 @@
   ((java_super AbSqlBean "createTable" 1) self (self:createTableStatement)))
 (java_overload QuoteRequestEntity "createTable" 0 nil "")
 (fn QuoteRequestEntity.dropTable [self]
-  (var result (tostring ((java_super AbSqlBean "dropTable" 0) self)))
+  (var result ((. (require "allbinary_java") "new_string") ((java_super AbSqlBean "dropTable" 0) self)))
   result)
 (java_overload QuoteRequestEntity "dropTable" 0 nil "")
 (fn QuoteRequestEntity.update [self userName updatedValues]

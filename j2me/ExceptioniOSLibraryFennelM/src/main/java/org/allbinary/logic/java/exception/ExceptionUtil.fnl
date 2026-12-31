@@ -194,7 +194,7 @@
       (var output ((. (require "allbinary_java") "to_string") bs))
       (if (not (rawequal output nil))
         (do
-          (set jf_ret_24 true) (set jf_pack_24 (table.pack (tostring output)))))))
+          (set jf_ret_24 true) (set jf_pack_24 (table.pack ((. (require "allbinary_java") "new_string") output)))))))
   (if jf_ret_24 (if jf_pack_24 (table.unpack jf_pack_24 1 jf_pack_24.n))
     (do
     self.NONE_pExceptionUtil)))

@@ -158,7 +158,7 @@
   self)
 (set GenericConfigData.RELATIVE_PATH "./")
 (set GenericConfigData.CONFIG_PATH "modules/configs/")
-(set GenericConfigData.MODULE_RELATIVE_PATH (.. ((. (require "allbinary_java") "to_string") (+ GenericConfigData.RELATIVE_PATH GenericConfigData.CONFIG_PATH)) "allbinary/input/automation/module/"))
+(set GenericConfigData.MODULE_RELATIVE_PATH (.. ((. (require "allbinary_java") "to_string") GenericConfigData.RELATIVE_PATH) (.. ((. (require "allbinary_java") "to_string") GenericConfigData.CONFIG_PATH) "allbinary/input/automation/module/")))
 (set GenericConfigData.GAME_MODULE_RELATIVE_PATH (.. ((. (require "allbinary_java") "to_string") GenericConfigData.MODULE_RELATIVE_PATH) "game/"))
 (set GenericConfigData.MMO_GAME_MODULE_RELATIVE_PATH (.. ((. (require "allbinary_java") "to_string") GenericConfigData.GAME_MODULE_RELATIVE_PATH) "mmog/"))
 (set GenericConfigData.FREE_MMO_GAME_MODULE_RELATIVE_PATH "free/")

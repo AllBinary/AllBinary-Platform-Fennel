@@ -514,7 +514,7 @@
     (do
       (stringBuffer:append (: (BasicItemValidation.new self.itemInterface) "validationInfo"))
       (var storeFrontInterface (StoreFrontFactory.getInstance (: (self:getWeblisketSession) "getStoreName")))
-      (var fullCategory (+ (+ (URLGLOBALS.getWebappPath) (storeFrontInterface:getCurrentHostNamePath)) (self.itemInterface:getCategory)))
+      (var fullCategory (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getWebappPath)) (.. ((. (require "allbinary_java") "to_string") (storeFrontInterface:getCurrentHostNamePath)) ((. (require "allbinary_java") "to_string") (self.itemInterface:getCategory)))))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "VIEW"))
         (do
           (self.logUtil:putF (.. "Category: " ((. (require "allbinary_java") "to_string") fullCategory)) self "validationInfo()")))

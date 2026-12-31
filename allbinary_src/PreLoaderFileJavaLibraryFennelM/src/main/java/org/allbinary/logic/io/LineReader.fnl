@@ -212,11 +212,7 @@
       (set self.fileName_pLineReader fileName)
       (set self.idFile_pLineReader (AbFileInputStream.new fileName))
       (self.idFile_pLineReader:read bytes)
-      (set self.string__pLineReader ((fn [value]
-      (var parts {})
-      (for [index 1 (or value.n (length value))]
-        (tset parts index (string.char (band (. value index) 0xFF))))
-      (table.concat parts)) bytes)))))
+      (set self.string__pLineReader ((. (require "allbinary_java") "new_string") bytes)))))
   (if (not try_ok)
     (do
       (set try_error ((. (require "allbinary_java") "throwable") try_error))
@@ -234,8 +230,8 @@
   (LineReader._jinit self ...)
   self)
 (fn LineReader.hasNext [self]
-  (var jf_ret_30 false)
-  (var jf_val_30 nil)
+  (var jf_ret_28 false)
+  (var jf_val_28 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var nextIndex (- (or (string.find self.string__pLineReader (. (CommonSeps.getInstance) "NEW_LINE") (+ self.index_pLineReader 1) true) 0) 1))
       (if (rawequal nextIndex (- 1))
@@ -253,8 +249,8 @@
           (set try_ok true)
           (var e try_error)
           (self.logUtil:put self.commonStrings_pLineReader.EXCEPTION self "hasNext" e)
-          (set jf_ret_30 true) (set jf_val_30 false)))))
-  (if jf_ret_30 jf_val_30
+          (set jf_ret_28 true) (set jf_val_28 false)))))
+  (if jf_ret_28 jf_val_28
     (do
     (if (not try_ok)
       (do

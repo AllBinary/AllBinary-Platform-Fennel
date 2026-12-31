@@ -186,7 +186,7 @@
   (set self.vector_pSetLicenseInitInfo (BasicArrayListD.new)))
 (fn SetLicenseInitInfo._jinit [self options]
   (SetLicenseInitInfo._init_fields self)
-  (: (LicenseInitInfoUtil.getInstance) "setFilePath" (+ PrintLicenseInitInfo.PATH (. (PATH_GLOBALS.getInstance) "INIT_PATH")))
+  (: (LicenseInitInfoUtil.getInstance) "setFilePath" (.. ((. (require "allbinary_java") "to_string") PrintLicenseInitInfo.PATH) ((. (require "allbinary_java") "to_string") (. (PATH_GLOBALS.getInstance) "INIT_PATH"))))
   (for [index 1 (- (or options.n (length options)) 1)]
     (self.vector_pSetLicenseInitInfo:add (. options (+ index 1))))
   self)

@@ -382,7 +382,8 @@
 (set GameStatisticsFactory.javaClassName "org.allbinary.canvas.GameStatisticsFactory")
 (setmetatable GameStatisticsFactory {"__index" BaseGameStatistics})
 (fn GameStatisticsFactory._init_fields [self]
-  (set self.stringBuffer_pGameStatisticsFactory (StringMaker.new)))
+  (set self.stringBuffer_pGameStatisticsFactory (StringMaker.new))
+  (set self.lockObject_pGameStatisticsFactory {}))
 (fn GameStatisticsFactory._jinit [self]
   (java_super_init BaseGameStatistics self)
   (GameStatisticsFactory._init_fields self)
@@ -392,17 +393,24 @@
 (fn GameStatisticsFactory.getInstance []
   GameStatisticsFactory.instance_f)
 (fn GameStatisticsFactory.add [self string_]
-  (if (> (: self.stringBuffer_pGameStatisticsFactory "length") 12000)
-    (do
-      (self.stringBuffer_pGameStatisticsFactory:delete 0 (: self.stringBuffer_pGameStatisticsFactory "length"))
-      (self.stringBuffer_pGameStatisticsFactory:append "Old Stats Cleared")))
-  (self.stringBuffer_pGameStatisticsFactory:append string_)
-  (values))
+  (do
+    (if (= self.lockObject_pGameStatisticsFactory nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    (if (> (: self.stringBuffer_pGameStatisticsFactory "length") 12000)
+      (do
+        (self.stringBuffer_pGameStatisticsFactory:delete 0 (: self.stringBuffer_pGameStatisticsFactory "length"))
+        (self.stringBuffer_pGameStatisticsFactory:append "Old Stats Cleared")))
+    (self.stringBuffer_pGameStatisticsFactory:append string_)))
 (do
   (java_overload GameStatisticsFactory "add" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (= (type java_a1) "string")))) "ClassOrInterfaceType:String"))
 (fn GameStatisticsFactory.toString [self]
-  ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" (tostring BaseGameStatistics)) "append" ((. (require "allbinary_java") "to_string") self.stringBuffer_pGameStatisticsFactory))))
+  (do
+    (if (= self.lockObject_pGameStatisticsFactory nil)
+      (do
+        (error ((. (require "java.lang.NullPointerException") "new")) 0)))
+    ((. (require "allbinary_java") "to_string") (: (: (StringMaker.new) "append" (tostring BaseGameStatistics)) "append" ((. (require "allbinary_java") "to_string") self.stringBuffer_pGameStatisticsFactory)))))
 (java_overload GameStatisticsFactory "toString" 0 nil "")
 (do
   (set GameStatisticsFactory.__tostring (fn [self]

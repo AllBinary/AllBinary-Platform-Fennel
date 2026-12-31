@@ -602,7 +602,7 @@
   (hashMap:put transformInfoData.DATAFILENAME self.dataFileName_pTransformInfo)
   (hashMap:put transformInfoData.DATA (Encoder.encode [(string.byte self.data_pTransformInfo 1 (- 1))]))
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (hashMap:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   hashMap)
 (fn TransformInfo.toVector [self]
@@ -618,7 +618,7 @@
   (vector:add self.dataFileName_pTransformInfo)
   (vector:add (Encoder.encode [(string.byte self.data_pTransformInfo 1 (- 1))]))
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (vector:add time)
   (vector:add time)
   vector)

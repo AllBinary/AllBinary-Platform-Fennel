@@ -310,7 +310,7 @@
       (set newHeight (java_int (/ (+ (bufferedImage:getWidth) 0.0) ratio)))
       (set point.y (java_div (- newHeight (bufferedImage:getHeight)) 2))))
   (var commonLabels (CommonLabels.getInstance))
-  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (+ commonLabels.WIDTH_LABEL (bufferedImage:getWidth))) (.. " newWidth: " (.. ((. (require "allbinary_java") "to_string") newWidth) (.. ((. (require "allbinary_java") "to_string") commonLabels.HEIGHT_LABEL) (.. ((. (require "allbinary_java") "to_string") (bufferedImage:getHeight)) (.. " newHeight: " (.. ((. (require "allbinary_java") "to_string") newHeight) (.. " needed ratio: " ((. (require "allbinary_java") "double_to_string") (/ (+ newWidth 0.0) (+ newHeight 0.0))))))))))) self "fudge")
+  (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") commonLabels.WIDTH_LABEL) (.. ((. (require "allbinary_java") "to_string") (bufferedImage:getWidth)) (.. " newWidth: " (.. ((. (require "allbinary_java") "to_string") newWidth) (.. ((. (require "allbinary_java") "to_string") commonLabels.HEIGHT_LABEL) (.. ((. (require "allbinary_java") "to_string") (bufferedImage:getHeight)) (.. " newHeight: " (.. ((. (require "allbinary_java") "to_string") newHeight) (.. " needed ratio: " ((. (require "allbinary_java") "double_to_string") (/ (+ newWidth 0.0) (+ newHeight 0.0)))))))))))) self "fudge")
   (var newBufferedImage (self.imageUtil_pImagesRatioUtil:create newWidth newHeight))
   (var g (newBufferedImage:createGraphics))
   (if (> point.x 0)

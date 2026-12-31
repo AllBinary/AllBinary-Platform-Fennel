@@ -443,7 +443,7 @@
 (fn Email.getDebugInfo [self]
   (if self.isDebug_pEmail
     (do
-      (.. "More Logging Before This To Standard Out: " ((. (require "allbinary_java") "to_string") (tostring ((. (require "allbinary_java") "to_string") self.bs_pEmail)))))
+      (.. "More Logging Before This To Standard Out: " ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") self.bs_pEmail)))))
     (do
       "Debugging Is Off")))
 (fn Email.log [self]

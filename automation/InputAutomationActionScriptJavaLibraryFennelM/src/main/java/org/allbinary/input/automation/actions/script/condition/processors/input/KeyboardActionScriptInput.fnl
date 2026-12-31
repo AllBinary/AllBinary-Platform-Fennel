@@ -553,7 +553,7 @@
 (fn KeyboardActionScriptInput.setKeyArray [self keyArray]
   (if (not (rawequal keyArray nil))
     (do
-      (self.logUtil:putF (+ (. (CommonLabels.getInstance) "START") (or keyArray.n (length keyArray))) self "setKeyArray")))
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "START")) ((. (require "allbinary_java") "to_string") (or keyArray.n (length keyArray)))) self "setKeyArray")))
   (set self.keyArray_pKeyboardActionScriptInput keyArray))
 (do
   (java_overload KeyboardActionScriptInput "setKeyArray" 1 (fn [java_a1]
@@ -617,7 +617,7 @@
 (fn KeyboardActionScriptInput.toHashMap [self]
   (var hashMap (: (StdUtil.getInstance) "createHashMap"))
   (for [index 0 (- (or (. (self:getKeyArray) "n") (length (self:getKeyArray))) 1)]
-    (hashMap:put (+ KeyboardActionScriptInputData.KEY index) ((. (require "java.lang.Integer") "toString") (. (self:getKeyArray) (+ index 1)))))
+    (hashMap:put (.. ((. (require "allbinary_java") "to_string") KeyboardActionScriptInputData.KEY) ((. (require "allbinary_java") "to_string") index)) ((. (require "java.lang.Integer") "toString") (. (self:getKeyArray) (+ index 1)))))
   (hashMap:put KeyboardActionScriptInputData.DELAY_BETWEEN_KEYS ((. (require "java.lang.Integer") "toString") (self:getDelayBetweenKeys)))
   (hashMap:put KeyboardActionScriptInputData.PRESS (tostring (self:isPress)))
   (hashMap:put KeyboardActionScriptInputData.RELEASE (tostring (self:isRelease)))

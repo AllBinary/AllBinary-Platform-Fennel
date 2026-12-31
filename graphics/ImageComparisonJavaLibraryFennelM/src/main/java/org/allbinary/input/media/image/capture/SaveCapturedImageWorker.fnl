@@ -405,7 +405,7 @@
       (var screenBufferedImage (capturedImageWorkerResultsEvent:getBufferedImage))
       (: (CapturedImageInputOutput.new) "save" screenBufferedImage (capturedImageWorkerResultsEvent:getFrame))
       (self.capturedImageWorkerResultsEventVector_pSaveCapturedImageWorker:remove capturedImageWorkerResultsEvent)
-      (self.logUtil:putF (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT)) self self.commonStrings.RUN)
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "ELAPSED")) ((. (require "allbinary_java") "to_string") (timeHelper:getElapsedTNT))) self self.commonStrings.RUN)
       (self:setRunning false)
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)
       (values))))

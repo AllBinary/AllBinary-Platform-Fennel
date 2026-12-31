@@ -152,7 +152,10 @@
 (set MyFontProcessor.__index MyFontProcessor)
 (set MyFontProcessor.className "MyFontProcessor")
 (set MyFontProcessor.javaClassName "org.allbinary.graphics.font.MyFontProcessor")
+(fn MyFontProcessor._init_fields [self]
+  (set self.fontLoaded_pMyFontProcessor false))
 (fn MyFontProcessor._jinit [self]
+  (MyFontProcessor._init_fields self)
   self)
 (fn MyFontProcessor.new []
   (MyFontProcessor._jinit (setmetatable {} MyFontProcessor)))
@@ -162,6 +165,10 @@
   (- (band (+ (* (MyFontProcessor.defaultCharWidth font) size) 0x80000000) 0xFFFFFFFF) 0x80000000))
 (fn MyFontProcessor.getInstance []
   MyFontProcessor.instance_f)
+(fn MyFontProcessor.isFontLoaded [self]
+  self.fontLoaded_pMyFontProcessor)
+(fn MyFontProcessor.setFontLoaded [self fontLoaded]
+  (set self.fontLoaded_pMyFontProcessor fontLoaded))
 (fn MyFontProcessor.process [self graphics] nil)
 (set MyFontProcessor.instance_f (MyFontProcessor.new))
 MyFontProcessor

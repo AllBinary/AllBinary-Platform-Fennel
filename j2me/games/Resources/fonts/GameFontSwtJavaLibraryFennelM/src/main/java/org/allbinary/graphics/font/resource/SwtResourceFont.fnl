@@ -37,6 +37,7 @@
 (var FileOutputStream (java_lazy "java.io.FileOutputStream"))
 (var InputStream (java_lazy "java.io.InputStream"))
 (var ResourceUtil (java_lazy "org.allbinary.data.resource.ResourceUtil"))
+(var MyFontProcessor (java_lazy "org.allbinary.graphics.font.MyFontProcessor"))
 (var LogUtil (java_lazy "org.allbinary.logic.communication.log.LogUtil"))
 (var CommonStrings (java_lazy "org.allbinary.string.CommonStrings"))
 (var Display (java_lazy "org.eclipse.swt.widgets.Display"))
@@ -384,6 +385,7 @@
         (do
           (error ((. (require "java.lang.Exception") "new") path) 0)))
       (SwtFontManager.setFaceName name)
+      (: (MyFontProcessor.getInstance) "setFontLoaded" true)
       (: (pick-values 1 (: (DeviceFactory.getDevice) "getFontManager")) "init")
       (values))))
   (if (not try_ok)

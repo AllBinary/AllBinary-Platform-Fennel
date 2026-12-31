@@ -36,6 +36,7 @@
 (var Graphics (java_lazy "javax.microedition.lcdui.Graphics"))
 (var BasicHud (require "org.allbinary.game.graphics.hud.BasicHud"))
 (var BasicColorFactory (java_lazy "org.allbinary.graphics.color.BasicColorFactory"))
+(var MyFontProcessor (java_lazy "org.allbinary.graphics.font.MyFontProcessor"))
 (var PaintableInterface (java_lazy "org.allbinary.graphics.paint.PaintableInterface"))
 (var NullUtil (java_lazy "org.allbinary.logic.NullUtil"))
 (var PrimitiveLongUtil (java_lazy "org.allbinary.logic.math.PrimitiveLongUtil"))
@@ -382,6 +383,50 @@
                           (bor (- (// (- value) 1)) 0))
                         (do
                           (bor (// value 1) 0))))))))))))))
+(fn java_fmax [a b]
+  (if (not= a a)
+    (do
+      a)
+    (do
+      (if (not= b b)
+        (do
+          b)
+        (do
+          (if (and (= a 0) (= b 0))
+            (do
+              (if (< (/ 1 a) 0)
+                (do
+                  b)
+                (do
+                  a)))
+            (do
+              (if (>= a b)
+                (do
+                  a)
+                (do
+                  b)))))))))
+(fn java_fmin [a b]
+  (if (not= a a)
+    (do
+      a)
+    (do
+      (if (not= b b)
+        (do
+          b)
+        (do
+          (if (and (= a 0) (= b 0))
+            (do
+              (if (< (/ 1 b) 0)
+                (do
+                  b)
+                (do
+                  a)))
+            (do
+              (if (<= a b)
+                (do
+                  a)
+                (do
+                  b)))))))))
 (fn java_chars [text]
   (var chars {})
   (for [index 1 (length text)]
@@ -434,8 +479,8 @@
   self)
 (fn LevelHudWidget.updateMeasurement [self graphics]
   (var font (graphics:getFont))
-  (set self.updateMaxWidth (- (band (+ (* (font:getSize) 4) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (set self.offset_pLevelHudWidget (- (band (+ (+ (font:charsWidth self.levelString_pLevelHudWidget 0 (or self.levelString_pLevelHudWidget.n (length self.levelString_pLevelHudWidget))) (font:getSize)) 0x80000000) 0xFFFFFFFF) 0x80000000))
+  (set self.updateMaxWidth (math.max (- (band (+ (* (font:getSize) 4) 0x80000000) 0xFFFFFFFF) 0x80000000) (- (band (+ (+ self.offset_pLevelHudWidget (MyFontProcessor.defaultStringWidth font 2)) 0x80000000) 0xFFFFFFFF) 0x80000000)))
   ((java_super BasicHud "updateMeasurement" 1) self graphics)
   (values))
 (do

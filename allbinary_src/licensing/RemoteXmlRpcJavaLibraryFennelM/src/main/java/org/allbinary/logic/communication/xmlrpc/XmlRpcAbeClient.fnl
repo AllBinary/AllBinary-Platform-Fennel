@@ -209,7 +209,7 @@
   (set self.TRYING "Trying Server #")
   (set self.SEP (. (CommonLabels.getInstance) "COLON_SEP"))
   (set self.CLIENT_INFO "Client Info: \n")
-  (set self.RESULT (+ (. (CommonLabels.getInstance) "RESULT_") (. (CommonSeps.getInstance) "NEW_LINE")))
+  (set self.RESULT (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "RESULT_")) ((. (require "allbinary_java") "to_string") (. (CommonSeps.getInstance) "NEW_LINE"))))
   (set self.INVALID "License data is Invalid Trying Other Servers")
   (set self.EXCEPTION_IN_CLIENT "Exception in client")
   (set self.SERVER_REPORTED_ERROR "Server reported error")

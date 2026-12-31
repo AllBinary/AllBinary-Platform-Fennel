@@ -372,7 +372,7 @@
       (error ((. (require "java.lang.Exception") "new") "Lines node does not contain a line") 0)))
   self)
 (fn LinesGraphicItem.init [self]
-  (set self.treeNode_pLinesGraphicItem (DefaultMutableTreeNode.new (+ (. (PointsDomUtil.getInstance) "LINES") LinesGraphicItem.item)))
+  (set self.treeNode_pLinesGraphicItem (DefaultMutableTreeNode.new (.. ((. (require "allbinary_java") "to_string") (. (PointsDomUtil.getInstance) "LINES")) ((. (require "allbinary_java") "to_string") LinesGraphicItem.item))))
   (set LinesGraphicItem.item (- (band (+ (+ LinesGraphicItem.item 1) 0x80000000) 0xFFFFFFFF) 0x80000000))
   (self.points_pLinesGraphicItem:init)
   (set self.pointTreeNodeVector_pLinesGraphicItem (BasicArrayListD.new))

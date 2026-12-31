@@ -321,7 +321,7 @@
   (values_jf:add self.storeName_pBasicWorkFlow)
   (values_jf:add (XmlDocumentHelper.toString self.workFlowDoc_pBasicWorkFlow))
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:add time)
   (values_jf:add time)
   values_jf)
@@ -331,7 +331,7 @@
   (hashMap:put (. (StoreFrontData.getInstance) "NAME") self.storeName_pBasicWorkFlow)
   (hashMap:put (. (WorkFlowData.getInstance) "DATA") (XmlDocumentHelper.toString self.workFlowDoc_pBasicWorkFlow))
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (hashMap:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   hashMap)
 (fn BasicWorkFlow.toXmlNode [self document]

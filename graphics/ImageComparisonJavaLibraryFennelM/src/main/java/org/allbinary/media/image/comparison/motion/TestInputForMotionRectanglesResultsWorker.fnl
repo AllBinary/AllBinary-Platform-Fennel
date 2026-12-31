@@ -263,7 +263,7 @@
                 (inputRobotInterface:keyRelease 112))))))
       (set self.index_pTestInputForMotionRectanglesResultsWorker (+ self.index_pTestInputForMotionRectanglesResultsWorker 1))
       (: (self:getMotionRectanglesVector) "remove" motionRectangles)
-      (self.logUtil:putF (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT)) self self.commonStrings.RUN)
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "ELAPSED")) ((. (require "allbinary_java") "to_string") (timeHelper:getElapsedTNT))) self self.commonStrings.RUN)
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)
       (values))))
   (if (not try_ok)

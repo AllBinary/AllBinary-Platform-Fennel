@@ -394,7 +394,7 @@
   (values_jf:put DownloadItemData.VALID_TIME ((. (require "allbinary_java") "to_string") (self:getValidTime)))
   (values_jf:put DownloadItemData.RETRIES (self:getRetries))
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   values_jf)
 (fn DownloadableItem.getId [self]

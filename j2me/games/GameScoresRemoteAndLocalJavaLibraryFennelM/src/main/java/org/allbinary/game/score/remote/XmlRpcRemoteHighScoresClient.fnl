@@ -415,7 +415,7 @@
         (do
           (set try_ok true)
           (var e try_error)
-          (self.logUtil:put (+ self.TRYING_OTHER_SERVERS (: (ExceptionUtil.getInstance) "getStackTrace" e)) self self.commonStrings.GET e)
+          (self.logUtil:put (.. ((. (require "allbinary_java") "to_string") self.TRYING_OTHER_SERVERS) ((. (require "allbinary_java") "to_string") (: (ExceptionUtil.getInstance) "getStackTrace" e))) self self.commonStrings.GET e)
           (if (not (pick-values 1 (: (e:getMessage) "startsWith" self.HOST_NOT_RESOLVED)))
             (do
               (set jf_ret_36 true) (set jf_pack_36 (table.pack (self:tryAnother anyType))))

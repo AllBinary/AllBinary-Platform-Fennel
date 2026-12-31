@@ -391,7 +391,7 @@
       (var hashtable anyType)
       (param:add hashtable)
       (var result (xmlRpcClient:executeWithCrypt (self:getRemoteMethod) param self.noCrypt_pXmlRpcRemoteLogClient))
-      (print (.. ((. (require "allbinary_java") "to_string") (+ (. (CommonLabels.getInstance) "RESULT_") (. (CommonSeps.getInstance) "NEW_LINE"))) ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") result))))
+      (print (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "RESULT_")) (.. ((. (require "allbinary_java") "to_string") (. (CommonSeps.getInstance) "NEW_LINE")) ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "to_string") result)))))
       (do
         (values "__jreturn" result)))))
   (if (not try_ok)

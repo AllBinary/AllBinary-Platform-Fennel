@@ -179,7 +179,7 @@
     (if (= self.lockObject_pInstallerInfo nil)
       (do
         (error ((. (require "java.lang.NullPointerException") "new")) 0)))
-    (var FILEABPATH (AbPath.new (+ (URLGLOBALS.getMainPath) InstallerInfo.PACKAGE) InstallerInfo.INITFILENAME))
+    (var FILEABPATH (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") InstallerInfo.PACKAGE)) InstallerInfo.INITFILENAME))
     (var (try_ok try_error try_value) (pcall (fn []
       (var newFile (AbFile.createAbFileFromAbPath FILEABPATH))
       (newFile:createNewFile)
@@ -208,15 +208,15 @@
     (if (= self.lockObject_pInstallerInfo nil)
       (do
         (error ((. (require "java.lang.NullPointerException") "new")) 0)))
-    (var FILEABPATH (AbPath.new (+ (URLGLOBALS.getMainPath) InstallerInfo.PACKAGE) InstallerInfo.INITFILENAME))
+    (var FILEABPATH (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") InstallerInfo.PACKAGE)) InstallerInfo.INITFILENAME))
     (var (try_ok try_error try_value) (pcall (fn []
       (var file (AbFile.createAbFileFromAbPath FILEABPATH))
       (if (file:isFile)
         (do
           (var iFile (AbFileLocalInputStream.new file))
           (var iData (AbDataInputStream.new iFile))
-          (var decryptedUserName (tostring (DatabaseEncoder.decode (iData:readUTF))))
-          (var decryptedPassword (tostring (DatabaseEncoder.decode (iData:readUTF))))
+          (var decryptedUserName ((. (require "allbinary_java") "new_string") (DatabaseEncoder.decode (iData:readUTF))))
+          (var decryptedPassword ((. (require "allbinary_java") "new_string") (DatabaseEncoder.decode (iData:readUTF))))
           (self:setUserName (: (WeakCrypt.new 1) "decrypt" decryptedUserName))
           (self:setPassword (: (WeakCrypt.new 2) "decrypt" decryptedPassword)))
         (do

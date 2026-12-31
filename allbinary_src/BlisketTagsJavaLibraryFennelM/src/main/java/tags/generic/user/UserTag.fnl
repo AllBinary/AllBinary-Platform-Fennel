@@ -430,7 +430,7 @@
   (var (try_ok try_error try_value) (pcall (fn []
       (if (not (rawequal (self:getCommand) nil))
         (do
-          (if (rawequal (or (or (and (< (self:getCommand) (+ GLOBALS2.EDIT GLOBALS2.EDIT)) (- 1)) (and (> (self:getCommand) (+ GLOBALS2.EDIT GLOBALS2.EDIT)) 1)) 0) 0)
+          (if (rawequal (or (or (and (< (self:getCommand) (.. ((. (require "allbinary_java") "to_string") GLOBALS2.EDIT) ((. (require "allbinary_java") "to_string") GLOBALS2.EDIT))) (- 1)) (and (> (self:getCommand) (.. ((. (require "allbinary_java") "to_string") GLOBALS2.EDIT) ((. (require "allbinary_java") "to_string") GLOBALS2.EDIT))) 1)) 0) 0)
             (do
               (self:setName "Edit Session Validation User View - i.e. User Profile Edit")
               (self:setObjectFile "views.generic.user.EditValidationView")))

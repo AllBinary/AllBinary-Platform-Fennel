@@ -411,13 +411,15 @@
           (self.tsUtil_pImageCache:gc)
           (set self.volume 0)))
       (set image (self:createImage caller width height))
-      (if (rawequal foundIndex (- 1))
+      (if (and (rawequal foundIndex (- 1)) (< self.nextIndex (or self.widths.n (length self.widths))))
         (do
           (set foundIndex self.nextIndex)
-          (tset self.widths (+ self.nextIndex 1) width)
-          (tset self.heights (+ self.nextIndex 1) height)
+          (tset self.widths (+ foundIndex 1) width)
+          (tset self.heights (+ foundIndex 1) height)
           (set self.nextIndex (- (band (+ (+ self.nextIndex 1) 0x80000000) 0xFFFFFFFF) 0x80000000))))
-      (: (. self.listOfList (+ foundIndex 1)) "add" image)))
+      (if (>= foundIndex 0)
+        (do
+          (: (. self.listOfList (+ foundIndex 1)) "add" image)))))
   image)
 (do
   (java_overload ImageCache "get" 3 (fn [java_a1 java_a2 java_a3]

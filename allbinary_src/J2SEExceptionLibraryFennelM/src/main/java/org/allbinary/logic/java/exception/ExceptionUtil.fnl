@@ -191,7 +191,7 @@
       (var printStream (PrintStream.new byteArrayOutputStream))
       (e:printStackTrace printStream)
       (var output ((. (require "allbinary_java") "to_string") byteArrayOutputStream))
-      (tostring output))
+      ((. (require "allbinary_java") "new_string") output))
     (do
       self.NONE_pExceptionUtil)))
 (set ExceptionUtil.instance_f (ExceptionUtil.new))

@@ -353,14 +353,14 @@
   (HtmlLengthInput._jinit self ...)
   self)
 (fn HtmlLengthInput.setMaxLength [self length_jf]
-  (set self.length_pHtmlLengthInput (tostring length_jf))
+  (set self.length_pHtmlLengthInput ((. (require "allbinary_java") "new_string") length_jf))
   (self:addAttribute self.MAXLENGTH_pHtmlLengthInput self.length_pHtmlLengthInput)
   (values))
 (do
   (java_overload HtmlLengthInput "setMaxLength" 1 (fn [java_a1]
       (and true (or (= java_a1 nil) (= (math.type java_a1) "integer")))) "ClassOrInterfaceType:Integer"))
 (fn HtmlLengthInput.setSize [self size]
-  (set self.size_f_pHtmlLengthInput (tostring size))
+  (set self.size_f_pHtmlLengthInput ((. (require "allbinary_java") "new_string") size))
   (self:addAttribute self.MAXLENGTH_pHtmlLengthInput self.size_f_pHtmlLengthInput)
   (values))
 (do

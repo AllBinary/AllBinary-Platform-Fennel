@@ -420,7 +420,7 @@
   (values_jf:add self.timeFrame_pQuoteRequest)
   (values_jf:add self.comments_pQuoteRequest)
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:add time)
   (values_jf:add time)
   values_jf)
@@ -434,7 +434,7 @@
   (values_jf:put quoteRequestData.TIMEFRAME self.timeFrame_pQuoteRequest)
   (values_jf:put quoteRequestData.COMMENTS self.comments_pQuoteRequest)
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   values_jf)
 (fn QuoteRequest.setUserName [self value]

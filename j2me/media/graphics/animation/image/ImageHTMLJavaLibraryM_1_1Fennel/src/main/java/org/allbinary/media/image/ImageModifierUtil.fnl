@@ -422,7 +422,7 @@
       o)))
           (image3:addCallback callback))))
     (do
-      (self.logUtil:putF (+ self.resourceCallbackStrings_pImageModifierUtil.NULL (image:isMutable)) self self.resourceCallbackStrings_pImageModifierUtil.HANDLE_IMAGE))))
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.resourceCallbackStrings_pImageModifierUtil.NULL) ((. (require "allbinary_java") "to_string") (image:isMutable))) self self.resourceCallbackStrings_pImageModifierUtil.HANDLE_IMAGE))))
 (fn ImageModifierUtil.copy [self imageArray index image image3]
   (var (try_ok try_error try_value) (pcall (fn []
       (var image2 (Image.createImageWH (image3:width) (image3:height)))
@@ -436,7 +436,7 @@
         (do
           (set try_ok true)
           (var e try_error)
-          (self.logUtil:putF (+ self.commonStrings_pImageModifierUtil.EXCEPTION_LABEL self.resourceCallbackStrings_pImageModifierUtil.DONE) self self.resourceCallbackStrings_pImageModifierUtil.HANDLE_IMAGE)))))
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.commonStrings_pImageModifierUtil.EXCEPTION_LABEL) ((. (require "allbinary_java") "to_string") self.resourceCallbackStrings_pImageModifierUtil.DONE)) self self.resourceCallbackStrings_pImageModifierUtil.HANDLE_IMAGE)))))
   (if (not try_ok)
     (do
       (error try_error 0))))

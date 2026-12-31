@@ -389,7 +389,7 @@
   (for [index 0 (- size 1)]
     (var key (. keyArray (+ index 1)))
     (var values_jf (map:get key))
-    (hashMap:put (tostring key) (tostring (. values_jf 1)))
+    (hashMap:put ((. (require "allbinary_java") "new_string") key) ((. (require "allbinary_java") "new_string") (. values_jf 1)))
     (stringBuffer:delete 0 (: stringBuffer "length"))
     (stringBuffer:append "key: ")
     (stringBuffer:append key)

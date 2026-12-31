@@ -409,7 +409,7 @@
   (InsertHeaderValidationView._init_fields self)
   (var multipartRequestHashMap (: (MultipartRequestParams.new (self:getPageContext)) "toHashMap"))
   (var storeFrontInterface (StoreFrontFactory.getInstance (: (self:getWeblisketSession) "getStoreName")))
-  (var fullPath (.. ((. (require "allbinary_java") "to_string") (+ (URLGLOBALS.getWebappPath) (storeFrontInterface:getCurrentHostNamePath))) ((. (require "allbinary_java") "to_string") self.LOGOPATH)))
+  (var fullPath (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getWebappPath)) (.. ((. (require "allbinary_java") "to_string") (storeFrontInterface:getCurrentHostNamePath)) ((. (require "allbinary_java") "to_string") self.LOGOPATH))))
   (multipartRequestHashMap:put (. (LogoData.getInstance) "IMAGEPATH") fullPath)
   (set self.heading (HeadingValidation.new multipartRequestHashMap))
   self)

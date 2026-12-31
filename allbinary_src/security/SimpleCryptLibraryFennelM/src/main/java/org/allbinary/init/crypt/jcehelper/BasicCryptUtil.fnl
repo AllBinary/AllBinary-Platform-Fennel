@@ -179,11 +179,7 @@
     (when (not jf_brk_20)
       (buffer:write ch)))
   (var decrypted (cryptInterface:decrypt (buffer:toByteArray)))
-  (var decryptedString ((fn [value]
-      (var parts {})
-      (for [index 1 (or value.n (length value))]
-        (tset parts index (string.char (band (. value index) 0xFF))))
-      (table.concat parts)) decrypted))
+  (var decryptedString ((. (require "allbinary_java") "new_string") decrypted))
   (var index (- (or (string.find decryptedString self.XML_START_pBasicCryptUtil 1 true) 0) 1))
   (if (> index 0)
     (do

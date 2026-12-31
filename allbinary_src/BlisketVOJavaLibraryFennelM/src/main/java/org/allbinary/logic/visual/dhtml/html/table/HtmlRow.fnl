@@ -357,8 +357,8 @@
 (fn HtmlRow._jinit [self before after]
   (java_super_init HtmlTag self)
   (HtmlRow._init_fields self)
-  (set self.before_pHtmlRow (tostring before))
-  (set self.after_pHtmlRow (tostring after))
+  (set self.before_pHtmlRow ((. (require "allbinary_java") "new_string") before))
+  (set self.after_pHtmlRow ((. (require "allbinary_java") "new_string") after))
   (set self.htmlCellsVector_pHtmlRow (BasicArrayListD.new))
   self)
 (fn HtmlRow.new [...]

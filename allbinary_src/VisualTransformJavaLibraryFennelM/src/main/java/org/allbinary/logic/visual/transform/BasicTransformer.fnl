@@ -416,11 +416,7 @@
       (var decrypted (abCrypt:decrypt (outputStream:toByteArray)))
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORY"))
         (do
-          (self.logUtil:putF (.. "Decrypted Template: \n" ((. (require "allbinary_java") "to_string") ((fn [value]
-      (var parts {})
-      (for [index 1 (or value.n (length value))]
-        (tset parts index (string.char (band (. value index) 0xFF))))
-      (table.concat parts)) decrypted))) self "setEncryptedTemplateFileAsInputStream(file)")))
+          (self.logUtil:putF (.. "Decrypted Template: \n" ((. (require "allbinary_java") "to_string") ((. (require "allbinary_java") "new_string") decrypted))) self "setEncryptedTemplateFileAsInputStream(file)")))
       (self:setInputStream (ByteArrayInputStream.new decrypted))
       (self:setURIResolver (BasicUriResolver.new (. (TransformInfoTemplateData.getInstance) "ENCRYPTED_EXTENSION")))
       (values))))
@@ -429,7 +425,7 @@
       (set try_error ((. (require "allbinary_java") "throwable") try_error))
       (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (let [(jf_a44_0 jf_a44_1 jf_a44_2) (values (pcall (fn [e]
+          (let [(jf_a42_0 jf_a42_1 jf_a42_2) (values (pcall (fn [e]
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
         (do
           (var stringBuffer (StringMaker.new))
@@ -439,7 +435,7 @@
           (stringBuffer:append (file:getName))
           (self.logUtil:put ((. (require "allbinary_java") "to_string") stringBuffer) self "setEncryptedTemplateFileAsInputStream()" e)))
       (error e 0)
-      (values)) try_error))] (set try_ok jf_a44_0) (set try_error jf_a44_1) (set try_value jf_a44_2))))))
+      (values)) try_error))] (set try_ok jf_a42_0) (set try_error jf_a42_1) (set try_value jf_a42_2))))))
   (do
     (self.streamUtil_pBasicTransformer:close outputStream)
     (self.streamUtil_pBasicTransformer:close inputStream))
@@ -469,12 +465,12 @@
       (set try_error ((. (require "allbinary_java") "throwable") try_error))
       (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (let [(jf_a50_0 jf_a50_1 jf_a50_2) (values (pcall (fn [e]
+          (let [(jf_a48_0 jf_a48_1 jf_a48_2) (values (pcall (fn [e]
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
         (do
           (self.logUtil:put (.. "Failed to set with template: " ((. (require "allbinary_java") "to_string") (: (self:getTransformInfoInterface) "getTemplateFilePath"))) self "setEncryptedTemplateFileAsInputStream()" e)))
       (error e 0)
-      (values)) try_error))] (set try_ok jf_a50_0) (set try_error jf_a50_1) (set try_value jf_a50_2))))))
+      (values)) try_error))] (set try_ok jf_a48_0) (set try_error jf_a48_1) (set try_value jf_a48_2))))))
   (do
     (self.streamUtil_pBasicTransformer:close outputStream)
     (self.streamUtil_pBasicTransformer:close inputStream))
@@ -562,12 +558,12 @@
       (set try_error ((. (require "allbinary_java") "throwable") try_error))
       (if ((. (require "allbinary_java") "catches") try_error "Exception")
         (do
-          (let [(jf_a54_0 jf_a54_1 jf_a54_2) (values (pcall (fn [e]
+          (let [(jf_a52_0 jf_a52_1 jf_a52_2) (values (pcall (fn [e]
       (if (LogConfigTypes.LOGGING:contains (. (LogConfigTypeFactory.getInstance) "TAGHELPERFACTORYERROR"))
         (do
           (self.logUtil:put "Failed to get Template Data" self "setTemplateAsInputStream()" e)))
       (error e 0)
-      (values)) try_error))] (set try_ok jf_a54_0) (set try_error jf_a54_1) (set try_value jf_a54_2))))))
+      (values)) try_error))] (set try_ok jf_a52_0) (set try_error jf_a52_1) (set try_value jf_a52_2))))))
   (do
     (self.streamUtil_pBasicTransformer:close outputStream)
     (self.streamUtil_pBasicTransformer:close inputStream))

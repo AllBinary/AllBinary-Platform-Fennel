@@ -349,7 +349,7 @@
 (fn RootStoreCategoryProperties._new2_3 [self transformInfoInterface categoryPropertiesHashMap]
   (RootStoreCategoryProperties._init_fields self)
   (set self.transformInfoInterface transformInfoInterface)
-  (var categoryPath (tostring (categoryPropertiesHashMap:get (. (CategoryData.getInstance) "NAME"))))
+  (var categoryPath ((. (require "allbinary_java") "new_string") (categoryPropertiesHashMap:get (. (CategoryData.getInstance) "NAME"))))
   (set self.abPath_pRootStoreCategoryProperties (AbPath.new categoryPath (. (StringUtil.getInstance) "EMPTY_STRING")))
   (set self.category_pRootStoreCategoryProperties (self.pathData_pRootStoreCategoryProperties:getNameFromPath categoryPath))
   (if (: (StringValidationUtil.getInstance) "isEmpty" self.category_pRootStoreCategoryProperties)
@@ -362,7 +362,7 @@
 (fn RootStoreCategoryProperties.initPath [self]
   (var transformInfoHttpStoreInterface self.transformInfoInterface)
   (var storeFrontInterface (StoreFrontFactory.getInstance (transformInfoHttpStoreInterface:getStoreName)))
-  (var postPath (+ (storeFrontInterface:getCurrentHostNamePath) (storeFrontInterface:getCategoryPath)))
+  (var postPath (.. ((. (require "allbinary_java") "to_string") (storeFrontInterface:getCurrentHostNamePath)) ((. (require "allbinary_java") "to_string") (storeFrontInterface:getCategoryPath))))
   (var httpServletRequest (: (transformInfoHttpStoreInterface:getPageContext) "getRequest"))
   (set self.webAppAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (httpServletRequest:getContextPath)) ((. (require "allbinary_java") "to_string") postPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))
   (self:setRootFilePath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) ((. (require "allbinary_java") "to_string") postPath)) (. (StringUtil.getInstance) "EMPTY_STRING")))
@@ -386,7 +386,7 @@
 (fn RootStoreCategoryProperties.getPath [self categoryHierarchyInterface]
   self.abPath_pRootStoreCategoryProperties)
 (fn RootStoreCategoryProperties.getFileName [self]
-  (+ (+ (self:getValue) (. (AbPathData.getInstance) "EXTENSION_SEP")) (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION")))
+  (.. ((. (require "allbinary_java") "to_string") (self:getValue)) (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "EXTENSION_SEP")) ((. (require "allbinary_java") "to_string") (. (CategoryData.getInstance) "UNCRYPTED_EXTENSION")))))
 (fn RootStoreCategoryProperties.setValue [self value]
   (set self.category_pRootStoreCategoryProperties value))
 (fn RootStoreCategoryProperties.isValid [self]

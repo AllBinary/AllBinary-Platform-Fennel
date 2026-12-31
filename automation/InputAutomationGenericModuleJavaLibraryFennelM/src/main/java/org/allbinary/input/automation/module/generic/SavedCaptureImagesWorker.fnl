@@ -423,7 +423,7 @@
             (self:fireEvent capturedImageEvent))
           (do
             (self.logUtil:putF (.. "Could Not Load File: " ((. (require "allbinary_java") "to_string") filePath)) self self.commonStrings_pSavedCaptureImagesWorker.RUN)))
-        (self.logUtil:putF (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT)) self self.commonStrings_pSavedCaptureImagesWorker.RUN)
+        (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "ELAPSED")) ((. (require "allbinary_java") "to_string") (timeHelper:getElapsedTNT))) self self.commonStrings_pSavedCaptureImagesWorker.RUN)
         (self:setRunning false))
       (self.logUtil:putF self.commonStrings_pSavedCaptureImagesWorker.END self self.commonStrings_pSavedCaptureImagesWorker.RUN)
       (values))))

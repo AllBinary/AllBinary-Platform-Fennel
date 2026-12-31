@@ -176,7 +176,7 @@
 (fn Basket.addItem [self id num]
   (if (self.items_pBasket:containsKey id)
     (do
-      (var oldNumStr (tostring (self.items_pBasket:get id)))
+      (var oldNumStr ((. (require "allbinary_java") "new_string") (self.items_pBasket:get id)))
       (var oldNumInt ((. (require "java.lang.Integer") "valueOf") oldNumStr))
       (var numInt ((. (require "java.lang.Integer") "valueOf") num))
       (var newNumInt (- (band (+ (+ ((. (require "allbinary_java") "number_value") oldNumInt "intValue") ((. (require "allbinary_java") "number_value") numInt "intValue")) 0x80000000) 0xFFFFFFFF) 0x80000000))
@@ -203,7 +203,7 @@
       (var itemArray (items:toArray))
       (var size (or itemArray.n (length itemArray)))
       (for [index 0 (- size 1)]
-        (set product (tostring (. itemArray (+ index 1))))
+        (set product ((. (require "allbinary_java") "new_string") (. itemArray (+ index 1))))
         (set weightFloat (+ (: (InventoryEntity.new) "getWeight" product) 0.0))
         (set weightFloat (+ (* (+ (self:getNumberOf product) 0.0) (+ weightFloat 0.0)) 0.0))
         (totalWeight:add ((. (require "allbinary_java") "to_string") weightFloat)))))
@@ -229,7 +229,7 @@
       (var itemArray (items:toArray))
       (var size (or itemArray.n (length itemArray)))
       (for [index 0 (- size 1)]
-        (var product (tostring (. itemArray (+ index 1))))
+        (var product ((. (require "allbinary_java") "new_string") (. itemArray (+ index 1))))
         (var itemInterface (inventoryEntity:getItem product))
         (var productTotal (itemInterface:getPrice))
         (productTotal:multiply ((. (require "allbinary_java") "number_value") (self:getNumberOf product) "intValue"))

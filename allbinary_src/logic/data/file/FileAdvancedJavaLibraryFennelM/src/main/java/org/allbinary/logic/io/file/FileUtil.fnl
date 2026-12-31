@@ -656,7 +656,7 @@
           (stringBuffer:append (to:getPath))
           (self.logUtil:putF ((. (require "allbinary_java") "to_string") stringBuffer) (FileUtil.getInstance) "copyDirectory")))
       (var newDirectory (FileUtil.getNewDirectory fromFile))
-      (var newDirectoryAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (+ (to:getPath) (. (AbPathData.getInstance) "SEPARATOR"))) ((. (require "allbinary_java") "to_string") newDirectory)) (. (StringUtil.getInstance) "EMPTY_STRING")))
+      (var newDirectoryAbPath (AbPath.new (.. ((. (require "allbinary_java") "to_string") (to:getPath)) (.. ((. (require "allbinary_java") "to_string") (. (AbPathData.getInstance) "SEPARATOR")) ((. (require "allbinary_java") "to_string") newDirectory))) (. (StringUtil.getInstance) "EMPTY_STRING")))
       (if (not (pick-values 1 (self.directory_pFileUtil:create newDirectoryAbPath)))
         (do
           (error ((. (require "java.lang.Exception") "new") (.. "Failed to create directory: " ((. (require "allbinary_java") "to_string") newDirectoryAbPath))) 0)))

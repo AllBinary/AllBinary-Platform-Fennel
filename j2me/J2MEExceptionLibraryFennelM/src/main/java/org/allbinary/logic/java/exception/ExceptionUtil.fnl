@@ -190,7 +190,7 @@
       (var bs ((. (require "java.io.ByteArrayOutputStream") "new")))
       (print (debug.traceback (tostring e)))
       (var output ((. (require "allbinary_java") "to_string") bs))
-      (tostring output))
+      ((. (require "allbinary_java") "new_string") output))
     (do
       self.NONE_pExceptionUtil)))
 (set ExceptionUtil.instance_f (ExceptionUtil.new))

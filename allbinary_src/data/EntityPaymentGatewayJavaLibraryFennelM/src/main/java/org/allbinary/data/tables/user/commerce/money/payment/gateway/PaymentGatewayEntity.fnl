@@ -452,7 +452,7 @@
       (vector:add (: (PaymentGatewayIdGenerator.new) "getNext"))
       (vector:addAllList (: (PaymentGatewayEncryptedMapping.new paymentGatewayInterface) "toVector"))
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (vector:add time)
       (vector:add time)
       ((java_super AbSqlBean "insert" 1) self vector)
@@ -478,7 +478,7 @@
 (fn PaymentGatewayEntity.update [self paymentGatewayInterface]
   (var (try_ok try_error try_value) (pcall (fn []
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (paymentGatewayInterface:setLastModified time)
       (var whereKeyValuePairs (: (StdUtil.getInstance) "createHashMap"))
       (whereKeyValuePairs:put (. (StoreFrontData.getInstance) "NAME") (paymentGatewayInterface:getStoreName))

@@ -614,7 +614,7 @@
   (values_jf:addAllList (self.password_pUser:toVector self.secret_pUser))
   (values_jf:add self.enable_f_pUser)
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:add time)
   (values_jf:add time)
   values_jf)
@@ -645,7 +645,7 @@
   (values_jf:putAll (self.password_pUser:toHashMap self.secret_pUser))
   (values_jf:put (. (EntryData.getInstance) "ENABLE") self.enable_f_pUser)
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   values_jf)
 (fn User.toPasswordHashMap [self]

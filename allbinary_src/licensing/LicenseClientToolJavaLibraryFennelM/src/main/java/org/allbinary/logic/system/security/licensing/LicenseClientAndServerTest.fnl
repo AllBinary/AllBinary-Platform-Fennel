@@ -171,7 +171,7 @@
   (set self.vector_pLicenseClientAndServerTest (BasicArrayListD.new)))
 (fn LicenseClientAndServerTest._jinit [self options]
   (LicenseClientAndServerTest._init_fields self)
-  (: (LicenseInitInfoUtil.getInstance) "setFilePath" (+ PrintLicenseInitInfo.PATH (. (PATH_GLOBALS.getInstance) "INIT_PATH")))
+  (: (LicenseInitInfoUtil.getInstance) "setFilePath" (.. ((. (require "allbinary_java") "to_string") PrintLicenseInitInfo.PATH) ((. (require "allbinary_java") "to_string") (. (PATH_GLOBALS.getInstance) "INIT_PATH"))))
   (for [index 1 (- (or options.n (length options)) 1)]
     (self.vector_pLicenseClientAndServerTest:add (. options (+ index 1))))
   (if (< (or options.n (length options)) 2)

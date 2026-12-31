@@ -29,7 +29,6 @@
       (require metatable.__jmodule))
     (do
       class)))
-(var PreLogUtil (java_lazy "org.allbinary.logic.communication.log.PreLogUtil"))
 (var PrimitiveLongSingleton (java_lazy "org.allbinary.logic.math.PrimitiveLongSingleton"))
 (var ScaleFactorFactory (java_lazy "org.allbinary.logic.math.ScaleFactorFactory"))
 (var StringMaker (java_lazy "org.allbinary.logic.string.StringMaker"))

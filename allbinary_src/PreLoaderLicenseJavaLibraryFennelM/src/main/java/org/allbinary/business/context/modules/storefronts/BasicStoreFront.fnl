@@ -386,7 +386,7 @@
   (set self.lastModified_pBasicStoreFront (storeHashMap:get (. (EntryData.getInstance) "LASTMODIFIED")))
   self)
 (fn BasicStoreFront.getTestHtmlPath [self]
-  (+ (URLGLOBALS.getTestHtmlPath) (self:getCurrentHostNamePath)))
+  (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getTestHtmlPath)) ((. (require "allbinary_java") "to_string") (self:getCurrentHostNamePath))))
 (fn BasicStoreFront.getCurrentHostName [self]
   (var location nil)
   (if (URLGLOBALS.isTestingMode)

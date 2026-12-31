@@ -356,7 +356,7 @@
 (fn PreviewGeneratorStoreFrontContextView.view [self]
   (var (try_ok try_error try_value) (pcall (fn []
       (var httpTransformInfoInterface (self:getTransformInfoInterface))
-      (: (httpTransformInfoInterface:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "PARTIAL") (+ (. (CommonSeps.getInstance) "SPACE") (. (TransformInfosData.getInstance) "PREVIEW")))
+      (: (httpTransformInfoInterface:getPropertiesHashMap) "put" (. (TransformInfoData.getInstance) "PARTIAL") (.. ((. (require "allbinary_java") "to_string") (. (CommonSeps.getInstance) "SPACE")) ((. (require "allbinary_java") "to_string") (. (TransformInfosData.getInstance) "PREVIEW"))))
       (do
         (values "__jreturn" (self:view (. (TransformInfosData.getInstance) "PREVIEW")))))))
   (if (not try_ok)

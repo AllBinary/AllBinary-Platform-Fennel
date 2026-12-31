@@ -360,11 +360,11 @@
   (var centsStr stringUtil.EMPTY_STRING)
   (if (< index 1)
     (do
-      (set dollarStr (tostring usDollarStr))
+      (set dollarStr ((. (require "allbinary_java") "new_string") usDollarStr))
       (set centsStr "00"))
     (do
-      (set dollarStr (tostring (string.sub usDollarStr (+ 0 1) index)))
-      (set centsStr (tostring (string.sub usDollarStr (+ (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000) 1))))))
+      (set dollarStr ((. (require "allbinary_java") "new_string") (string.sub usDollarStr (+ 0 1) index)))
+      (set centsStr ((. (require "allbinary_java") "new_string") (string.sub usDollarStr (+ (- (band (+ (+ index 1) 0x80000000) 0xFFFFFFFF) 0x80000000) 1))))))
   (set localUnit ((. (require "allbinary_java") "number_value") (* ((. (require "allbinary_java") "number_value") dollarStr "longValue") 100) "longValue"))
   (set localUnit (+ localUnit (pick-values 1 ((. (require "allbinary_java") "number_value") centsStr "longValue"))))
   localUnit)
@@ -373,7 +373,7 @@
 (fn Money.getUnitsLong [self]
   self.units_pMoney)
 (fn Money.toString [self]
-  (tostring (self:convertUnitsTo self.DEFAULT_CURRENCY_pMoney)))
+  ((. (require "allbinary_java") "new_string") (self:convertUnitsTo self.DEFAULT_CURRENCY_pMoney)))
 (do
   (set Money.__tostring (fn [self]
       (self:toString))))

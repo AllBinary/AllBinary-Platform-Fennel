@@ -417,7 +417,7 @@
       (var latestBufferedImage (. (imageComparisonInfo:getBufferedImages) 2))
       (self.imageComparisonInfoVector_pImageComparisonSearchWorker:remove imageComparisonInfo)
       (set self.index_pImageComparisonSearchWorker (+ self.index_pImageComparisonSearchWorker 1))
-      (self.logUtil:putF (+ (. (CommonLabels.getInstance) "ELAPSED") (timeHelper:getElapsedTNT)) self self.commonStrings.RUN)
+      (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") (. (CommonLabels.getInstance) "ELAPSED")) ((. (require "allbinary_java") "to_string") (timeHelper:getElapsedTNT))) self self.commonStrings.RUN)
       (self:setRunning false)
       (self.logUtil:putF self.commonStrings.END self self.commonStrings.RUN)
       (values))))

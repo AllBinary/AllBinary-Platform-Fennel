@@ -409,7 +409,7 @@
   (var isOpenGL (features:isDefault (. (OpenGLFeatureFactory.getInstance) "OPENGL")))
   (self.drawStringUtil_pBasicPopupMenuPaintable:updateMeasurement graphics self.label_pBasicPopupMenuPaintable)
   (var BORDER 0)
-  (if (or (J2MEUtil.isHTML) isOpenGL)
+  (if (or (or (J2MEUtil.isHTML) isOpenGL) (: (MyFontProcessor.getInstance) "isFontLoaded"))
     (do
       (set BORDER (java_idiv (MyFontProcessor.defaultCharWidth font) 2))) (or (or (AndroidUtil.isAndroid) (J2MEUtil.isJ2SE)) SWTUtil.isSWT)
     (do

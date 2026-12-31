@@ -200,7 +200,7 @@
 (fn TableSearchRequest.getParams [self]
   self.searchParams_pTableSearchRequest)
 (fn TableSearchRequest.getXslFile [self]
-  (var path (.. ((. (require "allbinary_java") "to_string") (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))) ((. (require "allbinary_java") "to_string") self.xslFile_pTableSearchRequest)))
+  (var path (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) (.. ((. (require "allbinary_java") "to_string") (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH")) ((. (require "allbinary_java") "to_string") self.xslFile_pTableSearchRequest))))
   path)
 (fn TableSearchRequest.getFileBaseName [self]
   self.pageName_pTableSearchRequest)

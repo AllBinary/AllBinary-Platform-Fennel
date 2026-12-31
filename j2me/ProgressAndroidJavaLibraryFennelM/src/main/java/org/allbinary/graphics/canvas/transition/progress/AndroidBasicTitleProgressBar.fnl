@@ -544,7 +544,7 @@
         (do
           (set try_ok true)
           (var e try_error)
-          (self.logUtil:putF (+ self.commonStrings.EXCEPTION_LABEL (: (ExceptionUtil.getInstance) "getStackTrace" e)) self self.canvasStrings.ON_DISPLAY_CHANGE_EVENT)
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.commonStrings.EXCEPTION_LABEL) ((. (require "allbinary_java") "to_string") (: (ExceptionUtil.getInstance) "getStackTrace" e))) self self.canvasStrings.ON_DISPLAY_CHANGE_EVENT)
           (set self.animation_pAndroidBasicTitleProgressBar (: (NullAnimationFactory.getFactoryInstance) "getInstance" 0))))))
   (if (not try_ok)
     (do
@@ -574,7 +574,7 @@
         (do
           (set try_ok true)
           (var e try_error)
-          (self.logUtil:putF (+ self.commonStrings.EXCEPTION_LABEL (: (ExceptionUtil.getInstance) "getStackTrace" e)) self "loadProgressImages")
+          (self.logUtil:putF (.. ((. (require "allbinary_java") "to_string") self.commonStrings.EXCEPTION_LABEL) ((. (require "allbinary_java") "to_string") (: (ExceptionUtil.getInstance) "getStackTrace" e))) self "loadProgressImages")
           (set self.animation_pAndroidBasicTitleProgressBar (: (NullAnimationFactory.getFactoryInstance) "getInstance" 0))))))
   (if (not try_ok)
     (do

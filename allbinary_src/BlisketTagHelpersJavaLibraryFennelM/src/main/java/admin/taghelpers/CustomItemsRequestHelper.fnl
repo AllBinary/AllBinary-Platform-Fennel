@@ -396,7 +396,7 @@
   (values_jf:put DynamicObjectData.NAME self.className)
   (values_jf:put CustomItemData.PACKAGE self.packageName)
   (var calendar (Calendar.getInstance))
-  (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+  (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
   (values_jf:put (. (EntryData.getInstance) "LASTMODIFIED") time)
   values_jf)
 (java_overload CustomItemsRequestHelper "getHashMap" 0 nil "")
@@ -405,7 +405,7 @@
   (var jf_val_33 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (var calendar (Calendar.getInstance))
-      (var time (tostring ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
+      (var time ((. (require "allbinary_java") "new_string") ((. (require "allbinary_java") "to_string") (calendar:getTimeInMillis))))
       (var values_jf (BasicArrayListD.new))
       (values_jf:add self.id)
       (values_jf:add self.className)

@@ -156,7 +156,7 @@
 (set PrintLicenseInitInfo.className "PrintLicenseInitInfo")
 (set PrintLicenseInitInfo.javaClassName "org.allbinary.logic.system.security.licensing.PrintLicenseInitInfo")
 (fn PrintLicenseInitInfo._jinit [self options]
-  (: (LicenseInitInfoUtil.getInstance) "setFilePath" (+ PrintLicenseInitInfo.PATH (. (PATH_GLOBALS.getInstance) "INIT_PATH")))
+  (: (LicenseInitInfoUtil.getInstance) "setFilePath" (.. ((. (require "allbinary_java") "to_string") PrintLicenseInitInfo.PATH) ((. (require "allbinary_java") "to_string") (. (PATH_GLOBALS.getInstance) "INIT_PATH"))))
   self)
 (fn PrintLicenseInitInfo.new [...]
   (var self (setmetatable {} PrintLicenseInitInfo))

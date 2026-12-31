@@ -259,7 +259,7 @@
   (var jf_val_27 nil)
   (var (try_ok try_error try_value) (pcall (fn []
       (do
-        (values "__jreturn" (.. ((. (require "allbinary_java") "to_string") (+ (URLGLOBALS.getMainPath) (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH"))) "{Store Name if Any}/{import url}"))))))
+        (values "__jreturn" (.. ((. (require "allbinary_java") "to_string") (URLGLOBALS.getMainPath)) (.. ((. (require "allbinary_java") "to_string") (. (FREEBLISKET_PATH_GLOBALS.getInstance) "XSLPATH")) "{Store Name if Any}/{import url}")))))))
   (if (not try_ok)
     (do
       (set try_error ((. (require "allbinary_java") "throwable") try_error))
